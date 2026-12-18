@@ -1,19 +1,19 @@
 /**
- * Hand off the installer-created `Hermes.lnk` shortcuts after a successful Windows source -> Stable
+ * Hand off the installer-created `SANA Agent.lnk` shortcuts after a successful Windows source -> Stable
  * bundled migration (HACORE-860).
  *
- * `scripts/install.ps1` (New-DesktopShortcuts) wrote `Hermes.lnk` into the per-user Desktop and
+ * `scripts/install.ps1` (New-DesktopShortcuts) wrote `SANA Agent.lnk` into the per-user Desktop and
  * Start Menu Programs folders, targeting `<checkout>\apps\desktop\release\win-unpacked\SANA Agent.exe`.
  * After the switch, those entries keep launching the old source build. This
  * module touches ONLY a shortcut that is provably ours (exact installer shape pointing into the
  * migrated source root); custom shortcuts, other checkouts and anything ambiguous are left
  * untouched and logged.
  *
- * - Start Menu: the owned `Hermes.lnk` is removed. The package registers its own Start Menu entry,
+ * - Start Menu: the owned `SANA Agent.lnk` is removed. The package registers its own Start Menu entry,
  *   and the shell indexes Start Menu `.lnk` files into `shell:AppsFolder` by AUMID, so any Start
  *   Menu shortcut carrying the package AUMID shadows the real package app and turns every
  *   `shell:AppsFolder\<AUMID>` activation into an endless `explorer.exe` relaunch loop.
- * - Desktop: the owned `Hermes.lnk` is rewritten to `explorer.exe shell:AppsFolder\<AUMID>` with NO
+ * - Desktop: the owned `SANA Agent.lnk` is rewritten to `explorer.exe shell:AppsFolder\<AUMID>` with NO
  *   `appUserModelId`, so the wrapper never claims the package identity. No versioned WindowsApps
  *   path is written.
  */
@@ -22,7 +22,7 @@ import path from 'node:path'
 
 import type { ShortcutDetails } from 'electron'
 
-export const SOURCE_SHORTCUT_NAME = 'Hermes.lnk'
+export const SOURCE_SHORTCUT_NAME = 'SANA Agent.lnk'
 export const SHORTCUT_DESCRIPTION = 'SANA Agent'
 
 const win = path.win32
@@ -120,7 +120,7 @@ function matchesInstallerShape(details: ShortcutDetails, unpacked: string, env: 
   )
 }
 
-// Validate the UNC root before joining: Hermes.lnk must never become the share name.
+// Validate the UNC root before joining: SANA Agent.lnk must never become the share name.
 function isUncShortcutFolder(folder: string): boolean {
   if (!folder.startsWith('\\\\')) {
     return false
@@ -186,7 +186,7 @@ function ownedShortcuts(
 }
 
 /**
- * Hand off installer-created source `Hermes.lnk` shortcuts to the registered package: remove the
+ * Hand off installer-created source `SANA Agent.lnk` shortcuts to the registered package: remove the
  * Start Menu one, retarget the Desktop one. Acts only right after this launch's
  * successful switch of *sourceRoot*, only on exact installer-shaped
  * shortcuts, and only once the running package identity is proven. A saved preference alone never

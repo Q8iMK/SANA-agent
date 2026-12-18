@@ -621,7 +621,7 @@ const SHORTCUT_REPAIR_REASONS = new Set<SourceMigrationGuardResult['reason']>([
 
 /**
  * Windows only: right after this launch's source switch, hand off the installer-created
- * `Hermes.lnk` for that checkout: remove the Start Menu one (the package has its own entry) and
+ * `SANA Agent.lnk` for that checkout: remove the Start Menu one (the package has its own entry) and
  * point the Desktop one at the registered package. Never blocks startup.
  */
 export function scheduleSourceShortcutRepair(

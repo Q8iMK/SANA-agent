@@ -13,7 +13,7 @@ import {
 
 const ROOT = 'C:\\Users\\u\\AppData\\Local\\sana\\hermes-agent'
 const UNPACKED = `${ROOT}\\apps\\desktop\\release\\win-unpacked`
-const EXE = `${UNPACKED}\\Hermes.exe`
+const EXE = `${UNPACKED}\\SANA Agent.exe`
 const DESKTOP = 'C:\\Users\\u\\Desktop'
 const PROGRAMS = 'C:\\Users\\u\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs'
 const ENV = { USERPROFILE: 'C:\\Users\\u', SystemRoot: 'C:\\Windows' }
@@ -104,12 +104,12 @@ describe('isInstallerSourceShortcut', () => {
     expect(isInstallerSourceShortcut({ ...stamped, appUserModelId: 'com.example.custom' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...stamped, description: 'My Hermes' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...stamped, args: '--profile work' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\SANA Agent.exe' }, ROOT, ENV)).toBe(false)
   })
 
   it('rejects custom arguments, other checkouts, foreign descriptions and AUMIDs', () => {
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), args: '--profile work' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\SANA Agent.exe' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Hermes' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), appUserModelId: 'x!y' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), cwd: 'C:\\work' }, ROOT, ENV)).toBe(false)
@@ -119,7 +119,7 @@ describe('isInstallerSourceShortcut', () => {
   it('accepts the ia32 and ARM64 unpacked folders install.ps1 can target, and nothing else', () => {
     for (const dir of ['win-ia32-unpacked', 'win-arm64-unpacked']) {
       const unpacked = `${ROOT}\\apps\\desktop\\release\\${dir}`
-      const exe = `${unpacked}\\Hermes.exe`
+      const exe = `${unpacked}\\SANA Agent.exe`
 
       expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: exe }, ROOT, ENV)).toBe(true)
       expect(isInstallerSourceShortcut({ target: exe, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }, ROOT, ENV)).toBe(true)
@@ -128,15 +128,15 @@ describe('isInstallerSourceShortcut', () => {
     }
 
     for (const dir of ['win-x64-unpacked', 'win-arm64', 'win-arm64-unpacked-old', 'mac-arm64', 'win']) {
-      const exe = `${ROOT}\\apps\\desktop\\release\\${dir}\\Hermes.exe`
+      const exe = `${ROOT}\\apps\\desktop\\release\\${dir}\\SANA Agent.exe`
 
       expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: exe }, ROOT, ENV)).toBe(false)
     }
   })
 })
 
-const DESKTOP_LNK = `${DESKTOP}\\Hermes.lnk`
-const PROGRAMS_LNK = `${PROGRAMS}\\Hermes.lnk`
+const DESKTOP_LNK = `${DESKTOP}\\SANA Agent.lnk`
+const PROGRAMS_LNK = `${PROGRAMS}\\SANA Agent.lnk`
 
 describe('repairSourceDesktopShortcuts', () => {
   it('removes the owned Start Menu shortcut and retargets the owned Desktop one (no versioned path)', async () => {
@@ -279,8 +279,8 @@ describe('repairSourceDesktopShortcuts', () => {
   it('hands off ARM64 installer shortcuts', async () => {
     const unpacked = `${ROOT}\\apps\\desktop\\release\\win-arm64-unpacked`
     const h = harness({
-      [DESKTOP_LNK]: { ...desktopShortcut(), target: `${unpacked}\\Hermes.exe` },
-      [PROGRAMS_LNK]: { target: `${unpacked}\\Hermes.exe`, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }
+      [DESKTOP_LNK]: { ...desktopShortcut(), target: `${unpacked}\\SANA Agent.exe` },
+      [PROGRAMS_LNK]: { target: `${unpacked}\\SANA Agent.exe`, args: '', cwd: unpacked, icon: `${unpacked}\\resources\\icon.ico` }
     })
     const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -309,7 +309,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('keeps an unowned Desktop shortcut (never rewritten) while removing the owned Start Menu one', async () => {
-    const other = { ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }
+    const other = { ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\SANA Agent.exe' }
     const h = harness({ [DESKTOP_LNK]: other, [PROGRAMS_LNK]: programsShortcut() })
     const result = await repairSourceDesktopShortcuts(h.deps)
 
@@ -365,8 +365,8 @@ describe('repairSourceDesktopShortcuts', () => {
   it('hands off shell-reported UNC shortcuts without probing malformed folders', async () => {
     const desktop = String.raw`\\server\Desktop$`
     const programs = String.raw`\\server\profiles\u\Start Menu\Programs`
-    const link = `${desktop}\\Hermes.lnk`
-    const menu = `${programs}\\Hermes.lnk`
+    const link = `${desktop}\\SANA Agent.lnk`
+    const menu = `${programs}\\SANA Agent.lnk`
     const h = harness({ [link]: desktopShortcut(), [menu]: programsShortcut() }, { desktopFolders: [], startMenuFolders: [] })
     h.resolve.mockResolvedValue({
       familyName: FAMILY,
@@ -392,8 +392,8 @@ describe('repairSourceDesktopShortcuts', () => {
     const h = harness(
       {
         [PROGRAMS_LNK]: programsShortcut(),
-        [`${redirectedDesktop}\\Hermes.lnk`]: desktopShortcut(),
-        [`${redirectedProgramsDrive}\\Hermes.lnk`]: programsShortcut()
+        [`${redirectedDesktop}\\SANA Agent.lnk`]: desktopShortcut(),
+        [`${redirectedProgramsDrive}\\SANA Agent.lnk`]: programsShortcut()
       },
       {
         resolveActivation: async () => ({
@@ -406,9 +406,9 @@ describe('repairSourceDesktopShortcuts', () => {
     )
     const result = await repairSourceDesktopShortcuts(h.deps)
 
-    expect(result.retargeted).toEqual([`${redirectedDesktop}\\Hermes.lnk`])
-    expect(result.removed.sort()).toEqual([PROGRAMS_LNK, `${redirectedProgramsDrive}\\Hermes.lnk`].sort())
-    expect(h.writes).toEqual([`${redirectedDesktop}\\Hermes.lnk`])
+    expect(result.retargeted).toEqual([`${redirectedDesktop}\\SANA Agent.lnk`])
+    expect(result.removed.sort()).toEqual([PROGRAMS_LNK, `${redirectedProgramsDrive}\\SANA Agent.lnk`].sort())
+    expect(h.writes).toEqual([`${redirectedDesktop}\\SANA Agent.lnk`])
   })
 
   it('treats a folder listed as both Desktop and Start Menu as Start Menu (never stamps a wrapper there)', async () => {
@@ -443,8 +443,8 @@ describe('repairSourceDesktopShortcuts', () => {
     const redirectedPrograms = 'E:\\P'
     const h = harness(
       {
-        [`${oneDriveDesktop}\\Hermes.lnk`]: desktopShortcut(),
-        [`${redirectedPrograms}\\Hermes.lnk`]: programsShortcut()
+        [`${oneDriveDesktop}\\SANA Agent.lnk`]: desktopShortcut(),
+        [`${redirectedPrograms}\\SANA Agent.lnk`]: programsShortcut()
       },
       {
         resolveActivation: vi.fn(async () => ({
@@ -460,12 +460,12 @@ describe('repairSourceDesktopShortcuts', () => {
     expect(h.deps.resolveActivation).toHaveBeenCalledTimes(1)
     expect(result).toMatchObject({
       status: 'repaired',
-      retargeted: [`${oneDriveDesktop}\\Hermes.lnk`],
-      removed: [`${redirectedPrograms}\\Hermes.lnk`],
+      retargeted: [`${oneDriveDesktop}\\SANA Agent.lnk`],
+      removed: [`${redirectedPrograms}\\SANA Agent.lnk`],
       failed: []
     })
-    expect(`${redirectedPrograms}\\Hermes.lnk` in h.files).toBe(false)
-    expect(h.files[`${oneDriveDesktop}\\Hermes.lnk`]).toMatchObject({ args: ACTIVATION_ARGS })
+    expect(`${redirectedPrograms}\\SANA Agent.lnk` in h.files).toBe(false)
+    expect(h.files[`${oneDriveDesktop}\\SANA Agent.lnk`]).toMatchObject({ args: ACTIVATION_ARGS })
   })
 
   it('reports none (not unsupported) when nothing is owned locally and the shell folders cannot be resolved', async () => {
@@ -528,8 +528,8 @@ describe('scheduleSourceShortcutRepair (launch gate)', () => {
     vi.stubEnv('SystemRoot', ENV.SystemRoot)
     vi.stubEnv('USERPROFILE', ENV.USERPROFILE)
     const links: Record<string, ShortcutDetails> = {
-      [`${DESKTOP}\\Hermes.lnk`]: desktopShortcut(),
-      [`${PROGRAMS}\\Hermes.lnk`]: programsShortcut()
+      [`${DESKTOP}\\SANA Agent.lnk`]: desktopShortcut(),
+      [`${PROGRAMS}\\SANA Agent.lnk`]: programsShortcut()
     }
     const realExists = fs.existsSync
     vi.spyOn(fs, 'existsSync').mockImplementation(candidate => String(candidate) in links || realExists(candidate))

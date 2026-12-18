@@ -77,7 +77,7 @@ describe('useCyclingPlaceholder', () => {
 
     expect(result.current.animated).toBe(true)
     expect(result.current.leaving).toBe('Ask SANA anything')
-    expect(result.current.phrase).toBe('Give Hermes a task')
+    expect(result.current.phrase).toBe('Give SANA a task')
 
     act(() => void vi.advanceTimersByTime(300))
     expect(result.current.leaving).toBeNull()
@@ -106,7 +106,7 @@ describe('useCyclingPlaceholder', () => {
     )
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(result.current.phrase).toBe('Give Hermes a task')
+    expect(result.current.phrase).toBe('Give SANA a task')
 
     rerender({ scopeKey: 'b' })
     expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask SANA anything' })
@@ -156,7 +156,7 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Make a routine with Research')
   })
 
-  it('still reads “Hermes” for the default agent', () => {
+  it('still reads “SANA” for the default agent', () => {
     const { result } = renderHook(() => useCyclingPlaceholder({ agent: 'Hermes', scopeKey: 'a', stopped: false }), {
       wrapper
     })
@@ -253,7 +253,7 @@ describe('PortalPlaceholder', () => {
   })
 
   it('marks only an animated cycle for the enter animation', () => {
-    const view = render(<PortalPlaceholder animated leaving="Ask SANA anything" phrase="Give Hermes a task" />)
+    const view = render(<PortalPlaceholder animated leaving="Ask SANA anything" phrase="Give SANA a task" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.hasAttribute('data-animated')).toBe(true)
@@ -348,7 +348,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Hermes a task')
+    expect(readPlaceholder(view.container).text).toContain('Give SANA a task')
     expect(readPlaceholder(view.container).animated).toBe(true)
   })
 
@@ -360,7 +360,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={tileId} />)
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Hermes a task')
+    expect(readPlaceholder(view.container).text).toContain('Give SANA a task')
 
     act(() => $messagesEmpty.set(false))
     act(() => void vi.advanceTimersByTime(30_000))
@@ -391,7 +391,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={`${NEW_SESSION_DRAFT_KEY}:fresh-1`} />)
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Hermes a task')
+    expect(readPlaceholder(view.container).text).toContain('Give SANA a task')
 
     act(() => $messagesEmpty.set(false))
     act(() => void vi.advanceTimersByTime(30_000))
@@ -402,7 +402,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
 
     act(() => void vi.advanceTimersByTime(9_600))
-    expect(readPlaceholder(view.container).text).toContain('Give Hermes a task')
+    expect(readPlaceholder(view.container).text).toContain('Give SANA a task')
     expect(readPlaceholder(view.container).animated).toBe(true)
   })
 

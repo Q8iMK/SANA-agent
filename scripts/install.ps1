@@ -1692,8 +1692,8 @@ function New-DesktopShortcuts {
         }
 
         $targets = @(
-            (Join-Path ([Environment]::GetFolderPath('Programs')) 'Hermes.lnk'),
-            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hermes.lnk')
+            (Join-Path ([Environment]::GetFolderPath('Programs')) 'SANA Agent.lnk'),
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'SANA Agent.lnk')
         )
 
         foreach ($lnkPath in $targets) {
