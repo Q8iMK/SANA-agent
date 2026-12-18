@@ -126,7 +126,7 @@ def platform_gate_env(name: str, default: str = "") -> str:
 
 
 def decode_json_list_literal(raw):
-    """Decode a JSON-encoded allowlist written by ``hermes config set``.
+    """Decode a JSON-encoded allowlist written by ``sana config set``.
 
     String-typed defaults keep list literals verbatim on write (``allowed_chats`` is
     declared as ``""``), so the config can hold ``'["-100","-200"]'`` as a string.
@@ -222,7 +222,7 @@ def bridge_env_skipped() -> bool:
     """True when this load must not touch the launch profile's ``os.environ`` bridge values.
 
     A multiplexed secondary's scope (``profile_scoped``), and also any load for a home other than the
-    process's own: a HERMES_HOME override or a secret scope stamped with another home. Without the
+    process's own: a SANA_HOME override or a secret scope stamped with another home. Without the
     second half a cross-home load with no bound secret scope would refresh or retract the launch
     profile's allowlist with another profile's YAML. The default profile's own unscoped loads under
     multiplex still bridge, as on main, and so does the live allowlist reload of the launch profile's

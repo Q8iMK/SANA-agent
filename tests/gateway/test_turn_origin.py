@@ -33,7 +33,7 @@ async def bot_chat(tmp_path, monkeypatch):
     from gateway.session_local_title import title_new_session
     from hermes_cli.plugin_session import turn_origin
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda *_a: {'platform_toolsets': {'cli': []}})
     runner = GatewayRunner(GatewayConfig(sessions_dir=tmp_path / 'sessions'))
     authority = await initialize_session_authority(runner, profile_id='default', instance_id='owner')

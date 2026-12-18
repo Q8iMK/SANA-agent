@@ -59,7 +59,7 @@ function cliNameIsStable(
   stamp: Readonly<Partial<Pick<InstallStamp, 'runtime'>>> | null | undefined,
   explicitCliName?: string
 ): boolean {
-  const candidate = explicitCliName ?? (stamp?.runtime?.commands?.hermes ? path.basename(stamp.runtime.commands.hermes) : null)
+  const candidate = explicitCliName ?? (stamp?.runtime?.commands?.sana ? path.basename(stamp.runtime.commands.hermes) : null)
 
   return candidate === null ? true : STABLE_CLI_NAME_RE.test(candidate)
 }

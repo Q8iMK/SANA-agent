@@ -29,7 +29,7 @@ def _build_rig(monkeypatch, tmp_path, request, surface_a, mode):
     from terminal_backends import process_registry as pr_module
     from terminal_backends.process_registry import ProcessRegistry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_BASE_HOME", str(tmp_path))
     import gateway.run as gw
     monkeypatch.setattr(gw, "_hermes_home", tmp_path)

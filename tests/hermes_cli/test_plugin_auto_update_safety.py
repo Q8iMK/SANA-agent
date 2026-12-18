@@ -17,7 +17,7 @@ INSTALLED, OLDER_PIN = "a" * 40, "c" * 40
 def offline_catalog_install(tmp_path, monkeypatch):
     """A catalog install whose live catalog cannot be read; only this checkout's catalog answers, and it
     pins an OLDER commit than the one installed (#153636)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     shipped = tmp_path / "plugin-catalog"
     shipped.mkdir()
     (shipped / "demo.yaml").write_text(
@@ -46,7 +46,7 @@ def test_a_stale_shipped_catalog_never_offers_or_applies_a_downgrade(offline_cat
     from hermes_cli.plugins_updates import check_provenanced
 
     plugin, row, installed_at = offline_catalog_install
-    # A checkout whose catalog changed after the install (the `hermes update` that bumped the pin) is
+    # A checkout whose catalog changed after the install (the `sana update` that bumped the pin) is
     # newer than the install; one frozen before it is not. A release/pip copy has no catalog date at
     # all: fresh file mtimes (a reinstall, an env rebuild) say only when it was unpacked.
     tree_time = installed_at + (100 if tree_is_newer else -100)
@@ -109,7 +109,7 @@ def test_the_user_is_told_once_what_was_updated_and_what_needs_review(tmp_path, 
     def apply(name):
         if name == "needs-deps":
             raise PluginOperationError("The update declares new Python dependencies (x); run "
-                                       "`hermes plugins update needs-deps` in a terminal to review them.",
+                                       "`sana plugins update needs-deps` in a terminal to review them.",
                                        failure_class="deps_declined")
         return True
 
@@ -121,8 +121,8 @@ def test_the_user_is_told_once_what_was_updated_and_what_needs_review(tmp_path, 
 
     first = tick([_Row("fresh", "1" * 40, "2" * 40), _Row("needs-deps", "3" * 40, "4" * 40)])
     assert first[0].startswith("✓ Plugins updated automatically: fresh (11111111 → 22222222)")
-    assert "hermes plugins auto-update off" in first[0]
-    assert "needs-deps needs your review" in first[1] and "hermes plugins update needs-deps" in first[1]
+    assert "sana plugins auto-update off" in first[0]
+    assert "needs-deps needs your review" in first[1] and "sana plugins update needs-deps" in first[1]
     assert len(first) == 2
     # The same pending review is not repeated every day; a newer target is news again.
     assert tick([_Row("needs-deps", "3" * 40, "4" * 40)]) == []
@@ -139,7 +139,7 @@ def test_the_user_is_told_once_what_was_updated_and_what_needs_review(tmp_path, 
 def test_an_unreadable_config_never_overrides_an_opt_out(tmp_path, monkeypatch):
     """Auto-apply is on when unset, but a config.yaml that cannot be parsed may hold the user's opt-out:
     its stand-in defaults must not switch unattended updates back on."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     config = tmp_path / "config.yaml"
     config.write_text("plugins:\n  auto_apply: false\nmodel: [unclosed\n", encoding="utf-8")
     assert cad.auto_apply_enabled() is False
@@ -148,7 +148,7 @@ def test_an_unreadable_config_never_overrides_an_opt_out(tmp_path, monkeypatch):
 
 
 def test_a_gateway_whose_checkout_moved_waits_for_its_restart(tmp_path, monkeypatch):
-    """`hermes update` replaced the code under a running gateway and re-armed the check: applying now
+    """`sana update` replaced the code under a running gateway and re-armed the check: applying now
     would hot-load new plugin code into the pre-update process (#168534), so the tick waits."""
     import gateway.code_skew as skew
     import gateway.run as gateway

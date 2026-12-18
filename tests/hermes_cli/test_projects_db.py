@@ -40,12 +40,12 @@ def test_discovery_policy_change_clears_only_discovered_rows(conn):
 
 
 def test_create_get_list(conn):
-    pid = pdb.create_project(conn, name="Hermes Agent", folders=["/tmp/hermes"])
+    pid = pdb.create_project(conn, name="SANA Agent", folders=["/tmp/hermes"])
     proj = pdb.get_project(conn, pid)
 
     assert proj is not None
     assert proj.slug == "hermes-agent"
-    assert proj.name == "Hermes Agent"
+    assert proj.name == "SANA Agent"
     # First folder becomes primary.
     assert proj.primary_path == os.path.abspath("/tmp/hermes")
     assert [f.path for f in proj.folders] == [os.path.abspath("/tmp/hermes")]
@@ -184,7 +184,7 @@ def test_find_by_primary_path(conn):
 
 
 def test_per_profile_isolation(tmp_path):
-    # Two distinct DB paths stand in for two profiles' HERMES_HOME.
+    # Two distinct DB paths stand in for two profiles' SANA_HOME.
     a = pdb.connect(db_path=tmp_path / "a" / "projects.db")
     b = pdb.connect(db_path=tmp_path / "b" / "projects.db")
     try:

@@ -88,7 +88,7 @@ def test_a_larger_card_gets_a_larger_window_before_the_larger_microbatch():
 
 def test_its_preset_carries_the_projector_and_backend_sampling(tmp_path, monkeypatch):
     entry, variant = _inkling()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(presets, "read_gguf_header", lambda path: SimpleNamespace(
         sampling_defaults={"temp": "1", "top-p": "1", "top-k": "0", "min-p": "0"}))
     monkeypatch.setattr(presets, "profile_from_gguf", lambda header: entry.profile(variant))

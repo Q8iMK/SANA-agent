@@ -27,7 +27,7 @@ def export_commands(path: Path) -> None:
     file_commands("GITHUB_ENV", {
         "HERMES_PYTHON": prepared.python,
         "HERMES_NODE": prepared.node,
-        "HERMES_HOME": prepared.request.work / "hermes-home",
+        "SANA_HOME": prepared.request.work / "hermes-home",
         "HERMES_RUNTIME_DIR": prepared.request.cache / "tools",
         "PYTHONUTF8": "1",
         "PYTHONDONTWRITEBYTECODE": "1",

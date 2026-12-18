@@ -6,7 +6,7 @@ Env: SDD_INFERENCE_URL + SDD_INFERENCE_KEY (any OpenAI-compatible endpoint), SDD
 Exit 3 = infra/config error (never scored).
 
 The arms differ only in schema text. memory, skill_manage, search_files and terminal are the real tools
-against a temp HERMES_HOME and workspace. manage_connections is stubbed at the registry handler: the real
+against a temp SANA_HOME and workspace. manage_connections is stubbed at the registry handler: the real
 target normalisation and action validation from the arm's tree run first (so a wrong-side call is refused
 with the real message), then a canned settled result is returned. Scores come from the stores, the
 workspace and the recorded calls, never from model prose alone.
@@ -42,14 +42,14 @@ from sandbox import isolate_host
 # The arm name must not reach the model: the workspace path is in the prompt, and an early run of this
 # harness with "base"/"pr" in the path saw two byte-identical schemas behave differently.
 tmp_root = tempfile.mkdtemp(prefix="sdd-cell-")
-hermes_home = os.path.join(tmp_root, ".hermes")
+hermes_home = os.path.join(tmp_root, ".sana")
 workspace = os.path.join(tmp_root, "ws")
 os.makedirs(hermes_home)
 os.makedirs(workspace)
 isolate_host(tmp_root, hermes_home)
 with open(os.path.join(hermes_home, "config.yaml"), "w", encoding="utf-8") as f:
     f.write(f"model:\n  provider: custom\n  base_url: {INFER_URL}\n  model: {MODEL}\n")
-os.environ["HERMES_HOME"] = hermes_home
+os.environ["SANA_HOME"] = hermes_home
 # A model that reads "the user works inside tmux" starts one: keep its server on a socket inside the cell.
 os.environ["TMUX_TMPDIR"] = tmp_root
 os.environ.pop("TMUX", None)

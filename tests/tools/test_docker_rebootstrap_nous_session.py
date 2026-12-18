@@ -254,7 +254,7 @@ def test_first_writer_race_keeps_the_concurrent_hermes_write(tmp_path):
     assert not (home / "auth.lock").exists()
     sync = str(tmp_path / "sync")
     env = {k: v for k, v in os.environ.items() if not k.startswith("HERMES_")}
-    env.update(HERMES_HOME=str(home), SEED=_FRESH_SEED, PYTHONPATH=str(_SCRIPT.parents[1]))
+    env.update(SANA_HOME=str(home), SEED=_FRESH_SEED, PYTHONPATH=str(_SCRIPT.parents[1]))
 
     reseed = subprocess.Popen(
         [sys.executable, "-c", _PAUSED_RESEED, str(_SCRIPT), auth, sync],

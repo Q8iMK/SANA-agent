@@ -7,7 +7,7 @@ description: >-
   Terminal backend that routes Hermes command execution through an operator-chosen
   Airlock HTTPS API and disposable sandbox, then surfaces receipts (RFC 8785 JCS,
   SHA-256, Ed25519) as BLOCKED / ALLOWED / VERIFIED
-  (`hermes config set terminal.backend airlock_sandbox`). Requires an explicit
+  (`sana config set terminal.backend airlock_sandbox`). Requires an explicit
   HTTPS origin `base_url` (no built-in default host). When `verify_receipts` is
   true (default), requires a locally configured `public_key_hex` obtained
   out-of-band — the verifying key is never fetched from the Airlock API at verify

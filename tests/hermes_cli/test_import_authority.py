@@ -34,7 +34,7 @@ def agent(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     (home / "logs").mkdir(parents=True)
     (home / "config.yaml").write_text("model: {}\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(gw, "_ACTION_LOG_DIR", home / "logs")
     for table in (gw._ACTION_PROCS, gw._ACTION_IDS, gw._ACTION_RESULTS, gw._ACTION_LOG_STARTS):
         monkeypatch.delitem(table, "import", raising=False)

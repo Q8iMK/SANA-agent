@@ -32,11 +32,11 @@ def _run(tmp_path, monkeypatch, script, *, max_retries, backoff=0.0, interrupt_a
         return real_invoke(name, **kwargs)
 
     with FakeLLMServer(script) as srv:
-        home = write_hermes_home(tmp_path / ".hermes", srv.base_url)
+        home = write_hermes_home(tmp_path / ".sana", srv.base_url)
         config = home / "config.yaml"
         config.write_text(config.read_text().replace("api_max_retries: 1", (
             f"api_max_retries: {max_retries}\n  auto_recovery_cycles: {recovery_cycles}")))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         agent = AIAgent(model="fake-model", provider="custom", base_url=srv.base_url, api_key="fake-key",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"])
         if interrupt_after is not None:

@@ -22,7 +22,7 @@ def loader(tmp_path, monkeypatch):
     import providers.plugin_reload as module
 
     hooks = []
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(module, "_snapshot_root", None)
     monkeypatch.setattr(module, "atexit", types.SimpleNamespace(register=lambda fn, *args: hooks.append((fn, args))))
     yield module, hooks
@@ -155,7 +155,7 @@ def test_snapshots_live_under_the_root_even_for_a_named_profile(loader, tmp_path
     named = root_home / "profiles" / "work"
     named.mkdir(parents=True)
     (named / "config.yaml").write_text("")
-    monkeypatch.setenv("HERMES_HOME", str(named))
+    monkeypatch.setenv("SANA_HOME", str(named))
 
     root = reload._new_root()
 

@@ -63,7 +63,7 @@ export const arDiagnostics = {
       noSttProvider: 'لا يوجد مزود جاهز لتحويل الكلام إلى نص لهذا الوكيل. اختر واحدًا من الإعدادات ← الصوت.',
       elevenLabsRejectedKey: 'رفض ElevenLabs مفتاح API (401).',
       diskFull: 'القرص ممتلئ — حرّر مساحة ثم أعد المحاولة.',
-      methodNotAllowed: 'رفضت خلفية سطح المكتب هذا الطلب (405 Method Not Allowed). جرب إعادة تشغيل Hermes Desktop.',
+      methodNotAllowed: 'رفضت خلفية سطح المكتب هذا الطلب (405 Method Not Allowed). جرب إعادة تشغيل SANA Desktop.',
       microphonePermission: 'تم رفض إذن الميكروفون.',
       errorPage: (status: null | number) =>
         status === null ? 'أعاد الخادم خطأً. حاول مرة أخرى.' : `أعاد الخادم خطأً (${status}). حاول مرة أخرى.`,

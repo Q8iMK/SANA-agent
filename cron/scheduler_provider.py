@@ -77,7 +77,7 @@ def _existing_profile_homes(profile_homes: list) -> list:
 
     Ticking or heartbeating a deleted home recreates its ``cron/`` workspace (``record_ticker_heartbeat`` ->
     ``ensure_dirs`` -> ``mkdir(parents=True)``) on every 60s cycle, so the "deleted" profile silently comes
-    back on disk and in ``hermes profile list`` (#47368). Filtering on directory existence leaves a deleted
+    back on disk and in ``sana profile list`` (#47368). Filtering on directory existence leaves a deleted
     profile's home untouched, which is the correct invariant: a home that does not exist cannot hold jobs to
     fire.
     """
@@ -98,7 +98,7 @@ def routed_profile_fire(home=None) -> bool:
     Derived from the fire's home itself (``home``, else the task's active ``get_hermes_home()``), never from
     a marker one entry point sets: the desktop ticker (``_profile_cron_scope``), the dashboard's
     manual Run now (``hermes_cli.web_server_cron._cron_store_scope``) and any other caller that
-    binds a HERMES_HOME override for a sibling profile all reach ``run_one_job`` the same way, and a
+    binds a SANA_HOME override for a sibling profile all reach ``run_one_job`` the same way, and a
     marker set only in the ticker left the manual path with the original cross-profile leak.
 
     The desktop backend fires every local profile from one process without setting the
@@ -565,7 +565,7 @@ class InProcessCronScheduler(CronScheduler):
         # ── Multiplex profiles ──────────────────────────────────────────── When profile_homes is set
         # (multiplex_profiles on), tick EACH profile's cron store on every tick cycle so secondary-profile
         # jobs actually fire instead of languishing in a store no ticker owns (#69377). Without this, only
-        # the process-global HERMES_HOME (the default profile) is ticked. Heartbeats and recovery are also
+        # the process-global SANA_HOME (the default profile) is ticked. Heartbeats and recovery are also
         # scoped per profile so `hermes cron status` reflects liveness for every profile independently.
         if profile_homes is not None and (callable(profile_homes) or profile_homes):
             self._start_multiplex(

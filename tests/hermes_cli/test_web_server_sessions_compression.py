@@ -13,7 +13,7 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 
 
 class _SessionsCompressionEndpoints:
-    """Shared harness: TestClient pair against the isolated HERMES_HOME store."""
+    """Shared harness: TestClient pair against the isolated SANA_HOME store."""
 
     @pytest.fixture(autouse=True)
     def _setup_test_client(self, monkeypatch, _isolate_hermes_home):

@@ -47,7 +47,7 @@ def load(tmp_path, monkeypatch):
         home = tmp_path / "hermes"
         home.mkdir(exist_ok=True)
         (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"openai-codex": rows}}), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         from agent.credential_pool import load_pool
         return load_pool("openai-codex")
 
@@ -125,7 +125,7 @@ def test_a_429_rotation_onto_an_expired_anthropic_login_never_holds_the_pool_loc
              "access_token": f"sk-ant-oat01-{rid}", "refresh_token": f"rt-{rid}",
              "expires_at_ms": int((time.time() + exp) * 1000)} for rid, exp, prio in (("ok", 3600, 0), ("old", -60, 1))]
     (home / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {"anthropic": rows}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from agent.credential_pool import load_pool
     pool, lock_free = load_pool("anthropic"), []
 

@@ -18,7 +18,7 @@ from tests.fixtures.child_env import hermes_child_env
 
 _IMPORT_PROBE = r'''
 import json, os, sys
-home = os.environ["HERMES_HOME"]
+home = os.environ["SANA_HOME"]
 connects = []
 sys.addaudithook(lambda ev, a: connects.append(str(a[0])) if ev == "sqlite3.connect" and home in str(a[0]) else None)
 import terminal_backends.process_registry  # noqa: F401
@@ -30,7 +30,7 @@ def test_importing_process_registry_does_not_connect_to_state_db(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
     env = hermes_child_env(lambda k: not k.startswith("HERMES_"))
-    env.update(HERMES_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=os.getcwd())
+    env.update(SANA_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=os.getcwd())
     out = subprocess.run([sys.executable, "-c", _IMPORT_PROBE], env=env, capture_output=True, text=True,
                          timeout=120, stdin=subprocess.DEVNULL, check=False)
     assert out.returncode == 0, out.stderr

@@ -471,7 +471,7 @@ def _message_for(
     return message, "tool_calls", usage
 
 
-# HERMES_HOME wiring ---------------------------------------------------------
+# SANA_HOME wiring ---------------------------------------------------------
 
 
 def write_hermes_home(

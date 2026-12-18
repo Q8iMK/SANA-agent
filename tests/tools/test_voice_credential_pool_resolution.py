@@ -3,7 +3,7 @@ provider key resolution (#68003).
 
 Keys added via ``hermes auth add <provider>`` live in the credential pool /
 auth store and used to be invisible to the voice tools, which only read
-``os.environ`` + ``~/.hermes/.env`` via ``get_env_value``. The shared
+``os.environ`` + ``~/.sana/.env`` via ``get_env_value``. The shared
 resolver falls back to the pool; env still wins when set; an explicit
 config.yaml value wins over both; and under a multiplexed gateway turn the
 profile secret scope stays authoritative (no pool borrow).
@@ -44,7 +44,7 @@ _REAL_LOAD_ENV = _config_mod.load_env
 
 @pytest.fixture(autouse=True)
 def _no_dotenv(monkeypatch):
-    """Keep the developer's real ~/.hermes/.env out of these tests."""
+    """Keep the developer's real ~/.sana/.env out of these tests."""
     monkeypatch.setattr(_config_mod, "load_env", dict)
     yield
 
@@ -190,7 +190,7 @@ class TestMultiplexScope:
         (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
             "openai-api": [row], "custom:groq": [legacy]}}))
         (other / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {}}))
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         ss.set_multiplex_active(True)
         resolved = {}
         for name, home in (("root", root), ("other", other)):
@@ -273,7 +273,7 @@ class TestNamedProviderKeyEnv:
         """End-to-end against real config.yaml, .env, and auth.json (no mocked readers)."""
         from hermes_cli.auth import suppress_credential_source, unsuppress_credential_source
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         monkeypatch.setattr(_config_mod, "load_env", _REAL_LOAD_ENV)
         monkeypatch.delenv("GROQ_API_KEY", raising=False)
         monkeypatch.delenv(self.KEY_ENV, raising=False)

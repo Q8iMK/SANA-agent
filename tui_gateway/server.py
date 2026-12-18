@@ -60,7 +60,7 @@ from hermes_cli._startup_fast import project_root_str
 
 logger = logging.getLogger(__name__)
 
-_hermes_home = _HERMES_HOME_AT_IMPORT = get_hermes_home()
+_hermes_home = _SANA_HOME_AT_IMPORT = get_hermes_home()
 load_hermes_dotenv(hermes_home=_hermes_home, project_env=Path(project_root_str()) / ".env")
 
 
@@ -303,12 +303,12 @@ _start_idle_reaper()
 def _launch_home() -> Path:
     """The launch profile's home at call time: the patched ``_hermes_home`` when a test changed
     it, else the live process home — resolved through :func:`get_process_hermes_home`, which honours
-    ``HERMES_HOME`` but ignores the context-local override. The desktop multiplex cron ticker sets
+    ``SANA_HOME`` but ignores the context-local override. The desktop multiplex cron ticker sets
     that override per profile at startup, and a first touch inside a foreign window would bind
     process-wide launch state (the shared ``state.db`` handle, the launch ``.env`` secrets) to
     another profile (#102526). Resolving here rather than at import time lets a harness that
-    redirects ``HERMES_HOME`` after import be honoured (#112692)."""
-    home = _hermes_home if _hermes_home != _HERMES_HOME_AT_IMPORT else get_process_hermes_home()
+    redirects ``SANA_HOME`` after import be honoured (#112692)."""
+    home = _hermes_home if _hermes_home != _SANA_HOME_AT_IMPORT else get_process_hermes_home()
     return Path(home)
 
 
@@ -407,7 +407,7 @@ def _canonical_profile_request(name: str) -> str:
     installation details — unless a real named profile of that name exists (``hermes`` is a legal
     id), in which case it wins; other unknown names keep failing closed in ``_profile_home``.
     """
-    if name.casefold() in {".hermes", "hermes"}:
+    if name.casefold() in {".sana", "hermes"}:
         from hermes_cli import profiles as profiles_mod
         # Check the profiles root directly: get_profile_dir rejects "hermes" as a
         # reserved name, but a pre-reserved-list install may still carry that dir.
@@ -437,7 +437,7 @@ def _db_unavailable_error(rid, *, code: int):
 
 
 # ── Per-session profile scoping: the desktop's app-global remote mode points every profile at this
-# backend, so calls carry ``profile`` → open that profile's db and bind its HERMES_HOME (ContextVar
+# backend, so calls carry ``profile`` → open that profile's db and bind its SANA_HOME (ContextVar
 # override) so config/skills/model/persistence resolve to it. Omitted/own profile → launch profile.
 class ProfileUnavailableError(FileNotFoundError):
     """An explicit ``profile`` param names no live profile on this host. Raised out of the method
@@ -475,7 +475,7 @@ _served_profile_homes: set[Path] = set()
 
 
 def _profile_scoped(handler):
-    """Bind ``params['profile']``'s full runtime scope (HERMES_HOME + secrets + terminal policy) around a
+    """Bind ``params['profile']``'s full runtime scope (SANA_HOME + secrets + terminal policy) around a
     handler, so config.yaml ``${VAR}`` refs, provider credential checks and ``.env`` writes resolve to
     THAT profile (app-global remote mode hits the focused profile). Home alone left ``get_secret`` on the
     launch process's ``os.environ``: ``config.get full`` for a secondary shipped the default profile's
@@ -545,7 +545,7 @@ def _profile_configured_cwd(profile_home: Path | None) -> str | None:
 def _launch_configured_cwd() -> str | None:
     """Launch profile's ``terminal.cwd`` from config.yaml: the dashboard's in-memory gateway gets no bridged
     ``TERMINAL_CWD`` env (only the Node PTY child does), so a fresh /chat would otherwise start in ``os.getcwd()``."""
-    # Read the launch file by path. ``_load_cfg`` follows the active HERMES_HOME
+    # Read the launch file by path. ``_load_cfg`` follows the active SANA_HOME
     # override, which may belong to a different profile-scoped RPC.
     return _profile_configured_cwd(Path(_hermes_home))
 
@@ -992,9 +992,9 @@ _TOUR_PROBE_TIMEOUT_S = 10
 
 _TOUR_BRIDGE_UNAVAILABLE = json.dumps({
     "success": False,
-    "error": ("No Hermes Desktop window answered the tour request. The tour is driven by the desktop app's "
+    "error": ("No SANA Desktop window answered the tour request. The tour is driven by the desktop app's "
               "renderer, which updates separately from this backend, so an app build older than the tour tool "
-              "has nothing listening. Update the Hermes Desktop app and start a new session. Do not retry tour "
+              "has nothing listening. Update the SANA Desktop app and start a new session. Do not retry tour "
               "in this session.")})
 
 
@@ -1035,10 +1035,10 @@ _PREVIEW_ACTION_REPROBE_COOLDOWN_S = 30
 
 _PREVIEW_ACTION_BRIDGE_UNAVAILABLE = json.dumps({
     "success": False,
-    "error": ("No Hermes Desktop window answered the preview action request. The drive_preview / "
+    "error": ("No SANA Desktop window answered the preview action request. The drive_preview / "
               "annotate_preview bridge is served by the desktop app's renderer, which updates "
               "separately from this backend, so an app build older than the tool has nothing "
-              "listening. Update the Hermes Desktop app, open a page with open_preview, and try "
+              "listening. Update the SANA Desktop app, open a page with open_preview, and try "
               "again in this session after a short cooldown.")})
 
 # One in-flight cooldown-expiry reprobe per session: concurrent callers fail fast.
@@ -1122,7 +1122,7 @@ def _persist_live_session_system_prompt(session: dict | None) -> None:
             return
         # Re-bind the session's profile runtime scope (the build's finally reset it → root profile's SOUL.md/skills,
         # #50233) and session context (on the RPC thread _SESSION_CWD is unset → the process TERMINAL_CWD would
-        # persist). The full scope, not HERMES_HOME alone: the external memory provider's system_prompt_block()
+        # persist). The full scope, not SANA_HOME alone: the external memory provider's system_prompt_block()
         # reads its credential through get_secret, which fails closed once this process multiplexes (#112927).
         session_tokens = _set_session_context(session_key, cwd=_session_cwd(session))
         try:
@@ -1916,10 +1916,10 @@ _WORKER_BLOCKED_COMMANDS: frozenset[str] = frozenset({"backup"})
 
 # argv shapes that must not run headless in the gateway process → user hint.
 _CLI_EXEC_BLOCKED = {
-    ("setup",): "`hermes setup` needs a full terminal — run it outside the TUI",
-    ("gateway",): "`hermes gateway` is long-running — run it in another terminal",
+    ("setup",): "`sana setup` needs a full terminal — run it outside the TUI",
+    ("gateway",): "`sana gateway` is long-running — run it in another terminal",
     ("sessions", "browse"): "`hermes sessions browse` is interactive — use /resume here, or run browse in another terminal",
-    ("config", "edit"): "`hermes config edit` needs $EDITOR in a real terminal",
+    ("config", "edit"): "`sana config edit` needs $EDITOR in a real terminal",
 }
 
 

@@ -1,8 +1,8 @@
-"""`hermes setup`'s "Coming from another agent?" step: it offers only the agents found on disk, installs
+"""`sana setup`'s "Coming from another agent?" step: it offers only the agents found on disk, installs
 the agent-importers plugin through the catalog install only after a yes, then runs that plugin's
 import for each pick.
 
-Real step code, a temp HERMES_HOME and a fake HOME; the terminal prompts, the catalog install (network)
+Real step code, a temp SANA_HOME and a fake HOME; the terminal prompts, the catalog install (network)
 and the child `hermes import-agent` process are stand-ins that record what the step asked for.
 """
 
@@ -18,11 +18,11 @@ from hermes_cli.setup import prompt_yes_no as real_prompt_yes_no
 
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
-    user_home, hermes_home = tmp_path / "user", tmp_path / "user" / ".hermes"
+    user_home, hermes_home = tmp_path / "user", tmp_path / "user" / ".sana"
     hermes_home.mkdir(parents=True)
     for var in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(var, str(user_home))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_NONINTERACTIVE", raising=False)
     calls: list = []
     answers = {"yes": True, "unpick": set()}
@@ -41,7 +41,7 @@ def homes(tmp_path, monkeypatch):
 
     def run(argv, env, check=False):
         hermes_args = argv[argv.index("hermes_cli.main") + 1:]
-        calls.append(("import", hermes_args, env["HERMES_HOME"]))
+        calls.append(("import", hermes_args, env["SANA_HOME"]))
         (hermes_home / "config.yaml").write_text(f"imported: {hermes_args[-1]}\n", encoding="utf-8")
         return subprocess.CompletedProcess(argv, 0)
 

@@ -246,7 +246,7 @@ describe('toChatMessages', () => {
   })
 
   it('lifts the leading attachment block into the chip row, like the live bubble (large paste)', () => {
-    const paste = '@file:/home/u/.hermes/attachments/pasted_content_2026-09-27_21-33-42-827_55e028-2.txt'
+    const paste = '@file:/home/u/.sana/attachments/pasted_content_2026-09-27_21-33-42-827_55e028-2.txt'
 
     const [captioned, bare] = toChatMessages([
       {
@@ -296,7 +296,7 @@ describe('toChatMessages', () => {
     const [message] = toChatMessages([
       {
         role: 'assistant',
-        content: "MEDIA:/Users/brooklyn/.hermes/cache/audio/tts_20260501_222725.mp3\n\nhow's that sound?",
+        content: "MEDIA:/Users/brooklyn/.sana/cache/audio/tts_20260501_222725.mp3\n\nhow's that sound?",
         timestamp: 1
       }
     ])

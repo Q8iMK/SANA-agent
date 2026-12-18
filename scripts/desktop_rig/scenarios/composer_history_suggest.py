@@ -21,7 +21,7 @@ VISIBLE = f"[...document.querySelectorAll('{EDITOR}')].find(e => e.getBoundingCl
 
 
 def _history(leg):
-    return FileHistory(str(leg.out_dir.parent / "legs" / leg.name / "home" / ".hermes" / ".hermes_history"))
+    return FileHistory(str(leg.out_dir.parent / "legs" / leg.name / "home" / ".sana" / ".hermes_history"))
 
 
 def _key(leg, key, code, vk, text=None):

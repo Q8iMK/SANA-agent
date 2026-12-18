@@ -29,12 +29,12 @@ def notepad(monkeypatch, tmp_path):
 
 @pytest.fixture
 def cron_env(tmp_path, monkeypatch, notepad):
-    """Isolated cron environment with temp HERMES_HOME (mirrors test_cron_context_from)."""
-    hermes_home = tmp_path / ".hermes"
+    """Isolated cron environment with temp SANA_HOME (mirrors test_cron_context_from)."""
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     (hermes_home / "cron").mkdir()
     (hermes_home / "cron" / "output").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     import cron.jobs as jobs_mod
 

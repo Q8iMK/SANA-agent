@@ -36,18 +36,18 @@ logger = logging.getLogger(__name__)
 _FETCH_MAX_BYTES = 50 * 1024 * 1024
 
 _DENIED_PREFIXES = tuple(PurePosixPath(p) for p in _MEDIA_DELIVERY_DENIED_PREFIXES)
-# Credential dirs under the sandbox home plus the Hermes stores, which live at ``~/.hermes`` there.
+# Credential dirs under the sandbox home plus the Hermes stores, which live at ``~/.sana`` there.
 _DENIED_HOME_RELATIVE = tuple(PurePosixPath(s) for s in _MEDIA_DELIVERY_DENIED_HOME_SUBPATHS) + tuple(
-    PurePosixPath(".hermes", *PurePosixPath(rel.replace(os.sep, "/")).parts) for rel in _ROOT_CREDENTIAL_PATHS)
+    PurePosixPath(".sana", *PurePosixPath(rel.replace(os.sep, "/")).parts) for rel in _ROOT_CREDENTIAL_PATHS)
 
 
 def _without_profile_dirs(target: PurePosixPath) -> list[PurePosixPath]:
-    """Each ``…/.hermes/profiles/<name>/rest`` reading of ``target`` as ``…/.hermes/rest``: a named
+    """Each ``…/.sana/profiles/<name>/rest`` reading of ``target`` as ``…/.sana/rest``: a named
     profile keeps the same credential files as the root home, as the host side's
     ``_credential_home_roots`` covers. Every match counts, since an outer one may be the home's own path."""
     parts = target.parts
     return [PurePosixPath(*parts[:i + 1], *parts[i + 3:]) for i in range(len(parts) - 3)
-            if parts[i] == ".hermes" and parts[i + 1] == "profiles"]
+            if parts[i] == ".sana" and parts[i + 1] == "profiles"]
 
 
 def remote_path_is_denied(path: str, remote_home: Optional[str]) -> bool:

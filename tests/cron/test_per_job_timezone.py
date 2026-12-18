@@ -44,7 +44,7 @@ def la_profile(monkeypatch):
 @pytest.fixture
 def cron_store(tmp_path, monkeypatch):
     """Isolated store + a frozen clock the test moves explicitly."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     class Clock:
         instant = datetime(2026, 10, 22, 12, 0, tzinfo=NY)

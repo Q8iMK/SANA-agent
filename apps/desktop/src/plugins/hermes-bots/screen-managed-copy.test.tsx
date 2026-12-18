@@ -93,7 +93,7 @@ it('a self-upgradable backend keeps the update instruction', async () => {
 
 const packagesMissing: DisplayStatus = {
   profile: 'default',
-  profile_key: '/home/hermes/.hermes',
+  profile_key: '/home/hermes/.sana',
   supported: true,
   installed: false,
   missing: ['tigervnc-standalone-server'],

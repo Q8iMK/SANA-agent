@@ -625,7 +625,7 @@ def _bootstrap_session_db(home: str, done: threading.Event) -> None:
 
 
 def _get_session_db() -> Optional[Any]:
-    """Cached store handle per HERMES_HOME (profile switches pick the right store); None on any failure.
+    """Cached store handle per SANA_HOME (profile switches pick the right store); None on any failure.
 
     Never opens the store on an event-loop thread: a cache miss there kicks a one-shot background
     bootstrap and waits a bounded grace window (the kick call waits ``_DB_BOOTSTRAP_INIT_WAIT_S`` so a
@@ -639,7 +639,7 @@ def _get_session_db() -> Optional[Any]:
         logger.debug("GoalManager: store bootstrap failed (%s)", exc)
         return None
 
-    # ``hermes profile delete`` force-closes every store under the profile home before rmtree; a
+    # ``sana profile delete`` force-closes every store under the profile home before rmtree; a
     # cached handle opens the store again on its next touch, so a same-name recreate writes a live store.
     cached = _DB_CACHE.get(home)
     if cached is not None:
@@ -1135,7 +1135,7 @@ MAX_BLOCKER_CHECKS = len(BLOCKER_RECHECK_DELAYS)
 
 
 _JUDGE_CONFIG_HINT = (
-    "~/.hermes/config.yaml:\n  auxiliary:\n    goal_judge:\n      provider: {provider}\n      model: {model}\n"
+    "~/.sana/config.yaml:\n  auxiliary:\n    goal_judge:\n      provider: {provider}\n      model: {model}\n"
     "Then /goal resume to continue."
 )
 

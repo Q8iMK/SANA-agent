@@ -27,7 +27,7 @@ def test_custom_endpoint_does_not_display_saved_key(monkeypatch, capsys):
 
 
 def _drive_cli_custom_flow(monkeypatch, url: str, secret_answers: list[str]) -> list[str]:
-    """Run ``hermes model`` → Custom endpoint against the real temp HERMES_HOME; return the
+    """Run ``sana model`` → Custom endpoint against the real temp SANA_HOME; return the
     keys the endpoint probe was handed."""
     probed_keys: list[str] = []
 

@@ -433,7 +433,7 @@ def test_enabling_core_satisfied_plugin_skips_venv_rebuild_and_never_piggybacks_
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
@@ -538,7 +538,7 @@ def test_incompatible_requires_python_with_core_satisfied_dep_is_still_refused_a
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
@@ -616,7 +616,7 @@ def test_sealed_bundle_first_launch_default_plugin_skips_uv_and_cache_seed(tmp_p
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: core)
@@ -822,7 +822,7 @@ def test_core_satisfied_plugin_constraints_survive_when_another_plugin_forces_sh
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
@@ -882,7 +882,7 @@ def test_admission_evaluates_markers_against_target_interpreter_not_worker_pytho
     }
     fake_target_py = tmp_path / "managed" / "python3"
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: REPO_ROOT)
     monkeypatch.setattr(ws.paths, "repo_root", lambda: REPO_ROOT)
@@ -939,7 +939,7 @@ def test_eviction_retry_keeps_core_satisfied_enabled_plugin_constraints(tmp_path
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)
@@ -1036,7 +1036,7 @@ def test_eviction_retry_keeps_statically_rejoining_core_satisfied_plugin_constra
 
     ensure = importlib.import_module("pm.install")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
     monkeypatch.setattr(pm.paths, "repo_root", lambda: core)

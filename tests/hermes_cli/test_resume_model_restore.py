@@ -2,7 +2,7 @@
 
 Covers _restore_session_model, _persist_model_switch_to_session (cli.py) and
 gateway_runtime (persistence/gateway/routing.py): the round trip that
-makes `hermes --resume` reopen a session on the model/provider it actually
+makes `sana --resume` reopen a session on the model/provider it actually
 used instead of the ambient config default (#57588-class, #79536).
 """
 
@@ -127,7 +127,7 @@ def test_restore_llamacpp_session_follows_live_managed_endpoint(monkeypatch):
 
 
 def test_restore_llamacpp_session_keeps_launch_base_url_for_same_provider(monkeypatch):
-    """`hermes --provider llamacpp --base-url X --resume` is user intent for the SAME provider the
+    """`sana --provider llamacpp --base-url X --resume` is user intent for the SAME provider the
     session ran on; the live-endpoint re-resolution must not re-point it at the local supervisor."""
     calls = []
     monkeypatch.setattr(
@@ -225,7 +225,7 @@ def test_persist_model_switch_clears_stale_route_keys(tmp_path, monkeypatch):
     api_mode (e.g. anthropic_messages) alive under the SECOND switch's
     provider, corrupting the wire protocol on TUI/desktop resume.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     store = storage_handle(tmp_path)
     seed_session(store, "stale1", "cli", model="m0")
     stub = _make_stub(_session_db=_session_store(store), session_id="stale1")
@@ -383,7 +383,7 @@ def test_restore_session_model_rederives_per_model_wire_for_opencode_rows(monkey
 
 
 def test_round_trip_persist_then_restore(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     store = storage_handle(tmp_path)
     seed_session(store, "rt1", "cli", model="ambient-model")
 
@@ -403,7 +403,7 @@ def test_round_trip_persist_then_restore(tmp_path, monkeypatch):
 
 def test_update_session_model_persists_provider(tmp_path, monkeypatch):
     """update_model writes $.model + $.provider into model_config."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     store = storage_handle(tmp_path)
     seed_session(store, "s1", "cli", model="m0")
     store.sessions.update_model("s1", "claude-x", provider="custom:feather")
@@ -416,7 +416,7 @@ def test_update_session_model_persists_provider(tmp_path, monkeypatch):
 
 def test_update_session_model_without_provider_preserves_existing(tmp_path, monkeypatch):
     """Without provider, existing $.provider is left untouched."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     store = storage_handle(tmp_path)
     seed_session(store, "s2", "cli", model="m0")
     store.sessions.update_model("s2", "claude-x", provider="custom:feather")
@@ -429,7 +429,7 @@ def test_update_session_model_without_provider_preserves_existing(tmp_path, monk
 
 def test_update_session_model_null_model_config_with_provider(tmp_path, monkeypatch):
     """Provider persistence works when model_config starts as NULL."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     store = storage_handle(tmp_path)
     seed_session(store, "s3", "cli", model="m0")
     # model_config is NULL at creation: update_model must create it

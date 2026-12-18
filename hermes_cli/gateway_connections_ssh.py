@@ -115,7 +115,7 @@ def _store_id(root: Path) -> str:
 
 def ownership_id(root: Path, connection_id: str) -> str:
     # Never reclaim a legacy path-only slot: it may belong to another machine.
-    key = f"hermes-gateway-connections\0{_store_id(root)}\0{root}\0{connection_id}"
+    key = f"sana-gateway-connections\0{_store_id(root)}\0{root}\0{connection_id}"
     return hashlib.sha256(key.encode()).hexdigest()[:32]
 
 

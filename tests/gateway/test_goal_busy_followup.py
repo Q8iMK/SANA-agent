@@ -19,7 +19,7 @@ async def _telegram_gateway(tmp_path, monkeypatch, instance_id):
     from persistence_assembly import open_persistence
     from plugins.platforms.telegram.adapter import TelegramAdapter
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("TELEGRAM_ALLOWED_USERS", "42")
     monkeypatch.setattr(gr, "_resolve_runtime_agent_kwargs", lambda: {"api_key": "fake"})
     runner = gr.GatewayRunner(GatewayConfig(sessions_dir=tmp_path / "sessions"))

@@ -1,5 +1,5 @@
 """A real gateway (``python -m gateway.run``) in a temp home with the Webapp's listener on a fixed port,
-plus the CLI as a child process of that home: the old ``hermes dashboard`` / ``hermes serve`` entry points
+plus the CLI as a child process of that home: the old ``sana dashboard`` / ``hermes serve`` entry points
 run against what a migrated host really has. No model is reached (the model points at a closed port and
 no turn is submitted)."""
 from __future__ import annotations
@@ -68,7 +68,7 @@ def unix_connects(log: Path) -> list[str]:
 
 def home_env(home: Path, user: Path) -> dict:
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(REPO_ROOT),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=str(REPO_ROOT),
                PYTHONUNBUFFERED="1", HERMES_GATEWAY_LOCK_DIR=str(user / "locks"),
                # The suite's no-fetch rule: a fresh home's first boot would otherwise start the detached
                # default-plugin installer, which fetches the live catalog.

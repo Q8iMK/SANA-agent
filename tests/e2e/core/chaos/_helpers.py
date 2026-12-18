@@ -99,9 +99,9 @@ def chaos_config(
 
 
 def write_chaos_home(root: Path, base_url: str, **cfg: Any) -> tuple[Path, Path]:
-    """Create ``root/home`` (fake $HOME) and ``root/home/.hermes`` (HERMES_HOME)."""
+    """Create ``root/home`` (fake $HOME) and ``root/home/.sana`` (SANA_HOME)."""
     home = root / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "config.yaml").write_text(chaos_config(base_url, **cfg), encoding="utf-8")
     (hermes_home / ".env").write_text("OPENAI_API_KEY=sk-fake-chaos\n", encoding="utf-8")
@@ -109,7 +109,7 @@ def write_chaos_home(root: Path, base_url: str, **cfg: Any) -> tuple[Path, Path]
 
 
 def hermetic_env(home: Path, hermes_home: Path, tag: str) -> dict[str, str]:
-    """Child env: fake HOME/HERMES_HOME, no real credentials, repo importable, and a
+    """Child env: fake HOME/SANA_HOME, no real credentials, repo importable, and a
     tag every descendant inherits so the orphan scan can find it after reparenting."""
     env = {
         k: v for k, v in os.environ.items()
@@ -121,7 +121,7 @@ def hermetic_env(home: Path, hermes_home: Path, tag: str) -> dict[str, str]:
     }
     env.update({
         "HOME": str(home),
-        "HERMES_HOME": str(hermes_home),
+        "SANA_HOME": str(hermes_home),
         "OPENAI_API_KEY": "sk-fake-chaos",
         "PYTHONPATH": str(REPO_ROOT),
         "PYTHONUNBUFFERED": "1",

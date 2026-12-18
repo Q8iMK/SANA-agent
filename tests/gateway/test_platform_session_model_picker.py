@@ -16,7 +16,7 @@ def settings_env(tmp_path, monkeypatch):
     from gateway.session import SessionSource
 
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     runner = object.__new__(GatewayRunner)
     runner.config = GatewayConfig()
     adapter = object.__new__(_Adapter)

@@ -247,7 +247,7 @@ class TestGatewayLifecycle:
         root = tmp_path / "root"
         work = root / "profiles" / "work"
         work.mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(work))  # the launch home is not managed
+        monkeypatch.setenv("SANA_HOME", str(work))  # the launch home is not managed
         monkeypatch.delenv("HERMES_MANAGED", raising=False)
         monkeypatch.setattr(gateway_runtime_attach, "windows_service_session", lambda: False)
         (root / ".managed").write_text("nixos")

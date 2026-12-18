@@ -45,7 +45,7 @@ def test_a_process_with_a_named_state_folder_starts_on_the_interpreter_it_was_gi
 
     root = tmp_path / "repo"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HERMES_INSTALL_STATE_DIR", raising=False)
     own = environments.install_state_dir(root)
     _committed_environment(own, "committed", "the install's")
@@ -73,7 +73,7 @@ def test_a_process_with_a_named_state_folder_does_not_repair_the_install(tmp_pat
     root = tmp_path / "repo"
     root.mkdir()
     (root / "pyproject.toml").write_text("[project]\nname = 'x'\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HERMES_INSTALL_STATE_DIR", raising=False)
     own = environments.install_state_dir(root)
     own.mkdir(parents=True)
@@ -99,11 +99,11 @@ def test_a_process_with_a_named_state_folder_is_not_restarted_and_completes_no_s
     import pm.client
     from hermes_cli import _launchers, update_custody, venv_sync
 
-    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: tmp_path / ".sana")
+    monkeypatch.delenv("SANA_HOME", raising=False)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
-    root = tmp_path / ".hermes" / "hermes-agent"
+    root = tmp_path / ".sana" / "hermes-agent"
     (root / ".git").mkdir(parents=True)
     (root / "pyproject.toml").write_text("[project]\nname='example'\n", encoding="utf-8")
     (root / "install-stamp.json").write_text(json.dumps({"updateMechanism": "self", "commit": "abc"}), encoding="utf-8")
@@ -136,7 +136,7 @@ def test_a_process_with_a_named_state_folder_leaves_an_unfinished_update_to_the_
     (root / "pyproject.toml").write_text("[project]\nname = 'x'\n", encoding="utf-8")
     marker = root / ".update-incomplete"
     marker.write_text('{"attempts": 0}', encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     repaired = []
     monkeypatch.setattr(recovery, "repair_dependencies", repaired.append)
     named = tmp_path / "named"
@@ -169,7 +169,7 @@ def test_a_journal_placed_in_the_named_folder_is_not_replayed_at_start(tmp_path,
     code = ("import sys; from pathlib import Path; from pm.environments import activate_dependencies; "
             "activate_dependencies(Path(sys.argv[1]))")
     process = subprocess.run([sys.executable, "-c", code, str(root)], text=True, capture_output=True, timeout=60,
-                             env={**os.environ, "HERMES_HOME": str(home), "HERMES_INSTALL_STATE_DIR": str(named)},
+                             env={**os.environ, "SANA_HOME": str(home), "HERMES_INSTALL_STATE_DIR": str(named)},
                              check=False)
 
     assert process.returncode == 0, process.stderr
@@ -179,7 +179,7 @@ def test_a_journal_placed_in_the_named_folder_is_not_replayed_at_start(tmp_path,
 
 @pytest.mark.parametrize("journal", ["damaged", "rollback"])
 def test_the_generation_collector_replays_no_journal_from_the_named_folder(tmp_path, monkeypatch, journal):
-    """The collector (Docker's boot, `hermes pm gc`) replays an unfinished publication before it reclaims
+    """The collector (Docker's boot, `sana pm gc`) replays an unfinished publication before it reclaims
     anything. From a process with a named folder it reclaims nothing and replays nothing placed there."""
     from hermes_cli.runtime_state import collect_generations
 
@@ -195,7 +195,7 @@ def test_the_generation_collector_replays_no_journal_from_the_named_folder(tmp_p
         "config": str(config), "previous": base64.b64encode(b"model: replaced\n").decode("ascii"),
         "config_after": hashlib.sha256(config.read_bytes()).hexdigest(), "facts_before": None, "committed": False})
     (named / "publication.json").write_text(row, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(named))
 
     assert collect_generations(root, min_age_seconds=0) == []
@@ -221,7 +221,7 @@ def test_a_sealed_install_with_a_named_state_folder_still_runs_on_the_environmen
     code = ("import sys; from pathlib import Path; from pm.environments import activate_dependencies; "
             "activate_dependencies(Path(sys.argv[1])); import probe_package; print(probe_package.version)")
     process = subprocess.run([sys.executable, "-c", code, str(root)], text=True, capture_output=True, timeout=60,
-                             env={**os.environ, "HERMES_HOME": str(tmp_path / "home"),
+                             env={**os.environ, "SANA_HOME": str(tmp_path / "home"),
                                   "HERMES_INSTALL_STATE_DIR": str(named)}, check=False)
 
     assert process.returncode == 0, process.stderr
@@ -238,7 +238,7 @@ def test_an_env_file_cannot_move_the_named_state_folder(tmp_path, monkeypatch):
     (home / ".env").write_text(f"HERMES_INSTALL_STATE_DIR={tmp_path / 'elsewhere'}\nNAMED_STATE_CONTROL=loaded\n",
                                encoding="utf-8")
     named = tmp_path / "named"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(named))
     monkeypatch.setenv("NAMED_STATE_CONTROL", "before")
 
@@ -259,7 +259,7 @@ def test_a_worker_for_another_profile_keeps_the_folder_an_env_file_also_names(tm
     other.mkdir(parents=True)
     (home / ".env").write_text(f"HERMES_INSTALL_STATE_DIR={tmp_path / 'elsewhere'}\n", encoding="utf-8")
     named = tmp_path / "named"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(named))
     load_hermes_dotenv(hermes_home=home)
 
@@ -268,7 +268,7 @@ def test_a_worker_for_another_profile_keeps_the_folder_an_env_file_also_names(tm
 
 @pytest.mark.parametrize("request_", [{"extras": ["voice"], "explicit": True}, {"repair": True}])
 def test_a_dependency_change_is_refused_before_anything_is_built(tmp_path, monkeypatch, request_):
-    """`hermes pm install --extra` in such a process would build an environment in the named folder, report it
+    """`sana pm install --extra` in such a process would build an environment in the named folder, report it
     installed, and no process would ever select it. The command says so instead, before it builds."""
     import pm.client
     import pm.install
@@ -279,7 +279,7 @@ def test_a_dependency_change_is_refused_before_anything_is_built(tmp_path, monke
     monkeypatch.setattr(pm.client, "is_runtime", lambda: False)
     named = tmp_path / "named"
     named.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(named))
 
     for entry in (pm.client.sync_venv, pm.install.sync_venv):
@@ -290,7 +290,7 @@ def test_a_dependency_change_is_refused_before_anything_is_built(tmp_path, monke
 
 
 def test_a_repair_command_is_refused_and_leaves_the_installs_markers_alone(tmp_path, monkeypatch):
-    """`hermes pm repair` counts a failed attempt in the marker an update left; three of them stop the install's
+    """`sana pm repair` counts a failed attempt in the marker an update left; three of them stop the install's
     own repair at start. A process with a named state folder refuses the command without touching the marker."""
     from hermes_cli import _early_recovery
     from pm.package import InstallError
@@ -302,7 +302,7 @@ def test_a_repair_command_is_refused_and_leaves_the_installs_markers_alone(tmp_p
     marker.write_text('{"attempts": 0}', encoding="utf-8")
     named = tmp_path / "named"
     named.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(named))
 
     with pytest.raises(InstallError, match="HERMES_INSTALL_STATE_DIR"):
@@ -328,7 +328,7 @@ def test_a_repair_command_is_refused_and_leaves_the_installs_markers_alone(tmp_p
 ])
 def test_a_pm_command_that_would_sync_is_refused_before_the_pm_runtime_starts(tmp_path, monkeypatch, capsys,
                                                                                 argv, refused):
-    """Every `hermes pm` command runs in the PM runtime, prepared into the state folder first; the sync it ends
+    """Every `sana pm` command runs in the PM runtime, prepared into the state folder first; the sync it ends
     in is refused only there, after a decline is recorded and tools are installed. A command that would sync is
     refused before any of it, and the others still run."""
     import pm.cli
@@ -339,7 +339,7 @@ def test_a_pm_command_that_would_sync_is_refused_before_the_pm_runtime_starts(tm
     monkeypatch.setattr(pm.runtime, "run_cli", lambda forwarded: started.append(forwarded) or 0)
     named = tmp_path / "named"
     named.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(named))
 
     assert pm.cli.main(argv) == (1 if refused else 0)

@@ -16,7 +16,7 @@ trips agents up.
 
 | Surface | What it actually is | Auth path |
 |---|---|---|
-| **OpenViking memory plugin** (catalog: `hermes plugins install openviking`) | Code that runs **inside the Hermes process**. Its LLM calls go through Hermes's already-configured provider. | Already uses Portal if user's Hermes is configured for Portal. Nothing extra needed. `OPENVIKING_API_KEY` is the OpenViking *server's* own auth, not LLM auth. |
+| **OpenViking memory plugin** (catalog: `sana plugins install openviking`) | Code that runs **inside the Hermes process**. Its LLM calls go through Hermes's already-configured provider. | Already uses Portal if user's Hermes is configured for Portal. Nothing extra needed. `OPENVIKING_API_KEY` is the OpenViking *server's* own auth, not LLM auth. |
 | **OpenViking the standalone server** (separate container) | A separate context-DB service. If it ever calls an LLM on its own, that's a separate HTTP client. | Same as any external app — Layer 2/3 below. |
 | **Karakeep, n8n, LibreChat, OpenWebUI, any self-hosted app** | Different process, often different machine. Makes its own HTTPS calls to `inference-api.nousresearch.com`. | Layer 2/3 below. |
 
@@ -41,8 +41,8 @@ There is **no general OAuth 2.0 authorization server**. There is no
 against. There is no shared cookie or session that browser-Portal-login
 extends to other apps on the same machine.
 
-What Hermes Agent has that *feels* like OAuth — `hermes login --provider nous`
-opening a browser, user signs in, token lands in `~/.hermes/auth.json` — is a
+What SANA Agent has that *feels* like OAuth — `sana login --provider nous`
+opening a browser, user signs in, token lands in `~/.sana/auth.json` — is a
 **Hermes-specific browser flow**. Under the hood it produces a credential
 Hermes uses as a bearer. It is not a public OAuth provider that Karakeep et al.
 can implement a client for, because it isn't an OAuth provider at all from the
@@ -55,14 +55,14 @@ outside.
 Yes. The pattern is a **local credential-broker proxy**. Even without a public
 OAuth flow, an app on the user's machine can:
 
-1. Read Hermes's existing Portal credential out of `~/.hermes/auth.json`.
+1. Read Hermes's existing Portal credential out of `~/.sana/auth.json`.
 2. Expose a local OpenAI-compatible endpoint at `http://localhost:NNNN/v1`.
 3. Forward incoming requests to `inference-api.nousresearch.com/v1` with that
    bearer attached.
 
 Karakeep/OpenWebUI/etc. then point at `http://localhost:NNNN/v1` with the
 proxy's own token as their API key (`hermes proxy start` prints it and keeps it
-owner-only in `$HERMES_HOME/proxy_token`: 0600 on POSIX, while on Windows the file inherits its
+owner-only in `$SANA_HOME/proxy_token`: 0600 on POSIX, while on Windows the file inherits its
 directory's permissions). Every start in that profile reuses the file's token until the file is
 deleted, unless `HERMES_PROXY_TOKEN` pins one. The user never copies their Portal key around — the proxy
 rides on the credential Hermes already holds.
@@ -125,7 +125,7 @@ When the user asks "can $APP use my Portal subscription":
    point each at a different endpoint.
 
 **Note on the Tool Gateway**: the "no separate accounts, no API key juggling"
-pitch in the Tool Gateway announcement is specifically about Hermes Agent's
+pitch in the Tool Gateway announcement is specifically about SANA Agent's
 *tools* (web search, browser, image gen, TTS) flowing through the Portal
 subscription when Hermes is configured to use Portal as its provider. It is
 **not** a claim that arbitrary third-party apps inherit Portal auth.

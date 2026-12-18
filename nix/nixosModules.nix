@@ -13,7 +13,7 @@
 # Container mode: hermes runs from /nix/store bind-mounted read-only into a
 # plain Ubuntu container. The writable layer (apt/pip/npm installs) persists
 # across restarts and agent updates. Only image/volume/options changes trigger
-# container recreation. Environment variables are written to $HERMES_HOME/.env
+# container recreation. Environment variables are written to $SANA_HOME/.env
 # and read by hermes at startup — no container recreation needed for env changes.
 #
 # Tool resolution: the hermes wrapper uses --suffix PATH for nix store tools,
@@ -47,13 +47,13 @@
       effectivePackage = common.effectivePackage cfg;
       hermes-agent = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-      hermesHome = "${cfg.stateDir}/.hermes";
+      hermesHome = "${cfg.stateDir}/.sana";
 
       # In container mode, the agent uses the mount path in the container.
       effectiveWorkDir = if cfg.container.enable then containerWorkDir else cfg.workingDirectory;
 
       # config.yaml mode: group-writable (0660) when interactive users share this
-      # HERMES_HOME via addToSystemPackages, so they can save settings through the
+      # SANA_HOME via addToSystemPackages, so they can save settings through the
       # CLI/TUI without hitting EACCES; otherwise group-read-only (0640). Secrets
       # (.env) stay 0640 regardless.
       configYamlMode = if cfg.addToSystemPackages then "0660" else "0640";
@@ -111,13 +111,13 @@
         chown "$HERMES_UID:$HERMES_GID" "$TARGET_HOME"
         chmod 0750 "$TARGET_HOME"
 
-        # Ensure HERMES_HOME is owned by the target user.
+        # Ensure SANA_HOME is owned by the target user.
         # Use find instead of chown -R: chown strips the setgid bit (kernel
         # behavior), destroying the 2770 permissions the NixOS activation
         # script sets for group access by hostUsers.  Only touch files with
         # wrong ownership so correctly-owned dirs keep their permission bits.
-        if [ -n "''${HERMES_HOME:-}" ] && [ -d "$HERMES_HOME" ]; then
-          find "$HERMES_HOME" \! -user "$HERMES_UID" -exec chown "$HERMES_UID:$HERMES_GID" {} +
+        if [ -n "''${SANA_HOME:-}" ] && [ -d "$SANA_HOME" ]; then
+          find "$SANA_HOME" \! -user "$HERMES_UID" -exec chown "$HERMES_UID:$HERMES_GID" {} +
         fi
 
         # ── Provision apt packages (first boot only, cached in writable layer) ──
@@ -178,7 +178,7 @@
 
       # Identity hash — only recreate container when structural config changes.
       # Package and entrypoint use stable symlinks (current-package, current-entrypoint)
-      # so they can update without recreation. Env vars go through $HERMES_HOME/.env.
+      # so they can update without recreation. Env vars go through $SANA_HOME/.env.
       containerIdentity = builtins.hashString "sha256" (
         builtins.toJSON {
           schema = 4; # bump when identity inputs change (4: Node 18→22 via NodeSource)
@@ -192,7 +192,7 @@
 
       # The CLI on the host reads this file, in get_container_exec_info. The
       # file tells the CLI to run in the container and not on the host.
-      # It goes to two places: $HERMES_HOME/.container-mode (older CLIs) and a
+      # It goes to two places: $SANA_HOME/.container-mode (older CLIs) and a
       # root-owned copy at /etc/hermes/container-mode (environment.etc below).
       # The container mounts the state directory, so it can change the home
       # copy; it mounts nothing under /etc, so the CLI trusts only that copy
@@ -202,7 +202,7 @@
         backend=${cfg.container.backend}
         container_name=${containerName}
         exec_user=${cfg.user}
-        hermes_bin=${containerDataDir}/current-package/bin/hermes
+        hermes_bin=${containerDataDir}/current-package/bin/sana
         hermes_home=${hermesHome}
       '';
       containerModeFile = pkgs.writeText "hermes-container-mode" containerModeText;
@@ -290,7 +290,7 @@
             stateDir = mkOption {
               type = types.str;
               default = "/var/lib/hermes";
-              description = "State directory. Contains .hermes/ subdir (HERMES_HOME).";
+              description = "State directory. Contains .sana/ subdir (SANA_HOME).";
             };
 
             addToSystemPackages = mkOption {
@@ -298,7 +298,7 @@
               default = false;
               description = ''
                 Add the hermes CLI to environment.systemPackages and export
-                HERMES_HOME system-wide (via environment.variables) so interactive
+                SANA_HOME system-wide (via environment.variables) so interactive
                 shells share state with the gateway service.
               '';
             };
@@ -339,7 +339,7 @@
                 type = types.listOf types.str;
                 default = [ ];
                 description = ''
-                  Interactive users who get a ~/.hermes symlink to the service
+                  Interactive users who get a ~/.sana symlink to the service
                   stateDir. These users are automatically added to the hermes group.
                 '';
                 example = [ "sidbin" ];
@@ -379,12 +379,12 @@
           })
 
           # ── Host CLI ──────────────────────────────────────────────────────
-          # Add the hermes CLI to system PATH and export HERMES_HOME system-wide
+          # Add the hermes CLI to system PATH and export SANA_HOME system-wide
           # so interactive shells share state (sessions, skills, cron) with the
-          # gateway service instead of creating a separate ~/.hermes/.
+          # gateway service instead of creating a separate ~/.sana/.
           (lib.mkIf cfg.addToSystemPackages {
             environment.systemPackages = [ effectivePackage ];
-            environment.variables.HERMES_HOME = hermesHome;
+            environment.variables.SANA_HOME = hermesHome;
           })
 
           # ── Host user group membership ─────────────────────────────────────
@@ -523,7 +523,7 @@
                             user:
                             let
                               userHome = config.users.users.${user}.home;
-                              symlinkPath = "${userHome}/.hermes";
+                              symlinkPath = "${userHome}/.sana";
                             in
                             ''
                               if [ -L "${symlinkPath}" ] && [ "$(readlink "${symlinkPath}")" = "${hermesHome}" ]; then
@@ -537,7 +537,7 @@
                   }
 
                   # ── Symlink bridge for interactive users ───────────────────────
-                  # Create ~/.hermes -> stateDir/.hermes for each hostUser so the
+                  # Create ~/.sana -> stateDir/.sana for each hostUser so the
                   # host CLI shares state with the container service.
                   # Only runs when container mode is enabled.
                   ${lib.optionalString cfg.container.enable (
@@ -546,7 +546,7 @@
                         user:
                         let
                           userHome = config.users.users.${user}.home;
-                          symlinkPath = "${userHome}/.hermes";
+                          symlinkPath = "${userHome}/.sana";
                         in
                         ''
                           if [ -d "${symlinkPath}" ] && [ ! -L "${symlinkPath}" ]; then
@@ -572,7 +572,7 @@
           # ══════════════════════════════════════════════════════════════════
           (lib.mkIf (!cfg.container.enable) {
             systemd.services.hermes-agent = {
-              description = "Hermes Agent Gateway";
+              description = "SANA Agent Gateway";
               wantedBy = [ "multi-user.target" ];
               # linger-users.service is the unit that runs `loginctl
               # enable-linger` for a declared `users.users.<name>.linger`.
@@ -586,7 +586,7 @@
               ++ lib.optional lingerEnabled "linger-users.service";
 
               # cfg.environment and cfg.environmentFiles are written to
-              # $HERMES_HOME/.env by the activation script. load_hermes_dotenv()
+              # $SANA_HOME/.env by the activation script. load_hermes_dotenv()
               # reads them at Python startup — no systemd EnvironmentFile needed.
               environment = commonUnitEnvironment;
 
@@ -618,9 +618,9 @@
             };
           })
 
-          # ── The backend: hermes serve or hermes dashboard ─────────────────
+          # ── The backend: hermes serve or sana dashboard ─────────────────
           # This is a different process from the gateway. Both use one
-          # HERMES_HOME.
+          # SANA_HOME.
           (lib.mkIf (!cfg.container.enable && cfg.backend.mode != "none") {
             systemd.services.hermes-backend = {
               description = common.backendDescription cfg;
@@ -654,7 +654,7 @@
             };
 
             systemd.services.hermes-agent = {
-              description = "Hermes Agent Gateway (container)";
+              description = "SANA Agent Gateway (container)";
               wantedBy = [ "multi-user.target" ];
               after = [
                 "network-online.target"
@@ -698,12 +698,12 @@
                     ${lib.concatStringsSep " " (map (v: "--volume ${v}") cfg.container.extraVolumes)} \
                     --env HERMES_UID="$HERMES_UID" \
                     --env HERMES_GID="$HERMES_GID" \
-                    --env HERMES_HOME=${containerDataDir}/.hermes \
+                    --env SANA_HOME=${containerDataDir}/.sana \
                     --env HERMES_MANAGED=true \
                     --env HOME=${containerHomeDir} \
                     ${lib.concatStringsSep " " cfg.container.extraOptions} \
                     ${cfg.container.image} \
-                    ${containerDataDir}/current-package/bin/hermes gateway run --replace ${lib.concatStringsSep " " cfg.extraArgs}
+                    ${containerDataDir}/current-package/bin/sana gateway run --replace ${lib.concatStringsSep " " cfg.extraArgs}
 
                   echo "${containerIdentity}" > ${identityFile}
                 fi

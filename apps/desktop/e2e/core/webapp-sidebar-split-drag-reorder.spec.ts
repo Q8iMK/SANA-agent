@@ -24,7 +24,7 @@ from persistence.conversation.sessions import NewSession
 from persistence.core.identity import SessionId
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 count = int(os.environ["SEED_COUNT"])
 pinned = set(json.loads(os.environ["SEED_PINNED"]))
 owner = host_owner_subject()

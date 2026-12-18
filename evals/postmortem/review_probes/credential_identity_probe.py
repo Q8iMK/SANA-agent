@@ -11,7 +11,7 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 ROOT = Path(sys.argv[1]); MODE = sys.argv[2]
 sys.path.insert(0, str(ROOT))
 home = Path(tempfile.mkdtemp(prefix='pr103526-probe-'))
-os.environ.update(HOME=str(home), HERMES_HOME=str(home/'hermes'), XDG_CONFIG_HOME=str(home/'config'), CODEX_HOME=str(home/'codex'))
+os.environ.update(HOME=str(home), SANA_HOME=str(home/'hermes'), XDG_CONFIG_HOME=str(home/'config'), CODEX_HOME=str(home/'codex'))
 for k in list(os.environ):
     if any(x in k for x in ('API_KEY','TOKEN','NOUS_','SECRET')): os.environ.pop(k, None)
 (home/'hermes').mkdir()

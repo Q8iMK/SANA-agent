@@ -1,7 +1,7 @@
 """Jobs that launch the installed MSIX exe stay off Blacksmith Windows runners.
 
 A Blacksmith Windows runner can deny CreateProcess on
-C:\\Program Files\\WindowsApps\\...\\Hermes Agent.exe ("Access is denied."), so the x64 MSIX
+C:\\Program Files\\WindowsApps\\...\\SANA Agent.exe ("Access is denied."), so the x64 MSIX
 smoke and the x64 packaged-bundle leg (the Windows signed-package acceptance) fail before the
 app runs. Neither may be waived, so the runner class alone could block a release.
 """

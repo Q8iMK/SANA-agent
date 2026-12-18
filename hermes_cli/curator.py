@@ -251,7 +251,7 @@ def _set_lock(args, locked: bool) -> int:
     existing = _find_skill(args.skill)
     if existing is None:
         print(f"curator: no skill named '{args.skill}' in the active profile — nothing to {verb}. "
-              f"`hermes skills list` shows the names.")
+              f"`sana skills list` shows the names.")
         return 1
     key = existing["path"].name  # directory name: the key the skill_manage guard resolves to
     if not skill_usage.set_locked(key, locked):
@@ -415,7 +415,7 @@ def _cmd_backup(args) -> int:
     if snap is None:
         print("curator: snapshot failed — check logs (backup disabled or IO error)")
         return 1
-    print(f"curator: snapshot created at ~/.hermes/skills/.curator_backups/{snap.name}")
+    print(f"curator: snapshot created at ~/.sana/skills/.curator_backups/{snap.name}")
     return 0
 
 
@@ -582,7 +582,7 @@ def _cmd_rollback(args) -> int:
             else:
                 print(f"  cron jobs:   not in snapshot ({cron.get('reason', 'not captured')})")
     print(
-        "\nThis will replace the current ~/.hermes/skills/ tree (a safety "
+        "\nThis will replace the current ~/.sana/skills/ tree (a safety "
         "snapshot of the current state is taken first so this is undoable). "
         "Cron jobs that still exist will have their skills/skill fields "
         "restored from the snapshot; all other cron fields are left alone.")
@@ -710,14 +710,14 @@ _SUBCOMMANDS = (
              help="Show what would be archived without doing it")),
     (
         "backup",
-        "Take a manual tar.gz snapshot of ~/.hermes/skills/ "
+        "Take a manual tar.gz snapshot of ~/.sana/skills/ "
         "(curator also does this automatically before every real run)",
         _cmd_backup,
         _arg("--reason", default=None,
              help="Free-text label stored in manifest.json (default: 'manual')")),
     (
         "rollback",
-        "Restore ~/.hermes/skills/ from a curator snapshot, or a single "
+        "Restore ~/.sana/skills/ from a curator snapshot, or a single "
         "mutation by ledger entry id (see `hermes curator ledger`)",
         _cmd_rollback,
         _arg("entry_id", nargs="?", default=None,

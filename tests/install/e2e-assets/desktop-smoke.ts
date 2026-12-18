@@ -61,7 +61,7 @@ interface ElectronProcess extends NodeJS.Process {
 export { smokeEnvironment }
 
 /** The bundled app resolves its Hermes home the same way electron/data-paths.ts does:
- * an explicit HERMES_HOME wins, but a bundle-env clear (HERMES_HOME=null) empties it before
+ * an explicit SANA_HOME wins, but a bundle-env clear (SANA_HOME=null) empties it before
  * this runs, and the HERMES_DESKTOP_USER_DATA_DIR branch then resolves <userData>/hermes-home.
  * Seed both so the driver works against baked-clear bundles and plain source launches. */
 export function candidateSmokeHermesHomes(home: string, userData: string): string[] {
@@ -72,7 +72,7 @@ export function candidateSmokeHermesHomes(home: string, userData: string): strin
 /** The home the app will resolve for a bundled artifact whose env defaults/clears
  * are known from its stamp. Replays the bundle banner over the launch env, then
  * runs the same resolver the app runs, so the driver can seed the home before
- * boot instead of pinning HERMES_HOME and hoping the artifact honors it. */
+ * boot instead of pinning SANA_HOME and hoping the artifact honors it. */
 export function predictSmokeHermesHome(
   launchEnv: NodeJS.ProcessEnv,
   bundleEnv: Record<string, string | null>,
@@ -417,7 +417,7 @@ export async function runInstalledDesktopSmoke(
     selectLocal(options['user-data'])
     if (!options['mock-url']) { mock = await startMockServer() }
     const mockUrl = validateMockUrl(options['mock-url'] ?? mock!.url)
-    // A bundle-env HERMES_HOME clear (see candidateSmokeHermesHomes) can make the
+    // A bundle-env SANA_HOME clear (see candidateSmokeHermesHomes) can make the
     // app resolve a different home than --home, so every candidate gets the mock
     // provider config and .env. When the artifact's stamp carries its baked
     // bundle env, predict the home the app will actually resolve and seed that
@@ -456,7 +456,7 @@ export async function runInstalledDesktopSmoke(
     })(), readyDeadlineMs, (): string => stage)
     assertResolvedIdentity(identity, options, predictedHome)
     // The ordinary host-attach path may reuse the updater's relaunched app's
-    // backend, and `hermes gateway ensure` attaches to (or starts, detached) the
+    // backend, and `sana gateway ensure` attaches to (or starts, detached) the
     // canonical gateway. Observe the ledger and gateway_state.json the app's home
     // resolves to (its machine root), not an arbitrary listener, and retain the
     // OS listener + installed-tree proof below.

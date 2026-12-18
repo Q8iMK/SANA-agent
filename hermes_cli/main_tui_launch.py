@@ -56,7 +56,7 @@ def _print_tui_exit_summary(session_id: Optional[str], active_session_file: Opti
     if not target:
         return
     from hermes_cli.chat_launch import print_exit_summary
-    print_exit_summary(target, command="hermes --tui", unsaved=_tui_unsaved_cause(active_session_file) if active else None)
+    print_exit_summary(target, command="sana --tui", unsaved=_tui_unsaved_cause(active_session_file) if active else None)
 
 
 def _tui_force_build() -> bool:
@@ -79,10 +79,10 @@ def _find_bundled_tui(hermes_cli_dir: Path | None = None) -> Path | None:
 
 def _restore_tui_workspace(tui_dir: Path) -> bool:
     """Best-effort ``git restore`` of a missing ``ui-tui/`` (Windows AV/NTFS filters can delete
-    tracked files after ``hermes update``); True when the directory exists afterwards.
+    tracked files after ``sana update``); True when the directory exists afterwards.
 
     On Windows an antivirus / NTFS filter driver can leave tracked ``ui-tui/`` files deleted in the working
-    tree after ``hermes update`` (HEAD stays intact; the files just vanish — see issue #49145). Those files
+    tree after ``sana update`` (HEAD stays intact; the files just vanish — see issue #49145). Those files
     are tracked, so ``git restore`` puts them back deterministically. Best-effort: returns False (rather
     than raising) when git is unavailable, this isn't a checkout, or the restore leaves the directory still
     missing — the caller then prints the manual-recovery message.
@@ -119,12 +119,12 @@ def _ensure_tui_workspace(tui_dir: Path) -> None:
     print(
         "Error: the TUI workspace is missing from this Hermes checkout.\n"
         f"Expected directory: {tui_dir}\n"
-        "This usually means `hermes update` left tracked ui-tui files deleted.\n"
+        "This usually means `sana update` left tracked ui-tui files deleted.\n"
         "Recovery:\n"
         "  1. From the Hermes checkout, run `git restore -- ui-tui`\n"
         "  2. Run `pnpm install --frozen-lockfile`\n"
-        "  3. Retry `hermes --tui`\n"
-        "If the checkout is still inconsistent, run `hermes update --force`.",
+        "  3. Retry `sana --tui`\n"
+        "If the checkout is still inconsistent, run `sana update --force`.",
         file=sys.stderr)
     sys.exit(1)
 
@@ -140,8 +140,8 @@ def _tui_node_bin(bin: str) -> str:
     if not path:
         print(
             f"Node.js is required for the TUI but `{bin}` was not found. Install it from "
-            "https://nodejs.org (run `hermes doctor` for the install hint for your OS), then "
-            "retry `hermes --tui`. To keep working now, run `hermes --cli`."
+            "https://nodejs.org (run `sana doctor` for the install hint for your OS), then "
+            "retry `sana --tui`. To keep working now, run `sana --cli`."
         )
         sys.exit(1)
     return path
@@ -203,8 +203,8 @@ def _make_tui_argv(tui_dir: Path, tui_dev: bool, notices: Optional[list] = None)
         # trees and bundle. Nothing pins a TUI build to its backend: like a TUI left open across
         # an update, it negotiates with the gateway (runtime.describe), so it usually still works.
         notice = ("⚠ Could not prepare the TUI's Node dependencies, so the previous TUI build was started.\n"
-                  "  It predates the current code and may not support all of it. Run `hermes update` again\n"
-                  "  once the package registry is reachable, or use `hermes --cli`.")
+                  "  It predates the current code and may not support all of it. Run `sana update` again\n"
+                  "  once the package registry is reachable, or use `sana --cli`.")
         # A failed command printed its own output; a refusal before it (PM acquiring pnpm) did not.
         cause = "(The error is above.)" if isinstance(exc, subprocess.CalledProcessError) else f"({exc})"
         print(f"{notice}\n  {cause}", file=sys.stderr)
@@ -336,7 +336,7 @@ def _require_bypass_model(env: dict, model: Optional[str], resume_session_id: Op
     if bypass and not resume_session_id and not (model or env.get("HERMES_MODEL", "").strip()):
         print("Error: --safe-mode / --ignore-user-config (or HERMES_IGNORE_USER_CONFIG=1) read no profile "
               "default model: pass --model explicitly.\n"
-              "  Example: hermes --tui --safe-mode --provider openrouter --model anthropic/claude-sonnet-4",
+              "  Example: sana --tui --safe-mode --provider openrouter --model anthropic/claude-sonnet-4",
               file=sys.stderr)
         raise SystemExit(1)
 
@@ -351,7 +351,7 @@ def _refuse_unforwarded_tui_flags(args) -> None:
     flags = [flag for name, flag in _TUI_UNFORWARDED.items() if getattr(args, name, None)]
     if flags:
         print(f"Error: Unsupported --tui options: {', '.join(flags)}. No session was started.\n"
-              f"  Use classic chat for this launch: hermes chat --cli {' '.join(flags)} ...\n"
+              f"  Use classic chat for this launch: sana chat --cli {' '.join(flags)} ...\n"
               "  Or set model.base_url / agent.reasoning_effort in config.yaml (/reasoning in the TUI).",
               file=sys.stderr)
         raise SystemExit(2)
@@ -431,7 +431,7 @@ def _launch_tui(
     env = build_subprocess_env(scrub_secrets=False, inherit_profile_home=True)
     _require_bypass_model(env, model, resume_session_id)
     # The directory this launch was invoked from is the source of truth. An inherited
-    # HERMES_CWD (exported by an outer `hermes --tui`, or by the user's own shell) merely
+    # HERMES_CWD (exported by an outer `sana --tui`, or by the user's own shell) merely
     # names *a* real directory, so the is_dir() repair in _apply_tui_python_env keeps it
     # and the gateway starts in last session's project. `--worktree` still wins below.
     env["HERMES_CWD"] = _safe_tui_cwd(env)
@@ -513,7 +513,7 @@ def _launch_tui(
     env["NODE_OPTIONS"] = " ".join(_tokens)
     # HERMES_TUI_RESUME is an internal hand-off to the Ink app. We start from a
     # full os.environ snapshot, so a stale exported value would make a plain
-    # `hermes --tui` try to resume a non-existent session; only forward the id
+    # `sana --tui` try to resume a non-existent session; only forward the id
     # argparse resolved for this invocation.
     env.pop("HERMES_TUI_RESUME", None)
     env.pop("HERMES_TUI_OWNER_PID", None)
@@ -551,7 +551,7 @@ def _launch_tui(
             from hermes_cli.session_worktree import finish
             finish(wt_info, attached_session, ask=code in {0, 130})
 
-    # Exit code 42 = TUI requested an update. Relaunch as `hermes update`;
+    # Exit code 42 = TUI requested an update. Relaunch as `sana update`;
     # preserve_inherited=False keeps --tui and other flags out of the subcommand.
     if code == 42:
         from hermes_cli.relaunch import relaunch
@@ -579,7 +579,7 @@ def _pin_kanban_board_env() -> None:
 
 
 def _sync_bundled_skills_quietly() -> None:
-    """Seed ``~/.hermes/skills/`` with the bundled library (idempotent, milliseconds when synced).
+    """Seed ``~/.sana/skills/`` with the bundled library (idempotent, milliseconds when synced).
     Failures are swallowed: skills are an enhancement, not a hard dependency."""
     with contextlib.suppress(Exception):
         from tools.skills_sync import sync_skills
@@ -591,7 +591,7 @@ def _resolve_use_tui(args) -> bool:
     ``HERMES_TUI=1`` → TUI; ``display.interface`` config; default classic.
 
     The TTY gate is load-bearing: ambient preferences must never hijack a piped
-    ``hermes chat -q`` (kanban workers, cron) — the Ink no-TTY bail-out exits 0 and
+    ``sana chat -q`` (kanban workers, cron) — the Ink no-TTY bail-out exits 0 and
     the worker dies with a protocol violation. Explicit ``--tui`` still bails out.
     """
     if getattr(args, "cli", False):

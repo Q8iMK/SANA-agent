@@ -24,7 +24,7 @@ def test_factory_reads_notifications_mode_from_config_yaml(tmp_path, monkeypatch
     if yaml_mode is not None:
         (tmp_path / "config.yaml").write_text(
             f"display:\n  platforms:\n    telegram:\n      notifications: {yaml_mode}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     if env_mode is None:
         monkeypatch.delenv("HERMES_TELEGRAM_NOTIFICATIONS", raising=False)
     else:

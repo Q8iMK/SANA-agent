@@ -59,7 +59,7 @@ _TURN_ERROR_LAYER_COPY: dict[str, tuple[str, str]] = {
 # ``retryable: false``), for codes whose retry hint cannot be reworded mechanically.
 _TURN_ERROR_NO_RETRY_HINT: dict[str, str] = {
     # Switched off: nothing comes up on its own, so the user starts it or picks another model.
-    "local_runtime_unavailable": ("Start the local model server (Hermes desktop app, or `hermes model` → "
+    "local_runtime_unavailable": ("Start the local model server (Hermes desktop app, or `sana model` → "
                                   "Local models), or switch with /model."),
 }
 
@@ -132,7 +132,7 @@ def agent_init_failed_message(exc: Any) -> str:
 
     if isinstance(exc, AuthError) and exc.code in CLI_LOGIN_REFUSAL_CODES:
         # A CLI provider's own refusal (not installed, every pooled login signed out) names its fix; "/model or
-        # `hermes setup`" after it would point away from the install or sign-in step.
+        # `sana setup`" after it would point away from the install or sign-in step.
         return str(exc)
     detail = str(exc).rstrip(". ")  # resolver messages end in a sentence; no ".." before the hint
     if any(prefix in detail for prefix in _AUTH_LOCK_TIMEOUT_PREFIXES):
@@ -140,7 +140,7 @@ def agent_init_failed_message(exc: Any) -> str:
                 "Wait for the other process to release the lock (or exit it — check for a running "
                 "dashboard or background hermes process), then retry.")
     return (f"Hermes could not start the assistant for this session. Details: {detail}. "
-            "Check the model and provider with /model, or run `hermes setup` in a terminal to reconfigure.")
+            "Check the model and provider with /model, or run `sana setup` in a terminal to reconfigure.")
 
 
 AGENT_STILL_STARTING = (

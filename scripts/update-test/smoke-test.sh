@@ -15,11 +15,11 @@ bash -n "$SCRIPT" && echo "syntax OK" || exit 1
 if command -v cygpath >/dev/null 2>&1; then ROOT="$(cygpath -m "$(mktemp -d)")"; else ROOT="$(mktemp -d)"; fi
 export HOME="$ROOT/home"; mkdir -p "$HOME"
 export GIT_CONFIG_GLOBAL="$ROOT/gitconfig-test"; : > "$GIT_CONFIG_GLOBAL"
-export HERMES_HOME="$ROOT/home/.hermes"
+export SANA_HOME="$ROOT/home/.sana"
 export HERMES_DESKTOP_USER_DATA_DIR="$ROOT/electron-user-data"
 export HERMES_STOP_LOG="$ROOT/gateway-stop.log"
 
-H="$HERMES_HOME"; INSTALL="$H/hermes-agent"
+H="$SANA_HOME"; INSTALL="$H/hermes-agent"
 
 echo "--- fixture under $ROOT ---"
 mkdir -p "$H/plugins/mnemosyne-wrapper" "$H/photon/sidecar/node_modules" "$H/memories"
@@ -58,22 +58,22 @@ git -C "$INSTALL" config user.name test
 printf 'print(1)\n' > "$INSTALL/module_name.py"
 git -C "$INSTALL" add -A
 git -C "$INSTALL" -c commit.gpgsign=false commit -qm initial
-git -C "$INSTALL" remote add origin https://github.com/NousResearch/hermes-agent.git
+git -C "$INSTALL" remote add origin https://github.com/Q8iMK/SANA-agent.git
 HEAD_SHA="$(git -C "$INSTALL" rev-parse HEAD)"
-mkdir -p "$INSTALL/.hermes/bin" "$INSTALL/.hermes-runtime/python"
+mkdir -p "$INSTALL/.sana/bin" "$INSTALL/.hermes-runtime/python"
 # A fake launcher for the backup and profile-scoped gateway stop.
-cat > "$INSTALL/.hermes/bin/hermes" <<'SH'
+cat > "$INSTALL/.sana/bin/sana" <<'SH'
 #!/bin/sh
 if [ "$1" = backup ] && [ "$2" = -o ]; then printf 'fake-zip\n' > "$3"; exit 0; fi
-if [ "$1" = gateway ] && [ "$2" = stop ]; then printf '%s\n' "$HERMES_HOME" > "$HERMES_STOP_LOG"; exit 0; fi
+if [ "$1" = gateway ] && [ "$2" = stop ]; then printf '%s\n' "$SANA_HOME" > "$HERMES_STOP_LOG"; exit 0; fi
 exit 1
 SH
-chmod +x "$INSTALL/.hermes/bin/hermes"
+chmod +x "$INSTALL/.sana/bin/sana"
 printf 'big' > "$INSTALL/.hermes-runtime/python/interpreter.bin"
 mkdir -p "$HOME/.local/bin"
-ln -sfn "$INSTALL/.hermes/bin/hermes" "$HOME/.local/bin/hermes"
+ln -sfn "$INSTALL/.sana/bin/sana" "$HOME/.local/bin/sana"
 SYMLINKS_OK=0
-[ -L "$HOME/.local/bin/hermes" ] && SYMLINKS_OK=1
+[ -L "$HOME/.local/bin/sana" ] && SYMLINKS_OK=1
 echo "host symlink support: $SYMLINKS_OK"
 
 mkdir -p "$HERMES_DESKTOP_USER_DATA_DIR/Local Storage/leveldb" "$HERMES_DESKTOP_USER_DATA_DIR/Cache"
@@ -140,7 +140,7 @@ printf 'print(2)\n' > "$INSTALL/added_by_update.py"
 mkdir -p "$H/photon/sidecar/node_modules/newdep"; printf 'x' > "$H/photon/sidecar/node_modules/newdep/index.js"
 printf '{"window":{"changed":true}}\n' > "$HERMES_DESKTOP_USER_DATA_DIR/Preferences"
 printf '{}\n' > "$HERMES_DESKTOP_USER_DATA_DIR/new-after-update.json"
-! diff -r --no-dereference "$ROOT/pristine/home" "$H" >/dev/null 2>&1; check $? "the simulated update changed HERMES_HOME"
+! diff -r --no-dereference "$ROOT/pristine/home" "$H" >/dev/null 2>&1; check $? "the simulated update changed SANA_HOME"
 
 echo
 echo "--- post ---"
@@ -155,7 +155,7 @@ check $? "post exits 0"
 [ -f "$INSTALL/.hermes-runtime/python/interpreter.bin" ]; check $? "PM store restored"
 [ -d "$INSTALL/.git" ]; check $? "checkout restored"
 [ "$(git -C "$INSTALL" rev-parse HEAD)" = "$HEAD_SHA" ]; check $? "checkout HEAD restored"
-[ "$(git -C "$INSTALL" config --get remote.origin.url)" = "https://github.com/NousResearch/hermes-agent.git" ]; check $? "origin remote restored"
+[ "$(git -C "$INSTALL" config --get remote.origin.url)" = "https://github.com/Q8iMK/SANA-agent.git" ]; check $? "origin remote restored"
 [ -f "$HERMES_DESKTOP_USER_DATA_DIR/connection.json" ]; check $? "userData connection.json restored"
 [ "$(git -C "$INSTALL" config --local --get-regexp 'insteadOf' 2>/dev/null | wc -l | tr -d ' ')" = 0 ]; check $? "no stale insteadOf left in the checkout"
 [ ! -f "$H/.skip_upstream_prompt" ]; check $? "upstream-prompt marker removed"
@@ -165,7 +165,7 @@ git -C "$INSTALL" remote get-url origin | grep -q 'NousResearch'; check $? "orig
 [ ! -e "$SNAP/home" ] && [ ! -e "$SNAP/userdata" ]; check $? "post consumed the clones"
 [ ! -e "$SNAP/replaced" ]; check $? "post deleted the post-update trees"
 if [ "$SYMLINKS_OK" = 1 ]; then
-  [ -L "$HOME/.local/bin/hermes" ]; check $? "shim outside the two trees left untouched"
+  [ -L "$HOME/.local/bin/sana" ]; check $? "shim outside the two trees left untouched"
 else
   echo "  SKIP user-bin shim symlink (host cannot create symlinks)"
 fi
@@ -173,7 +173,7 @@ fi
 echo
 echo "--- the acceptance criterion: every file identical before/after ---"
 diff -r --no-dereference "$ROOT/pristine/home" "$H" > "$ROOT/home.diff" 2>&1
-check $? "HERMES_HOME identical to before pre"
+check $? "SANA_HOME identical to before pre"
 [ -s "$ROOT/home.diff" ] && sed 's/^/    /' "$ROOT/home.diff" | head -30
 diff -r --no-dereference "$ROOT/pristine/userdata" "$HERMES_DESKTOP_USER_DATA_DIR" > "$ROOT/userdata.diff" 2>&1
 check $? "userData identical to before pre"

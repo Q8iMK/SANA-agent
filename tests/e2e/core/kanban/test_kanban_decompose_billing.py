@@ -1,4 +1,4 @@
-"""Auto-decompose billing bounds, proven against a REAL ``hermes gateway run`` embedded dispatcher.
+"""Auto-decompose billing bounds, proven against a REAL ``sana gateway run`` embedded dispatcher.
 
 The gateway (no messaging platforms -> a kanban/cron-only process) ticks the embedded dispatcher
 every second; each tick auto-decomposes triage cards through the auxiliary model, which is the
@@ -34,7 +34,7 @@ from tests.e2e.core._pending_fixes import known_gate
 from tests.e2e.core.kanban._helpers import PY, Board, wait_until
 from tests.fakes.fake_llm_provider import Error, FakeLLMServer, Response, Text
 
-# The gateway child is isolated (scratch HOME/HERMES_HOME, own lock dir) and reaped by PID below.
+# The gateway child is isolated (scratch HOME/SANA_HOME, own lock dir) and reaped by PID below.
 pytestmark = [
     pytest.mark.spawns_gateway_lookalike,
     pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups for the gateway child"),
@@ -131,7 +131,7 @@ def task_count(b: Board) -> int:
 @contextmanager
 def gateway(b: Board) -> Iterator[subprocess.Popen]:
     env = b.env()
-    # The child's HOME is itself the scratch board root, so ~/.hermes IS the temp home here; the
+    # The child's HOME is itself the scratch board root, so ~/.sana IS the temp home here; the
     # inherited live-system guard would refuse it (same as the delivery/tenancy gateway children).
     env.update({"HERMES_GATEWAY_LOCK_DIR": str(b.root / "gw-locks"), "PYTHONUNBUFFERED": "1",
                 "HERMES_STATE_DB_GUARD_BYPASS": "1"})

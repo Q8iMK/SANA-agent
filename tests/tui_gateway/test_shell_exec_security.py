@@ -50,7 +50,7 @@ def shell_run(tmp_path, monkeypatch):
     (b / ".env").write_text("SHARED_TOKEN=b-val\n")
     for name, value in (("SHARED_TOKEN", "launch-val"), ("LAUNCH_TOKEN", "launch-only"), ("LAUNCH_SETTING", "residue")):
         monkeypatch.setenv(name, value)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr(server, "_hermes_home", root)
     monkeypatch.setattr(server, "_served_profile_homes", set())
     monkeypatch.setattr(lpp, "_snapshot", None)
@@ -84,7 +84,7 @@ def test_shell_exec_routes_profile_param_and_rejects_unknown(shell_run):
     response = run(profile="b")
     assert response["result"]["code"] == 0, response
     env = calls[0]["env"]
-    assert env["HERMES_HOME"] == str(b)
+    assert env["SANA_HOME"] == str(b)
     assert env["SHARED_TOKEN"] == "b-val"  # the secondary's own value, never the launch one
     assert "LAUNCH_TOKEN" not in env and "LAUNCH_SETTING" not in env  # no launch residue
     assert dict(os.environ) == before

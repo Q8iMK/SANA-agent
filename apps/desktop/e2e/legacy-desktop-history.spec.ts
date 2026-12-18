@@ -49,7 +49,7 @@ def seed(home, rows, profile):
             store.messages.append(r['id'], NewMessage(role='user', content='Historical question ' + r['id']))
             store.messages.append(r['id'], NewMessage(role='assistant', content='Historical answer ' + r['id']))
 
-home = Path(os.environ['HERMES_HOME'])
+home = Path(os.environ['SANA_HOME'])
 seed(home, json.loads(sys.argv[1]), 'default')
 seed(home / 'profiles' / 'developer', [{'id': sys.argv[2], 'source': 'desktop', 'userId': None}], 'developer')
 `, JSON.stringify(ROWS), NAMED_ROW], { cwd: root, env: { ...env, PYTHONPATH: root }, encoding: 'utf8' })
@@ -59,7 +59,7 @@ seed(home / 'profiles' / 'developer', [{'id': sys.argv[2], 'source': 'desktop', 
   // One cron job in each profile's own store, for the all-profiles cron list.
   for (const [home, name] of [[sandbox.hermesHome, 'default-job'], [named, 'developer-job']]) {
     const job = spawnSync(python, ['-c', 'import sys\nfrom cron.jobs import create_job\ncreate_job("e2e", "every 1h", name=sys.argv[1])', name], {
-      cwd: root, env: { ...env, HERMES_HOME: home, PYTHONPATH: root }, encoding: 'utf8'
+      cwd: root, env: { ...env, SANA_HOME: home, PYTHONPATH: root }, encoding: 'utf8'
     })
 
     expect(job.status, job.stderr).toBe(0)
@@ -257,7 +257,7 @@ owned=[]
 for p in psutil.process_iter():
     if p.pid==os.getpid(): continue
     try:
-        if os.path.realpath(p.environ().get('HERMES_HOME') or os.sep)==home:
+        if os.path.realpath(p.environ().get('SANA_HOME') or os.sep)==home:
             owned.append(p);p.terminate()
     except (psutil.NoSuchProcess,psutil.AccessDenied): pass
 _,alive=psutil.wait_procs(owned,timeout=5)

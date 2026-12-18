@@ -175,7 +175,7 @@ const roster: DesktopAgentRoster = {
       connectionKind: 'remote',
       connectionLabel: 'Gateway A',
       profile: 'default',
-      handle: 'hermes-gateway-a'
+      handle: 'sana-gateway-a'
     },
     {
       connectionId: 'gateway-a',

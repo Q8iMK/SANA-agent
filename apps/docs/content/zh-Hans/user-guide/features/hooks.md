@@ -10,10 +10,10 @@ Hermes 有四套 hook 系统，可在关键生命周期节点运行自定义代�
 
 | 系统 | 注册方式 | 运行环境 | 使用场景 |
 |------|---------|---------|---------|
-| **[Gateway hooks](#gateway-event-hooks)** | `~/.hermes/hooks/` 下的 `HOOK.yaml` + `handler.py` | 仅 Gateway | 日志、告警、webhook |
+| **[Gateway hooks](#gateway-event-hooks)** | `~/.sana/hooks/` 下的 `HOOK.yaml` + `handler.py` | 仅 Gateway | 日志、告警、webhook |
 | **[Plugin hooks](#plugin-hooks)** | [插件](./plugins.md)中的 `ctx.register_hook()` | CLI + Gateway | 工具拦截、指标采集、护栏 |
-| **[Shell hooks](#shell-hooks)** | `~/.hermes/config.yaml` 中 `hooks:` 块指向的 shell 脚本 | CLI + Gateway | 用于阻断、自动格式化、上下文注入的即插即用脚本 |
-| **[Outbound webhooks](#outbound-webhooks)** | `~/.hermes/config.yaml` 中的 `hooks.outbound:` 列表 | CLI + Gateway | 将签名后的生命周期事件推送到外部 HTTP endpoint |
+| **[Shell hooks](#shell-hooks)** | `~/.sana/config.yaml` 中 `hooks:` 块指向的 shell 脚本 | CLI + Gateway | 用于阻断、自动格式化、上下文注入的即插即用脚本 |
+| **[Outbound webhooks](#outbound-webhooks)** | `~/.sana/config.yaml` 中的 `hooks.outbound:` 列表 | CLI + Gateway | 将签名后的生命周期事件推送到外部 HTTP endpoint |
 
 Hook 回调错误会被隔离并记录，不会导致 agent 崩溃。但 hook 并非全是被动观察者：指令/控制类 hook 可改变流程，transform 可替换内容，shell `pre_tool_call` 还能阻断或在失败时关闭执行。
 
@@ -23,10 +23,10 @@ Gateway hooks 在 gateway 运行期间（Telegram、Discord、Slack、WhatsApp�
 
 ### 创建 Hook
 
-每个 hook 是 `~/.hermes/hooks/` 下的一个目录，包含两个文件：
+每个 hook 是 `~/.sana/hooks/` 下的一个目录，包含两个文件：
 
 ```text
-~/.hermes/hooks/
+~/.sana/hooks/
 └── my-hook/
     ├── HOOK.yaml      # 声明要监听的事件
     └── handler.py     # Python 处理函数
@@ -52,7 +52,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-LOG_FILE = Path.home() / ".hermes" / "hooks" / "my-hook" / "activity.log"
+LOG_FILE = Path.home() / ".sana" / "hooks" / "my-hook" / "activity.log"
 
 async def handle(event_type: str, context: dict):
     """Called for each subscribed event. Must be named 'handle'."""
@@ -95,7 +95,7 @@ async def handle(event_type: str, context: dict):
 当 agent 执行超过 10 步时向自己发送消息：
 
 ```yaml
-# ~/.hermes/hooks/long-task-alert/HOOK.yaml
+# ~/.sana/hooks/long-task-alert/HOOK.yaml
 name: long-task-alert
 description: Alert when agent is taking many steps
 events:
@@ -103,7 +103,7 @@ events:
 ```
 
 ```python
-# ~/.hermes/hooks/long-task-alert/handler.py
+# ~/.sana/hooks/long-task-alert/handler.py
 import os
 import httpx
 
@@ -128,7 +128,7 @@ async def handle(event_type: str, context: dict):
 追踪哪些斜杠命令被使用：
 
 ```yaml
-# ~/.hermes/hooks/command-logger/HOOK.yaml
+# ~/.sana/hooks/command-logger/HOOK.yaml
 name: command-logger
 description: Log slash command usage
 events:
@@ -136,12 +136,12 @@ events:
 ```
 
 ```python
-# ~/.hermes/hooks/command-logger/handler.py
+# ~/.sana/hooks/command-logger/handler.py
 import json
 from datetime import datetime
 from pathlib import Path
 
-LOG = Path.home() / ".hermes" / "logs" / "command_usage.jsonl"
+LOG = Path.home() / ".sana" / "logs" / "command_usage.jsonl"
 
 def handle(event_type: str, context: dict):
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -161,7 +161,7 @@ def handle(event_type: str, context: dict):
 新会话时 POST 到外部服务：
 
 ```yaml
-# ~/.hermes/hooks/session-webhook/HOOK.yaml
+# ~/.sana/hooks/session-webhook/HOOK.yaml
 name: session-webhook
 description: Notify external service on new sessions
 events:
@@ -170,7 +170,7 @@ events:
 ```
 
 ```python
-# ~/.hermes/hooks/session-webhook/handler.py
+# ~/.sana/hooks/session-webhook/handler.py
 import httpx
 
 WEBHOOK_URL = "https://your-service.example.com/hermes-events"
@@ -185,19 +185,19 @@ async def handle(event_type: str, context: dict):
 
 ### 教程：BOOT.md——每次 Gateway 启动时运行启动检查清单
 
-这是社区中流行的一种模式：在 `~/.hermes/BOOT.md` 放置一个 Markdown 检查清单，让 agent 在每次 gateway 启动时执行一次。适用于"每次启动时检查隔夜 cron 失败情况，若有失败则在 Discord 上通知我"，或"汇总过去 24 小时的 deploy.log 并发布到 Slack #ops"等场景。
+这是社区中流行的一种模式：在 `~/.sana/BOOT.md` 放置一个 Markdown 检查清单，让 agent 在每次 gateway 启动时执行一次。适用于"每次启动时检查隔夜 cron 失败情况，若有失败则在 Discord 上通知我"，或"汇总过去 24 小时的 deploy.log 并发布到 Slack #ops"等场景。
 
 本教程展示如何以用户自定义 hook 的方式自行构建。Hermes 不内置 BOOT.md hook——你可以精确配置自己想要的行为。
 
 #### 我们要构建什么
 
-1. 在 `~/.hermes/BOOT.md` 放置一个包含自然语言启动指令的文件。
+1. 在 `~/.sana/BOOT.md` 放置一个包含自然语言启动指令的文件。
 2. 一个监听 `gateway:startup` 的 gateway hook，它会生成一个一次性 agent，使用 gateway 已解析的模型和凭据，执行 BOOT.md 中的指令。
 3. 一个 `[SILENT]` 约定，让 agent 在没有内容需要汇报时选择不发送消息。
 
 #### 第一步：编写检查清单
 
-创建 `~/.hermes/BOOT.md`。像给人类助手下达指令一样编写：
+创建 `~/.sana/BOOT.md`。像给人类助手下达指令一样编写：
 
 ```markdown
 # Startup Checklist
@@ -213,24 +213,24 @@ Agent 将此内容作为 prompt（提示词）的一部分，因此任何可以�
 #### 第二步：创建 hook
 
 ```text
-~/.hermes/hooks/boot-md/
+~/.sana/hooks/boot-md/
 ├── HOOK.yaml
 └── handler.py
 ```
 
-**`~/.hermes/hooks/boot-md/HOOK.yaml`**
+**`~/.sana/hooks/boot-md/HOOK.yaml`**
 
 ```yaml
 name: boot-md
-description: Run ~/.hermes/BOOT.md on gateway startup
+description: Run ~/.sana/BOOT.md on gateway startup
 events:
   - gateway:startup
 ```
 
-**`~/.hermes/hooks/boot-md/handler.py`**
+**`~/.sana/hooks/boot-md/handler.py`**
 
 ```python
-"""Run ~/.hermes/BOOT.md on every gateway startup."""
+"""Run ~/.sana/BOOT.md on every gateway startup."""
 
 import logging
 import threading
@@ -238,7 +238,7 @@ from pathlib import Path
 
 logger = logging.getLogger("hooks.boot-md")
 
-BOOT_FILE = Path.home() / ".hermes" / "BOOT.md"
+BOOT_FILE = Path.home() / ".sana" / "BOOT.md"
 
 
 def _build_prompt(content: str) -> str:
@@ -315,18 +315,18 @@ async def handle(event_type: str, context: dict) -> None:
 重启 gateway：
 
 ```bash
-hermes gateway restart
+sana gateway restart
 ```
 
 查看日志：
 
 ```bash
-hermes logs --follow --level INFO | grep boot-md
+sana logs --follow --level INFO | grep boot-md
 ```
 
 你应该看到 `Running BOOT.md (N chars)`，随后是 `boot-md completed: ...`（agent 执行内容的摘要）或 `boot-md completed (nothing to report)`（agent 回复了 `[SILENT]`）。
 
-删除 `~/.hermes/BOOT.md` 即可禁用检查清单——hook 保持加载状态，但在文件不存在时会静默跳过。
+删除 `~/.sana/BOOT.md` 即可禁用检查清单——hook 保持加载状态，但在文件不存在时会静默跳过。
 
 #### 扩展此模式
 
@@ -340,7 +340,7 @@ Hermes 早期版本将此作为内置 hook 发布，每次 gateway 启动时都�
 
 ### 工作原理
 
-1. Gateway 启动时，`HookRegistry.discover_and_load()` 扫描 `~/.hermes/hooks/`
+1. Gateway 启动时，`HookRegistry.discover_and_load()` 扫描 `~/.sana/hooks/`
 2. 每个包含 `HOOK.yaml` + `handler.py` 的子目录都会被动态加载
 3. 处理器按其声明的事件注册
 4. 在每个生命周期节点，`hooks.emit()` 触发所有匹配的处理器
@@ -1197,8 +1197,8 @@ Shell hooks 通过在 CLI 启动（`hermes_cli/main.py`）和 gateway 启动（`
 
 | 维度 | Shell hooks | [Plugin hooks](#plugin-hooks) | [Gateway hooks](#gateway-event-hooks) |
 |------|-------------|-------------------------------|---------------------------------------|
-| 声明位置 | `~/.hermes/config.yaml` 中的 `hooks:` 块 | 插件 `plugin.yaml` 中的 `register()` | `HOOK.yaml` + `handler.py` 目录 |
-| 存放位置 | `~/.hermes/agent-hooks/`（约定） | `~/.hermes/plugins/<name>/` | `~/.hermes/hooks/<name>/` |
+| 声明位置 | `~/.sana/config.yaml` 中的 `hooks:` 块 | 插件 `plugin.yaml` 中的 `register()` | `HOOK.yaml` + `handler.py` 目录 |
+| 存放位置 | `~/.sana/agent-hooks/`（约定） | `~/.sana/plugins/<name>/` | `~/.sana/hooks/<name>/` |
 | 语言 | 任意（Bash、Python、Go 二进制等） | 仅 Python | 仅 Python |
 | 运行环境 | CLI + Gateway | CLI + Gateway | 仅 Gateway |
 | 事件 | `VALID_HOOKS`（含 `subagent_stop`） | `VALID_HOOKS` | Gateway 生命周期（`gateway:startup`、`agent:*`、`command:*`） |
@@ -1260,16 +1260,16 @@ hooks_auto_accept: false         # See "Consent model" below
 #### 1. 每次写入后自动格式化 Python 文件
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 hooks:
   post_tool_call:
     - matcher: "write_file|patch"
-      command: "~/.hermes/agent-hooks/auto-format.sh"
+      command: "~/.sana/agent-hooks/auto-format.sh"
 ```
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/agent-hooks/auto-format.sh
+# ~/.sana/agent-hooks/auto-format.sh
 payload="$(cat -)"
 path=$(echo "$payload" | jq -r '.tool_input.path // empty')
 [[ "$path" == *.py ]] && command -v black >/dev/null && black "$path" 2>/dev/null
@@ -1284,13 +1284,13 @@ Agent 的上下文内文件视图**不会**自动重新读取——重新格式�
 hooks:
   pre_tool_call:
     - matcher: "terminal"
-      command: "~/.hermes/agent-hooks/block-rm-rf.sh"
+      command: "~/.sana/agent-hooks/block-rm-rf.sh"
       timeout: 5
 ```
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/agent-hooks/block-rm-rf.sh
+# ~/.sana/agent-hooks/block-rm-rf.sh
 payload="$(cat -)"
 cmd=$(echo "$payload" | jq -r '.tool_input.command // empty')
 if echo "$cmd" | grep -qE 'rm[[:space:]]+-rf?[[:space:]]+/'; then
@@ -1305,12 +1305,12 @@ fi
 ```yaml
 hooks:
   pre_llm_call:
-    - command: "~/.hermes/agent-hooks/inject-cwd-context.sh"
+    - command: "~/.sana/agent-hooks/inject-cwd-context.sh"
 ```
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/agent-hooks/inject-cwd-context.sh
+# ~/.sana/agent-hooks/inject-cwd-context.sh
 cat - >/dev/null   # discard stdin payload
 if status=$(git status --porcelain 2>/dev/null) && [[ -n "$status" ]]; then
   jq --null-input --arg s "$status" \
@@ -1327,24 +1327,24 @@ Claude Code 的 `UserPromptSubmit` 事件在 Hermes 中没有对应的独立事�
 ```yaml
 hooks:
   subagent_stop:
-    - command: "~/.hermes/agent-hooks/log-orchestration.sh"
+    - command: "~/.sana/agent-hooks/log-orchestration.sh"
 ```
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/agent-hooks/log-orchestration.sh
-log=~/.hermes/logs/orchestration.log
+# ~/.sana/agent-hooks/log-orchestration.sh
+log=~/.sana/logs/orchestration.log
 jq -c '{ts: now, parent: .session_id, extra: .extra}' < /dev/stdin >> "$log"
 printf '{}\n'
 ```
 
 ### 授权模型
 
-每个唯一的 `(event, command)` 对在 Hermes 首次遇到时会提示用户审批，然后将决定持久化到 `~/.hermes/shell-hooks-allowlist.json`。后续运行（CLI 或 gateway）跳过提示。
+每个唯一的 `(event, command)` 对在 Hermes 首次遇到时会提示用户审批，然后将决定持久化到 `~/.sana/shell-hooks-allowlist.json`。后续运行（CLI 或 gateway）跳过提示。
 
 三种方式可绕过交互式提示——满足其一即可：
 
-1. CLI 上的 `--accept-hooks` 标志（如 `hermes --accept-hooks chat`）
+1. CLI 上的 `--accept-hooks` 标志（如 `sana --accept-hooks chat`）
 2. `HERMES_ACCEPT_HOOKS=1` 环境变量
 3. `cli-config.yaml` 中的 `hooks_auto_accept: true`
 
@@ -1366,7 +1366,7 @@ printf '{}\n'
 Shell hooks 以**你的完整用户凭据**运行——与 cron 条目或 shell 别名的信任边界相同。将 `config.yaml` 中的 `hooks:` 块视为特权配置：
 
 - 只引用你自己编写或完整审查过的脚本。
-- 将脚本保存在 `~/.hermes/agent-hooks/` 内，便于审计路径。
+- 将脚本保存在 `~/.sana/agent-hooks/` 内，便于审计路径。
 - 拉取共享配置后重新运行 `hermes hooks doctor`，在新添加的 hook 注册前发现它们。
 - 如果你的 config.yaml 在团队中进行版本控制，审查修改 `hooks:` 部分的 PR 时应与审查 CI 配置一样严格。
 

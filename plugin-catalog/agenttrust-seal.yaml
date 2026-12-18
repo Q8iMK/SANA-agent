@@ -22,7 +22,7 @@ version: "0.2.0"
 readme: true
 platforms: []
 known_issues:
-  - Tested on Hermes Agent 0.22.2 (Linux) and 0.22.7 (Windows); macOS is not tested.
+  - Tested on SANA Agent 0.22.2 (Linux) and 0.22.7 (Windows); macOS is not tested.
   - A seal is not a signature; anyone who can rewrite both the file and its seal can make a new seal that holds.
 capabilities:
   provides_tools:

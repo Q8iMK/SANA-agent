@@ -122,8 +122,8 @@ export async function realRoots(roots: string[]): Promise<string[]> {
 
 /**
  * A WSL share path that is Hermes data or not the distro's own files: the
- * distro root, `/home`, a home dir and `/root` each hold a `~/.hermes`, and
- * anything under a `.hermes` segment is one (Windows Desktop cannot know which
+ * distro root, `/home`, a home dir and `/root` each hold a `~/.sana`, and
+ * anything under a `.sana` segment is one (Windows Desktop cannot know which
  * WSL user runs the gateway, so every WSL home counts); `/proc`, `/sys`,
  * `/dev` and `/run` are the distro's kernel views, and `/mnt` reaches the
  * Windows drives (and this app's own data) by a second spelling.
@@ -146,7 +146,7 @@ export function wslProtectedPath(candidate: string): boolean {
     (rest.length === 1 && (rest[0] === 'home' || rest[0] === 'root')) ||
     (rest.length === 2 && rest[0] === 'home')
 
-  return holdsHome || WSL_SYSTEM_DIRS.has(rest[0]) || rest.includes('.hermes')
+  return holdsHome || WSL_SYSTEM_DIRS.has(rest[0]) || rest.includes('.sana')
 }
 
 const LOOPBACK_HOSTS = new Set(['localhost', '::1', '[::1]', '0--1.ipv6-literal.net'])

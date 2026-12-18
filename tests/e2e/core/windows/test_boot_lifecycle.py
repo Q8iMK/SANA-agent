@@ -1,6 +1,6 @@
 """Boot and lifecycle of the real Hermes processes on native Windows.
 
-* The source launcher ``hermes.exe`` reports checkout version and runs a
+* The source launcher ``sana.exe`` reports checkout version and runs a
   one-shot chat turn: the reply is
   printed, the prompt reached the wire, and both messages persisted to ``state.db`` under
   the session id the CLI announced.
@@ -9,7 +9,7 @@
   spawned (found by ownership of the scratch profile, not by parent links, which a
   detached grandchild does not keep) and a fresh backend boots again over the leftover
   host records.
-* ``hermes gateway run`` + ``hermes gateway stop`` — the Windows graceful-stop IPC (stop
+* ``sana gateway run`` + ``sana gateway stop`` — the Windows graceful-stop IPC (stop
   marker, not TerminateProcess) drains the gateway: it exits on its own, records
   ``stopped``, removes its pid file, and nothing it spawned survives.
 """
@@ -47,7 +47,7 @@ from tests.e2e.core.windows._helpers import (
 from tests.fakes.fake_llm_provider import FakeLLMServer, Text
 
 # Real process-tree kills (taskkill /T /F, psutil) of children this test spawned with a
-# scratch USERPROFILE/HERMES_HOME; the live-system guard would refuse the taskkill argv.
+# scratch USERPROFILE/SANA_HOME; the live-system guard would refuse the taskkill argv.
 pytestmark = [pytest.mark.platforms("windows"), pytest.mark.integration, pytest.mark.live_system_guard_bypass]
 
 READY_TIMEOUT = 120.0
@@ -59,7 +59,7 @@ def test_version_reports_checkout_identity(tmp_path: Path) -> None:
     assert res.returncode == 0, res.tail()
     version = get_version_info().derived_version
     assert version != "unknown", "the checkout must have a readable release or commit identity"
-    assert f"Hermes Agent v{version} (" in res.stdout, (
+    assert f"SANA Agent v{version} (" in res.stdout, (
         f"--version does not report this checkout's {version}:\n{res.tail()}")
 
 
@@ -143,7 +143,7 @@ def test_serve_tree_kill_leaves_no_orphans_and_reboots(tmp_path: Path) -> None:
             assert killed.returncode == 0, killed.stderr
             # Ownership, not ancestry: anything the backend spawned detached (a broken
             # parent link taskkill /T cannot follow) still carries this profile's
-            # HERMES_HOME / cwd, and is an orphan the Desktop quit leaves behind.
+            # SANA_HOME / cwd, and is an orphan the Desktop quit leaves behind.
             left = owned_survivors(home, since=started, timeout=30)
             assert not left, f"processes of the killed backend outlived taskkill /T /F: {left}"
             wait_until(lambda: not _port_open(port), 30, f"port {port} to be released")

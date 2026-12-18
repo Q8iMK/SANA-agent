@@ -26,7 +26,7 @@ def _args(action, **kw):
 
 
 def test_delete_missing_returns_1(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope(home=tmp_path)) as store:
         store.ready()  # initialize an empty store
@@ -37,7 +37,7 @@ def test_delete_missing_returns_1(tmp_path, monkeypatch, capsys):
 
 
 def test_rename_missing_returns_1(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from persistence_assembly import open_persistence, profile_scope
     with open_persistence(profile_scope(home=tmp_path)) as store:
         store.ready()
@@ -46,7 +46,7 @@ def test_rename_missing_returns_1(tmp_path, monkeypatch):
 
 
 def test_import_missing_file_returns_1(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     rc = sc.cmd_sessions(_args("import", path=str(tmp_path / "nope.jsonl")))
     assert rc == 1
     assert "file not found" in capsys.readouterr().out.lower()

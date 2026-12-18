@@ -1,6 +1,6 @@
 """Shared harness for the MCP + plugin conformance suite.
 
-Every test drives a REAL Hermes process (``hermes chat -q`` or the ``tui_gateway``
+Every test drives a REAL Hermes process (``sana chat -q`` or the ``tui_gateway``
 stdio host) against the recording fake LLM provider and one or more REAL MCP
 servers built with the installed ``mcp`` SDK (``mcp_fixture_server.py``), over
 stdio or streamable HTTP. Fakes sit only at boundaries we do not own (the LLM
@@ -103,17 +103,17 @@ class E2EHome:
     extra_env: dict[str, str] = field(default_factory=dict)
 
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
-        """Hermetic child env: fake HOME (so no ``~/.hermes`` of the real user is reachable)."""
+        """Hermetic child env: fake HOME (so no ``~/.sana`` of the real user is reachable)."""
         import pwd  # the suite is Linux-gated
 
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()  # windows-footgun: ok — module is skipif(not linux)
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".sana").resolve()  # windows-footgun: ok — module is skipif(not linux)
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", fixture
-        assert fixture == (self.home / ".hermes").resolve(), fixture
+        assert fixture == (self.home / ".sana").resolve(), fixture
         env = {k: v for k, v in os.environ.items()
                if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)}
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
+            "HOME": str(self.home), "SANA_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             "PARITY_TREE_TAG": self.tag,  # orphan-scan tag inherited by the whole tree
             "HERMES_STATE_DB_GUARD_BYPASS": "1",  # child HOME is tmp_path by construction
@@ -141,7 +141,7 @@ def _select_test_dependencies(eh: E2EHome) -> None:
 def build_home(root: Path, base_url: str, *, mcp_servers: dict[str, dict] | None = None,
                extra: dict[str, Any] | None = None) -> E2EHome:
     home = root / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     project = root / "project"
     for d in (hermes_home, project):
         d.mkdir(parents=True, exist_ok=True)

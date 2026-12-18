@@ -35,7 +35,7 @@ def plugin(tmp_path, monkeypatch):
                        (plugin_dir / "__init__.py", _PLUGIN),
                        (home / "config.yaml", "plugins:\n  enabled: [session_env_probe]\n")):
         path.write_text(text, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("PANE", "gateway")
     monkeypatch.setenv("WINDOW", "gateway-win")
     manager = PluginManager()
@@ -144,7 +144,7 @@ def test_a_second_plugin_cannot_take_a_declared_name(tmp_path, monkeypatch, isol
     monkeypatch.setattr(plugins_session_env, "_DECLARED", {})
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: tmp_path / "no-bundled")
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(_home(tmp_path / "home", {"aaa_holder": _HOLDER, "zzz_taker": _TAKER},
+    monkeypatch.setenv("SANA_HOME", str(_home(tmp_path / "home", {"aaa_holder": _HOLDER, "zzz_taker": _TAKER},
                                                   isolation)))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
@@ -184,7 +184,7 @@ def test_one_plugin_declaring_a_name_twice_keeps_the_later_value(tmp_path, monke
     monkeypatch.setattr(plugins_session_env, "_DECLARED", {})
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: tmp_path / "no-bundled")
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(_home(tmp_path / "home", {"twice": _TWICE}, isolation)))
+    monkeypatch.setenv("SANA_HOME", str(_home(tmp_path / "home", {"twice": _TWICE}, isolation)))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     try:

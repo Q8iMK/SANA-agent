@@ -72,7 +72,7 @@ def test_an_idle_gateway_that_ends_itself_is_no_blocker_and_is_stopped_with_the_
 
 
 def test_an_on_demand_gateway_the_update_restarted_is_stopped_with_the_move(home, capsys):
-    """Measured on Ubuntu, `hermes update` from v0.23.x: a `hermes chat -q` before the update left an on-demand
+    """Measured on Ubuntu, `sana update` from v0.23.x: a `sana chat -q` before the update left an on-demand
     gateway (``gateway run --quiet --idle-exit``); the update paused it and replayed its argv, so its parent is
     the exited updater, not the old backend. Its runtime record is its own and names no running work."""
     host = _host(home, idle_exit=True, chats=0, parent=1, start_time=1000 + _GW)
@@ -404,7 +404,7 @@ def test_the_ownership_probe_keeps_the_manager_whose_main_pid_matched(home, monk
 def test_the_host_names_the_system_unit_whose_main_pid_the_gateway_is(home, monkeypatch):
     from hermes_cli import main_dashboard
     from hermes_cli.gateway_migrate_backends_host import SystemHost
-    owners = {_ME: ("hermes@agent.service", "system"), _ME + 1: ("hermes-gateway.service", "user")}
+    owners = {_ME: ("hermes@agent.service", "system"), _ME + 1: ("sana-gateway.service", "user")}
     monkeypatch.setattr(main_dashboard, "_systemd_owner_for_pid", owners.get)
     monkeypatch.setattr(SystemHost, "_stray_work", lambda self, pid: (0, []))
 

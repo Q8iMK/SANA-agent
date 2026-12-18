@@ -16,7 +16,7 @@ export const deApproval: Partial<ApprovalCopy> = {
   reject: 'Ablehnen',
   alwaysTitle: 'Diesen Befehl immer erlauben?',
   alwaysDescription: pattern =>
-    `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.hermes/config.yaml). Hermes fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
+    `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.sana/config.yaml). Hermes fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
   alwaysAllow: 'Immer erlauben',
   deny: 'Ablehnen',
   allow: 'Erlauben',

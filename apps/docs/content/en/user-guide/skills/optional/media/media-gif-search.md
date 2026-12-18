@@ -14,10 +14,10 @@ Search/download GIFs from Tenor via curl + jq.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/media/gif-search` |
+| Source | Optional — install with `sana skills install official/media/gif-search` |
 | Path | `optional-skills/media/gif-search` |
 | Version | `1.1.0` |
-| Author | Hermes Agent |
+| Author | SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `GIF`, `Media`, `Search`, `Tenor`, `API` |
@@ -38,7 +38,7 @@ Useful for finding reaction GIFs, creating visual content, and sending GIFs in c
 
 ## Setup
 
-Set your Tenor API key in your environment (add to `${HERMES_HOME:-~/.hermes}/.env`):
+Set your Tenor API key in your environment (add to `${SANA_HOME:-~/.sana}/.env`):
 
 ```bash
 TENOR_API_KEY=your_key_here
@@ -103,4 +103,4 @@ Each result has multiple formats under `.media_formats`:
 
 - URL-encode the query: spaces as `+`, special chars as `%XX`
 - For sending in chat, `tinygif` URLs are lighter weight
-- GIF URLs can be used directly in markdown: `![alt](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/media/gif-search/url)`
+- GIF URLs can be used directly in markdown: `![alt](https://github.com/Q8iMK/SANA-agent/blob/main/optional-skills/media/gif-search/url)`

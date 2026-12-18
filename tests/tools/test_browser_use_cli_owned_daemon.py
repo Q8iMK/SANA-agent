@@ -195,7 +195,7 @@ def _start_owner(tmp_path: Path, daemon_body: str, ready_s: float) -> tuple[subp
         "print('owned', flush=True)\n"
         "time.sleep(300)\n"
     )
-    env = dict(os.environ, HERMES_HOME=str(tmp_path / "home"), PYTHONPATH=str(Path(__file__).resolve().parents[2]))
+    env = dict(os.environ, SANA_HOME=str(tmp_path / "home"), PYTHONPATH=str(Path(__file__).resolve().parents[2]))
     owner = subprocess.Popen([sys.executable, "-c", owner_src], env=env, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, text=True)
     try:

@@ -31,8 +31,8 @@ PRE_MARKET = "0 9 * * 1-5"
 def operator_env(tmp_path, monkeypatch):
     """An isolated Hermes root plus a frozen clock (Wed 2026-11-04 18:00 UTC)."""
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
-    (tmp_path / ".hermes").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    (tmp_path / ".sana").mkdir()
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.delenv("HERMES_TIMEZONE", raising=False)
     instant = datetime(2026, 11, 4, 18, 0, tzinfo=UTC)
     monkeypatch.setattr(jobs, "_hermes_now",

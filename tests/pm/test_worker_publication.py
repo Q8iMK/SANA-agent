@@ -502,7 +502,7 @@ def test_enablement_waits_out_another_process_installer_pass(tmp_path, monkeypat
         "        time.sleep(0.02)\n"
         f"    Path({str(config)!r}).write_text('plugins: {{enabled: [first], disabled: []}}\\n')\n"
     )], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        env={**os.environ, "HERMES_HOME": str(get_hermes_home())})
+        env={**os.environ, "SANA_HOME": str(get_hermes_home())})
     try:
         assert installer.stdout.readline().strip() == str(dependency_home_root()), installer.stderr.read()
         from pm import plugins_state

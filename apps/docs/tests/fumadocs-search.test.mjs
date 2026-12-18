@@ -6,14 +6,14 @@ import { createDocsSearch } from '../src/lib/fumadocs-search.ts';
 import { searchIndex } from '../scripts/sync-search.mjs';
 
 test('Fumadocs indexes page links and localized sections without losing oversized text', async () => {
-  const paragraph = '安装 Hermes Agent。'.repeat(1000);
+  const paragraph = '安装 SANA Agent。'.repeat(1000);
   const pages = ['en', 'zh-Hans'].map((locale) => ({
     locale,
     path: `${locale}/install.md`,
     url: locale === 'en' ? '/install' : '/zh-Hans/install',
     data: {
       title: locale === 'en' ? 'Install' : '安装',
-      description: 'Hermes Agent',
+      description: 'SANA Agent',
       structuredData: {
         headings: [{ id: '快速开始', content: '开始' }],
         contents: [{ heading: '快速开始', content: paragraph }],

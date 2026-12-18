@@ -1,15 +1,15 @@
-"""Home scoping for ``hermes update``'s fleet restart (#93349).
+"""Home scoping for ``sana update``'s fleet restart (#93349).
 
-The restart phase enumerates ``hermes-gateway*``/``hermes-serve*`` units, ``ai.hermes.gateway*``
+The restart phase enumerates ``sana-gateway*``/``hermes-serve*`` units, ``ai.sana.gateway*``
 LaunchAgents and every ``gateway run`` process on the host. Those are HOST-wide namespaces: a
-second Hermes install (another ``HERMES_HOME`` root under the same account, its own checkout and
+second Hermes install (another ``SANA_HOME`` root under the same account, its own checkout and
 venv) shares them, and the update used to restart that install's gateway too — including the
-account's real ``hermes-gateway.service`` when a scratch home ran ``hermes update``.
+account's real ``sana-gateway.service`` when a scratch home ran ``sana update``.
 
 The fleet an update owns is the set of homes its plan inventories: the updating root plus every
 ``<root>/profiles/<name>``. Ownership is judged from what a runtime actually runs on — the live
-process environment (``HERMES_HOME``/``HOME``, via ``_hermes_home_for_pid``), the unit's declared
-``Environment=`` or the plist's pinned ``HERMES_HOME`` — never from a unit label or an argv
+process environment (``SANA_HOME``/``HOME``, via ``_hermes_home_for_pid``), the unit's declared
+``Environment=`` or the plist's pinned ``SANA_HOME`` — never from a unit label or an argv
 substring. Unknown ownership is left alone: a restart we cannot prove is ours is somebody else's
 outage.
 
@@ -38,7 +38,7 @@ def _resolved(path) -> Path | None:
 def update_scope_homes() -> set[Path]:
     """Resolved homes the running update owns: the invoking home, the install root and its profiles.
 
-    A home NESTED inside an inventoried home (a scratch ``HERMES_HOME`` under ``~/.hermes/cache``
+    A home NESTED inside an inventoried home (a scratch ``SANA_HOME`` under ``~/.sana/cache``
     resolves the account's root) is not that install: it owns only itself."""
     invoking: Path | None = None
     with suppress(Exception):
@@ -118,7 +118,7 @@ def partition_gateway_pids_by_scope(pids, scope: set[Path] | None = None) -> tup
 
 def systemd_unit_hermes_home(scope_cmd: list, svc_name: str) -> str | None:
     """Home the systemd unit *svc_name* runs on: its live MainPID's environment first, then the
-    unit's declared ``Environment=HERMES_HOME``; for a user-scope unit that declares none, the
+    unit's declared ``Environment=SANA_HOME``; for a user-scope unit that declares none, the
     user's own default home. ``None`` when nothing readable names a home."""
     from hermes_cli.update_cmd_fleet import _systemctl, _unit_main_pid
 
@@ -141,10 +141,10 @@ def systemd_unit_hermes_home(scope_cmd: list, svc_name: str) -> str | None:
         tokens = env_line.split()
     for token in tokens:
         key, sep, value = token.partition("=")
-        if sep and key == "HERMES_HOME" and value.strip():
+        if sep and key == "SANA_HOME" and value.strip():
             return value.strip()
     if "--user" in scope_cmd:
-        return str(Path.home() / ".hermes")
+        return str(Path.home() / ".sana")
     return None
 
 
@@ -157,9 +157,9 @@ def systemd_unit_in_update_scope(scope_cmd: list, svc_name: str, scope: set[Path
 
 
 def launchd_label_foreign_home(label: str, scope: set[Path] | None = None) -> str | None:
-    """The HERMES_HOME a derived launchd label's installed plist pins when that home is NOT one of
+    """The SANA_HOME a derived launchd label's installed plist pins when that home is NOT one of
     this update's — labels are account-global, so root B's default profile derives the same bare
-    ``ai.hermes.gateway`` root A installed. ``None`` = ours, or no/unreadable plist (the locate step
+    ``ai.sana.gateway`` root A installed. ``None`` = ours, or no/unreadable plist (the locate step
     decides whether a job exists; only a proven foreign home is refused)."""
     import plistlib
     with suppress(Exception):
@@ -168,7 +168,7 @@ def launchd_label_foreign_home(label: str, scope: set[Path] | None = None) -> st
         if not plist_path.exists():
             return None
         data = plistlib.loads(plist_path.read_bytes())
-        pinned = str(data["EnvironmentVariables"]["HERMES_HOME"])
+        pinned = str(data["EnvironmentVariables"]["SANA_HOME"])
         return None if home_in_update_scope(pinned, scope) else pinned
     return None
 

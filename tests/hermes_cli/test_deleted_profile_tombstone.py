@@ -1,8 +1,8 @@
 """Deleted named profiles must stay gone until explicitly recreated.
 
 A live serve/logging process can mkdir ``profiles/<name>/logs`` after
-``hermes profile delete`` removes the tree. That empty shell then
-reappears in ``hermes profile list`` and Desktop Bot Mode. These tests
+``sana profile delete`` removes the tree. That empty shell then
+reappears in ``sana profile list`` and Desktop Bot Mode. These tests
 lock the tombstone + no-mkdir contract without depending on Desktop.
 """
 
@@ -38,9 +38,9 @@ from tests.fixtures.dead_profile_home import stale_writer_shell
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     default_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     return tmp_path
 
 
@@ -66,12 +66,12 @@ class TestDeletedProfileTombstone:
         assert not profile_dir.exists()
         assert "worker" not in _named_homes(profile_env)
 
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        monkeypatch.setenv("SANA_HOME", str(profile_dir))
         with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
             setup_logging(hermes_home=profile_dir, force=True)
 
         assert not profile_dir.exists()
-        monkeypatch.setenv("HERMES_HOME", str(profile_env / ".hermes"))
+        monkeypatch.setenv("SANA_HOME", str(profile_env / ".sana"))
         assert "worker" not in _named_homes(profile_env)
 
     def test_late_reasoning_caps_save_does_not_recreate_deleted_home(self, profile_env):
@@ -155,7 +155,7 @@ class TestDeletedProfileTombstone:
             delete_profile("worker", yes=True)
         stale_writer_shell(profile_dir)
 
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        monkeypatch.setenv("SANA_HOME", str(profile_dir))
         with pytest.raises(FileNotFoundError, match="Named profile home does not exist"):
             ensure_hermes_home()
         assert not (profile_dir / "sessions").exists()
@@ -204,7 +204,7 @@ class TestDeletedProfileTombstone:
         profile_dir = create_profile("worker", no_alias=True, no_skills=True)
         _delete("worker")
         stale_writer_shell(profile_dir)
-        (profile_env / ".hermes" / ".env").write_text(
+        (profile_env / ".sana" / ".env").write_text(
             "OPENROUTER_API_KEY=root-key\n", encoding="utf-8"
         )
 
@@ -216,14 +216,14 @@ class TestDeletedProfileTombstone:
     def test_marker_less_shell_is_not_a_profile(self, profile_env):
         """A ``profiles/<name>`` dir with no identity file (a pre-tombstone ghost shell left by a
         cron ticker, or a stray infrastructure dir) is not listed, served, or seeded with the
-        default install's ``.env`` — that seeding is what legitimised ghosts on ``hermes update``
+        default install's ``.env`` — that seeding is what legitimised ghosts on ``sana update``
         (#95188 path D, #94823, #99392). ``profile create`` may take the name back."""
-        default_env = profile_env / ".hermes" / ".env"
+        default_env = profile_env / ".sana" / ".env"
         default_env.write_text("OPENAI_API_KEY=sk-real\n", encoding="utf-8")
-        shell = profile_env / ".hermes" / "profiles" / "ghost"
+        shell = profile_env / ".sana" / "profiles" / "ghost"
         (shell / "cron").mkdir(parents=True)
         (shell / "cron" / "ticker_heartbeat").write_text("1\n", encoding="utf-8")
-        legacy = profile_env / ".hermes" / "profiles" / "legacy"
+        legacy = profile_env / ".sana" / "profiles" / "legacy"
         legacy.mkdir()
         (legacy / "state.db").write_bytes(b"")
 
@@ -231,7 +231,7 @@ class TestDeletedProfileTombstone:
         assert not (shell / ".env").exists()
         assert _named_homes(profile_env) == ["legacy"]
         assert [name for name, _ in profiles_to_serve(True)] == ["default", "legacy"]
-        # ``hermes --profile ghost serve`` (a stale Desktop boot target) must not start a backend
+        # ``sana --profile ghost serve`` (a stale Desktop boot target) must not start a backend
         # in the shell — its ensure_hermes_home() would rebuild the full profile tree.
         assert not profile_exists("ghost")
         with pytest.raises(FileNotFoundError):
@@ -250,7 +250,7 @@ class TestDeletedProfileTombstone:
     def test_dangling_symlink_marker_is_still_identity(self, profile_env):
         """A profile whose only marker is a dangling symlinked ``config.yaml`` (clone/migration
         leftover) stays resolvable: ``is_file()`` follows links and would make it invisible."""
-        legacy = profile_env / ".hermes" / "profiles" / "legacy"
+        legacy = profile_env / ".sana" / "profiles" / "legacy"
         legacy.mkdir(parents=True)
         (legacy / "config.yaml").symlink_to(profile_env / "gone" / "config.yaml")
         assert profile_exists("legacy")
@@ -294,12 +294,12 @@ class TestNamedProfileHome:
         assert named_profile_home(worker) == worker
 
     def test_dot_hermes_layout_resolves_without_markers(self, tmp_path):
-        worker = tmp_path / ".hermes" / "profiles" / "worker"
+        worker = tmp_path / ".sana" / "profiles" / "worker"
         assert named_profile_home(worker / "logs") == worker
         assert named_profile_home(worker) == worker
 
     def test_default_home_with_profiles_in_path_is_not_named(self, tmp_path):
-        default_home = tmp_path / "foo" / "profiles" / "notahome" / ".hermes"
+        default_home = tmp_path / "foo" / "profiles" / "notahome" / ".sana"
         assert named_profile_home(default_home) is None
         assert named_profile_home(default_home / "logs") is None
 
@@ -330,7 +330,7 @@ class TestNamedProfileHome:
 
     def test_tombstone_dir_marks_profiles_root(self, tmp_path):
         # A profiles/.deleted directory is only ever created by
-        # `hermes profile delete` — its presence alone anchors recognition,
+        # `sana profile delete` — its presence alone anchors recognition,
         # so tombstones are honored even when root markers are missing.
         profiles_dir = tmp_path / "opt" / "profiles"
         (profiles_dir / ".deleted").mkdir(parents=True)
@@ -408,7 +408,7 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
             monkeypatch.setattr(f"hermes_cli.profiles.{name}", lambda *_a, **_k: None)
         monkeypatch.setattr("hermes_cli.profiles.check_alias_collision", lambda _name: "skip")
         monkeypatch.setattr(config, "get_hermes_home", lambda: old)
-        config._HERMES_HOME_ENSURED.difference_update({str(old), str(old.resolve())})
+        config._SANA_HOME_ENSURED.difference_update({str(old), str(old.resolve())})
         action = (lambda: rename_profile("before", "after")) if move == "rename" else (lambda: _delete("before"))
         fired = self._after_liveness_check(monkeypatch, action, site=site)
 
@@ -459,14 +459,14 @@ class TestMkdirBoundaryNeverRecreatesNamedHome:
         deep = profile_dir / "a" / "b" / "c"
         assert mkdir_under_hermes_home(deep) == deep and deep.is_dir()
 
-        monkeypatch.chdir(profile_env / ".hermes")
+        monkeypatch.chdir(profile_env / ".sana")
         relative = Path("profiles") / "worker" / "rel" / "d"
         assert mkdir_under_hermes_home(relative) == relative and (profile_dir / "rel" / "d").is_dir()
 
     def test_default_home_still_creates_missing_parents(self, profile_env):
         from hermes_constants import mkdir_under_hermes_home
 
-        nested = profile_env / ".hermes" / "x" / "y"
+        nested = profile_env / ".sana" / "x" / "y"
         assert mkdir_under_hermes_home(nested) == nested and nested.is_dir()
 
 
@@ -559,6 +559,6 @@ class TestMkdirBoundaryElevatedGrantSelection:
     def test_default_home_grant_selection_is_unchanged(self, profile_env, granted):
         from hermes_constants import mkdir_under_hermes_home
 
-        root = profile_env / ".hermes"
+        root = profile_env / ".sana"
         mkdir_under_hermes_home(root / "x" / "y")
         assert granted == [root / "x", root / "x" / "y"]

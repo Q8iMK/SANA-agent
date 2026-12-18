@@ -136,7 +136,7 @@ def _write_codex_store(home, singleton_tokens: dict, manual_tokens: dict) -> Non
 
 def test_terminal_manual_codex_refresh_preserves_independent_access_only_singleton(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     now = time.time()
     singleton_access = _codex_jwt("account-A", "user-A", now + 3600)
     manual_access = _codex_jwt("account-B", "user-B", now + 3600)
@@ -156,7 +156,7 @@ def test_terminal_manual_codex_refresh_preserves_independent_access_only_singlet
 
 def test_terminal_manual_codex_refresh_quarantines_same_refresh_token_alias(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     access_token = _codex_jwt("account-A", "user-A", time.time() + 3600)
     shared_tokens = {"access_token": access_token, "refresh_token": "rt-shared"}
     _write_codex_store(home, shared_tokens, shared_tokens)
@@ -193,8 +193,8 @@ def test_nous_login_missing_refresh_failure_is_terminal(tmp_path, monkeypatch, c
     access token with no refresh token to redeem — is terminal: retrying cannot succeed, so the row
     leaves rotation with a WARNING naming the fix and the reason recorded, instead of an hour-long
     bench with null error fields (#113718). Driven through ``_refresh_entry_impl`` against a temp
-    HERMES_HOME so the production raise site's code is what reaches the classifier."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    SANA_HOME so the production raise site's code is what reaches the classifier."""
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     providers = {"nous": nous_state} if nous_state else {}
     (tmp_path / "auth.json").write_text(json.dumps({"version": 1, "providers": providers}), encoding="utf-8")
     pool = _pool("nous")

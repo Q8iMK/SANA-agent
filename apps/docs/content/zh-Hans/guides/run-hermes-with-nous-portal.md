@@ -1,16 +1,16 @@
 ---
 sidebar_position: 1
-title: "通过 Nous Portal 运行 Hermes Agent"
+title: "通过 Nous Portal 运行 SANA Agent"
 description: "完整操作指南：订阅、配置、切换模型、启用 gateway 工具并验证路由"
 ---
 
-# 通过 Nous Portal 运行 Hermes Agent
+# 通过 Nous Portal 运行 SANA Agent
 
-本指南带你从头到尾完成在 [Nous Portal](https://portal.nousresearch.com) 订阅下运行 Hermes Agent 的全过程——从注册账号到验证每个工具的路由是否正确。如果你只想了解 Portal 的概述及订阅内容，请参阅 [Nous Portal 集成页面](../integrations/nous-portal.md)。本页是操作步骤脚本。
+本指南带你从头到尾完成在 [Nous Portal](https://portal.nousresearch.com) 订阅下运行 SANA Agent 的全过程——从注册账号到验证每个工具的路由是否正确。如果你只想了解 Portal 的概述及订阅内容，请参阅 [Nous Portal 集成页面](../integrations/nous-portal.md)。本页是操作步骤脚本。
 
 ## 前提条件
 
-- 已安装 Hermes Agent（[快速入门](../getting-started/quickstart.mdx)）
+- 已安装 SANA Agent（[快速入门](../getting-started/quickstart.mdx)）
 - 在你正在配置的机器上有可用的浏览器（或 SSH 端口转发——参见 [OAuth over SSH](./oauth-over-ssh.md)）
 - 约 5 分钟时间
 
@@ -25,14 +25,14 @@ description: "完整操作指南：订阅、配置、切换模型、启用 gatew
 ## 2. 运行一键配置
 
 ```bash
-hermes setup --portal
+sana setup --portal
 ```
 
 这条命令会完成五件事：
 
 1. 打开浏览器跳转至 portal.nousresearch.com 进行 OAuth 登录
-2. 将 refresh token 存储至 `~/.hermes/auth.json`
-3. 在 `~/.hermes/config.yaml` 中设置 `model.provider: nous`
+2. 将 refresh token 存储至 `~/.sana/auth.json`
+3. 在 `~/.sana/config.yaml` 中设置 `model.provider: nous`
 4. 选择一个默认的 agentic 模型（`anthropic/claude-sonnet-5.5` 或类似模型）
 5. 为网页搜索、图像生成、TTS 和浏览器自动化开启 Tool Gateway
 
@@ -45,11 +45,11 @@ OAuth 需要浏览器，但 loopback 回调运行在 Hermes 所在的机器上�
 ```bash
 # 方案 A：SSH 端口转发（推荐）
 ssh -N -L 8642:127.0.0.1:8642 user@remote-host    # 在本地终端执行
-hermes setup --portal                              # 在远程机器上执行，在本地浏览器中打开打印出的 URL
+sana setup --portal                              # 在远程机器上执行，在本地浏览器中打开打印出的 URL
 
 # 方案 B：设备码登录（适用于 Cloud Shell、Codespaces、EC2 Instance Connect）
 hermes auth add nous --type oauth
-# 然后重新运行 `hermes setup --portal` 以连接 provider + gateway
+# 然后重新运行 `sana setup --portal` 以连接 provider + gateway
 ```
 
 完整操作说明（包括 ProxyJump 链、mosh/tmux 和 ControlMaster 注意事项）请参阅 [OAuth over SSH / 远程主机](./oauth-over-ssh.md)。
@@ -82,20 +82,20 @@ hermes portal info
 ## 4. 运行第一次对话
 
 ```bash
-hermes chat
+sana chat
 ```
 
 尝试一个同时调用模型和 Tool Gateway 的请求：
 
 ```
-Hey, search the web for "Hermes Agent release notes" and summarize the top 3 hits.
+Hey, search the web for "SANA Agent release notes" and summarize the top 3 hits.
 ```
 
 你应该看到 Hermes 调用 `web_search`（通过 gateway）并返回摘要。如果搜索正常执行且响应内容合理，说明配置完成——Portal 已端到端连通。
 
 ## 5. 选择你实际需要的模型
 
-`hermes setup --portal` 会在设置过程中让你选择模型，但订阅的意义在于可以访问完整的模型目录——随时可在会话中使用 `/model` 切换：
+`sana setup --portal` 会在设置过程中让你选择模型，但订阅的意义在于可以访问完整的模型目录——随时可在会话中使用 `/model` 切换：
 
 ```bash
 /model anthropic/claude-sonnet-5.5     # 最佳通用 agentic 模型
@@ -115,12 +115,12 @@ Hey, search the web for "Hermes Agent release notes" and summarize the top 3 hit
 
 ```bash
 # 在终端中，在任何会话之外执行
-hermes config set model.default anthropic/claude-sonnet-5.5
+sana config set model.default anthropic/claude-sonnet-5.5
 ```
 
 ### 不要在 agent 任务中使用 Hermes-4
 
-Hermes-4-70B 和 Hermes-4-405B 在 Portal 上以大幅折扣提供，但它们是**对话/推理模型**，并非针对工具调用优化的模型。它们在多步骤 agent 循环中表现不佳。请通过[订阅代理](../user-guide/features/subscription-proxy.md)从非 agent 工具中将它们用于对话或研究工作。对于 Hermes Agent 本身，请坚持使用上述前沿 agentic 模型。
+Hermes-4-70B 和 Hermes-4-405B 在 Portal 上以大幅折扣提供，但它们是**对话/推理模型**，并非针对工具调用优化的模型。它们在多步骤 agent 循环中表现不佳。请通过[订阅代理](../user-guide/features/subscription-proxy.md)从非 agent 工具中将它们用于对话或研究工作。对于 SANA Agent 本身，请坚持使用上述前沿 agentic 模型。
 
 Portal 的[信息页面](https://portal.nousresearch.com/info)也有此说明——这是 Nous 官方指导，并非仅代表 Hermes 一方的意见。
 
@@ -149,7 +149,7 @@ hermes portal tools
 由于 Tool Gateway 包含 OpenAI TTS，无需单独的 OpenAI 密钥即可使用[语音模式](../user-guide/features/voice-mode.md)：
 
 ```bash
-hermes setup voice
+sana setup voice
 # → 为 TTS 选择 "Nous Subscription"
 # → 选择语音转文字后端（本地 faster-whisper 免费，无需配置）
 ```
@@ -169,13 +169,13 @@ hermes cron add "Daily AI news summary" "every day at 9am" \
 
 ## 智能体与多用户配置 [#profiles-与多用户配置]
 
-如果你使用 [Hermes 智能体](../user-guide/profiles.md)（例如每个项目单独一套配置），每个智能体都是独立的凭证孤岛：从未登录过 Portal 的智能体会直接失败，而不会采用其他智能体的会话。请在每个智能体上用 `hermes -p <name> portal` 登录一次——如果机器上已有共享的 Portal 会话，它会提示导入且无需再走浏览器流程；此后共享 token 存储会让该智能体的令牌保持最新。参见 [智能体配置](../integrations/nous-portal.md#profile-setup)。
+如果你使用 [Hermes 智能体](../user-guide/profiles.md)（例如每个项目单独一套配置），每个智能体都是独立的凭证孤岛：从未登录过 Portal 的智能体会直接失败，而不会采用其他智能体的会话。请在每个智能体上用 `sana -p <name> portal` 登录一次——如果机器上已有共享的 Portal 会话，它会提示导入且无需再走浏览器流程；此后共享 token 存储会让该智能体的令牌保持最新。参见 [智能体配置](../integrations/nous-portal.md#profile-setup)。
 
-对于多人共用一台机器的团队场景，每个人有自己的 Portal 账号 → 每个 home 目录保存各自的 `~/.hermes/auth.json` → 用户之间不共享 token。这是正确的边界划分。
+对于多人共用一台机器的团队场景，每个人有自己的 Portal 账号 → 每个 home 目录保存各自的 `~/.sana/auth.json` → 用户之间不共享 token。这是正确的边界划分。
 
 ## 故障排查
 
-### 运行 `hermes setup --portal` 后，`hermes portal info` 显示"not logged in"
+### 运行 `sana setup --portal` 后，`hermes portal info` 显示"not logged in"
 
 OAuth 流程未完成。重新运行：
 
@@ -190,13 +190,13 @@ hermes portal
 本地配置发生了偏移。OAuth 成功，但 `model.provider` 仍指向其他 provider。修复方法：
 
 ```bash
-hermes config set model.provider nous
+sana config set model.provider nous
 ```
 
 或以交互方式：
 
 ```bash
-hermes model
+sana model
 # 选择 Nous Portal
 ```
 
@@ -232,7 +232,7 @@ Portal 目录基于 OpenRouter 的模型列表（300+ 个），并补充了通�
 /model openai/o1-2025-12-17
 ```
 
-如果某个模型确实不可用，请[提交 issue](https://github.com/NousResearch/hermes-agent/issues)——大多数缺失是我们可以更新的路由配置问题。
+如果某个模型确实不可用，请[提交 issue](https://github.com/Q8iMK/SANA-agent/issues)——大多数缺失是我们可以更新的路由配置问题。
 
 ### 账单未出现在我的 Portal 账号中
 
@@ -240,7 +240,7 @@ Portal 目录基于 OpenRouter 的模型列表（300+ 个），并补充了通�
 
 - `model.provider` 设置为 `openrouter`/`anthropic`/等，而非 `nous`
 - OAuth refresh 失败后回退到了其他已配置的 provider
-- 存在多个 Hermes 智能体，你使用的是错误的那个（检查 `hermes profile list`）
+- 存在多个 Hermes 智能体，你使用的是错误的那个（检查 `sana profile list`）
 
 ### 想要撤销并重新开始
 

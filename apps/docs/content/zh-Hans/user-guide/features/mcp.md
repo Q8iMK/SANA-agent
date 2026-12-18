@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: "MCP（模型上下文协议）"
-description: "通过 MCP 将 Hermes Agent 连接到外部工具服务器，并精确控制 Hermes 加载哪些 MCP 工具"
+description: "通过 MCP 将 SANA Agent 连接到外部工具服务器，并精确控制 Hermes 加载哪些 MCP 工具"
 ---
 
 # MCP（模型上下文协议）
@@ -9,7 +9,7 @@ description: "通过 MCP 将 Hermes Agent 连接到外部工具服务器，并�
 本页的 Python 依赖命令使用 [PM 准备的源码环境](../../reference/package-management.md#developer-workflow)。
 依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
-MCP 让 Hermes Agent 连接到外部工具服务器，使 agent 能够使用 Hermes 本身之外的工具——GitHub、数据库、文件系统、浏览器栈、内部 API 等等。
+MCP 让 SANA Agent 连接到外部工具服务器，使 agent 能够使用 Hermes 本身之外的工具——GitHub、数据库、文件系统、浏览器栈、内部 API 等等。
 
 如果你曾经希望 Hermes 使用某个已经存在于其他地方的工具，MCP 通常是最简洁的方式。
 
@@ -26,11 +26,11 @@ MCP 让 Hermes Agent 连接到外部工具服务器，使 agent 能够使用 Her
 1. 安装 MCP 支持（如果你使用了标准安装脚本，已包含在内）：
 
 ```bash
-cd ~/.hermes/hermes-agent
+cd ~/.sana/hermes-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 
-2. 在 `~/.hermes/config.yaml` 中添加一个 MCP 服务器：
+2. 在 `~/.sana/config.yaml` 中添加一个 MCP 服务器：
 
 ```yaml
 mcp_servers:
@@ -42,7 +42,7 @@ mcp_servers:
 3. 启动 Hermes：
 
 ```bash
-hermes chat
+sana chat
 ```
 
 4. 让 Hermes 使用 MCP 支持的能力。
@@ -94,7 +94,7 @@ mcp_servers:
 
 ## 基本配置参考
 
-Hermes 从 `~/.hermes/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
+Hermes 从 `~/.sana/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
 
 ### 常用字段
 
@@ -344,7 +344,7 @@ mcp_servers:
 
 首次连接时，Hermes 输出授权 URL，在可用时打开浏览器，并等待本地回环端口上的 OAuth 回调。
 
-OAuth 的 JSON 状态存储在当前 profile 的 `$HERMES_HOME/mcp-tokens/` 目录中（默认 profile 为 `~/.hermes/mcp-tokens/`）：`<server>.json` 保存 token，`<server>.client.json` 保存客户端注册信息，`<server>.meta.json` 保存已发现的授权服务器元数据，包括 token 端点。这里的 `<server>` 指用于文件名的规范化服务器名称。文件按需创建，目录中还可能包含内部锁文件、标记文件或备份文件。 在 Unix 上，JSON 状态文件以 `0600` 权限写入。
+OAuth 的 JSON 状态存储在当前 profile 的 `$SANA_HOME/mcp-tokens/` 目录中（默认 profile 为 `~/.sana/mcp-tokens/`）：`<server>.json` 保存 token，`<server>.client.json` 保存客户端注册信息，`<server>.meta.json` 保存已发现的授权服务器元数据，包括 token 端点。这里的 `<server>` 指用于文件名的规范化服务器名称。文件按需创建，目录中还可能包含内部锁文件、标记文件或备份文件。 在 Unix 上，JSON 状态文件以 `0600` 权限写入。
 
 Hermes 在启动时恢复缓存的元数据。如果已有 token 但缺少元数据，Hermes 会在刷新前尝试重新发现元数据；保留元数据文件可避免这一步，并保留已发现的 token 端点。仅缺少元数据并不意味着必须重新登录，但发现或刷新失败时仍可能需要重新授权。
 
@@ -429,7 +429,7 @@ Inspect the project root and explain the directory layout.
 
 ```bash
 # 验证 MCP 依赖已安装（标准安装已包含）
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 node --version
 npx --version
@@ -514,7 +514,7 @@ mcp_servers:
 Hermes 也可以**作为** MCP 服务器运行，让 Claude Code、Claude Desktop、Cursor、Codex 或任何 MCP 客户端列出和读取你的消息会话、等待新消息、跨所有已连接平台发送消息，并可选地调用 Hermes 自己的网页、浏览器、视觉、图像生成、技能和 TTS 工具。该功能现由官方 **mcp-serve** 插件提供：
 
 ```bash
-hermes plugins install mcp-serve
+sana plugins install mcp-serve
 ```
 
 ```json

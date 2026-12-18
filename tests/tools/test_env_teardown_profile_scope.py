@@ -1,4 +1,4 @@
-"""Sandbox teardown runs in the owning profile's HERMES_HOME scope.
+"""Sandbox teardown runs in the owning profile's SANA_HOME scope.
 
 Teardown runs on the inactive-env reaper thread, at exit, or on eviction after an
 infrastructure failure, none of which carry the owning profile's scope. Unscoped, the
@@ -248,13 +248,13 @@ def _skill_sync_manager(owner: Path, launch: Path):
 
     def files():
         skills = get_hermes_home() / "skills"
-        return [SyncEntry(str(p), f"/root/.hermes/skills/{rel}", rel)
+        return [SyncEntry(str(p), f"/root/.sana/skills/{rel}", rel)
                 for p in sorted(skills.rglob("*.md")) for rel in (p.relative_to(skills).as_posix(),)]
 
     def download(dest):
         with tarfile.open(dest, "w") as tar:
-            for name, body in {"root/.hermes/skills/s/SKILL.md": b"pushed",
-                               "root/.hermes/skills/s/new.md": b"from the remote"}.items():
+            for name, body in {"root/.sana/skills/s/SKILL.md": b"pushed",
+                               "root/.sana/skills/s/new.md": b"from the remote"}.items():
                 info = tarfile.TarInfo(name)
                 info.size = len(body)
                 tar.addfile(info, io.BytesIO(body))
@@ -263,7 +263,7 @@ def _skill_sync_manager(owner: Path, launch: Path):
     mgr = _in_owner(owner, lambda: FileSyncManager(
         get_files_fn=files, upload_fn=lambda *a: uploads.append(a), delete_fn=lambda *a: None,
         bulk_download_fn=download))
-    mgr._pushed_hashes = {"/root/.hermes/skills/s/SKILL.md": "0"}
+    mgr._pushed_hashes = {"/root/.sana/skills/s/SKILL.md": "0"}
     return mgr, uploads
 
 

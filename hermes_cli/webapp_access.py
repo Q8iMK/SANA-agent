@@ -168,7 +168,7 @@ def _register_nous_sign_in(
     portal_override: Optional[str] = None,
 ) -> dict[str, Any]:
     """Register Web Access's own portal client with *callback_url*, or update it in place, as
-    ``hermes dashboard register --redirect-uri`` does for the dashboard's. It never sends the
+    ``sana dashboard register --redirect-uri`` does for the dashboard's. It never sends the
     dashboard's client id and writes nothing to ``.env``: the Portal may replace a client's redirect
     URI on every registration. The same callback for the same client and Portal is never posted
     twice (unless *name* is explicitly given to rename it), so a start with nothing changed asks
@@ -210,7 +210,7 @@ def _register_nous_sign_in(
         if getattr(exc, "relogin_required", False):
             raise WebappAccessError(
                 "You're not logged into Nous Portal.\n"
-                "  Run `hermes setup` (or `hermes auth add nous`) first, then retry."
+                "  Run `sana setup` (or `hermes auth add nous`) first, then retry."
             ) from exc
         raise WebappAccessError(f"Could not resolve a Nous Portal access token: {exc}") from exc
     except Exception as exc:

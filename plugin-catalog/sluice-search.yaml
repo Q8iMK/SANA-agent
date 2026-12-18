@@ -1,7 +1,7 @@
 # Hermes plugin catalog entry for Sluice.
 #
 # The plugin name is `sluice-search` everywhere: the catalog key, the manifest
-# `name`, the install directory under `~/.hermes/plugins/`, the CLI command and
+# `name`, the install directory under `~/.sana/plugins/`, the CLI command and
 # the provider id. `sluice` is already taken upstream by an unrelated plugin
 # (orjinameh/airlock, a terminal backend that stages workspace edits), and
 # Hermes names the install folder and the settings key from the manifest name,
@@ -9,7 +9,7 @@
 # `plugins/sluice` and made `hermes sluice` ambiguous. The display title stays
 # `Sluice`; only identifiers changed.
 #
-# Consequence for the docs: the install command is `hermes plugins install sluice-search`.
+# Consequence for the docs: the install command is `sana plugins install sluice-search`.
 #
 # Manifest-only fields (kind, license, provides_web_providers, python_dependencies)
 # are not part of the catalog contract. They live in plugin.yaml at the pinned sha

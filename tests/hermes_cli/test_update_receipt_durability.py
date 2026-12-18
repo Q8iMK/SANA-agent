@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _run(tmp_path: Path, body: str) -> dict:
     home = tmp_path / "account"
-    state = home / ".hermes"
+    state = home / ".sana"
     state.mkdir(parents=True)
     script = tmp_path / "receipt_probe.py"
     script.write_text(textwrap.dedent("""
@@ -27,7 +27,7 @@ def _run(tmp_path: Path, body: str) -> dict:
     """) + textwrap.dedent(body), encoding="utf-8")
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("HERMES_", "PYTEST_"))}
-    env.update(HOME=str(home), USERPROFILE=str(home), HERMES_HOME=str(state),
+    env.update(HOME=str(home), USERPROFILE=str(home), SANA_HOME=str(state),
                HERMES_RUNTIME_DIR=str(tmp_path / "tools"),
                XDG_CONFIG_HOME=str(home / ".config"), XDG_CACHE_HOME=str(home / ".cache"),
                PYTHONPATH=os.pathsep.join([str(ROOT), *filter(None, sys.path)]),

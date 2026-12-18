@@ -906,7 +906,7 @@ test('registry sources: ssh backends use the shared cross-profile aggregate', as
   )
 
   assert.equal(calls.length, 1)
-  // One warm SSH backend serves the shared remote HERMES_HOME.
+  // One warm SSH backend serves the shared remote SANA_HOME.
   assert.equal(calls[0].descriptor, 'spark-desc')
   assert.ok(calls[0].path.startsWith('/api/profiles/sessions?') && calls[0].path.includes('profile=all'))
   // Hidden Bot Mode chats must stay hidden — include_hidden is never requested.

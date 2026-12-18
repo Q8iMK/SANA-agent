@@ -11,7 +11,7 @@ import { applyBundleEnvironment, environmentDefaultsBanner } from './bundle-env.
 test('explicit clears beat inherited homes and prevent Windows registry fallback before spawning', async () => {
   const root = mkdtempSync(join(tmpdir(), 'hermes-bundle-clear-'))
   const paths = fileURLToPath(new URL('../electron/data-paths.ts', import.meta.url))
-  const defaults = { HERMES_HOME: null, HERMES_DATA_DIR_SUFFIX: 'magic-test' }
+  const defaults = { SANA_HOME: null, SANA_DATA_DIR_SUFFIX: 'magic-test' }
   try {
     const entry = join(root, 'entry.mjs')
     writeFileSync(entry, `
@@ -22,16 +22,16 @@ test('explicit clears beat inherited homes and prevent Windows registry fallback
         home: 'C:/Users/test', platform: 'win32', env: process.env,
         readWindowsHome: () => { registryReads++; return 'C:/old-hermes'; }
       });
-      console.log(JSON.stringify({cleared: process.env.HERMES_HOME, home, registryReads,
-        child: execFileSync(process.execPath, ['-p', 'process.env.HERMES_HOME'], {
-          env: {...process.env, HERMES_HOME: home}, encoding: 'utf8'
+      console.log(JSON.stringify({cleared: process.env.SANA_HOME, home, registryReads,
+        child: execFileSync(process.execPath, ['-p', 'process.env.SANA_HOME'], {
+          env: {...process.env, SANA_HOME: home}, encoding: 'utf8'
         }).trim()}));
     `)
     const outfile = join(root, 'bundle.mjs')
     await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile,
       banner: { js: environmentDefaultsBanner(JSON.stringify(defaults)) } })
-    const env = { ...process.env, HERMES_HOME: 'C:/old-hermes', LOCALAPPDATA: 'C:/Users/test/AppData/Local' }
-    delete env.HERMES_DATA_DIR_SUFFIX
+    const env = { ...process.env, SANA_HOME: 'C:/old-hermes', LOCALAPPDATA: 'C:/Users/test/AppData/Local' }
+    delete env.SANA_DATA_DIR_SUFFIX
     delete env.HERMES_DESKTOP_USER_DATA_DIR
     const actual = JSON.parse(execFileSync(process.execPath, [outfile], { env, encoding: 'utf8' }))
     expect(actual).toEqual({ cleared: '', home: 'C:\\Users\\test\\AppData\\Local\\hermesmagic-test',
@@ -43,9 +43,9 @@ test('explicit clears beat inherited homes and prevent Windows registry fallback
 
 test('applyBundleEnvironment replays the banner semantics for defaults, runtime overrides and clears', async () => {
   const root = mkdtempSync(join(tmpdir(), 'hermes-bundle-pure-'))
-  const defaults = { HERMES_HOME: null, HERMES_DATA_DIR_SUFFIX: 'baked', HERMES_PREVIEW_FULL_CONNECTORS: '1' }
+  const defaults = { SANA_HOME: null, SANA_DATA_DIR_SUFFIX: 'baked', HERMES_PREVIEW_FULL_CONNECTORS: '1' }
   const keys = Object.keys(defaults)
-  const base = { HERMES_HOME: 'runtime', HERMES_DATA_DIR_SUFFIX: 'explicit' }
+  const base = { SANA_HOME: 'runtime', SANA_DATA_DIR_SUFFIX: 'explicit' }
   try {
     // The bundled banner must produce the same effective environment the pure
     // function computes, so the smoke driver can predict the app's home from
@@ -61,7 +61,7 @@ test('applyBundleEnvironment replays the banner semantics for defaults, runtime 
     const viaFunction = Object.fromEntries(keys.map(key => [key, applyBundleEnvironment(base, defaults)[key]]))
     expect(viaFunction).toEqual(viaBanner)
     expect(viaFunction).toEqual({
-      HERMES_HOME: '', HERMES_DATA_DIR_SUFFIX: 'explicit', HERMES_PREVIEW_FULL_CONNECTORS: '1',
+      SANA_HOME: '', SANA_DATA_DIR_SUFFIX: 'explicit', HERMES_PREVIEW_FULL_CONNECTORS: '1',
     })
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -70,7 +70,7 @@ test('applyBundleEnvironment replays the banner semantics for defaults, runtime 
 
 test('baked defaults precede imported module initialization and reach children without overriding explicit env', async () => {
   const root = mkdtempSync(join(tmpdir(), 'hermes-bundle-env-'))
-  const defaults = { HERMES_PREVIEW_FULL_CONNECTORS: '1', HERMES_DATA_DIR_SUFFIX: 'magic-test', HERMES_SHARED_AUTH_DIR: 'a=b "q"\n$(no)', HERMES_DESKTOP_USER_DATA_DIR: '' }
+  const defaults = { HERMES_PREVIEW_FULL_CONNECTORS: '1', SANA_DATA_DIR_SUFFIX: 'magic-test', HERMES_SHARED_AUTH_DIR: 'a=b "q"\n$(no)', HERMES_DESKTOP_USER_DATA_DIR: '' }
   const env = { ...process.env }
   for (const key of Object.keys(defaults)) {
     delete env[key]
@@ -78,13 +78,13 @@ test('baked defaults precede imported module initialization and reach children w
   try {
     writeFileSync(join(root, 'reader.mjs'), `export const values = Object.fromEntries(${JSON.stringify(Object.keys(defaults))}.map(key => [key, process.env[key]]));`, 'utf8')
     const entry = join(root, 'entry.mjs')
-    writeFileSync(entry, `import {values} from './reader.mjs'; import {execFileSync} from 'node:child_process'; console.log(JSON.stringify({values, child: execFileSync(process.execPath, ['-p', 'process.env.HERMES_DATA_DIR_SUFFIX'], {encoding:'utf8'}).trim()}));`, 'utf8')
+    writeFileSync(entry, `import {values} from './reader.mjs'; import {execFileSync} from 'node:child_process'; console.log(JSON.stringify({values, child: execFileSync(process.execPath, ['-p', 'process.env.SANA_DATA_DIR_SUFFIX'], {encoding:'utf8'}).trim()}));`, 'utf8')
     const outfile = join(root, 'bundle.mjs')
     await build({ entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', outfile, banner: { js: environmentDefaultsBanner(JSON.stringify(defaults)) } })
     const run = extra => JSON.parse(execFileSync(process.execPath, [outfile], { env: { ...env, ...extra }, encoding: 'utf8' }))
-    expect(run({})).toEqual({ values: defaults, child: defaults.HERMES_DATA_DIR_SUFFIX })
-    expect(run({ HERMES_DATA_DIR_SUFFIX: '-explicit', HERMES_PREVIEW_FULL_CONNECTORS: '' })).toEqual({ values: { ...defaults, HERMES_DATA_DIR_SUFFIX: '-explicit', HERMES_PREVIEW_FULL_CONNECTORS: '' }, child: '-explicit' })
-    for (const bad of ['[]', 'null', '{"BAD-NAME":"x"}', '{"HERMES_HOME":1}', '{"HERMES_HOME":"\\u0000"}',
+    expect(run({})).toEqual({ values: defaults, child: defaults.SANA_DATA_DIR_SUFFIX })
+    expect(run({ SANA_DATA_DIR_SUFFIX: '-explicit', HERMES_PREVIEW_FULL_CONNECTORS: '' })).toEqual({ values: { ...defaults, SANA_DATA_DIR_SUFFIX: '-explicit', HERMES_PREVIEW_FULL_CONNECTORS: '' }, child: '-explicit' })
+    for (const bad of ['[]', 'null', '{"BAD-NAME":"x"}', '{"SANA_HOME":1}', '{"SANA_HOME":"\\u0000"}',
       '{"NODE_OPTIONS":"--require=evil"}', '{"PATH":null}', '{"HERMES_PYTHON":"/untrusted/python"}', '{"HERMES_SKIP_INTRO":"1"}',
       '{"HERMES_GUEST_ONBOARDING":"1"}']) {
       expect(() => environmentDefaultsBanner(bad)).toThrow()

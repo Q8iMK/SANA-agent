@@ -7,7 +7,7 @@ plugin on the next release, and nothing in this repository's CI sees it (the plu
 
 ``catalog_core_imports/*.json`` records, per catalog entry at its pinned sha, every Hermes import the
 plugin makes (``hermes_cli.plugin_validate_private_imports.hermes_import_sites``, the parser
-``hermes plugins validate`` uses). Two commands:
+``sana plugins validate`` uses). Two commands:
 
 ``build [NAME ...]``  fetches the ``.py`` files of each entry at its pin (only the entries whose pin
                       changed, unless ``--all``) and rewrites the index. Network; the scheduled
@@ -45,7 +45,7 @@ INDEX = ROOT / "scripts" / "ci" / "catalog_core_imports"
 CATALOG = ROOT / "plugin-catalog"
 ARTIFACT = "catalog-core-imports"
 MARKETPLACE = "https://hermes-agent.nousresearch.com/marketplace"
-CATALOG_BLOB = "https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog"
+CATALOG_BLOB = "https://github.com/Q8iMK/SANA-agent/blob/main/plugin-catalog"
 # The live CI comment is one GitHub comment (65,536 characters for every section together).
 COMMENT_DETAIL_CHARS = 30_000
 

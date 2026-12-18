@@ -62,15 +62,15 @@ describe('shouldAttemptSecondaryBundleHandoff', () => {
       isPackaged: true,
       installStamp: makeStableStamp(),
       platform: 'darwin' as const,
-      execPath: '/Volumes/Hermes Agent/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      userDataDir: '/Users/u/Library/Application Support/Hermes Agent',
+      execPath: '/Volumes/SANA Agent/SANA Agent.app/Contents/MacOS/SANA Agent',
+      userDataDir: '/Users/u/Library/Application Support/SANA Agent',
       appVersion: '0.25.0',
       env: {},
-      argv: ['Hermes Agent'],
+      argv: ['SANA Agent'],
       access: () => {
         throw Object.assign(new Error('read-only file system'), { code: 'EROFS' })
       },
-      exists: (target: string) => target === '/Applications/Hermes Agent.app'
+      exists: (target: string) => target === '/Applications/SANA Agent.app'
     }
 
     // Newer DMG (0.25.0 > 0.24.0) -> handoff!
@@ -142,14 +142,14 @@ describe('refreshLinuxBundledGatewayService', () => {
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
 
-    const gatewayUnit = path.join(unitDir, 'hermes-gateway.service')
+    const gatewayUnit = path.join(unitDir, 'sana-gateway.service')
     const otherUnit = path.join(unitDir, 'other-app.service')
     const oldRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.24.0-old', 'agent-payload')
     const newRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-new', 'agent-payload')
 
     fs.writeFileSync(
       gatewayUnit,
-      `[Service]\nExecStart=${oldRoot}/bin/hermes gateway run\nEnvironment=HERMES_RUNTIME_DIR=${oldRoot}/tools\n`,
+      `[Service]\nExecStart=${oldRoot}/bin/sana gateway run\nEnvironment=HERMES_RUNTIME_DIR=${oldRoot}/tools\n`,
       'utf8'
     )
     fs.writeFileSync(otherUnit, `[Service]\nExecStart=${oldRoot}/bin/something\n`, 'utf8')
@@ -164,10 +164,10 @@ describe('refreshLinuxBundledGatewayService', () => {
     })
 
     const updated = fs.readFileSync(gatewayUnit, 'utf8')
-    expect(updated).toContain(`ExecStart=${newRoot}/bin/hermes gateway run`)
+    expect(updated).toContain(`ExecStart=${newRoot}/bin/sana gateway run`)
     expect(updated).toContain(`HERMES_RUNTIME_DIR=${newRoot}/tools`)
     expect(fs.readFileSync(otherUnit, 'utf8')).toContain(oldRoot)
-    expect(logs.some(line => line.includes('updated systemd unit hermes-gateway.service'))).toBe(true)
+    expect(logs.some(line => line.includes('updated systemd unit sana-gateway.service'))).toBe(true)
   })
 
   it('never rewrites a Canary gateway unit when upgrading Stable', async () => {
@@ -179,8 +179,8 @@ describe('refreshLinuxBundledGatewayService', () => {
     const canaryRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-canary', 'agent-payload')
     const newStable = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '0.25.0-stable', 'agent-payload')
 
-    const canaryUnit = path.join(unitDir, 'hermes-gateway-canary.service')
-    fs.writeFileSync(canaryUnit, `[Service]\nExecStart=${canaryRoot}/bin/hermes gateway run\n`, 'utf8')
+    const canaryUnit = path.join(unitDir, 'sana-gateway-canary.service')
+    fs.writeFileSync(canaryUnit, `[Service]\nExecStart=${canaryRoot}/bin/sana gateway run\n`, 'utf8')
 
     await refreshLinuxBundledGatewayService(newStable, {
       homeDir,
@@ -198,7 +198,7 @@ describe('refreshLinuxBundledGatewayService', () => {
     const newRoot = '/mnt/User Data/hermes/bundles/0.25.0-new/agent-payload'
     const unit = [
       '[Service]',
-      `ExecStart="${oldRoot}/bin/hermes" gateway run`,
+      `ExecStart="${oldRoot}/bin/sana" gateway run`,
       `WorkingDirectory=${oldRoot}`,
       `Environment="HERMES_RUNTIME_DIR=${oldRoot}/tools"`,
       'Environment=OTHER_VAR=keep-me'
@@ -208,7 +208,7 @@ describe('refreshLinuxBundledGatewayService', () => {
     expect(rewritten).toBe(
       [
         '[Service]',
-        `ExecStart="${newRoot}/bin/hermes" gateway run`,
+        `ExecStart="${newRoot}/bin/sana" gateway run`,
         `WorkingDirectory=${newRoot}`,
         `Environment="HERMES_RUNTIME_DIR=${newRoot}/tools"`,
         'Environment=OTHER_VAR=keep-me'
@@ -222,28 +222,28 @@ describe('refreshLinuxBundledGatewayService', () => {
 describe('filterMacBundlePidsFromPsComm', () => {
   it('matches only processes executing inside the target .app bundle and ignores argv mentions', () => {
     const psOutput = [
-      '  101 /Applications/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      '  102 /Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper.app/Contents/MacOS/Hermes Agent Helper',
+      '  101 /Applications/SANA Agent.app/Contents/MacOS/SANA Agent',
+      '  102 /Applications/SANA Agent.app/Contents/Frameworks/SANA Agent Helper.app/Contents/MacOS/SANA Agent Helper',
       '  202 /usr/bin/vim',
       '  303 /bin/zsh',
-      '  404 /Applications/Hermes Agent.app/Contents/MacOS/Hermes Agent'
+      '  404 /Applications/SANA Agent.app/Contents/MacOS/SANA Agent'
     ].join('\n')
 
-    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Hermes Agent.app', 404)).toEqual([101, 102])
+    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/SANA Agent.app', 404)).toEqual([101, 102])
   })
 
   it('ignores detached runtimes executing from the bundle payload, such as the gateway Python', () => {
     const psOutput = [
-      '  101 /Applications/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      '  102 /Applications/Hermes Agent.app/Contents/Frameworks/Hermes Agent Helper (Renderer).app/Contents/MacOS/Hermes Agent Helper (Renderer)',
-      '  103 /Applications/Hermes Agent.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler',
-      ' 1357 /Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3',
-      ' 1358 /Applications/Hermes Agent.app/Contents/Resources/agent-payload/tools/uv-0.13.5-darwin-arm64/uv',
-      ' 7125 /Volumes/Hermes Agent Installer/Hermes Agent.app/Contents/MacOS/Hermes Agent',
-      ' 7200 /Applications/Hermes Agent.app.old/Contents/MacOS/Hermes Agent'
+      '  101 /Applications/SANA Agent.app/Contents/MacOS/SANA Agent',
+      '  102 /Applications/SANA Agent.app/Contents/Frameworks/SANA Agent Helper (Renderer).app/Contents/MacOS/SANA Agent Helper (Renderer)',
+      '  103 /Applications/SANA Agent.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler',
+      ' 1357 /Applications/SANA Agent.app/Contents/Resources/agent-payload/tools/python-3.14.9+20261021-darwin-arm64/bin/python3',
+      ' 1358 /Applications/SANA Agent.app/Contents/Resources/agent-payload/tools/uv-0.13.5-darwin-arm64/uv',
+      ' 7125 /Volumes/SANA Agent Installer/SANA Agent.app/Contents/MacOS/SANA Agent',
+      ' 7200 /Applications/SANA Agent.app.old/Contents/MacOS/SANA Agent'
     ].join('\n')
 
-    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/Hermes Agent.app', 7125)).toEqual([101, 102, 103])
+    expect(filterMacBundlePidsFromPsComm(psOutput, '/Applications/SANA Agent.app', 7125)).toEqual([101, 102, 103])
   })
 })
 
@@ -284,8 +284,8 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 
     const sysUnitDir = path.join(homeDir, 'system-units')
     fs.mkdirSync(sysUnitDir, { recursive: true })
-    const unitFile = path.join(sysUnitDir, 'hermes-gateway.service')
-    fs.writeFileSync(unitFile, `[Service]\nExecStart=${oldStableDir}/agent-payload/bin/hermes\n`, 'utf8')
+    const unitFile = path.join(sysUnitDir, 'sana-gateway.service')
+    fs.writeFileSync(unitFile, `[Service]\nExecStart=${oldStableDir}/agent-payload/bin/sana\n`, 'utf8')
 
     const plan = {
       appimage: '/home/u/Apps/Hermes.AppImage',
@@ -350,7 +350,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   })
 
   it('keeps the source folder both on the first switch and after confirming a force-stop', () => {
-    const sourceRoot = '/home/u/.hermes/hermes-agent'
+    const sourceRoot = '/home/u/.sana/hermes-agent'
     const args = buildBundleMigrationCliArgs('migrate', { sourceRoot, forceStop: false })
     const keep = ['migrate', '--yes', '--json', '--source-root', sourceRoot, '--keep-checkout']
     expect(args).toEqual([...keep, '--require-compatible'])
@@ -364,7 +364,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
   it('builds a limited launcher repair invocation without a source root or force-stop', () => {
     expect(
       buildBundleMigrationCliArgs('migrate', {
-        sourceRoot: '/home/u/.hermes/hermes-agent',
+        sourceRoot: '/home/u/.sana/hermes-agent',
         runningAppPath: 'C:\\Program Files\\Hermes\\Hermes.exe',
         forceStop: true,
         repairDanglingShims: true
@@ -383,17 +383,17 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 })
 
 
-// Shape `hermes gateway install` writes on a Linux bundled payload: the private launcher it publishes
-// inside that payload's checkout (`<payload>/hermes-agent/.hermes/bin/hermes`), never shipped in an AppImage.
+// Shape `sana gateway install` writes on a Linux bundled payload: the private launcher it publishes
+// inside that payload's checkout (`<payload>/hermes-agent/.sana/bin/sana`), never shipped in an AppImage.
 function privateLauncherUnit(root: string, args = '"gateway" "run"'): string {
-  const exe = `${root}/hermes-agent/.hermes/bin/hermes`
+  const exe = `${root}/hermes-agent/.sana/bin/sana`
 
   return [
     '[Service]',
     'Type=simple',
     `ExecStart="${exe}" ${args}`,
-    'WorkingDirectory=/home/u/.hermes',
-    'Environment="HERMES_HOME=/home/u/.hermes"',
+    'WorkingDirectory=/home/u/.sana',
+    'Environment="SANA_HOME=/home/u/.sana"',
     'ExecReload=/bin/kill -USR1 $MAINPID',
     `ExecStop=-"${exe}" "--run-module" "gateway.systemd_stop_mark"`,
     `ExecStopPost=-"${exe}" "--run-module" "gateway.cgroup_cleanup"`,
@@ -430,10 +430,10 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
     stableStampAt(oldRoot)
     stableStampAt(newRoot)
     // The old payload still holds the private launcher its `gateway install` generated.
-    fs.mkdirSync(path.join(oldRoot, 'hermes-agent', '.hermes', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(oldRoot, 'hermes-agent', '.hermes', 'bin', 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(oldRoot, 'hermes-agent', '.sana', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(oldRoot, 'hermes-agent', '.sana', 'bin', 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
 
-    return { homeDir, unitDir, oldRoot, newRoot, unit: path.join(unitDir, 'hermes-gateway.service') }
+    return { homeDir, unitDir, oldRoot, newRoot, unit: path.join(unitDir, 'sana-gateway.service') }
   }
 
   it('points every Exec line at the shipped bin/hermes when the new payload has no private launcher', async () => {
@@ -454,7 +454,7 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
 
     expect(ok).toBe(true)
     expect(reloads).toBe(1)
-    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`))
+    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/hermes-agent/.sana/bin/sana`, `${newRoot}/bin/sana`))
   })
 
   it('keeps profile arguments and handles XDG_CONFIG_HOME and bundle paths with spaces', async () => {
@@ -462,7 +462,7 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
     const xdg = path.join(homeDir, 'xdg config')
     const unitDir = path.join(xdg, 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const unit = path.join(unitDir, 'hermes-gateway-work.service')
+    const unit = path.join(unitDir, 'sana-gateway-work.service')
     shippedLauncher(newRoot)
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot, '"--profile" "work" "gateway" "run"'), 'utf8')
 
@@ -476,18 +476,18 @@ describe('refreshLinuxBundledGatewayService private launcher (install-time gener
 
     const text = fs.readFileSync(unit, 'utf8')
     expect(ok).toBe(true)
-    expect(text).toContain(`ExecStart="${newRoot}/bin/hermes" "--profile" "work" "gateway" "run"`)
-    expect(text).toContain(`ExecStop=-"${newRoot}/bin/hermes" "--run-module" "gateway.systemd_stop_mark"`)
-    expect(text).toContain(`ExecStopPost=-"${newRoot}/bin/hermes" "--run-module" "gateway.cgroup_cleanup"`)
-    expect(text).not.toContain('.hermes/bin/hermes')
+    expect(text).toContain(`ExecStart="${newRoot}/bin/sana" "--profile" "work" "gateway" "run"`)
+    expect(text).toContain(`ExecStop=-"${newRoot}/bin/sana" "--run-module" "gateway.systemd_stop_mark"`)
+    expect(text).toContain(`ExecStopPost=-"${newRoot}/bin/sana" "--run-module" "gateway.cgroup_cleanup"`)
+    expect(text).not.toContain('.sana/bin/sana')
     expect(text).not.toContain('1.0.2-')
   })
 
   it('keeps a private launcher the new payload really has', async () => {
     const { homeDir, oldRoot, newRoot, unit } = setup()
     shippedLauncher(newRoot)
-    fs.mkdirSync(path.join(newRoot, 'hermes-agent', '.hermes', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(newRoot, 'hermes-agent', '.hermes', 'bin', 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
+    fs.mkdirSync(path.join(newRoot, 'hermes-agent', '.sana', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(newRoot, 'hermes-agent', '.sana', 'bin', 'hermes'), '#!/bin/sh\n', { mode: 0o755 })
     fs.writeFileSync(unit, privateLauncherUnit(oldRoot), 'utf8')
 
     const ok = await refreshLinuxBundledGatewayService(newRoot, {
@@ -593,8 +593,8 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
     stableStampAt(newRoot)
     stableStampAt(otherRoot)
     shippedLauncher(newRoot)
-    const unit = path.join(unitDir, 'hermes-gateway.service')
-    const unrelated = path.join(unitDir, 'hermes-gateway-other.service')
+    const unit = path.join(unitDir, 'sana-gateway.service')
+    const unrelated = path.join(unitDir, 'sana-gateway-other.service')
     fs.writeFileSync(unit, privateLauncherUnit(newRoot), 'utf8')
     fs.writeFileSync(unrelated, privateLauncherUnit(otherRoot), 'utf8')
     let reloads = 0
@@ -610,7 +610,7 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
 
     expect(ok).toBe(true)
     expect(reloads).toBe(1)
-    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`))
+    expect(fs.readFileSync(unit, 'utf8')).toBe(privateLauncherUnit(newRoot).replaceAll(`${newRoot}/hermes-agent/.sana/bin/sana`, `${newRoot}/bin/sana`))
     // Repair never moves another payload's unit (no broad path migration on a normal launch).
     expect(fs.readFileSync(unrelated, 'utf8')).toBe(privateLauncherUnit(otherRoot))
   })
@@ -622,8 +622,8 @@ describe('repairLinuxBundledGatewayService (already-broken upgraded install)', (
     const root = path.join(homeDir, '.local', 'share', 'hermes', 'bundles', '1.0.3-new', 'agent-payload')
     stableStampAt(root)
     shippedLauncher(root)
-    const unit = path.join(unitDir, 'hermes-gateway.service')
-    const healthy = `[Service]\nExecStart="${root}/bin/hermes" "gateway" "run"\n`
+    const unit = path.join(unitDir, 'sana-gateway.service')
+    const healthy = `[Service]\nExecStart="${root}/bin/sana" "gateway" "run"\n`
     fs.writeFileSync(unit, healthy, 'utf8')
     let reloads = 0
 
@@ -653,11 +653,11 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     stableStampAt(oldRoot)
     stableStampAt(newRoot)
     shippedLauncher(newRoot)
-    const units = ['hermes-gateway.service', 'hermes-gateway-work.service'].map(name => path.join(unitDir, name))
+    const units = ['sana-gateway.service', 'sana-gateway-work.service'].map(name => path.join(unitDir, name))
     const before = [privateLauncherUnit(oldRoot), privateLauncherUnit(oldRoot, '"--profile" "work" "gateway" "run"')]
     units.forEach((unit, i) => fs.writeFileSync(unit, before[i], 'utf8'))
     const fixed = (text: string) =>
-      text.replaceAll(oldRoot, newRoot).replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`)
+      text.replaceAll(oldRoot, newRoot).replaceAll(`${newRoot}/hermes-agent/.sana/bin/sana`, `${newRoot}/bin/sana`)
 
     return { homeDir, unitDir, oldRoot, newRoot, units, before, fixed }
   }
@@ -730,7 +730,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     expect(await run()).toBe(true)
     expect(reloads).toBe(1)
     expect(fs.readFileSync(units[0], 'utf8')).toBe(
-      broken.replaceAll(`${newRoot}/hermes-agent/.hermes/bin/hermes`, `${newRoot}/bin/hermes`)
+      broken.replaceAll(`${newRoot}/hermes-agent/.sana/bin/sana`, `${newRoot}/bin/sana`)
     )
   })
 
@@ -739,7 +739,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     async edit => {
       const { homeDir, oldRoot, newRoot, units, before, fixed } = setup()
       const userEdit = edit === 'replacement'
-        ? '[Service]\nExecStart=/usr/local/bin/hermes gateway run\n'
+        ? '[Service]\nExecStart=/usr/local/bin/sana gateway run\n'
         : fixed(before[1]).replace('TimeoutStopSec=70\n', '')
 
       const ok = await refreshLinuxBundledGatewayService(newRoot, {
@@ -793,7 +793,7 @@ describe('refreshLinuxBundledGatewayService failed daemon-reload stays retryable
     expect(fs.readFileSync(units[0], 'utf8')).toBe(before[0])
     expect(fs.readFileSync(units[1], 'utf8')).toBe(fixed(before[1]))
     expect(observed).toEqual([fixed(before[1])])
-    expect(log).toHaveBeenCalledWith(expect.stringMatching(/could not restore systemd unit hermes-gateway-work.service: .*ENOSPC/))
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/could not restore systemd unit sana-gateway-work.service: .*ENOSPC/))
     expect(fs.readdirSync(unitDir).sort()).toEqual(units.map(unit => path.basename(unit)).sort())
   })
 
@@ -836,7 +836,7 @@ describe('private launcher retarget touches only the executable field', () => {
     stableStampAt(root)
     shippedLauncher(root)
 
-    return { homeDir, unitDir, root, priv: `${root}/hermes-agent/.hermes/bin/hermes`, pub: `${root}/bin/hermes` }
+    return { homeDir, unitDir, root, priv: `${root}/hermes-agent/.sana/bin/sana`, pub: `${root}/bin/sana` }
   }
 
   async function repair(homeDir: string, root: string) {
@@ -855,10 +855,10 @@ describe('private launcher retarget touches only the executable field', () => {
 
   it('never rewrites the private path as an argument of another executable, and skips the reload', async () => {
     const { homeDir, unitDir, root, priv } = setup()
-    const unit = path.join(unitDir, 'hermes-gateway.service')
+    const unit = path.join(unitDir, 'sana-gateway.service')
     const text = [
       '[Service]',
-      'ExecStart=/usr/local/bin/hermes gateway run',
+      'ExecStart=/usr/local/bin/sana gateway run',
       `ExecStartPre=/usr/bin/test ! -e "${priv}"`,
       `ExecStartPost=-/usr/bin/echo ${priv} "${priv}"`,
       ''
@@ -871,7 +871,7 @@ describe('private launcher retarget touches only the executable field', () => {
 
   it('retargets only the executable and keeps the same private path repeated as an argument', async () => {
     const { homeDir, unitDir, root, priv, pub } = setup()
-    const unit = path.join(unitDir, 'hermes-gateway-work.service')
+    const unit = path.join(unitDir, 'sana-gateway-work.service')
     const other = path.join(unitDir, 'unrelated.service')
     const otherText = `[Service]\nExecStart="${priv}" "gateway" "run"\n`
     fs.writeFileSync(other, otherText, 'utf8')

@@ -478,7 +478,7 @@ describe('code-keyed error card copy and actions', () => {
 })
 
 describe('disk-full error card folder action', () => {
-  const logsRoot = vi.fn(async () => '/home/me/.hermes/logs')
+  const logsRoot = vi.fn(async () => '/home/me/.sana/logs')
   const openDir = vi.fn(async () => ({ ok: true }))
 
   beforeEach(() => {
@@ -518,7 +518,7 @@ describe('disk-full error card folder action', () => {
     fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorOpenHermesFolder }))
 
     await waitFor(() => expect(logsRoot).toHaveBeenCalledTimes(1))
-    expect(openDir).toHaveBeenCalledWith('/home/me/.hermes')
+    expect(openDir).toHaveBeenCalledWith('/home/me/.sana')
     expect(openDir).toHaveBeenCalledTimes(1)
   })
 })

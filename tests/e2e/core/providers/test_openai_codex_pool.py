@@ -1,6 +1,6 @@
 """Codex credential pool: a dead refresh grant retires only the rows tied to that grant.
 
-Tier (stated honestly): REAL ``hermes -z`` processes with ``model.provider: openai-codex``
+Tier (stated honestly): REAL ``sana -z`` processes with ``model.provider: openai-codex``
 and a seeded two-login pool in ``auth.json``. Two vendor boundaries are faked:
 
 * the ChatGPT Codex Responses backend — ``HERMES_CODEX_BASE_URL`` points at
@@ -194,7 +194,7 @@ def _pair(account: str, rt: str, ttl: float) -> dict[str, str]:
 
 def _two_logins(tmp_path: Path, a: dict[str, str], b: dict[str, str], token: FakeTokenServer,
                 replies: list[str], bearer: str) -> tuple[list, list[dict[str, Any]], list[dict[str, Any]]]:
-    """Two sequential real ``hermes -z`` turns against the seeded pool; auth.json after each."""
+    """Two sequential real ``sana -z`` turns against the seeded pool; auth.json after each."""
     runs, stores = [], []
     with FakeResponsesServer([Turn([Message(r)]) for r in replies], api_key=bearer) as codex, \
             socket.socket() as dead:

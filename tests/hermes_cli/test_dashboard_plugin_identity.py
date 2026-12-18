@@ -1,6 +1,6 @@
 """The dashboard turns a plugin on by the same identity the plugin loader uses.
 
-A plugin is installed in a directory (its key, what ``hermes plugins enable`` writes) and names itself
+A plugin is installed in a directory (its key, what ``sana plugins enable`` writes) and names itself
 in ``plugin.yaml``; its ``dashboard/manifest.json`` carries the dashboard name (route prefix and tab
 id). The dashboard must agree with the loader on which installed plugins are on:
 
@@ -8,7 +8,7 @@ id). The dashboard must agree with the loader on which installed plugins are on:
 - a plugin that is not enabled stays inert even when its dashboard name is another, enabled plugin's
   name, and that other plugin keeps its own dashboard entry.
 
-Driven through the real app and real discovery against a temp HERMES_HOME; each plugin backend
+Driven through the real app and real discovery against a temp SANA_HOME; each plugin backend
 touches an ``IMPORTED`` marker when Python runs it.
 """
 from __future__ import annotations
@@ -245,12 +245,12 @@ def test_a_dashboard_name_from_a_same_named_directory_one_category_down_is_not_r
 
 @pytest.fixture
 def profile_process(dash, tmp_path, monkeypatch):
-    """A process launched as profile ``work`` (``HERMES_HOME=<root>/profiles/work``): the dashboard
+    """A process launched as profile ``work`` (``SANA_HOME=<root>/profiles/work``): the dashboard
     scans the profile's own ``plugins/`` and then the root's."""
     root = tmp_path / "hermes-root"
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     return root, profile
 
 
@@ -360,7 +360,7 @@ def test_a_plugin_json_the_loader_cannot_read_leaves_other_dashboards_listed(das
 
 
 def test_plugin_enabled_by_its_directory_key_mounts_and_lists(dash):
-    """``hermes plugins enable hermes-mobile`` turns on a plugin whose dashboard calls itself ``mobile``."""
+    """``sana plugins enable hermes-mobile`` turns on a plugin whose dashboard calls itself ``mobile``."""
     imported = _install(dash.home, "hermes-mobile", "mobile", yaml_name="hermes-mobile")
     _plugins(dash.home, enabled=["hermes-mobile"])
     dash.start()
@@ -434,7 +434,7 @@ def test_disabled_by_dashboard_name_still_wins(dash, directory, dashboard_name):
 
 
 def test_disabled_by_directory_key_wins_over_dashboard_name_enable(dash):
-    """New with this change: ``hermes plugins disable dash-alias`` now also turns off its dashboard."""
+    """New with this change: ``sana plugins disable dash-alias`` now also turns off its dashboard."""
     imported = _install(dash.home, "dash-alias", "alias-tab")
     _plugins(dash.home, enabled=["alias-tab"], disabled=["dash-alias"])
     dash.start()
@@ -446,10 +446,10 @@ def test_disabled_by_directory_key_wins_over_dashboard_name_enable(dash):
 
 @pytest.fixture
 def project_plugin(dash, tmp_path, monkeypatch):
-    """A project plugin (``./.hermes/plugins/proj-dir``, dashboard name ``proj-tab``) with the
+    """A project plugin (``./.sana/plugins/proj-dir``, dashboard name ``proj-tab``) with the
     project source turned on."""
     repo = tmp_path / "repo"
-    imported = _install(repo / ".hermes", "proj-dir", "proj-tab")
+    imported = _install(repo / ".sana", "proj-dir", "proj-tab")
     monkeypatch.chdir(repo)
     monkeypatch.setenv("HERMES_ENABLE_PROJECT_PLUGINS", "1")
     return imported
@@ -472,7 +472,7 @@ def test_project_plugin_cannot_take_a_user_plugins_dashboard_name(dash, tmp_path
     does not displace that plugin: user and bundled entries still outrank the project source."""
     imported = _install(dash.home, "hermes-mobile", "mobile", yaml_name="hermes-mobile")
     repo = tmp_path / "repo"
-    project_imported = _install(repo / ".hermes", "mobile", "mobile")
+    project_imported = _install(repo / ".sana", "mobile", "mobile")
     monkeypatch.chdir(repo)
     monkeypatch.setenv("HERMES_ENABLE_PROJECT_PLUGINS", "1")
     _plugins(dash.home, enabled=[enabled_as])

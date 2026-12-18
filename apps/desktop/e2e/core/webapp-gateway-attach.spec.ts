@@ -209,7 +209,7 @@ test('the gateway serves the Webapp and runs every turn its browser sends', asyn
 })
 
 /**
- * `hermes -p <profile> webapp` opens the default gateway's Webapp on that profile. The tab's own socket
+ * `sana -p <profile> webapp` opens the default gateway's Webapp on that profile. The tab's own socket
  * answers for the gateway's profile, so each request for the tab's profile names it: a turn whose tool
  * stays quiet past the 45 s silence probe stays live, and a reload reads the transcript back.
  */

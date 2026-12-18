@@ -285,7 +285,7 @@ export interface EnvVarInfo {
   is_set: boolean
   // Backend-derived provider grouping hints (from the unified provider catalog
   // in hermes_cli/provider_catalog.py). When present, the Keys tab groups by
-  // this provider identity — the SAME one `hermes model` uses — instead of
+  // this provider identity — the SAME one `sana model` uses — instead of
   // desktop-only env-var prefix guesses. Empty for non-provider env vars.
   provider?: string
   provider_label?: string
@@ -339,7 +339,7 @@ export interface MemoryProviderConfig {
 }
 
 /** Transport pinned on a custom endpoint; `''` = let the runtime auto-detect. Same
- * choices as `hermes model`'s custom-provider setup (#93622). */
+ * choices as `sana model`'s custom-provider setup (#93622). */
 export type CustomEndpointApiMode = '' | 'anthropic_messages' | 'chat_completions' | 'codex_responses'
 
 /** One `/v1/models` row; a gateway may advertise a reasoning alias
@@ -1265,7 +1265,7 @@ export interface ProfileSoul {
   exists: boolean
 }
 
-/** A profile whose delete did not finish: its files remain, so `hermes profile list` shows it as delete incomplete. */
+/** A profile whose delete did not finish: its files remain, so `sana profile list` shows it as delete incomplete. */
 export interface UnfinishedProfileDelete {
   /** How to finish the delete or keep the profile (CLI commands). */
   message: string
@@ -1763,7 +1763,7 @@ export interface BackendUpdateCheckResponse {
   update_available: boolean
   /** A stable release this build already contains: applying it moves back. */
   rollback_to?: null | string
-  /** A stable release `hermes update` refuses: the backend stays on its build. */
+  /** A stable release `sana update` refuses: the backend stays on its build. */
   held?: 'downgrade' | null
   /** Resolved update channel (absent/null on main/branch tracks or older backends). */
   channel?: null | string

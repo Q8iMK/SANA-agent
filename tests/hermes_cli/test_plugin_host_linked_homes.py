@@ -18,7 +18,7 @@ from tests.hermes_cli.plugin_host_support import (
 
 @pytest.mark.platforms("posix")  # the stand-in launcher is a shell script
 def test_a_marked_profile_linked_out_of_the_root_does_not_get_its_own_launcher(tmp_path, monkeypatch):
-    """``hermes -p ops`` names the home ``<root>/profiles/ops``, a link to a directory outside the root;
+    """``sana -p ops`` names the home ``<root>/profiles/ops``, a link to a directory outside the root;
     discovery binds the directory it leads to, where no marker folder is. The marker is asked by the name."""
     from hermes_cli import profiles_run_elsewhere as pre
 
@@ -29,11 +29,11 @@ def test_a_marked_profile_linked_out_of_the_root_does_not_get_its_own_launcher(t
     runner.chmod(0o755)
     (outside / "config.yaml").write_text(yaml.safe_dump({"plugins": {
         "enabled": ["quietprobe"], "isolation": "host", "host": {"launcher": [str(runner)]}}}), encoding="utf-8")
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles").mkdir(parents=True)
     (root / "profiles" / "ops").symlink_to(outside, target_is_directory=True)
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin", root=root)
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     manager.discover_and_load()
@@ -47,17 +47,17 @@ def test_a_marked_profile_linked_out_of_the_root_does_not_get_its_own_launcher(t
 
 
 def _marked_profile_linked_out_of_the_root(tmp_path, monkeypatch, plugins: dict, settings: dict):
-    """``<root>/profiles/ops`` links to a directory outside the root and is marked; HERMES_HOME names it."""
+    """``<root>/profiles/ops`` links to a directory outside the root and is marked; SANA_HOME names it."""
     from hermes_cli import profiles_run_elsewhere as pre
 
     outside = _home_with_plugins(tmp_path / "outside", monkeypatch, plugins)
     (outside / "config.yaml").write_text(yaml.safe_dump({"plugins": {
         "enabled": list(plugins), "isolation": "host", **settings}}), encoding="utf-8")
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles").mkdir(parents=True)
     (root / "profiles" / "ops").symlink_to(outside, target_is_directory=True)
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin", root=root)
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     return outside
 
@@ -196,7 +196,7 @@ def test_a_marked_linked_profile_opened_by_a_relative_name_finds_its_marker_afte
         f"def register(ctx):\n    open({str(seen)!r}, 'w').write(str(run_elsewhere_refusal() is not None))\n")},
         {"isolation": "in_process"})
     (tmp_path / "later").mkdir()
-    monkeypatch.chdir(tmp_path / ".hermes" / "profiles")
+    monkeypatch.chdir(tmp_path / ".sana" / "profiles")
     token = set_hermes_home_override("ops")
     try:
         manager = plugins_mod.get_plugin_manager()
@@ -239,7 +239,7 @@ def test_a_linked_profile_marked_under_its_new_name_after_a_rename_is_found_by_t
     root = tmp_path / "root"
     (root / "profiles").mkdir(parents=True)
     (root / "profiles" / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     manager.discover_and_load()
@@ -263,7 +263,7 @@ def test_a_linked_profile_marked_under_its_new_name_after_a_rename_is_found_by_t
         new_name = "Ops2" if beside == "uppercase" else "ops2"
         (root / "profiles" / "ops").rename(root / "profiles" / new_name)
         pre.mark_profile_run_elsewhere(new_name, "sandbox-plugin", root=root)
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / new_name))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / new_name))
         assert kill_host_and_wait(manager._plugin_host()) == first
         assert json.loads(wait_until(served, timeout=15, what="the restarted host"))["pid"] != first
         assert ran.read_text(encoding="utf-8").count("ran") == 1
@@ -284,12 +284,12 @@ def test_a_host_whose_new_home_failed_to_bind_binds_it_on_the_next_start(tmp_pat
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     host = manager._plugin_host()
     (profiles / "ops").rename(profiles / "ops2")
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops2"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops2"))
     build, failures = PluginHost._build_base_context, [RuntimeError("profile secrets unreadable")]
 
     def flaky(self):
@@ -325,7 +325,7 @@ def repointed_profile_link(tmp_path, monkeypatch):
         return ran
 
     runs = {name: runner(f"{name}-runner") for name in ("old", "new", "launch")}
-    dirs = {name: _home_with_plugins(tmp_path / name, monkeypatch, {}) for name in runs}  # launch last: HERMES_HOME
+    dirs = {name: _home_with_plugins(tmp_path / name, monkeypatch, {}) for name in runs}  # launch last: SANA_HOME
     launcher = yaml.safe_dump({"plugins": {"enabled": [], "isolation": "host", "host": {"launcher": ["${PLUGIN_RUNNER}"]}}})
     for name, home in dirs.items():
         (home / "config.yaml").write_text(launcher, encoding="utf-8")
@@ -407,7 +407,7 @@ def test_a_launch_body_bound_before_its_own_link_was_repointed_lends_nothing_to_
 
     env = repointed_profile_link
     env.point("old")
-    monkeypatch.setenv("HERMES_HOME", str(env.link))
+    monkeypatch.setenv("SANA_HOME", str(env.link))
     hermes_home_key(env.link)  # the process served its own profile, the old directory, under this name
     host = env.host_for(env.dirs["new"])
     with server._session_profile_runtime_scope({"profile_home": None}, hydrate_secrets=False):
@@ -432,7 +432,7 @@ def test_a_secondary_host_takes_no_launch_env_value_after_the_launch_link_is_rep
     env = repointed_profile_link
     (env.dirs["new"] / ".env").write_text("", encoding="utf-8")  # the launch runner is then in the process env only
     env.point("old")
-    monkeypatch.setenv("HERMES_HOME", str(env.link))
+    monkeypatch.setenv("SANA_HOME", str(env.link))
     hermes_home_key(env.link)  # the process served its own profile, the old directory, under this name
     host = env.host_for(env.dirs["new"])
     body = (server._session_profile_runtime_scope({"profile_home": str(env.dirs["new"])}, hydrate_secrets=False)
@@ -468,7 +468,7 @@ def test_a_secondary_hosts_child_takes_no_launch_only_value_after_the_launch_lin
     launch_env_file.write_text(launch_env_file.read_text(encoding="utf-8") + "LAUNCH_SETTING=from-the-launch-env-file\n",
                                encoding="utf-8")
     env.point("old")
-    monkeypatch.setenv("HERMES_HOME", str(env.link))
+    monkeypatch.setenv("SANA_HOME", str(env.link))
     hermes_home_key(env.link)  # the process served its own profile, the old directory, under this name
     env_loader.load_hermes_dotenv(hermes_home=env.link, load_external_secrets=False)
     host = env.host_for(env.dirs["new"])
@@ -497,7 +497,7 @@ def test_a_secondary_hosts_env_templates_resolve_as_another_profiles_after_the_l
         f"PLUGIN_RUNNER=${{LAUNCH_ONLY_RUNNER:-{tmp_path / 'new-runner'}}}\n", encoding="utf-8")
     monkeypatch.setenv("LAUNCH_ONLY_RUNNER", str(tmp_path / "launch-runner"))
     env.point("old")
-    monkeypatch.setenv("HERMES_HOME", str(env.link))
+    monkeypatch.setenv("SANA_HOME", str(env.link))
     hermes_home_key(env.link)  # the process served its own profile, the old directory, under this name
     host = env.host_for(env.dirs["new"])
     body = (server._session_profile_runtime_scope({"profile_home": str(env.dirs["new"])}, hydrate_secrets=False)
@@ -521,7 +521,7 @@ def test_a_launch_body_bound_while_the_process_link_pointed_elsewhere_gives_the_
 
     env = repointed_profile_link
     env.point("old")
-    monkeypatch.setenv("HERMES_HOME", str(env.link))
+    monkeypatch.setenv("SANA_HOME", str(env.link))
     hermes_home_key(env.link)  # the process serves its own profile, the old directory, under this name
     host = env.host_for(env.link)
     env.point("new")
@@ -546,7 +546,7 @@ def test_a_host_started_by_a_caller_bound_to_a_since_renamed_link_runs_the_profi
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     host = manager._plugin_host()
@@ -574,12 +574,12 @@ def test_a_host_start_asks_about_its_launcher_for_the_home_it_starts_in(tmp_path
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     host = manager._plugin_host()
     (profiles / "ops").rename(profiles / "ops2")  # this start runs under the profile's new name
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops2"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops2"))
     build, launcher, asked = PluginHost._build_base_context, plugin_isolation.host_launcher, []
 
     def linked_while_building(self):  # then ops3 is the name that leads to the directory
@@ -617,7 +617,7 @@ def test_a_hosted_model_provider_of_a_renamed_linked_profile_still_runs_after_a_
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
 
     def body():
@@ -631,7 +631,7 @@ def test_a_hosted_model_provider_of_a_renamed_linked_profile_still_runs_after_a_
         assert profile is not None
         first = profile.build_extra_body(session_id="s1")["pid"]
         (profiles / "ops").rename(profiles / "ops2")
-        monkeypatch.setenv("HERMES_HOME", str(profiles / "ops2"))
+        monkeypatch.setenv("SANA_HOME", str(profiles / "ops2"))
         assert kill_host_and_wait(plugins_mod.get_plugin_manager()._plugin_host()) == first
         after = wait_until(body, timeout=15, what="the restarted host to run the provider's override")
         assert after["session_id"] == "s1" and after["pid"] not in {first, os.getpid()}
@@ -657,7 +657,7 @@ def test_a_hosted_model_providers_address_names_the_installation_its_profiles_we
     link = tmp_path / "root" / "profiles" / "ops"
     link.parent.mkdir(parents=True)
     link.symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(link))
+    monkeypatch.setenv("SANA_HOME", str(link))
     extract = plugin_host_profiles._extract
 
     def extract_then_repoint(*args, **kwargs):
@@ -732,7 +732,7 @@ def test_a_recall_matched_by_the_recorded_repo_refuses_a_linked_profiles_plugin(
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     manager.discover_and_load()
@@ -766,7 +766,7 @@ def test_a_linked_profile_whose_link_moves_while_its_manager_is_kept_gets_its_ho
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(target, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     plugins_mod._reset_plugin_managers_for_tests()
     manager = plugins_mod.get_plugin_manager()
     manager.discover_and_load()
@@ -774,10 +774,10 @@ def test_a_linked_profile_whose_link_moves_while_its_manager_is_kept_gets_its_ho
         first = json.loads(registry.dispatch("whereprobe_pid", {}, scope=manager.scope_key))["pid"]
         if change == "renamed":
             (profiles / "ops").rename(profiles / "ops2")
-            monkeypatch.setenv("HERMES_HOME", str(profiles / "ops2"))
+            monkeypatch.setenv("SANA_HOME", str(profiles / "ops2"))
         else:
             (profiles / "ops").unlink()
-            monkeypatch.setenv("HERMES_HOME", str(target))
+            monkeypatch.setenv("SANA_HOME", str(target))
         assert plugins_mod.get_plugin_manager() is manager
         if change == "removed":
             pytest.raises(PluginHomeMoved, lambda: manager.owner_home)

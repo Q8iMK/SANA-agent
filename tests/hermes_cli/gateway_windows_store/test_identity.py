@@ -26,7 +26,7 @@ pytestmark = pytest.mark.platforms("any")
 @pytest.fixture(autouse=True)
 def channel_launcher(monkeypatch):
     """The process-table matcher knows this install's launcher name (``pm.environments.cli_launcher_names``)."""
-    names = frozenset({"hermes", "hermes.exe", "hermes-canary", "hermes-canary.exe"})
+    names = frozenset({"hermes", "sana.exe", "hermes-canary", "hermes-canary.exe"})
     monkeypatch.setattr(gateway_status, "cli_launcher_names", lambda: names)
     gateway_status._gateway_command_subcommand.cache_clear()
     yield
@@ -51,7 +51,7 @@ def test_the_identity_check_refuses_other_programs(store, program):
 
 
 def test_off_a_store_install_no_alias_path_is_accepted(store, monkeypatch):
-    monkeypatch.setattr(gateway, "get_python_path", lambda: r"C:\Users\Sam\AppData\Local\hermes\venv\Scripts\python.exe")
+    monkeypatch.setattr(gateway, "get_python_path", lambda: r"C:\Users\Sam\AppData\Local\sana\venv\Scripts\python.exe")
     with pytest.raises(Unverified):
         verify_gateway_argv([PER_PACKAGE, "gateway", "run"], store.home)
     with pytest.raises(Unverified):  # still only ``gateway run``
@@ -80,7 +80,7 @@ def test_the_identity_check_accepts_only_the_alias_check_for_the_program_it_runs
 def test_the_alias_check_is_refused_on_any_other_program(store, monkeypatch):
     """An ordinary install's launcher never carries the line; one that does is not the installer's."""
     as_unpackaged(monkeypatch)
-    python = r"C:\Users\Sam\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe"
+    python = r"C:\Users\Sam\AppData\Local\sana\hermes-agent\venv\Scripts\python.exe"
     lines = gateway_windows._render_launchers((python, str(store.home), str(store.home), ""),
                                               store.home / "Hermes_Gateway.cmd")[1][1].splitlines()
     run = next(index for index, line in enumerate(lines) if line.startswith("code = sh.Run("))

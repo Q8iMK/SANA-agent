@@ -4,7 +4,7 @@ Two invariants, each of which has been broken before:
 
 1. IMPORT WEIGHT: _startup_fast must stay stdlib-only. The whole point of
    the module is to run before main.py's heavy import wall; one careless
-   ``from hermes_cli.config import ...`` silently makes `hermes --version`
+   ``from hermes_cli.config import ...`` silently makes `sana --version`
    slow again for everyone (the regression would be invisible — everything
    still works, just 40x slower).
 
@@ -49,12 +49,12 @@ def test_cli_starts_from_a_deleted_cwd(tmp_path):
     """A child spawned into a directory that was removed since (a cron delivery from a reaped
     kanban workspace) must still reach argv parsing: a relative ``sys.path`` entry made
     ``ensure_project_root_on_path`` die in ``realpath`` → ``getcwd`` (#102941)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     gone = tmp_path / "scratch"
     gone.mkdir()
     # The child needs the checkout on sys.path by absolute name; the cwd is exactly what is gone.
-    env = {**os.environ, "HERMES_HOME": str(home), "TERMUX_VERSION": "",
+    env = {**os.environ, "SANA_HOME": str(home), "TERMUX_VERSION": "",
            "PYTHONPATH": os.pathsep.join(p for p in (str(REPO_ROOT), os.environ.get("PYTHONPATH")) if p)}
     env.pop("HERMES_DEV", None)
     fd = os.open(gone, os.O_RDONLY)
@@ -69,7 +69,7 @@ def test_cli_starts_from_a_deleted_cwd(tmp_path):
     finally:
         os.close(fd)
     assert result.returncode == 0, result.stderr
-    assert "Hermes Agent v" in result.stdout
+    assert "SANA Agent v" in result.stdout
     assert "FileNotFoundError" not in result.stderr
 
 
@@ -133,27 +133,27 @@ def _run_version(env_overrides: dict) -> subprocess.CompletedProcess:
 
 def test_fast_version_parity_on_termux(tmp_path):
     """The historical Termux path — the one eb4040242 broke."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     result = _run_version(
-        {"HERMES_HOME": str(home), "TERMUX_VERSION": "0.118"}
+        {"SANA_HOME": str(home), "TERMUX_VERSION": "0.118"}
     )
     assert result.returncode == 0, result.stderr
-    assert "Hermes Agent v" in result.stdout
+    assert "SANA Agent v" in result.stdout
     assert "Traceback" not in result.stderr
 
 
 def test_fast_version_reports_install_method_stamp(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / ".install_method").write_text("git\n", encoding="utf-8")
-    result = _run_version({"HERMES_HOME": str(home)})
+    result = _run_version({"SANA_HOME": str(home)})
     assert result.returncode == 0, result.stderr
     assert "Install method: git" in result.stdout
 
 
 def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
-    """A literal ``~`` in HERMES_HOME (fish, or any quoted value) is expanded at process entry.
+    """A literal ``~`` in SANA_HOME (fish, or any quoted value) is expanded at process entry.
 
     Before the fix ``Path("~/.x")`` was relative, so the real CLI resolved it against cwd and
     scaffolded a full home under ``<cwd>/~/.x``. The negative assertion on cwd is the
@@ -163,7 +163,7 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     cwd = tmp_path / "project"
     fake_home.mkdir()
     cwd.mkdir()
-    env = {**os.environ, "HOME": str(fake_home), "USERPROFILE": str(fake_home), "HERMES_HOME": "~/.x"}
+    env = {**os.environ, "HOME": str(fake_home), "USERPROFILE": str(fake_home), "SANA_HOME": "~/.x"}
     env.pop("HERMES_DEV", None)
     env["PYTHONPATH"] = str(REPO_ROOT)
     result = subprocess.run(
@@ -175,11 +175,11 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     assert result.stdout.strip() == str(fake_home / ".x" / "config.yaml")
     assert not (cwd / "~").exists(), sorted(p.name for p in cwd.iterdir())
 
-    # Raw-reader observable: the ~30 ``os.environ["HERMES_HOME"]`` readers in hermes_cli/ never
+    # Raw-reader observable: the ~30 ``os.environ["SANA_HOME"]`` readers in hermes_cli/ never
     # call the resolver, so the entry-point hunk in main.py (not hermes_constants) must have
     # rewritten the env var by the time the module import finishes.
     probe = subprocess.run(
-        [sys.executable, "-c", "import hermes_cli.main, os; print(os.environ['HERMES_HOME'])"],
+        [sys.executable, "-c", "import hermes_cli.main, os; print(os.environ['SANA_HOME'])"],
         capture_output=True, text=True, timeout=120, cwd=cwd, env=env,
         check=False,
     )
@@ -192,17 +192,17 @@ def test_normalize_hermes_home_env_rewrites_tilde_and_leaves_absolute_alone(tmp_
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", "~/.x")
+    monkeypatch.setenv("SANA_HOME", "~/.x")
     _startup_fast.normalize_hermes_home_env()
-    assert os.environ["HERMES_HOME"] == str(tmp_path / ".x")
+    assert os.environ["SANA_HOME"] == str(tmp_path / ".x")
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "abs"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "abs"))
     _startup_fast.normalize_hermes_home_env()
-    assert os.environ["HERMES_HOME"] == str(tmp_path / "abs")
+    assert os.environ["SANA_HOME"] == str(tmp_path / "abs")
 
-    monkeypatch.delenv("HERMES_HOME")
+    monkeypatch.delenv("SANA_HOME")
     _startup_fast.normalize_hermes_home_env()
-    assert "HERMES_HOME" not in os.environ
+    assert "SANA_HOME" not in os.environ
 
 
 @pytest.mark.platforms("linux")
@@ -218,7 +218,7 @@ def test_bootstrap_preserves_live_cwd_and_recovers_deleted_cwd(tmp_path, remove_
         "import hermes_bootstrap\n"
         "print(os.getcwd())\n"
     )
-    env = {**os.environ, "HERMES_HOME": str(tmp_path / ".hermes"),
+    env = {**os.environ, "SANA_HOME": str(tmp_path / ".sana"),
            "PYTHONPATH": str(REPO_ROOT)}
     env.pop("HERMES_DEV", None)
     result = subprocess.run(
@@ -233,12 +233,12 @@ def test_bootstrap_preserves_live_cwd_and_recovers_deleted_cwd(tmp_path, remove_
 
 
 def test_fast_version_parity(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    result = _run_version({"HERMES_HOME": str(home)})
+    result = _run_version({"SANA_HOME": str(home)})
     assert result.returncode == 0, result.stderr
     out = result.stdout
-    for field in ("Hermes Agent v", "Install directory:", "Python:", "OpenAI SDK:"):
+    for field in ("SANA Agent v", "Install directory:", "Python:", "OpenAI SDK:"):
         assert field in out, f"fast --version output missing {field!r}:\n{out}"
     assert "Traceback" not in result.stderr
 
@@ -301,7 +301,7 @@ def test_fast_version_reports_openai_sdk_from_hpkg_via_pth(tmp_path):
         {"openai/_version.py": b'__version__ = "2.54.0"  # x-release-please-version\n'},
     )
     (site_dir / "_hermes_hpkg.pth").write_text("anthropic.hpkg\nopenai.hpkg\n", encoding="utf-8")
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
 
     probe = (
@@ -312,7 +312,7 @@ def test_fast_version_reports_openai_sdk_from_hpkg_via_pth(tmp_path):
         "_startup_fast.print_fast_version_info(check_updates=False)\n"
         "assert 'openai' not in sys.modules\n"
     )
-    env = {**os.environ, **_OFFLINE, "HERMES_HOME": str(home)}
+    env = {**os.environ, **_OFFLINE, "SANA_HOME": str(home)}
     env.pop("HERMES_DEV", None)
     result = subprocess.run(
         [sys.executable, "-I", "-S", "-c", probe, str(site_dir), str(REPO_ROOT)],

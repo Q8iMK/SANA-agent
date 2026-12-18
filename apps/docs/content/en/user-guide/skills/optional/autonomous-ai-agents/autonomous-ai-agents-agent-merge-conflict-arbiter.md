@@ -14,10 +14,10 @@ Neutral arbiter for merge conflicts between two agents.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/agent-merge-conflict-arbiter` |
+| Source | Optional — install with `sana skills install official/autonomous-ai-agents/agent-merge-conflict-arbiter` |
 | Path | `optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter` |
 | Version | `1.0.0` |
-| Author | Hermes Agent |
+| Author | SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Multi-Agent`, `Git`, `Merge-Conflict`, `Kanban`, `Arbitration` |

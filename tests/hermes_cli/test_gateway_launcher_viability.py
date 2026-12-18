@@ -1,6 +1,6 @@
 """A gateway service definition is never replaced by one whose launcher cannot start (#146481, #125375).
 
-A store-Python install's service runs ``<root>/.hermes/bin/hermes``; with no dependency environment
+A store-Python install's service runs ``<root>/.sana/bin/sana``; with no dependency environment
 committed for that root the launcher exits 1 ("no dependency environment is committed for this
 install") and the supervisor restart-loops it. Every boot, start and restart regenerates the
 definition from the invoking tree, so a checkout or staged workspace with nothing committed used to
@@ -20,7 +20,7 @@ from hermes_cli import gateway_service_owner
 from pm.environments import site_packages
 
 # Literal launcher text: the refresh's own pytest belt refuses any unit naming a pytest tmp path.
-NEW_UNIT = '[Service]\nExecStart="/srv/hermes-agent/.hermes/bin/hermes" "gateway" "run"\n'
+NEW_UNIT = '[Service]\nExecStart="/srv/hermes-agent/.sana/bin/sana" "gateway" "run"\n'
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def uncommitted_store_tree(tmp_path, monkeypatch):
 def test_boot_refresh_keeps_the_installed_unit_when_the_new_launcher_cannot_start(
         uncommitted_store_tree, tmp_path, monkeypatch, capsys):
     tree, published = uncommitted_store_tree
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     hand_fixed = "[Service]\nExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run\n"
     unit.write_text(hand_fixed, encoding="utf-8")
     systemctl = []
@@ -72,7 +72,7 @@ def test_a_named_state_caller_checks_the_install_state_the_service_will_start_wi
     """The unit never carries the caller's HERMES_INSTALL_STATE_DIR: its launcher reads installs/<key>."""
     tree, published = uncommitted_store_tree
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(tmp_path / "launcher-named-state"))
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\nExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run\n", encoding="utf-8")
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
     monkeypatch.setattr(gw, "systemd_unit_is_current", lambda system=False: False)
@@ -91,7 +91,7 @@ def test_a_named_state_caller_checks_the_install_state_the_service_will_start_wi
     assert published == [tree] and unit.read_text(encoding="utf-8-sig") == NEW_UNIT
     # The launcher's own activation step accepts that state in a process the unit would start.
     env = {k: v for k, v in os.environ.items() if k != "HERMES_INSTALL_STATE_DIR"}
-    env["HERMES_HOME"] = str(gw.get_hermes_home())
+    env["SANA_HOME"] = str(gw.get_hermes_home())
     boot = subprocess.run(
         [sys.executable, "-c", "import sys; from pathlib import Path; from pm.environments import "
          "activate_dependencies; activate_dependencies(Path(sys.argv[1])); print(sys.path[1])", str(tree)],
@@ -130,7 +130,7 @@ def test_a_named_state_caller_keeps_the_unit_when_the_install_state_fails_activa
     tree, published = uncommitted_store_tree
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(tmp_path / "launcher-named-state"))
     working = "[Service]\nExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run\n"
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text(working, encoding="utf-8")
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
     monkeypatch.setattr(gw, "systemd_unit_is_current", lambda system=False: False)
@@ -151,14 +151,14 @@ def test_a_named_state_caller_keeps_the_unit_when_the_install_state_fails_activa
 def test_launchd_start_keeps_the_working_plist_instead_of_reporting_a_broken_one_started(
         uncommitted_store_tree, tmp_path, monkeypatch, capsys):
     _tree, published = uncommitted_store_tree
-    plist = tmp_path / "ai.hermes.gateway.plist"
+    plist = tmp_path / "ai.sana.gateway.plist"
     plist.write_text("<working/>", encoding="utf-8")
     launchctl = []
     monkeypatch.setattr(gw, "get_launchd_plist_path", lambda: plist)
-    monkeypatch.setattr(gw, "get_launchd_label", lambda: "ai.hermes.gateway")
+    monkeypatch.setattr(gw, "get_launchd_label", lambda: "ai.sana.gateway")
     monkeypatch.setattr(gw, "_launchd_domain", lambda: "gui/501")
     monkeypatch.setattr(gw, "launchd_plist_is_current", lambda: False)
-    monkeypatch.setattr(gw, "generate_launchd_plist", lambda: "<string>/srv/hermes-agent/.hermes/bin/hermes</string>")
+    monkeypatch.setattr(gw, "generate_launchd_plist", lambda: "<string>/srv/hermes-agent/.sana/bin/sana</string>")
     monkeypatch.setattr(gateway_service_owner, "refuse_foreign_launchd_plist", lambda action: None)
     monkeypatch.setattr(gateway_service_owner, "definition_belongs_to_home", lambda *a, **k: True)
     monkeypatch.setattr("gateway.status.get_running_pid", lambda: None)
@@ -179,14 +179,14 @@ def test_launchd_start_keeps_the_working_plist_instead_of_reporting_a_broken_one
 def test_launchd_restart_after_a_refused_rewrite_restarts_the_kept_job(
         uncommitted_store_tree, tmp_path, monkeypatch):
     """A refused rewrite is not a failed reload: bootstrapping the still-registered job would EIO."""
-    plist = tmp_path / "ai.hermes.gateway.plist"
+    plist = tmp_path / "ai.sana.gateway.plist"
     plist.write_text("<working/>", encoding="utf-8")
     launchctl = []
     monkeypatch.setattr(gw, "get_launchd_plist_path", lambda: plist)
-    monkeypatch.setattr(gw, "get_launchd_label", lambda: "ai.hermes.gateway")
+    monkeypatch.setattr(gw, "get_launchd_label", lambda: "ai.sana.gateway")
     monkeypatch.setattr(gw, "_launchd_domain", lambda: "gui/501")
     monkeypatch.setattr(gw, "launchd_plist_is_current", lambda: False)
-    monkeypatch.setattr(gw, "generate_launchd_plist", lambda: "<string>/srv/hermes-agent/.hermes/bin/hermes</string>")
+    monkeypatch.setattr(gw, "generate_launchd_plist", lambda: "<string>/srv/hermes-agent/.sana/bin/sana</string>")
     monkeypatch.setattr(gateway_service_owner, "refuse_foreign_launchd_plist", lambda action: None)
     monkeypatch.setattr(gateway_service_owner, "definition_belongs_to_home", lambda *a, **k: True)
     monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: None)
@@ -196,5 +196,5 @@ def test_launchd_restart_after_a_refused_rewrite_restarts_the_kept_job(
     gw.launchd_restart()
 
     assert plist.read_text(encoding="utf-8-sig") == "<working/>"
-    assert ["launchctl", "kickstart", "-k", "gui/501/ai.hermes.gateway"] in launchctl
+    assert ["launchctl", "kickstart", "-k", "gui/501/ai.sana.gateway"] in launchctl
     assert not [argv for argv in launchctl if argv[1] in ("bootstrap", "bootout")], launchctl

@@ -13,9 +13,9 @@ def home(tmp_path, monkeypatch):
     class DurableRunStore:
         durable = True
 
-    path = tmp_path / ".hermes"
+    path = tmp_path / ".sana"
     path.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(path))
+    monkeypatch.setenv("SANA_HOME", str(path))
     # gateway.run pins its config home at first import: in a pooled worker an earlier file
     # (test_diagnostic_turn_end_to_end) imported it under its own tmp home.
     monkeypatch.setattr("gateway.run._hermes_home", path)

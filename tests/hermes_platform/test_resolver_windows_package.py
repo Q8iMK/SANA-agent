@@ -33,9 +33,9 @@ def test_a_path_inside_an_installed_package_names_it(path, env):
 
 
 @pytest.mark.parametrize("path", [
-    r"C:\Users\Sam\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe",
-    r"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps\hermes.exe",  # the alias is not inside the package
-    rf"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps\{_FULL}\hermes.exe",
+    r"C:\Users\Sam\AppData\Local\sana\hermes-agent\venv\Scripts\python.exe",
+    r"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps\sana.exe",  # the alias is not inside the package
+    rf"C:\Users\Sam\AppData\Local\Microsoft\WindowsApps\{_FULL}\sana.exe",
     r"C:\Program Files\WindowsApps",
     rf"C:\Program Files\WindowsApps\{_FULL}",  # the folder itself holds nothing to run
     rf"C:\Program Files\WindowsApps\Deleted{_PYTHON}",  # not a package full name
@@ -59,7 +59,7 @@ def test_the_alias_is_the_per_package_path_only():
 
 
 def test_only_an_app_execution_link_is_an_alias(tmp_path, monkeypatch):
-    marker = tmp_path / "hermes.exe"
+    marker = tmp_path / "sana.exe"
     marker.write_bytes(b"not a registered alias")
     (tmp_path / "folder.exe").mkdir()
     for path in (marker, tmp_path / "folder.exe", tmp_path / "missing.exe", "bad\0.exe"):
@@ -69,12 +69,12 @@ def test_only_an_app_execution_link_is_an_alias(tmp_path, monkeypatch):
 
 
 def test_only_the_removed_launcher_may_shadow_the_package(monkeypatch):
-    shim = r"C:\Source\bin\hermes.exe"
+    shim = r"C:\Source\bin\sana.exe"
     alias = app_execution_alias("hermes", _FULL, _ENV)
     assert alias is not None
     apps = _ENV["LOCALAPPDATA"] + r"\Microsoft\WindowsApps"
     env = {"PATH": rf'"C:\SOURCE\bin";{apps};C:\Other', "PATHEXT": ".COM;.EXE;.CMD"}
-    files = {r"c:\source\bin\hermes.exe", r"c:\other\hermes.cmd"}
+    files = {r"c:\source\bin\sana.exe", r"c:\other\sana.cmd"}
     monkeypatch.setattr(windows_package.ntpath, "lexists", lambda path: path.lower() in files)
     monkeypatch.setattr(windows_package, "alias_present", lambda path: True)
     monkeypatch.setattr(windows_package, "_alias_payload", lambda path: None)

@@ -1,8 +1,8 @@
-"""Regression tests for NousResearch/hermes-agent#2765.
+"""Regression tests for Q8iMK/SANA-agent#2765.
 
 A memory provider configured via ``memory.provider`` but reporting
 ``is_available() == False`` (e.g. missing credentials, or a systemd/gateway
-service that didn't inherit ``~/.hermes/.env``) used to be dropped silently.
+service that didn't inherit ``~/.sana/.env``) used to be dropped silently.
 ``agent_init`` now emits a one-time, deduped warning instead.
 """
 
@@ -71,7 +71,7 @@ def test_parked_provider_is_reported_and_never_reinstalled(monkeypatch):
     assert agent_init.resolve_memory_provider("parkedmem", say=said.append) is None
     assert agent_init.resolve_memory_provider("parkedmem", say=said.append) is None
     assert len(said) == 1
-    assert "hermes -p default plugins enable parkedmem` with HERMES_HOME set to" in said[0], said[0]
+    assert "sana -p default plugins enable parkedmem` with SANA_HOME set to" in said[0], said[0]
     assert "requires Python <3.14" in said[0]
 
 
@@ -136,11 +136,11 @@ def test_a_provider_missing_its_declared_dependencies_names_them_and_the_repair(
     said: list[str] = []
 
     assert agent_init.resolve_memory_provider("lostdeps", say=said.append) is None
-    assert len(said) == 1 and "hermes-missing-package-for-test>=1" in said[0] and "`hermes pm repair`" in said[0], said
+    assert len(said) == 1 and "hermes-missing-package-for-test>=1" in said[0] and "`sana pm repair`" in said[0], said
 
     cmd_status(None)
     status = capsys.readouterr().out
-    assert "dependencies missing" in status and "`hermes pm repair`" in status and "NOT installed" not in status, status
+    assert "dependencies missing" in status and "`sana pm repair`" in status and "NOT installed" not in status, status
 
 
 def _lost_deps_provider(name: str, manifest_extra: str = "") -> None:
@@ -158,7 +158,7 @@ def _lost_deps_provider(name: str, manifest_extra: str = "") -> None:
 
 def test_a_provider_pm_leaves_out_for_its_hermes_requirement_is_not_sent_to_pm_repair(monkeypatch):
     """PM's build leaves a provider this Hermes does not fit out (pm.workspace.hermes_fit_error),
-    so `hermes pm repair` can never install its dependencies: say why instead."""
+    so `sana pm repair` can never install its dependencies: say why instead."""
     from hermes_cli import plugins_manifest
     monkeypatch.setattr(plugins_manifest, "running_hermes_version", lambda: "1.0.0")  # the test env has none
     _lost_deps_provider("needsnewer", "requires_hermes: \">=999\"\n")

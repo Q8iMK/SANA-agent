@@ -17,7 +17,7 @@ known_issues:
   - "\"Today\" is the server's day, which may differ from your time zone."
   - "Not a crisis service; the skill points to local emergency services."
   - "Saving is confirmed by the assistant in conversation (it sets the confirmation flag); Hermes has no separate approval step for plugin tools."
-  - "Tested on Linux and in Hermes Desktop on macOS; Windows unverified."
+  - "Tested on Linux and in SANA Desktop on macOS; Windows unverified."
 capabilities:
   provides_tools: [innerscape_checkin, innerscape_journal, innerscape_today, innerscape_capture]
   provides_hooks: []

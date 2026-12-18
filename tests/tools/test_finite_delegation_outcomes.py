@@ -79,7 +79,7 @@ class _Child:
 
 @pytest.fixture
 def harness(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
     tokens = [(v, v.set(sc._UNSET)) for v in sc._VAR_MAP.values()]
     tokens += [(v, v.set(sc._UNSET)) for v in

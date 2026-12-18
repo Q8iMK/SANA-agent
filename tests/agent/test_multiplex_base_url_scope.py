@@ -33,7 +33,7 @@ def test_base_urls_follow_the_scoped_key_not_default_environ(monkeypatch, second
     from gateway.run_turn import GatewayTurnMixin
     from hermes_cli import auth_nous
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from hermes_cli.runtime_provider_custom import expand_direct_api_alias
     monkeypatch.setattr("hermes_cli.runtime_provider._get_named_custom_provider", lambda name: None)
 

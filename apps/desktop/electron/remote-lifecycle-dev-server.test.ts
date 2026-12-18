@@ -58,7 +58,7 @@ test.skipIf(process.platform === 'win32')(
         })
 
         // A runner launched from a dev shell may export the variable itself; only `remote` may reach the spawn.
-        const env: NodeJS.ProcessEnv = { ...process.env, HOME: directory, HERMES_HOME: directory }
+        const env: NodeJS.ProcessEnv = { ...process.env, HOME: directory, SANA_HOME: directory }
         delete env.HERMES_DESKTOP_DEV_SERVER
 
         if (remote !== undefined) {
@@ -85,8 +85,8 @@ function ownedLock(devServer?: string): Record<string, unknown> {
     pid: 333,
     port: 40000,
     profile: '',
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesPath: '~/.local/bin/sana',
+    hermesHome: '~/.sana',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
     tokenFingerprint: fingerprintToken(REUSE_TOKEN),
     startedAt: '2026-07-14T00:00:00.000Z',

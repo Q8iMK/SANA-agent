@@ -3,7 +3,7 @@
 ``/etc/hermes/config.yaml`` is the IT-pushed, user-immutable config layer
 (``hermes_cli/managed_scope.py``). It is merged by ``load_config()`` and by
 ``load_user_config_effective()``, but NOT by ``read_raw_config()``, which parses the
-user's own ``~/.hermes/config.yaml`` only. Three sandbox/network policy readers in
+user's own ``~/.sana/config.yaml`` only. Three sandbox/network policy readers in
 ``tools/`` used the raw reader, so a value that exists ONLY in the managed scope was
 silently ignored — the same class as the MCP discovery gate (#91073).
 """
@@ -79,7 +79,7 @@ def test_managed_env_passthrough_is_honored(managed_profile):
 
 def test_managed_credential_files_are_mounted(managed_profile):
     mounts = credential_files.get_credential_file_mounts()
-    assert [m["container_path"] for m in mounts] == ["/root/.hermes/managed-creds.json"]
+    assert [m["container_path"] for m in mounts] == ["/root/.sana/managed-creds.json"]
     assert mounts[0]["host_path"] == str(managed_profile / "managed-creds.json")
 
 
@@ -102,7 +102,7 @@ def test_managed_credential_files_reject_master_store(managed_profile):
     # config path must do the same without dropping an ordinary credential.
     assert credential_files.register_credential_file("auth.json") is False
     assert [m["container_path"] for m in credential_files.get_credential_file_mounts()] == [
-        "/root/.hermes/managed-creds.json",
+        "/root/.sana/managed-creds.json",
     ]
 
 
@@ -121,7 +121,7 @@ def test_profile_credential_files_reject_master_stores(managed_profile):
     credential_files._config_files.clear()
 
     assert [m["container_path"] for m in credential_files.get_credential_file_mounts()] == [
-        "/root/.hermes/google_token.json", "/root/.hermes/managed-creds.json",
+        "/root/.sana/google_token.json", "/root/.sana/managed-creds.json",
     ]
 
 
@@ -151,7 +151,7 @@ def test_a_configured_list_and_a_skill_are_refused_and_allowed_the_same_files(ma
 
     credential_files.clear_credential_files()
     try:
-        configured = {m["container_path"].removeprefix("/root/.hermes/")
+        configured = {m["container_path"].removeprefix("/root/.sana/")
                       for m in credential_files.get_credential_file_mounts()}
         registered = {name for name in names if credential_files.register_credential_file(name)}
     finally:

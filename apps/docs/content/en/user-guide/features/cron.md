@@ -24,15 +24,15 @@ Cron jobs can:
 All of this is available to Hermes itself through the `cronjob_manage` tool, so you can create, pause, edit, and remove jobs by asking in plain language — no CLI required.
 
 :::tip
-**Which model does a cron job run on?** Resolution at fire time is: per-job pin → `cron.model` in `config.yaml` → the main agent model from `hermes model`.
+**Which model does a cron job run on?** Resolution at fire time is: per-job pin → `cron.model` in `config.yaml` → the main agent model from `sana model`.
 
-- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `hermes cron create/edit --model … --provider …`, or by editing `~/.hermes/cron/jobs.json`; or **lock in the current main model** with `hermes cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
-- **`cron.model` / `cron.model_provider`** — a cron-fleet default: every unpinned job runs on this model, independent of your chat model. Set it once (`hermes config set cron.model <name>`) and switching your chat model with `hermes model` or `/model` never touches your cron fleet.
-- **Main agent model** — when neither of the above is set, a job runs on whatever `hermes model` / `/model` is set to **at the moment it fires**. Change your main model and every unpinned job follows on its next run.
+- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `hermes cron create/edit --model … --provider …`, or by editing `~/.sana/cron/jobs.json`; or **lock in the current main model** with `hermes cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
+- **`cron.model` / `cron.model_provider`** — a cron-fleet default: every unpinned job runs on this model, independent of your chat model. Set it once (`sana config set cron.model <name>`) and switching your chat model with `sana model` or `/model` never touches your cron fleet.
+- **Main agent model** — when neither of the above is set, a job runs on whatever `sana model` / `/model` is set to **at the moment it fires**. Change your main model and every unpinned job follows on its next run.
 
 Whichever provider a job resolves to, its provider-specific request settings (e.g. `request_overrides` such as `extra_body`/`extra_headers` for custom providers) carry into the scheduled run just like an interactive session.
 
-`hermes setup --portal` is the lowest-friction option for unattended runs since OAuth refresh is automatic. See [Nous Portal](../../integrations/nous-portal.md).
+`sana setup --portal` is the lowest-friction option for unattended runs since OAuth refresh is automatic. See [Nous Portal](../../integrations/nous-portal.md).
 :::
 
 :::tip
@@ -132,11 +132,11 @@ alert is delivered (it is not repeated every tick), and **no LLM call is
 made** — a misconfigured job never spends tokens. The next healthy run clears
 the blocked state so a future configuration break alerts again.
 
-A missing-credential verdict names the agent and `HERMES_HOME` the scheduler
+A missing-credential verdict names the agent and `SANA_HOME` the scheduler
 read, e.g. `provider credential missing: No Codex credentials stored … [profile
-'default', HERMES_HOME /opt/data]`. When an interactive session with "the same"
-credential works, compare that path with the shell's `HERMES_HOME`: a gateway
-started without the shell's environment (Docker `HOME` vs `HERMES_HOME`, a
+'default', SANA_HOME /opt/data]`. When an interactive session with "the same"
+credential works, compare that path with the shell's `SANA_HOME`: a gateway
+started without the shell's environment (Docker `HOME` vs `SANA_HOME`, a
 service unit) or a multiplexed satellite agent reads a different `auth.json`
 and `.env` than the shell does.
 
@@ -148,18 +148,18 @@ cron:
   preflight: false
 ```
 
-Or: `hermes config set cron.preflight false`
+Or: `sana config set cron.preflight false`
 
 ## Moving unpinned jobs to a new global default
 
-An unpinned job follows the main agent model, so `hermes model` moves your cron fleet with it.
+An unpinned job follows the main agent model, so `sana model` moves your cron fleet with it.
 When you want a job to *stay* on a model:
 
 ```bash
 hermes cron edit <job_id> --pin                                   # lock the current main model onto one job
 hermes cron edit <job_id> --provider <provider> --model <model>   # pin an explicit model
 hermes cron edit <job_id> --unpin                                 # follow the main model again
-hermes config set cron.model <model>                              # every unpinned job, without touching chat
+sana config set cron.model <model>                              # every unpinned job, without touching chat
 ```
 
 `hermes cron list` and the `cronjob_manage` tool report `pinned` per job.
@@ -246,7 +246,7 @@ hermes cron create "0 9 * * 1-5" --timezone America/New_York "US market open bri
 
 ### Pinned and local-time jobs in a shipped agent [#pinned-and-local-time-jobs-in-a-shipped-profile]
 
-A [agent distribution](../profile-distributions.md) can ship both kinds of job in one `cron/jobs.json`. Jobs that pin `timezone` fire on that zone's wall clock for every installer. Jobs without it follow each user's own `timezone:` in their `config.yaml`. Leave `timezone:` out of the shipped `config.yaml` if users should keep their own zone: `hermes profile update` preserves a user's `config.yaml` by default.
+A [agent distribution](../profile-distributions.md) can ship both kinds of job in one `cron/jobs.json`. Jobs that pin `timezone` fire on that zone's wall clock for every installer. Jobs without it follow each user's own `timezone:` in their `config.yaml`. Leave `timezone:` out of the shipped `config.yaml` if users should keep their own zone: `sana profile update` preserves a user's `config.yaml` by default.
 
 ```json
 {
@@ -347,7 +347,7 @@ What they do:
 - `tick` — run one scheduler pass and exit (for a system crontab or other external
   scheduler). **The gateway must be running:** agent jobs execute inside the gateway, and a
   tick never starts one. With no gateway up, agent jobs are skipped with a logged reason
-  (`hermes cron list` shows it) and fire on the next tick after `hermes gateway start`; their
+  (`hermes cron list` shows it) and fire on the next tick after `sana gateway start`; their
   schedule is not advanced or penalised. `no_agent` script jobs still run from a bare tick.
 
 **Name-based lookup.** The mutating verbs (`pause`, `resume`, `run`, `cancel`, `remove`, `edit`) plus the agent's `cronjob_manage` tool now accept a job **name** (case-insensitive) in place of the hex ID. The agent and CLI both prefer an exact ID match if one exists; ambiguous name matches (multiple jobs sharing the same name) are refused with the full list of candidate IDs so you can pick one explicitly. Names are not unique, so this guard is load-bearing — it prevents silently mutating the wrong job when two share a name.
@@ -480,24 +480,24 @@ over ones that create new jobs each run.
 **Cron execution is handled by the gateway daemon.** The gateway ticks the scheduler every 60 seconds, running any due jobs in isolated agent sessions.
 
 ```bash
-hermes gateway install     # Install as a user service
-sudo hermes gateway install --system   # Linux: boot-time system service for servers
-hermes gateway             # Or run in foreground
+sana gateway install     # Install as a user service
+sudo sana gateway install --system   # Linux: boot-time system service for servers
+sana gateway             # Or run in foreground
 
 hermes cron list
 hermes cron status
 ```
 
-`hermes cron status` reports whether the scheduler is alive (gateway process, ticker heartbeat, last successful tick) and the soonest scheduled run across your active jobs, ordered by actual instant even when jobs store different UTC offsets. A `next_run_at` that is already more than 15 minutes in the past is never shown as an upcoming "Next run": `cron status` prints `⚠ Next run <time> is OVERDUE — passed 7h ago but the job has not fired`, `cron list` and the in-chat `/cron list` label the row `Overdue:`, the dashboard and the Desktop cron panel (including a Bot's Routines card) show `Overdue since`, and when the scheduler has stopped ticking `status` (with the gateway down) and the dashboard Cron page also say when it last ticked. That is the signature of a scheduler that stopped ticking — restart the gateway (`hermes gateway restart`) so the next tick picks the overdue job up, or run it right away with `hermes cron run <id>`.
+`hermes cron status` reports whether the scheduler is alive (gateway process, ticker heartbeat, last successful tick) and the soonest scheduled run across your active jobs, ordered by actual instant even when jobs store different UTC offsets. A `next_run_at` that is already more than 15 minutes in the past is never shown as an upcoming "Next run": `cron status` prints `⚠ Next run <time> is OVERDUE — passed 7h ago but the job has not fired`, `cron list` and the in-chat `/cron list` label the row `Overdue:`, the dashboard and the Desktop cron panel (including a Bot's Routines card) show `Overdue since`, and when the scheduler has stopped ticking `status` (with the gateway down) and the dashboard Cron page also say when it last ticked. That is the signature of a scheduler that stopped ticking — restart the gateway (`sana gateway restart`) so the next tick picks the overdue job up, or run it right away with `hermes cron run <id>`.
 
-For a named agent served by the default-agent multiplexer, `hermes cron status` names that scheduler host and reports the named agent's own heartbeat health. Missing or stale heartbeats point to `hermes --profile default gateway restart`. `cron list` and `cron create` also warn when that heartbeat is missing or stale; `cron status` additionally checks the last successful tick and reports tick errors.
+For a named agent served by the default-agent multiplexer, `hermes cron status` names that scheduler host and reports the named agent's own heartbeat health. Missing or stale heartbeats point to `sana --profile default gateway restart`. `cron list` and `cron create` also warn when that heartbeat is missing or stale; `cron status` additionally checks the last successful tick and reports tick errors.
 
 #### Cron store not writable (full disk, read-only mount, permissions)
 
-When the cron store (`~/.hermes/cron/`, or the agent's own `cron/` directory) can't be written, for example because the disk is full (`ENOSPC`), the mount is read-only (`EROFS`) or the permissions are wrong (`EACCES`), the scheduler does not run a job whose run it can't record. That prevents double fires after recovery. The ticker keeps running. It stops attempting the doomed writes and re-checks the store about once a minute. The outage shows up in four places:
+When the cron store (`~/.sana/cron/`, or the agent's own `cron/` directory) can't be written, for example because the disk is full (`ENOSPC`), the mount is read-only (`EROFS`) or the permissions are wrong (`EACCES`), the scheduler does not run a job whose run it can't record. That prevents double fires after recovery. The ticker keeps running. It stops attempting the doomed writes and re-checks the store about once a minute. The outage shows up in four places:
 
 - `hermes cron status` probes the store itself and leads with `⚠ Cron store is NOT writable — scheduled jobs are being skipped`. Below that it shows the store path, the OS error, the last successful write and how many due runs have not fired. `hermes cron list` prints a one-line banner.
-- `hermes doctor` warns when the store is not writable, or when its filesystem has less than 100 MB free.
+- `sana doctor` warns when the store is not writable, or when its filesystem has less than 100 MB free.
 - The gateway posts one notice to the agent's home channels when the store becomes unwritable and one when it has stayed writable for an hour (a store that fails again within that hour posts nothing more, so the last notice always matches its state). Both respect `display.suppress_warning_notifications` and use the agent's `display.language`.
 - Monitoring exports `hermes.cron.store.writable` (0 while any agent's store served by this gateway is unwritable, else 1) and `hermes.cron.store.skipped_runs` (summed over those stores).
 
@@ -507,7 +507,7 @@ To fix it, free disk space on the filesystem holding the store, remount it read-
 
 On each tick Hermes:
 
-1. loads jobs from `~/.hermes/cron/jobs.json`
+1. loads jobs from `~/.sana/cron/jobs.json`
 2. checks `next_run_at` against the current time
 3. starts a fresh `AIAgent` session for each due job
 4. optionally injects one or more attached skills into that fresh session
@@ -515,7 +515,7 @@ On each tick Hermes:
 6. delivers the final response
 7. updates run metadata and the next scheduled time
 
-A file lock at `~/.hermes/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
+A file lock at `~/.sana/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
 
 ### Restart-safe workers under systemd
 
@@ -532,12 +532,12 @@ The lasting fix is a user session for the gateway user: `sudo loginctl enable-li
 
 The worker is the gateway's own interpreter running `python -m cron.scheduler`, with the gateway's checkout pinned on its `PYTHONPATH` (plus any entries the gateway itself was started with), so it imports the same Hermes tree the gateway runs — regardless of the venv's editable-install mapping, the unit's `WorkingDirectory`, or `PYTHONSAFEPATH` on the host. A worker that dies before acknowledging the handoff records its own stderr tail in the job's last error and in the execution ledger, so the failing import (or whatever killed it) is named instead of a bare exit code.
 
-A worker (or a gateway) that spans an in-place `hermes update` keeps the code it booted on: the whole bookkeeping path that runs after a job finishes (status, next run, execution ledger, incidents, failure notice) is loaded when the cron package is imported, never on first use minutes later against a tree that has since moved on. Delivery targets are resolved once before the job body too (agent jobs in preflight, script-only jobs right before their script), so `deliver: telegram:<chat>` and other platform targets do not first import plugin or send code after the run. The finished run is therefore always recorded, and its delivery handed off, on the generation that started it; from the restart-safe worker the platform send itself is made by the gateway through the delivery queue.
+A worker (or a gateway) that spans an in-place `sana update` keeps the code it booted on: the whole bookkeeping path that runs after a job finishes (status, next run, execution ledger, incidents, failure notice) is loaded when the cron package is imported, never on first use minutes later against a tree that has since moved on. Delivery targets are resolved once before the job body too (agent jobs in preflight, script-only jobs right before their script), so `deliver: telegram:<chat>` and other platform targets do not first import plugin or send code after the run. The finished run is therefore always recorded, and its delivery handed off, on the generation that started it; from the restart-safe worker the platform send itself is made by the gateway through the delivery queue.
 
 ### Execution history
 
 Hermes records each claimed cron attempt in the agent-local
-`~/.hermes/cron/executions.db` before executor or provider dispatch. Attempts
+`~/.sana/cron/executions.db` before executor or provider dispatch. Attempts
 move through `claimed`, `running`, and one immutable terminal state:
 `completed`, `failed`, or `unknown`. After restart — and before every manual
 `hermes cron run` / `/cron run`, so a one-shot invocation with no scheduler
@@ -711,7 +711,7 @@ Checks per active job:
 - `next_run_at` missing, or parked in the past beyond a 15-minute ticker
   grace window — the "job is silently not firing" signal (scheduler dead,
   gateway down, or a wedged fire-claim),
-- script missing, not a file, or resolving outside `HERMES_HOME/scripts`,
+- script missing, not a file, or resolving outside `SANA_HOME/scripts`,
 - `no_agent` job with no script,
 - configured `workdir` that no longer exists.
 
@@ -726,7 +726,7 @@ When scheduling jobs, you specify where the output goes:
 | Option | Description | Example |
 |--------|-------------|---------|
 | `"origin"` | Back to where the job was created | Default on messaging platforms |
-| `"local"` | Save to local files only (`~/.hermes/cron/output/`) | Default on CLI |
+| `"local"` | Save to local files only (`~/.sana/cron/output/`) | Default on CLI |
 | `"telegram"` | Telegram home channel | Uses `TELEGRAM_HOME_CHANNEL` |
 | `"telegram:123456"` | Specific Telegram chat by ID | Direct delivery; on the job's own origin chat it keeps the topic the job was created in (Telegram and Slack only) |
 | `"telegram:-100123:17585"` | Specific Telegram topic | `chat_id:thread_id` format |
@@ -841,7 +841,7 @@ a reply from the CLI or TUI keeps the run read-only.
 `bot-chat` delivers the output **into an agent's canonical "Bot Chat" session as a real message**. Unlike every other target — where the recipient is a human reading a channel — the recipient here is the bot itself: it receives the output as an incoming message, acts on anything that needs action, and responds in its chat. Use it when scheduled output should be *processed*, not just posted.
 
 - `bot-chat` (bare) targets the job's own agent.
-- `bot-chat:<profile>` targets another agent **on the same machine**. Names are validated against `hermes profile list` when the job is created; agents on other gateways or machines can never be targeted, so same-named agents across machines are unambiguous.
+- `bot-chat:<profile>` targets another agent **on the same machine**. Names are validated against `sana profile list` when the job is created; agents on other gateways or machines can never be targeted, so same-named agents across machines are unambiguous.
 - Each delivery costs the target bot one full agent turn — mind the schedule frequency.
 - Composes with other targets (`bot-chat,telegram`) but is never included in `all`.
 - If the canonical chat is open in a mailbox-capable Desktop/TUI backend, delivery is **durably queued immediately**, whether the bot is idle or busy. Only that live owner runs the incoming turn; cron does not start a competing CLI writer. An agent that has no Bot Chat yet gets one created on first delivery. If the target agent's gateway is not running, or refuses the delivery for its own state (draining for a restart or update, compression busy, a full queue), nothing was handed over: the output is parked under its receipt ID in `cron/bot_chat_pending/` and a later tick hands it to the gateway once (parked outputs go oldest first). The run shows `delivery_queued` meanwhile. Cron never starts its own Bot Chat turn. A refusal about the delivery itself (for example a permission error) is recorded `delivery_failed` with the reason and is not retried.
@@ -892,7 +892,7 @@ quoted like any other message.
 To deliver the raw agent output without the wrapper, set `cron.wrap_response` to `false`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   wrap_response: false
 ```
@@ -920,7 +920,7 @@ brief triggers a push even when the adapter's notification mode is `important`
 silent brief as "never delivered"). To restore silent deliveries:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   delivery:
     notify: false   # default: true
@@ -960,7 +960,7 @@ Opt-in, **default off**. Enable globally in config, or per-job via the `cronjob_
 tool's `attach_to_session` (which overrides the global setting for that one job):
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   mirror_delivery: false   # set true to make cron deliveries continuable
 ```
@@ -1012,7 +1012,7 @@ delivery. If you'd rather have a continuable job land **flat in the channel
 timeline** — no thread — set the Slack **continuable surface** to `in_channel`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 slack:
   cron_continuable_surface: in_channel   # default: thread
   reply_in_thread: false                 # required pairing (see below)
@@ -1064,7 +1064,7 @@ not required (and is ignored) for DMs.
 
 ### Silent suppression
 
-For a successful run, return just `[SILENT]` to suppress delivery. The bracketed marker also works at the start of the response or on its own last line. A mention buried in a sentence, such as `Expected [SILENT] but found an error`, **does not** silence the alert. The output is still saved locally for audit (in `~/.hermes/cron/output/`), but no message is sent to the delivery target.
+For a successful run, return just `[SILENT]` to suppress delivery. The bracketed marker also works at the start of the response or on its own last line. A mention buried in a sentence, such as `Expected [SILENT] but found an error`, **does not** silence the alert. The output is still saved locally for audit (in `~/.sana/cron/output/`), but no message is sent to the delivery target.
 
 This is useful for monitoring jobs that should only report when something is wrong:
 
@@ -1091,7 +1091,7 @@ The nightly export subagent exited with "disk full"; no report was produced.
 
 The run is then recorded as failed (`last_status`, failure streak, `hermes cron runs` and `hermes cron incidents`
 all reflect it) and the failure notice is delivered like any other failed run. The full response is still saved
-under `~/.hermes/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
+under `~/.sana/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
 else in a report leaves the run successful. Script-only (`no_agent`) jobs ignore it — a script signals failure
 with a non-zero exit code.
 
@@ -1107,7 +1107,7 @@ A call whose arguments were not valid JSON is not a refusal either. The failed r
 Pre-run scripts (attached via the `script` parameter) have a default timeout of 3600 seconds (1 hour). This bounds the **script only** — skill-based / LLM-driven jobs run on a separate inactivity budget and are not capped by this value. If your scripts need a different limit, you can change it:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   script_timeout_seconds: 1800   # 30 minutes
 ```
@@ -1117,7 +1117,7 @@ Or set the `HERMES_CRON_SCRIPT_TIMEOUT` environment variable. The resolution ord
 Cron also bounds post-run session and agent-resource cleanup. This happens after the LLM turn returns, so it is separate from the inactivity timeout. The default is 10 seconds per cleanup operation. If a storage or client finalizer stops returning, the scheduler logs an error, releases the job's in-flight guard, and allows later runs to dispatch instead of skipping that job forever.
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   cleanup_timeout_seconds: 10
 ```
@@ -1129,7 +1129,7 @@ Set `cleanup_timeout_seconds: 0` only to restore the legacy unbounded cleanup be
 When a cron delivery includes media attachments (a generated PDF, TTS audio, an exported report) sent through a live gateway adapter, each attachment upload is bounded by a timeout — 300 seconds by default. Large files on slow uplinks can need more:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   media_send_timeout_seconds: 600   # 10 minutes per attachment
 ```
@@ -1145,7 +1145,7 @@ A `bot-chat` delivery is admitted to the target agent's running gateway and exec
 When the live gateway adapter cannot deliver (or no gateway is running), a target is sent through the platform's standalone sender. That send is bounded by a wall-clock timeout — 60 seconds by default — so a transport that is mid-reconnect cannot pin the job run (and a pending restart drain behind it) indefinitely:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   standalone_send_timeout_seconds: 120
 ```
@@ -1174,7 +1174,7 @@ Semantics:
 - `{"wakeAgent": false}` on the last line → silent tick (same gate LLM jobs use).
 - No tokens, no model, no provider fallback — the job never touches the inference layer.
 
-`.sh` / `.bash` files run under `bash` from `PATH` when available, otherwise `/bin/bash` (important on Windows Git Bash). Anything else runs under the current Python interpreter (`sys.executable`). `script` is always a **file**, never a command line: `--script "echo hi"` is refused at creation (write the command into `~/.hermes/scripts/hi.sh` and pass `hi.sh`). Scripts must resolve inside `$HERMES_HOME/scripts/` — relative names, absolute paths, and `~`-prefixed paths are accepted when the resolved target stays in that directory; paths that escape it are rejected. A Python `script` or `monitor_script` can also pin a user-managed venv (for packages the Hermes runtime doesn't carry) by passing `--interpreter ~/venvs/.../bin/python` at create/edit time — see [Using your own Python environment](../../guides/cron-script-only.md#using-your-own-python-environment). The Hermes-managed venv stays Hermes-owned; nothing is installed or restored automatically. The subprocess environment is sanitized (`_sanitize_subprocess_env`), so provider API credentials and other Hermes-managed secrets are **not** inherited by cron scripts.
+`.sh` / `.bash` files run under `bash` from `PATH` when available, otherwise `/bin/bash` (important on Windows Git Bash). Anything else runs under the current Python interpreter (`sys.executable`). `script` is always a **file**, never a command line: `--script "echo hi"` is refused at creation (write the command into `~/.sana/scripts/hi.sh` and pass `hi.sh`). Scripts must resolve inside `$SANA_HOME/scripts/` — relative names, absolute paths, and `~`-prefixed paths are accepted when the resolved target stays in that directory; paths that escape it are rejected. A Python `script` or `monitor_script` can also pin a user-managed venv (for packages the Hermes runtime doesn't carry) by passing `--interpreter ~/venvs/.../bin/python` at create/edit time — see [Using your own Python environment](../../guides/cron-script-only.md#using-your-own-python-environment). The Hermes-managed venv stays Hermes-owned; nothing is installed or restored automatically. The subprocess environment is sanitized (`_sanitize_subprocess_env`), so provider API credentials and other Hermes-managed secrets are **not** inherited by cron scripts.
 
 #### Giving a script a credential
 
@@ -1196,7 +1196,7 @@ The `cronjob_manage` tool's schema exposes `no_agent` to Hermes directly, so you
 Ping me on Telegram if RAM is over 85%, every 5 minutes.
 ```
 
-Hermes will write the check script to `~/.hermes/scripts/` via `write_file`, then call:
+Hermes will write the check script to `~/.sana/scripts/` via `write_file`, then call:
 
 ```python
 cronjob_manage(action="create", schedule="every 5m",
@@ -1216,7 +1216,7 @@ Cron jobs run in isolated sessions with no memory of previous runs. But sometime
 # Job 1: Collect raw data
 cronjob_manage(
     action="create",
-    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.",
+    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.sana/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
     name="AI News Collector",
 )
@@ -1225,7 +1225,7 @@ cronjob_manage(
 # Get Job 1's ID from: cronjob_manage(action="list")
 cronjob_manage(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.",
+    prompt="Read ~/.sana/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.sana/data/briefs/ranked.md.",
     schedule="30 7 * * *",
     context_from="<job1_id>",
     name="AI News Triage",
@@ -1234,7 +1234,7 @@ cronjob_manage(
 # Job 3: Ship — receives Job 2's output as context
 cronjob_manage(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
+    prompt="Read ~/.sana/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
     context_from="<job2_id>",
     name="AI News Brief",
@@ -1243,7 +1243,7 @@ cronjob_manage(
 
 **How it works:**
 
-- When Job 2 fires, Hermes reads Job 1's most recent output from `~/.hermes/cron/output/{job1_id}/*.md`
+- When Job 2 fires, Hermes reads Job 1's most recent output from `~/.sana/cron/output/{job1_id}/*.md`
 - That output is prepended to Job 2's prompt automatically
 - Job 2 doesn't need to hardcode "read this file" — it receives the content as context
 - The chain can be any length: Job 1 → Job 2 → Job 3 → ...
@@ -1320,7 +1320,7 @@ These misses are stamped on the job record as `last_fire_error` (timestamp + rea
 - `hermes cron doctor`: a per-job missed-fire finding that makes the command exit `1`
 - The dashboard job view
 
-The stamp always reflects **current** auto-fire health: it is overwritten by newer misses and cleared automatically by the next successful run. If you see it, the job and its schedule are fine — the gateway side of the fire path needs attention (most commonly, restart the gateway through its supervisor so it loads the full agent environment: `hermes gateway restart`).
+The stamp always reflects **current** auto-fire health: it is overwritten by newer misses and cleared automatically by the next successful run. If you see it, the job and its schedule are fine — the gateway side of the fire path needs attention (most commonly, restart the gateway through its supervisor so it loads the full agent environment: `sana gateway restart`).
 
 ### Local missed-run policy
 
@@ -1338,7 +1338,7 @@ cron:
   catch_up_missed: false   # default: true
 ```
 
-Or run `hermes config set cron.catch_up_missed false`. With this opt-out, a recurring
+Or run `sana config set cron.catch_up_missed false`. With this opt-out, a recurring
 job later than its existing grace window (half its period, clamped to 120 seconds–2
 hours) is re-anchored to its next future occurrence without firing now. The skip is
 logged. Jobs inside grace and explicit manual triggers still run normally; if the
@@ -1488,7 +1488,7 @@ The context is appended to the job's stored prompt under a `## Run Context`
 header for that single fire only — it is never persisted to the job
 definition, and it passes the same prompt-injection scan as stored prompts.
 
-Runtimes that can't receive detached results (one-shot `hermes -z`, `hermes
+Runtimes that can't receive detached results (one-shot `sana -z`, `hermes
 cron run` from the CLI, cron child sessions, Kanban workers) fall back to
 synchronous execution automatically.
 
@@ -1547,9 +1547,9 @@ The `wakeAgent` gate gives you a $0 way to decide whether a scheduled job should
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/feed-changed.sh
+# ~/.sana/scripts/feed-changed.sh
 FEED="$HOME/data/feed.json"
-STATE="$HOME/.hermes/scripts/.feed-changed.last"
+STATE="$HOME/.sana/scripts/.feed-changed.last"
 test -f "$FEED" || { echo '{"wakeAgent": false}'; exit 0; }
 mtime=$(stat -c %Y "$FEED")
 last=$(cat "$STATE" 2>/dev/null || echo 0)
@@ -1572,9 +1572,9 @@ cronjob_manage(action="create", name="process-feed",
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/flag-ready.sh
-if test -f ~/.hermes/cache/scratch/new-data-ready; then
-  rm -f ~/.hermes/cache/scratch/new-data-ready
+# ~/.sana/scripts/flag-ready.sh
+if test -f ~/.sana/cache/scratch/new-data-ready; then
+  rm -f ~/.sana/cache/scratch/new-data-ready
   echo '{"wakeAgent": true}'
 else
   echo '{"wakeAgent": false}'
@@ -1592,7 +1592,7 @@ cronjob_manage(action="create", name="nightly-analysis",
 
 ```python
 #!/usr/bin/env python
-# ~/.hermes/scripts/new-rows.py
+# ~/.sana/scripts/new-rows.py
 import json, sqlite3
 conn = sqlite3.connect("/home/me/data/app.db")
 n = conn.execute(
@@ -1614,10 +1614,10 @@ cronjob_manage(action="create", name="summarize-new-msgs",
 The same pattern works for any data source you can query from a script — Postgres, an HTTP API, your own state store — without baking a SQL evaluator into the cron subsystem.
 
 :::tip
-Hermes's own `~/.hermes/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
+Hermes's own `~/.sana/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
 :::
 
-Credit: this recipe set was prompted by @iankar8's exploration in [#2654](https://github.com/NousResearch/hermes-agent/pull/2654), which proposed adding sql/file/command triggers as a parallel mechanism. The `script` + `wakeAgent` gate already covers all three cases at $0, so the work landed as documentation instead.
+Credit: this recipe set was prompted by @iankar8's exploration in [#2654](https://github.com/Q8iMK/SANA-agent/pull/2654), which proposed adding sql/file/command triggers as a parallel mechanism. The `script` + `wakeAgent` gate already covers all three cases at $0, so the work landed as documentation instead.
 
 ### Chaining jobs: `context_from`
 
@@ -1634,9 +1634,9 @@ The referenced jobs' most recent completed outputs are injected above the prompt
 
 ## Job storage
 
-Jobs are stored in `~/.hermes/cron/jobs.json`. Output from job runs is saved to `~/.hermes/cron/output/{job_id}/{timestamp}.md`.
+Jobs are stored in `~/.sana/cron/jobs.json`. Output from job runs is saved to `~/.sana/cron/output/{job_id}/{timestamp}.md`.
 
-Job definitions are plain JSON on disk: they survive `hermes update`, gateway restarts, and machine reboots. A job that was mid-run during a restart is marked `unknown` in the execution ledger — it is not automatically retried, but the job's next scheduled tick fires normally. See [Execution history](#execution-history) for details.
+Job definitions are plain JSON on disk: they survive `sana update`, gateway restarts, and machine reboots. A job that was mid-run during a restart is marked `unknown` in the execution ledger — it is not automatically retried, but the job's next scheduled tick fires normally. See [Execution history](#execution-history) for details.
 
 :::tip
 Ask the agent to manage jobs through the `cronjob_manage` tool, `hermes cron edit`, or `/cron` — not by patching `jobs.json` directly. Direct edits can fail silently when [file write safety](../security.md#file-write-safety) blocks the path (for example when `HERMES_WRITE_SAFE_ROOT` is set), and the [file-mutation verifier](../configuration.mdx#file-mutation-verifier) footer is the authoritative signal that nothing was saved.
@@ -1664,4 +1664,4 @@ Cron jobs run in a completely fresh agent session. The prompt must contain every
 
 Scheduled task prompts are scanned for prompt-injection and credential-exfiltration patterns at creation and update time. Prompts containing invisible Unicode tricks, SSH backdoor attempts, or obvious secret-exfiltration payloads are blocked.
 
-A `curl` that sends an `Authorization` header built from a secret variable is blocked for every host, `api.github.com` included. For GitHub API calls from a scheduled job, have the prompt use `gh api ...` (the `gh` CLI uses its own stored login; with a container or agent `HOME`, log in under that home), or put the request in a [script](#no-agent-mode-script-only-jobs) under `~/.hermes/scripts/` and give it a token through [`terminal.env_passthrough`](#giving-a-script-a-credential) under a name of your own (e.g. `MY_GITHUB_PAT`). `GITHUB_TOKEN` and `GH_TOKEN` are Hermes-managed credentials and are never passed through. Skill bodies attached with `--skill` get the looser assembled-prompt scan, so the bundled GitHub skills' authenticated `curl` examples still load.
+A `curl` that sends an `Authorization` header built from a secret variable is blocked for every host, `api.github.com` included. For GitHub API calls from a scheduled job, have the prompt use `gh api ...` (the `gh` CLI uses its own stored login; with a container or agent `HOME`, log in under that home), or put the request in a [script](#no-agent-mode-script-only-jobs) under `~/.sana/scripts/` and give it a token through [`terminal.env_passthrough`](#giving-a-script-a-credential) under a name of your own (e.g. `MY_GITHUB_PAT`). `GITHUB_TOKEN` and `GH_TOKEN` are Hermes-managed credentials and are never passed through. Skill bodies attached with `--skill` get the looser assembled-prompt scan, so the bundled GitHub skills' authenticated `curl` examples still load.

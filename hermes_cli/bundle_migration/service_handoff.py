@@ -420,7 +420,7 @@ def _default_reregister_service(profile: str, *, system: bool, hermes_home: Path
     ]
     if system:
         cmd.append("--system")
-    env = dict(os.environ, HERMES_HOME=str(hermes_home))
+    env = dict(os.environ, SANA_HOME=str(hermes_home))
     env.pop("HERMES_PROFILE", None)
     try:
         proc = subprocess.run(

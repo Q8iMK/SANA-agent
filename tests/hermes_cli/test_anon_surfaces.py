@@ -1,7 +1,7 @@
 """Nous free tier on the read-only display surfaces and the keepalive.
 
 Contract (R-USR-1): wherever a free-tier identity renders (``hermes auth status nous``,
-``hermes auth list``, ``hermes status``, ``hermes portal info``) the user sees the free-tier label
+``hermes auth list``, ``sana status``, ``hermes portal info``) the user sees the free-tier label
 plus the upgrade hint, and never the internal identity vocabulary. A real account keeps its normal
 rendering. The keepalive has nothing to keep alive for the free tier and must not start a thread.
 """
@@ -94,7 +94,7 @@ def _render_all(capsys) -> dict[str, str]:
     out["auth list"] = capsys.readouterr().out
     ctx = SimpleNamespace(config={}, nous_logged_in=False, nous_inference_present=False, nous_account_info=None)
     status_auth._render_auth_providers(ctx)
-    out["hermes status"] = capsys.readouterr().out
+    out["sana status"] = capsys.readouterr().out
     portal_cli._cmd_status(SimpleNamespace())
     out["portal info"] = capsys.readouterr().out
     return out
@@ -238,16 +238,16 @@ def test_a_claimed_guest_reads_as_the_free_tier_on_the_cli_too(isolated_store, m
 
 
 def test_used_up_allowance_commands_name_the_profile_that_ran_out(tmp_path, monkeypatch):
-    """`hermes model` / `hermes auth upgrade` typed in another terminal follow the sticky profile, so
+    """`sana model` / `hermes auth upgrade` typed in another terminal follow the sticky profile, so
     the copy pins them to the profile whose chat ran out; otherwise setup leaves that chat blocked."""
-    home = tmp_path / ".hermes" / "profiles" / "work"
+    home = tmp_path / ".sana" / "profiles" / "work"
     home.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     refusal = {"reason": "rate_limited", "retry_after": 60}
 
-    assert "`hermes -p work model`" in anon_auth.free_tier_rate_limit_chat()
+    assert "`sana -p work model`" in anon_auth.free_tier_rate_limit_chat()
     terminal = anon_auth.welcome_refusal_copy(refusal, in_chat=False)
-    assert "`hermes -p work model`" in terminal and "`hermes -p work auth upgrade`" in terminal
+    assert "`sana -p work model`" in terminal and "`sana -p work auth upgrade`" in terminal
     # The card carries its own buttons: no commands at all.
     assert "`hermes" not in anon_auth.welcome_refusal_copy(refusal, door=False)

@@ -12,9 +12,9 @@ from tests.hermes_cli.anon_portal import make_jwt
 @pytest.fixture
 def rate_guard_env(tmp_path, monkeypatch):
     """Isolate rate guard state to a temp directory."""
-    hermes_home = str(tmp_path / ".hermes")
+    hermes_home = str(tmp_path / ".sana")
     os.makedirs(hermes_home, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", hermes_home)
+    monkeypatch.setenv("SANA_HOME", hermes_home)
     # Clear any cached module-level imports
     return hermes_home
 
@@ -315,7 +315,7 @@ class TestWelcomeRouteCopy:
         assert statuses == [f"⏳ {expected}"]
         assert expected in verdict.result["final_response"]
         # Both ways on are named; no refresh time is promised (the 600 s reset is not in it).
-        assert "/login" in expected and "hermes model" in expected
+        assert "/login" in expected and "sana model" in expected
         assert "refresh" not in expected and "10 minutes" not in expected
         assert buffered == [f"⏳ {expected} Trying fallback..."]
         assert verdict.result["free_tier"] == {"kind": "rate_limited", "message": anon_auth.FREE_TIER_RATE_LIMIT_CARD}

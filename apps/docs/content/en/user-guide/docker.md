@@ -1,12 +1,12 @@
 ---
 sidebar_position: 7
 title: "Hermes Docker Setup"
-description: "Running Hermes Agent in Docker and using Docker as a terminal backend"
+description: "Running SANA Agent in Docker and using Docker as a terminal backend"
 ---
 
 # Hermes Docker Setup
 
-There are two distinct ways Docker intersects with Hermes Agent:
+There are two distinct ways Docker intersects with SANA Agent:
 
 1. **Running Hermes IN Docker** — the agent itself runs inside a container (this page's primary focus)
 2. **Docker as a terminal backend** — the agent runs on your host but executes every command inside a single, persistent Docker sandbox container that survives across tool calls, `/new`, and subagents for the life of the Hermes process (see [Configuration → Docker Backend](./configuration.mdx#docker-backend))
@@ -31,14 +31,14 @@ Python 3.14). Its curated extras are not the native desktop bundle's
 
 ## Quick start
 
-If this is your first time running Hermes Agent, create a data directory on the host and start the container interactively to run the setup wizard:
+If this is your first time running SANA Agent, create a data directory on the host and start the container interactively to run the setup wizard:
 
 :::caution[Avoid browser-based VPS consoles for the install commands]
 Some VPS providers (Hetzner Cloud, and several others) offer a browser-based
 console for managing hosts. These consoles transmit special characters
 incorrectly — `:` may arrive as `;`, `@` may be mis-rendered, and non-English
 keyboard layouts fare worse — which silently corrupts `docker run` arguments
-like `-v ~/.hermes:/opt/data`, `-e KEY=value`, and pasted API keys / tokens.
+like `-v ~/.sana:/opt/data`, `-e KEY=value`, and pasted API keys / tokens.
 
 **Connect over SSH instead** (`ssh root@<host>`) for copy-paste-safe command
 entry. If you must use the browser console, type the commands manually
@@ -47,16 +47,16 @@ result before hitting Enter.
 :::
 
 ```sh
-mkdir -p ~/.hermes
+mkdir -p ~/.sana
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent setup
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent setup
 ```
 
-This drops you into the setup wizard, which will prompt you for your API keys and write them to `~/.hermes/.env`. You only need to do this once. It is highly recommended to set up a chat system for the gateway to work with at this point.
+This drops you into the setup wizard, which will prompt you for your API keys and write them to `~/.sana/.env`. You only need to do this once. It is highly recommended to set up a chat system for the gateway to work with at this point.
 
 :::tip
-Inside the container, run `hermes setup --portal` once — the refresh token persists in the mounted `~/.hermes` volume. See [Nous Portal](../integrations/nous-portal.md).
+Inside the container, run `sana setup --portal` once — the refresh token persists in the mounted `~/.sana` volume. See [Nous Portal](../integrations/nous-portal.md).
 :::
 
 ## Running in gateway mode
@@ -67,9 +67,9 @@ Once configured, run the container in the background as a persistent gateway (Te
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 Port 8642 exposes the gateway's [OpenAI-compatible API server](./features/api-server.md) and health endpoint. It's optional if you only use chat platforms (Telegram, Discord, etc.), but required if you want the dashboard or external tools to reach the gateway.
@@ -103,20 +103,20 @@ Note: the API server is gated on `API_SERVER_ENABLED=true`. To expose it beyond 
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
   -e API_SERVER_KEY="$(openssl rand -hex 32)" \
   -e API_SERVER_CORS_ORIGINS='*' \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 Opening any port on an internet facing machine is a security risk. You should not do it unless you understand the risks.
 
 ## Running the Webapp [#running-the-webapp]
 
-The container image ships the [Webapp](./desktop.md#use-the-desktop-workspace-from-a-browser) (Hermes Desktop in a browser) prebuilt. The gateway serves it on port `9120` when the mounted `config.yaml` enables it (see [Configuration → Webapp](./configuration.mdx#webapp)):
+The container image ships the [Webapp](./desktop.md#use-the-desktop-workspace-from-a-browser) (SANA Desktop in a browser) prebuilt. The gateway serves it on port `9120` when the mounted `config.yaml` enables it (see [Configuration → Webapp](./configuration.mdx#webapp)):
 
 ```yaml
 webapp:
@@ -134,9 +134,9 @@ A non-loopback `host` or non-loopback `public_url` requires a [Webapp sign-in pr
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 127.0.0.1:9120:9120 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 Then configure **Nous Portal OAuth** inside the container and restart the gateway:
@@ -170,11 +170,11 @@ Cloudflare Tunnel needs no published port because `cloudflared` dials out; it on
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent
+    image: Q8iMK/SANA-agent
     command: gateway run
     restart: unless-stopped
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     networks: [tunnel]
   cloudflared:
     image: cloudflare/cloudflared
@@ -210,11 +210,11 @@ The legacy web dashboard runs as a supervised s6-rc service alongside the gatewa
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 The dashboard is supervised by s6 — if it crashes, `s6-supervise` restarts it. Startup *refusals* are not crashes: when the dashboard exits with a fatal configuration error (e.g. the auth gate refuses a non-loopback bind with no provider registered — exit code 78), the s6 finish script parks the service instead of restarting, and the refusal message appears in `docker logs <container>`. A parked dashboard stays down until the container restarts: fix the configuration, then run `docker restart <container>`. A refusal a restart may clear (a sign-in plugin that failed to load) exits 1 and keeps restarting. Dashboard stdout/stderr is forwarded to `docker logs <container>` (no prefix; the gateway's own output now lives in a per-agent s6-log file — see [Where the logs go](#where-the-logs-go) below — so the two streams don't clash).
@@ -231,7 +231,7 @@ dashboard:
   sessions: legacy
 ```
 
-On a reused `/opt/data` volume where a gateway was previously started (persisted as `running` in `gateway_state.json`), container boot still starts that gateway unless you also clear the saved run intent (for example, by running `hermes gateway stop` for the affected agent(s) on that volume).
+On a reused `/opt/data` volume where a gateway was previously started (persisted as `running` in `gateway_state.json`), container boot still starts that gateway unless you also clear the saved run intent (for example, by running `sana gateway stop` for the affected agent(s) on that volume).
 :::
 
 | Environment variable | Description | Default |
@@ -253,11 +253,11 @@ When a reverse proxy such as Traefik or nginx runs in another container, set `da
 
 ## Moving a dashboard backend to the gateway [#moving-a-dashboard-backend-to-the-gateway]
 
-The dashboard (the `dashboard` slot with `HERMES_DASHBOARD=1`, or the `dashboard` service of the repo's Compose files) is a second copy of Hermes beside the gateway: chats started in it run in its own process. The gateway's Webapp can serve the dashboard's address instead, so every chat runs in the gateway. `hermes gateway migrate --backends --apply` does not do this in a container: the slot and the sidecar are declared by the image and the Compose file, which it does not edit, so it exits 6, changes nothing and says why; an exit 3 means something blocks the move, and it prints no steps until you fix what it names. These are the steps for a container. Run `hermes gateway migrate --backends` in the container first to see the backend it found and its address.
+The dashboard (the `dashboard` slot with `HERMES_DASHBOARD=1`, or the `dashboard` service of the repo's Compose files) is a second copy of Hermes beside the gateway: chats started in it run in its own process. The gateway's Webapp can serve the dashboard's address instead, so every chat runs in the gateway. `sana gateway migrate --backends --apply` does not do this in a container: the slot and the sidecar are declared by the image and the Compose file, which it does not edit, so it exits 6, changes nothing and says why; an exit 3 means something blocks the move, and it prints no steps until you fix what it names. These are the steps for a container. Run `sana gateway migrate --backends` in the container first to see the backend it found and its address.
 
 The image ships the Webapp prebuilt, so there is nothing to build. Keep the sign-in variables the dashboard used (`HERMES_DASHBOARD_BASIC_AUTH_*`, `HERMES_DASHBOARD_OAUTH_CLIENT_ID`, `HERMES_DASHBOARD_OIDC_*`) or the `dashboard.*` settings in `config.yaml`: the Webapp signs in with the same providers, and a non-loopback `webapp.host` requires one. See [What clients notice after the move](features/web-dashboard.md#after-the-move).
 
-The steps below set `webapp.host` and `webapp.port` in `config.yaml`, which is what the supervised gateway in the image reads. On a host without a container, `hermes gateway run --listen HOST:PORT` (or `HERMES_GATEWAY_LISTEN=HOST:PORT`) binds the Webapp to an address for one foreground run without changing `config.yaml`, which is handy for trying the address before you commit it; the host takes the same values as `webapp.host` (`[::1]:9119` for IPv6). Inside the image `gateway run --listen` is refused, because the s6-supervised gateway would ignore it, unless you also pass `--no-supervise` to run it unsupervised in the foreground.
+The steps below set `webapp.host` and `webapp.port` in `config.yaml`, which is what the supervised gateway in the image reads. On a host without a container, `sana gateway run --listen HOST:PORT` (or `HERMES_GATEWAY_LISTEN=HOST:PORT`) binds the Webapp to an address for one foreground run without changing `config.yaml`, which is handy for trying the address before you commit it; the host takes the same values as `webapp.host` (`[::1]:9119` for IPv6). Inside the image `gateway run --listen` is refused, because the s6-supervised gateway would ignore it, unless you also pass `--no-supervise` to run it unsupervised in the foreground.
 
 A dashboard reached through a proxy or tunnel at its own `https://` hostname has that address in `HERMES_DASHBOARD_PUBLIC_URL` or `dashboard.public_url`. The Webapp reads neither: it builds its sign-in callback on `webapp.public_url`. So when `webapp.public_url` is unset, copy the address the dashboard actually used into it. The dashboard takes the first of these that is set to an `http://` or `https://` URL (a blank or malformed value is skipped):
 
@@ -268,11 +268,11 @@ A dashboard reached through a proxy or tunnel at its own `https://` hostname has
 `dashboard.trusted_proxies` already applies to the Webapp. These commands read each one for the `dashboard` slot, where the dashboard runs in the `hermes` container itself; for the Compose `dashboard` service, read step 2 from its own container, `hermes-dashboard`, instead:
 
 ```sh
-docker exec hermes hermes config get webapp.public_url                   # set already: leave it
+docker exec hermes sana config get webapp.public_url                   # set already: leave it
 docker exec hermes grep '^HERMES_DASHBOARD_PUBLIC_URL=' /opt/data/.env   # 1
 docker exec hermes printenv HERMES_DASHBOARD_PUBLIC_URL                  # 2 (Compose: docker exec hermes-dashboard printenv ...)
-docker exec hermes hermes config get dashboard.public_url                # 3
-docker exec hermes hermes config set webapp.public_url https://dashboard.example.com   # the first one found
+docker exec hermes sana config get dashboard.public_url                # 3
+docker exec hermes sana config set webapp.public_url https://dashboard.example.com   # the first one found
 ```
 
 ### The `dashboard` slot (`HERMES_DASHBOARD=1`)
@@ -280,9 +280,9 @@ docker exec hermes hermes config set webapp.public_url https://dashboard.example
 1. Point the Webapp at the dashboard's address. Use the container's `HERMES_DASHBOARD_HOST` and `HERMES_DASHBOARD_PORT` when you set them; these are their defaults:
 
    ```sh
-   docker exec hermes hermes config set webapp.enabled true
-   docker exec hermes hermes config set webapp.host 0.0.0.0
-   docker exec hermes hermes config set webapp.port 9119
+   docker exec hermes sana config set webapp.enabled true
+   docker exec hermes sana config set webapp.host 0.0.0.0
+   docker exec hermes sana config set webapp.port 9119
    ```
 
    When the dashboard had a public address and `webapp.public_url` is unset, copy it into `webapp.public_url` as shown above.
@@ -294,10 +294,10 @@ docker exec hermes hermes config set webapp.public_url https://dashboard.example
    docker run -d \
      --name hermes \
      --restart unless-stopped \
-     -v ~/.hermes:/opt/data \
+     -v ~/.sana:/opt/data \
      -p 8642:8642 \
      -p 9119:9119 \
-     nousresearch/hermes-agent gateway run
+     Q8iMK/SANA-agent gateway run
    ```
 
    As with [Upgrading](#upgrading), the data directory is kept and anything installed into the container's own filesystem is not.
@@ -306,7 +306,7 @@ docker exec hermes hermes config set webapp.public_url https://dashboard.example
 
    ```sh
    docker exec hermes hermes webapp --status
-   docker exec hermes hermes gateway migrate --backends
+   docker exec hermes sana gateway migrate --backends
    ```
 
    A gateway that has just started takes a few seconds to serve the address: if `webapp --status` prints "The gateway is not running", wait 5 seconds and run it again.
@@ -318,12 +318,12 @@ The repo's `docker-compose.yml` runs the dashboard as a second container at `127
 1. Point the Webapp at that address:
 
    ```sh
-   docker compose exec gateway hermes config set webapp.enabled true
-   docker compose exec gateway hermes config set webapp.host 127.0.0.1
-   docker compose exec gateway hermes config set webapp.port 9119
+   docker compose exec gateway sana config set webapp.enabled true
+   docker compose exec gateway sana config set webapp.host 127.0.0.1
+   docker compose exec gateway sana config set webapp.port 9119
    ```
 
-   When the dashboard had a public address and `webapp.public_url` is unset, find it in the order shown above (the Hermes home's `.env`, then `docker exec hermes-dashboard printenv HERMES_DASHBOARD_PUBLIC_URL`, then `dashboard.public_url`) and copy it: `docker compose exec gateway hermes config set webapp.public_url https://dashboard.example.com`.
+   When the dashboard had a public address and `webapp.public_url` is unset, find it in the order shown above (the Hermes home's `.env`, then `docker exec hermes-dashboard printenv HERMES_DASHBOARD_PUBLIC_URL`, then `dashboard.public_url`) and copy it: `docker compose exec gateway sana config set webapp.public_url https://dashboard.example.com`.
 
 2. Delete the `dashboard:` service from the Compose file. Move any `HERMES_DASHBOARD_*` sign-in variables it had to the `gateway` service's `environment:`.
 
@@ -344,19 +344,19 @@ To open an interactive chat session against a running data directory:
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent
 ```
 
 Or if you have already opened a terminal in your running container (via Docker Desktop for instance), just run:
 
 ```sh
-/opt/hermes/.venv/bin/hermes
+/opt/hermes/.venv/bin/sana
 ```
 
 ## Persistent volumes
 
-The `/opt/data` volume is the single source of truth for all Hermes state. It maps to your host's `~/.hermes/` directory and contains:
+The `/opt/data` volume is the single source of truth for all Hermes state. It maps to your host's `~/.sana/` directory and contains:
 
 | Path | Contents |
 |------|----------|
@@ -379,11 +379,11 @@ Hermes keeps sessions in a SQLite database (`/opt/data/state.db`) that is opened
 What Hermes does about it (since v2026.9.14):
 
 - A **fresh** database whose directory is on a virtiofs/9p mount is created in rollback (`DELETE`) journal mode and a one-time warning is logged. Nothing to do.
-- An **existing** WAL database on such a mount is never live-downgraded — other Hermes processes may hold it open, and a live switch destroys their uncheckpointed commits. Instead, every process logs a one-time error at startup and `hermes doctor` flags the database. Fix it one of two ways:
+- An **existing** WAL database on such a mount is never live-downgraded — other Hermes processes may hold it open, and a live switch destroys their uncheckpointed commits. Instead, every process logs a one-time error at startup and `sana doctor` flags the database. Fix it one of two ways:
   1. Stop every Hermes process that uses the database, then run a one-time offline conversion with the Python that ships in the image (it has no `sqlite3` shell): `docker exec hermes python3 -c "import sqlite3; print(sqlite3.connect('/opt/data/state.db').execute('PRAGMA journal_mode=DELETE').fetchone()[0])"`. Set `database.journal_mode: delete` in `config.yaml` so a later open does not switch it back to WAL.
   2. Move the data directory onto a native volume — a named Docker volume (`-v hermes-data:/opt/data`) lives on the VM's own ext4 filesystem and supports WAL normally.
 
-Detection reads `/proc/self/mountinfo` inside the container, so it works regardless of the host operating system. NFS, CIFS/SMB and sshfs mounts are detected separately: a fresh database there starts in rollback (`DELETE`) journal mode unless `database.journal_mode` is set (set `wal` to force WAL), because every WAL shared-memory lock is a network round trip and concurrent connections stall on it. An existing WAL database on one keeps WAL, logs a one-time warning at startup with the `hermes sessions set-journal-mode delete` remedy, and is flagged by `hermes doctor`. Generic FUSE mounts are not classified; on those, set `database.journal_mode: delete` explicitly. Hermes does not offer SQLite's `locking_mode=EXCLUSIVE` as an alternative because the gateway, cron, and worker processes open the database concurrently.
+Detection reads `/proc/self/mountinfo` inside the container, so it works regardless of the host operating system. NFS, CIFS/SMB and sshfs mounts are detected separately: a fresh database there starts in rollback (`DELETE`) journal mode unless `database.journal_mode` is set (set `wal` to force WAL), because every WAL shared-memory lock is a network round trip and concurrent connections stall on it. An existing WAL database on one keeps WAL, logs a one-time warning at startup with the `hermes sessions set-journal-mode delete` remedy, and is flagged by `sana doctor`. Generic FUSE mounts are not classified; on those, set `database.journal_mode: delete` explicitly. Hermes does not offer SQLite's `locking_mode=EXCLUSIVE` as an alternative because the gateway, cron, and worker processes open the database concurrently.
 
 ### Immutable install tree
 
@@ -403,48 +403,48 @@ Never run two Hermes **gateway** containers against the same data directory simu
 
 ## Multi-agent support [#multi-profile-support]
 
-Hermes supports [multiple agents](../reference/profile-commands.md) — separate `~/.hermes/` subdirectories, each an independent agent (different SOUL, skills, memory, sessions, credentials) from a single installation. **Inside the official Docker image, the s6 supervision tree treats each agent as a first-class supervised service**, so the recommended deployment is **one container hosting all agents**.
+Hermes supports [multiple agents](../reference/profile-commands.md) — separate `~/.sana/` subdirectories, each an independent agent (different SOUL, skills, memory, sessions, credentials) from a single installation. **Inside the official Docker image, the s6 supervision tree treats each agent as a first-class supervised service**, so the recommended deployment is **one container hosting all agents**.
 
-Each agent created with `hermes profile create <name>` gets:
+Each agent created with `sana profile create <name>` gets:
 
 - A dedicated s6 service slot at `/run/hermes-service/gateway-<name>/`, registered dynamically by the runtime — no container rebuild required.
 - Auto-restart on crash, backoff-managed by `s6-supervise`.
-- Per-agent rotated logs at `${HERMES_HOME}/logs/gateways/<name>/current` (10 archives × 1 MB each).
-- State persistence across container restarts: the boot-time reconciler reads `gateway_state.json` from each agent directory and brings the slot back up only for agents whose recorded run intent is `running` (`desired_state`, written by `hermes gateway start`/`stop`; on older volumes the legacy `gateway_state`, which boot records as `desired_state` for a slot it starts so a restart mid-boot can't erase it). A non-standalone agent's slot stays down: its intent starts the root gateway that multiplexes it. Only a gateway you explicitly stopped (`hermes gateway stop`) stays down across a restart — a container restart, image upgrade, or unexpected exit leaves the recorded state as `running`, so the gateway auto-starts on the next boot.
+- Per-agent rotated logs at `${SANA_HOME}/logs/gateways/<name>/current` (10 archives × 1 MB each).
+- State persistence across container restarts: the boot-time reconciler reads `gateway_state.json` from each agent directory and brings the slot back up only for agents whose recorded run intent is `running` (`desired_state`, written by `sana gateway start`/`stop`; on older volumes the legacy `gateway_state`, which boot records as `desired_state` for a slot it starts so a restart mid-boot can't erase it). A non-standalone agent's slot stays down: its intent starts the root gateway that multiplexes it. Only a gateway you explicitly stopped (`sana gateway stop`) stays down across a restart — a container restart, image upgrade, or unexpected exit leaves the recorded state as `running`, so the gateway auto-starts on the next boot.
 
-An agent created from the **host** against a bind-mounted `~/.hermes` gets its directory but no slot (the host process cannot reach the container's `/run/hermes-service`). Inside the container, `hermes -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real agent directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered agent and a mistyped `-p` name still fail with `✗ no such gateway`.
+An agent created from the **host** against a bind-mounted `~/.sana` gets its directory but no slot (the host process cannot reach the container's `/run/hermes-service`). Inside the container, `sana -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real agent directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered agent and a mistyped `-p` name still fail with `✗ no such gateway`.
 
 The lifecycle commands you'd run on the host work the same way from inside the container:
 
 ```sh
 # Create a profile — registers the gateway-<name> s6 slot.
-docker exec hermes hermes profile create coder
+docker exec hermes sana profile create coder
 
 # Start / stop / restart — dispatches s6-svc; the gateway lifecycle survives docker restart.
-docker exec hermes hermes -p coder gateway start
-docker exec hermes hermes -p coder gateway stop
-docker exec hermes hermes -p coder gateway restart
+docker exec hermes sana -p coder gateway start
+docker exec hermes sana -p coder gateway stop
+docker exec hermes sana -p coder gateway restart
 
 # Status — reports `Manager: s6 (container supervisor)` inside the container.
-docker exec hermes hermes -p coder gateway status
+docker exec hermes sana -p coder gateway status
 
 # Remove a profile — tears down the s6 slot too.
-docker exec hermes hermes profile delete coder
+docker exec hermes sana profile delete coder
 ```
 
-Under the hood, `hermes gateway start/stop/restart` inside the container is intercepted and routed to `s6-svc` against the right service directory; you don't need to learn the s6 commands directly. For raw supervisor state, use `/command/s6-svstat /run/hermes-service/gateway-<name>` (note `/command/` is on PATH only for processes spawned by the supervision tree — when calling from `docker exec`, pass the absolute path).
+Under the hood, `sana gateway start/stop/restart` inside the container is intercepted and routed to `s6-svc` against the right service directory; you don't need to learn the s6 commands directly. For raw supervisor state, use `/command/s6-svstat /run/hermes-service/gateway-<name>` (note `/command/` is on PATH only for processes spawned by the supervision tree — when calling from `docker exec`, pass the absolute path).
 
 ### Reaching more than one agent from outside the container [#reaching-more-than-one-profile-from-outside-the-container]
 
 Two different surfaces reach an agent's gateway from outside, and they behave differently — don't conflate them:
 
-**Hermes Desktop, Hermes Mobile, and the Webapp.** Remote connections from the **Hermes Desktop** app, the **Hermes Mobile** app, and browsers talk to the gateway's **Webapp listener** (default **port 9120**, enabled via `webapp.enabled: true` / `hermes webapp`) — *not* the OpenAI API server. One gateway Webapp listener serves **every** co-located agent: the agent switcher sends the target agent with each request and the gateway opens that agent's `HERMES_HOME` on disk. So you do **not** need a second port — or a second connection — per agent; one `:9120` listener behind a single **Tailscale Serve** route, **Cloudflare Tunnel**, or TLS reverse proxy covers them all.
+**SANA Desktop, Hermes Mobile, and the Webapp.** Remote connections from the **SANA Desktop** app, the **Hermes Mobile** app, and browsers talk to the gateway's **Webapp listener** (default **port 9120**, enabled via `webapp.enabled: true` / `hermes webapp`) — *not* the OpenAI API server. One gateway Webapp listener serves **every** co-located agent: the agent switcher sends the target agent with each request and the gateway opens that agent's `SANA_HOME` on disk. So you do **not** need a second port — or a second connection — per agent; one `:9120` listener behind a single **Tailscale Serve** route, **Cloudflare Tunnel**, or TLS reverse proxy covers them all.
 
 **OpenAI-compatible API clients (Open WebUI, LobeChat, `/v1/...`).** These talk to each agent's **API server**, which binds **port 8642 for every agent** (resolved from `API_SERVER_PORT` / `platforms.api_server.extra.port` — there is no auto-allocation and no `config.yaml`/`gateway.port` key). If you want a client to reach a *specific* second agent, give that agent a distinct `API_SERVER_PORT` in **its own** `.env`, otherwise its gateway tries to bind 8642 too and conflicts with the default agent:
 
 ```sh
 # Create the profile (registers its gateway-<name> s6 slot)
-docker exec hermes hermes profile create work
+docker exec hermes sana profile create work
 
 # Point its API server at a free port (write to the profile's own .env)
 cat >> /opt/data/profiles/work/.env <<'EOF'
@@ -452,7 +452,7 @@ API_SERVER_ENABLED=true
 API_SERVER_PORT=8643
 EOF
 
-docker exec hermes hermes -p work gateway restart
+docker exec hermes sana -p work gateway restart
 ```
 
 Keep `API_SERVER_PORT` in each agent's **own** `.env`, never in the container-wide `environment:` block — a global value would force every agent onto the same port and they would collide. With bridge networking, publish the extra port in `docker-compose.yml` (`- "8643:8643"`); with `network_mode: host` it is already reachable on the host. The default agent's 8642 connection is untouched.
@@ -465,10 +465,10 @@ Before the s6 migration, "one container per agent" was the recommended pattern b
 |---|---|---|
 | Disk overhead | One image, one bundled venv, one Playwright cache | N images / N caches |
 | Memory overhead | Shared Python interpreter cache, shared node_modules | Duplicated per container |
-| Agent creation | `docker exec ... hermes profile create <name>` (seconds) | New `docker run` invocation + port allocation + bind-mount config |
+| Agent creation | `docker exec ... sana profile create <name>` (seconds) | New `docker run` invocation + port allocation + bind-mount config |
 | Per-agent crash recovery | `s6-supervise` auto-restart | Docker's `--restart unless-stopped` (slower, kills sibling work) |
 | Logs | Per-agent rotated file via `s6-log`, plus container-boot audit log | `docker logs <name>` per container — no built-in rotation |
-| Backup | One `~/.hermes` directory | N directories to coordinate |
+| Backup | One `~/.sana` directory | N directories to coordinate |
 
 The default agent (`default`) is always registered on first boot, so a fresh container ships with one supervised gateway out of the box. Additional agents are pure runtime adds.
 
@@ -486,7 +486,7 @@ In those cases, declare one service per agent with distinct `container_name`, `v
 ```yaml
 services:
   hermes-work:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes-work
     restart: unless-stopped
     command: gateway run
@@ -496,7 +496,7 @@ services:
       - ~/.hermes-work:/opt/data
 
   hermes-personal:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes-personal
     restart: unless-stopped
     command: gateway run
@@ -506,7 +506,7 @@ services:
       - ~/.hermes-personal:/opt/data
 ```
 
-The warning from [Persistent volumes](#persistent-volumes) still applies: never point two containers at the same `~/.hermes` directory simultaneously. The s6 supervisor inside each container manages its own agent set; cross-container sharing of a data volume corrupts session files and memory stores.
+The warning from [Persistent volumes](#persistent-volumes) still applies: never point two containers at the same `~/.sana` directory simultaneously. The s6 supervisor inside each container manages its own agent set; cross-container sharing of a data volume corrupts session files and memory stores.
 
 ## Where the logs go
 
@@ -514,10 +514,10 @@ The s6 container has four distinct log surfaces, and "why isn't my gateway showi
 
 | Source | Where it lands | How to read it |
 |---|---|---|
-| **Per-agent gateway** (`hermes gateway run` and per-agent gateways under s6) | Tee'd to two places: `docker logs <container>` (real time, no extra prefix) **and** `${HERMES_HOME}/logs/gateways/<profile>/current` (rotated, ISO-8601 timestamped, 10 archives × 1 MB each) | `docker logs -f hermes` or `tail -F ~/.hermes/logs/gateways/default/current` on the host |
+| **Per-agent gateway** (`sana gateway run` and per-agent gateways under s6) | Tee'd to two places: `docker logs <container>` (real time, no extra prefix) **and** `${SANA_HOME}/logs/gateways/<profile>/current` (rotated, ISO-8601 timestamped, 10 archives × 1 MB each) | `docker logs -f hermes` or `tail -F ~/.sana/logs/gateways/default/current` on the host |
 | **Dashboard** (when `HERMES_DASHBOARD=1`) | `docker logs <container>` (no prefix) | `docker logs -f hermes` — interleaved with gateway lines |
-| **Boot reconciler** (records which agent gateways were restored on each container start) | `${HERMES_HOME}/logs/container-boot.log` (append-only audit log) | `tail -F ~/.hermes/logs/container-boot.log` |
-| **Generic Hermes logs** (`agent.log`, `errors.log`) | `${HERMES_HOME}/logs/` (agent-aware) | `docker exec hermes hermes logs --follow [--level WARNING] [--session <id>]` |
+| **Boot reconciler** (records which agent gateways were restored on each container start) | `${SANA_HOME}/logs/container-boot.log` (append-only audit log) | `tail -F ~/.sana/logs/container-boot.log` |
+| **Generic Hermes logs** (`agent.log`, `errors.log`) | `${SANA_HOME}/logs/` (agent-aware) | `docker exec hermes sana logs --follow [--level WARNING] [--session <id>]` |
 
 For an interactive container with terminal input and output (such as `docker run -it ... --tui` or `bash`), the foreground command owns the terminal. The entrypoint defaults to `S6_LOGGING=2` and `S6_CMD_USE_TERMINAL=1` so supervised gateway and dashboard output does not overwrite that screen. Their console output goes to s6's rotated catch-all log at `/run/uncaught-logs/current` inside the container. The per-agent gateway file logs and normal Hermes logs remain available at the paths above. The catch-all directory is runtime storage, so it does not survive a container restart or removal.
 
@@ -526,7 +526,7 @@ Headless containers keep forwarding service output to `docker logs`. Explicit `S
 Two practical consequences worth knowing:
 
 - The file copy at `logs/gateways/<profile>/current` is what survives container restarts. `docker logs` only retains output from the current container's lifetime (and is wiped on `docker rm`); the rotated files persist on the bind-mounted volume.
-- The boot reconciler's audit line shape is `<iso-timestamp> profile=<name> prior_state=<state> action=<registered|started>`, so a quick `grep profile=coder ~/.hermes/logs/container-boot.log` reveals when a given agent was last restored and whether s6 auto-started it.
+- The boot reconciler's audit line shape is `<iso-timestamp> profile=<name> prior_state=<state> action=<registered|started>`, so a quick `grep profile=coder ~/.sana/logs/container-boot.log` reveals when a given agent was last restored and whether s6 auto-started it.
 
 ## Environment variable forwarding
 
@@ -534,10 +534,10 @@ API keys are read from `/opt/data/.env` inside the container. You can also pass 
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
-  nousresearch/hermes-agent
+  Q8iMK/SANA-agent
 ```
 
 Direct `-e` flags override values from `.env`. This is useful for CI/CD or secrets-manager integrations where you don't want keys on disk.
@@ -553,7 +553,7 @@ For persistent deployment with both the gateway and dashboard, a `docker-compose
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
@@ -561,7 +561,7 @@ services:
       - "8642:8642"   # gateway API
       - "9119:9119"   # dashboard (only reached when HERMES_DASHBOARD=1)
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       # Uncomment to forward specific env vars instead of using .env file:
@@ -575,7 +575,7 @@ services:
           cpus: "2.0"
 ```
 
-Start with `docker compose up -d` and view logs with `docker compose logs -f`. The supervised gateway's stdout is also tee'd to `${HERMES_HOME}/logs/gateways/<profile>/current` on the volume — see [Where the logs go](#where-the-logs-go) for the full routing map.
+Start with `docker compose up -d` and view logs with `docker compose logs -f`. The supervised gateway's stdout is also tee'd to `${SANA_HOME}/logs/gateways/<profile>/current` on the volume — see [Where the logs go](#where-the-logs-go) for the full routing map.
 
 ## Optional: Linux desktop audio bridge
 
@@ -608,7 +608,7 @@ ctl.!default {
 Then build a small derived image with the ALSA PulseAudio plugin installed:
 
 ```dockerfile title="Dockerfile.audio"
-FROM nousresearch/hermes-agent:latest
+FROM Q8iMK/SANA-agent:latest
 
 USER root
 RUN apt-get update \
@@ -629,7 +629,7 @@ services:
     restart: unless-stopped
     command: gateway run
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
       - /run/user/${HERMES_UID}/pulse:/run/user/${HERMES_UID}/pulse
       # no-tmp: ok — path inside the container
       - ~/.config/pulse/cookie:/tmp/pulse-cookie:ro
@@ -676,8 +676,8 @@ docker run -d \
   --name hermes \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 ## What the Dockerfile does
@@ -736,14 +736,14 @@ plugin lands, without a restart. The outcome of every install is in
 Image provenance lives at `/etc/hermes/image-provenance.json`, outside both the
 source and data mounts. The build stamp lives at `/opt/hermes/install-stamp.json`.
 A local build without a supplied stamp reports an unknown revision rather than
-inventing a commit. `hermes update` refuses image-owned code changes; replace
+inventing a commit. `sana update` refuses image-owned code changes; replace
 the image to update the application.
 
 The container's `ENTRYPOINT` is a small dispatcher (`docker/entrypoint-dispatch.sh`). When the container owns PID 1 (normal Docker / Podman), it exec's s6-overlay's `/init` and you get the full supervision tree described below. When a platform wraps the image entrypoint under its own PID-1 init (Fly.io Machines, `docker run --init`, some Nomad/Kubernetes setups), `/init` would abort with `s6-overlay-suexec: fatal: can only run as pid 1` — so the dispatcher instead runs the stage2 bootstrap directly and exec's the main wrapper without s6. On that fallback path the requested command still runs, but supervised services (dashboard, per-agent gateways) are unavailable.
 
 On the PID-1 path, `/init`:
 1. Runs `/etc/cont-init.d/01-hermes-setup` (= `docker/stage2-hook.sh`) as root: optional UID/GID remap, fixes volume ownership, seeds `.env` / `config.yaml` / `SOUL.md` on first boot, runs non-interactive config-schema migrations unless `HERMES_SKIP_CONFIG_MIGRATION=1`, syncs bundled skills.
-2. Runs `/etc/cont-init.d/02-reconcile-profiles` (= `hermes_cli.container_boot`): walks `$HERMES_HOME/profiles/<name>/`, recreates the per-agent gateway s6 service slot under `/run/hermes-service/gateway-<profile>/`, and auto-starts only those whose recorded run intent is `running` (see [Per-agent gateway supervision](#per-profile-gateway-supervision)).
+2. Runs `/etc/cont-init.d/02-reconcile-profiles` (= `hermes_cli.container_boot`): walks `$SANA_HOME/profiles/<name>/`, recreates the per-agent gateway s6 service slot under `/run/hermes-service/gateway-<profile>/`, and auto-starts only those whose recorded run intent is `running` (see [Per-agent gateway supervision](#per-profile-gateway-supervision)).
 3. Starts the static `main-hermes` and `dashboard` s6-rc services.
 4. Exec's the container's CMD as the main program (`/opt/hermes/docker/main-wrapper.sh`), which routes the arguments the user passed to `docker run`:
    - no args → `hermes` (the default)
@@ -756,7 +756,7 @@ The container ENTRYPOINT is now the `entrypoint-dispatch.sh` dispatcher (which d
 :::
 
 :::warning[Privilege model]
-Do not override the image entrypoint unless you keep `/init` (or, equivalently, the legacy `docker/entrypoint.sh` shim that forwards to the stage2 hook) in the command chain. s6-overlay's `/init` runs as root so it can chown the volume on first boot, then drops to the `hermes` user via `s6-setuidgid` for every supervised service AND for the main program. Starting `hermes gateway run` as root inside the official image is refused by default because it can leave root-owned files in `/opt/data` and break later dashboard or gateway starts. Set `HERMES_ALLOW_ROOT_GATEWAY=1` only when you intentionally accept that risk.
+Do not override the image entrypoint unless you keep `/init` (or, equivalently, the legacy `docker/entrypoint.sh` shim that forwards to the stage2 hook) in the command chain. s6-overlay's `/init` runs as root so it can chown the volume on first boot, then drops to the `hermes` user via `s6-setuidgid` for every supervised service AND for the main program. Starting `sana gateway run` as root inside the official image is refused by default because it can leave root-owned files in `/opt/data` and break later dashboard or gateway starts. Set `HERMES_ALLOW_ROOT_GATEWAY=1` only when you intentionally accept that risk.
 :::
 
 :::warning[Overriding `entrypoint:` also removes the zombie reaper]
@@ -767,18 +767,18 @@ If you must override the entrypoint, add Docker's init as PID 1 so orphans are r
 ```yaml
 services:
   hermes-dashboard:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     init: true                                      # docker-init becomes PID 1 and reaps orphans
-    entrypoint: ["/opt/hermes/.venv/bin/hermes"]
+    entrypoint: ["/opt/hermes/.venv/bin/sana"]
     command: ["dashboard", "--host", "0.0.0.0", "--port", "9119", "--no-open", "--skip-build"]
 ```
 
-(`docker run --init …` is the equivalent flag.) This fixes the zombie accumulation only — with `/init` out of the chain, the s6 supervision tree is still gone: the dashboard, `hermes gateway run` and per-agent gateways are unsupervised, exactly as the dispatcher's own non-PID-1 warning says. Keep the default `ENTRYPOINT` whenever you can.
+(`docker run --init …` is the equivalent flag.) This fixes the zombie accumulation only — with `/init` out of the chain, the s6 supervision tree is still gone: the dashboard, `sana gateway run` and per-agent gateways are unsupervised, exactly as the dispatcher's own non-PID-1 warning says. Keep the default `ENTRYPOINT` whenever you can.
 :::
 
 ### `docker exec` automatically drops to the `hermes` user
 
-`docker exec hermes <cmd>` defaults to running as root inside the container, but the image ships a thin shim at `/opt/hermes/bin/hermes` (earliest on PATH) that detects root callers and transparently re-execs through `s6-setuidgid hermes`. So `docker exec hermes hermes login`, `docker exec hermes hermes profile create …`, `docker exec hermes hermes setup`, etc. all write files owned by UID 10000 — i.e. readable by the supervised gateway — with no extra `--user` flag needed. Non-root callers (the supervised processes themselves, `docker exec --user hermes`, kanban subagents inside the container) hit a short-circuit that exec's the venv binary directly, so there's no overhead on the hot paths.
+`docker exec hermes <cmd>` defaults to running as root inside the container, but the image ships a thin shim at `/opt/hermes/bin/sana` (earliest on PATH) that detects root callers and transparently re-execs through `s6-setuidgid hermes`. So `docker exec hermes sana login`, `docker exec hermes sana profile create …`, `docker exec hermes sana setup`, etc. all write files owned by UID 10000 — i.e. readable by the supervised gateway — with no extra `--user` flag needed. Non-root callers (the supervised processes themselves, `docker exec --user hermes`, kanban subagents inside the container) hit a short-circuit that exec's the venv binary directly, so there's no overhead on the hot paths.
 
 If you specifically need a `docker exec` that retains root semantics (diagnostic sessions, inspecting root-only state, files outside `/opt/data` that root happens to own), opt out per invocation:
 
@@ -786,43 +786,43 @@ If you specifically need a `docker exec` that retains root semantics (diagnostic
 docker exec -e HERMES_DOCKER_EXEC_AS_ROOT=1 hermes <cmd>
 ```
 
-The shim accepts `1` / `true` / `yes` (case-insensitive). Anything else — including typos like `=0` — falls through to the drop, so silent opt-outs aren't possible. If `s6-setuidgid` isn't available (custom builds that stripped s6-overlay), the shim refuses to run as root and exits 126 instead, surfacing the broken privilege model loudly rather than regressing to the historical footgun where `docker exec hermes login` would write `auth.json` as `root:root` and break the supervised gateway's auth on every chat platform message.
+The shim accepts `1` / `true` / `yes` (case-insensitive). Anything else — including typos like `=0` — falls through to the drop, so silent opt-outs aren't possible. If `s6-setuidgid` isn't available (custom builds that stripped s6-overlay), the shim refuses to run as root and exits 126 instead, surfacing the broken privilege model loudly rather than regressing to the historical footgun where `docker exec sana login` would write `auth.json` as `root:root` and break the supervised gateway's auth on every chat platform message.
 
 ### `PATH` for root and for the `hermes` user
 
-Root contexts resolve commands from root-owned directories only. The image `PATH` (`/opt/hermes/bin`, `/opt/hermes/.venv/bin`, then the system dirs) is what PID 1, the cont-init and service scripts, and root `docker exec` see, and the root-run scripts additionally pin their own `PATH` to the system directories. The `hermes` user's `~/.local/bin` (`/opt/data/.local/bin`: profile aliases from `hermes profile create`, `pip --user`, `uv tool`) sits on the writable data volume, so only processes that already run as `hermes` get it, in its usual place right after `/opt/hermes/.venv/bin` (ahead of the system dirs, so tools installed there still win for the `hermes` user): the container's CMD after the privilege drop, the dashboard, supervised gateways, `docker exec <c> hermes …` (via the shim), and non-root login shells.
+Root contexts resolve commands from root-owned directories only. The image `PATH` (`/opt/hermes/bin`, `/opt/hermes/.venv/bin`, then the system dirs) is what PID 1, the cont-init and service scripts, and root `docker exec` see, and the root-run scripts additionally pin their own `PATH` to the system directories. The `hermes` user's `~/.local/bin` (`/opt/data/.local/bin`: profile aliases from `sana profile create`, `pip --user`, `uv tool`) sits on the writable data volume, so only processes that already run as `hermes` get it, in its usual place right after `/opt/hermes/.venv/bin` (ahead of the system dirs, so tools installed there still win for the `hermes` user): the container's CMD after the privilege drop, the dashboard, supervised gateways, `docker exec <c> hermes …` (via the shim), and non-root login shells.
 
-A direct, non-login `docker exec` therefore does not find tools installed there by bare name, whether it runs as root or with `--user hermes`: the image `PATH` it gets does not list `~/.local/bin`. Use a login shell as the `hermes` user (`docker exec -it -u hermes hermes bash -l`, then `work chat`, or `docker exec -u hermes hermes bash -lc 'work chat'`), the profile flag (`docker exec hermes hermes -p work chat`), or the tool's absolute path under `/opt/data/.local/bin` as the `hermes` user (`docker exec -u hermes hermes /opt/data/.local/bin/<tool>`).
+A direct, non-login `docker exec` therefore does not find tools installed there by bare name, whether it runs as root or with `--user hermes`: the image `PATH` it gets does not list `~/.local/bin`. Use a login shell as the `hermes` user (`docker exec -it -u hermes hermes bash -l`, then `work chat`, or `docker exec -u hermes hermes bash -lc 'work chat'`), the profile flag (`docker exec hermes sana -p work chat`), or the tool's absolute path under `/opt/data/.local/bin` as the `hermes` user (`docker exec -u hermes hermes /opt/data/.local/bin/<tool>`).
 
 ### Per-agent gateway supervision [#per-profile-gateway-supervision]
 
-Each agent created with `hermes profile create <name>` automatically gets an s6-supervised gateway service registered at `/run/hermes-service/gateway-<name>/`, with state-persistent auto-restart across container restarts. See [Multi-agent support](#multi-profile-support) above for the user-facing workflow and the lifecycle commands.
+Each agent created with `sana profile create <name>` automatically gets an s6-supervised gateway service registered at `/run/hermes-service/gateway-<name>/`, with state-persistent auto-restart across container restarts. See [Multi-agent support](#multi-profile-support) above for the user-facing workflow and the lifecycle commands.
 
 **Supervision benefits over the pre-s6 image:**
 
 - Gateway crashes are auto-restarted by `s6-supervise` after a ~1s backoff.
 - Dashboard, when enabled with `HERMES_DASHBOARD=1`, is supervised on the same supervision tree and gets the same auto-restart treatment.
-- `docker restart`, image upgrades (`docker compose up -d --force-recreate`), and unexpected exits preserve running gateways: the cont-init reconciler reads `$HERMES_HOME/profiles/<name>/gateway_state.json` and brings the slot back up if its recorded run intent is `running`. Only an explicit `hermes gateway stop` records `stopped` and keeps the gateway down across the restart; the container/s6 SIGTERM sent on a restart or upgrade is treated as "still running" and auto-starts.
-- Per-agent gateway logs persist under `$HERMES_HOME/logs/gateways/<profile>/current` (rotated by `s6-log`), and the reconciler's actions are appended to `$HERMES_HOME/logs/container-boot.log` per boot. See [Where the logs go](#where-the-logs-go) for the full routing map.
+- `docker restart`, image upgrades (`docker compose up -d --force-recreate`), and unexpected exits preserve running gateways: the cont-init reconciler reads `$SANA_HOME/profiles/<name>/gateway_state.json` and brings the slot back up if its recorded run intent is `running`. Only an explicit `sana gateway stop` records `stopped` and keeps the gateway down across the restart; the container/s6 SIGTERM sent on a restart or upgrade is treated as "still running" and auto-starts.
+- Per-agent gateway logs persist under `$SANA_HOME/logs/gateways/<profile>/current` (rotated by `s6-log`), and the reconciler's actions are appended to `$SANA_HOME/logs/container-boot.log` per boot. See [Where the logs go](#where-the-logs-go) for the full routing map.
 
-`hermes status --full` inside the container reports `Manager: s6 (container supervisor)`. Use `/command/s6-svstat /run/hermes-service/gateway-<name>` for the raw supervisor view (note `/command/` is on PATH for supervision-tree processes only; pass the absolute path when calling from `docker exec`).
+`sana status --full` inside the container reports `Manager: s6 (container supervisor)`. Use `/command/s6-svstat /run/hermes-service/gateway-<name>` for the raw supervisor view (note `/command/` is on PATH for supervision-tree processes only; pass the absolute path when calling from `docker exec`).
 
 ## Upgrading
 
 Pull the latest image and recreate the container. Your data directory is
 preserved, and the container runs non-interactive config-schema migrations
-against the mounted `$HERMES_HOME/config.yaml` before starting the gateway.
+against the mounted `$SANA_HOME/config.yaml` before starting the gateway.
 When a migration is needed, Hermes writes timestamped backups next to
 `config.yaml` and `.env` first.
 
 ```sh
-docker pull nousresearch/hermes-agent:latest
+docker pull Q8iMK/SANA-agent:latest
 docker rm -f hermes
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 Or with Docker Compose:
@@ -837,7 +837,7 @@ persisted config manually before letting the new image rewrite it.
 
 ## Skills and credential files
 
-When using Docker as the execution environment (not the methods above, but when the agent runs commands inside a Docker sandbox — see [Configuration → Docker Backend](./configuration.mdx#docker-backend)), Hermes reuses a single long-lived container for all tool calls and automatically bind-mounts the skills directory (`~/.hermes/skills/`) and any credential files declared by skills into that container as read-only volumes. Skill scripts, templates, and references are available inside the sandbox without manual configuration, and because the container persists for the life of the Hermes process, any dependencies you install or files you write stay around for the next tool call.
+When using Docker as the execution environment (not the methods above, but when the agent runs commands inside a Docker sandbox — see [Configuration → Docker Backend](./configuration.mdx#docker-backend)), Hermes reuses a single long-lived container for all tool calls and automatically bind-mounts the skills directory (`~/.sana/skills/`) and any credential files declared by skills into that container as read-only volumes. Skill scripts, templates, and references are available inside the sandbox without manual configuration, and because the container persists for the life of the Hermes process, any dependencies you install or files you write stay around for the next tool call.
 
 The same syncing happens for SSH and Modal backends — skills and credential files are uploaded via rsync or the Modal mount API before each command.
 
@@ -863,10 +863,10 @@ This is a good fit for tools that are quick to install and used occasionally. Fo
 
 ### Durable installs — build a derived image
 
-When a tool must be available immediately on every container start with no re-install delay, build a new image that inherits from `nousresearch/hermes-agent` and installs the tool in a layer:
+When a tool must be available immediately on every container start with no re-install delay, build a new image that inherits from `Q8iMK/SANA-agent` and installs the tool in a layer:
 
 ```dockerfile
-FROM nousresearch/hermes-agent:latest
+FROM Q8iMK/SANA-agent:latest
 
 USER root
 RUN apt-get update \
@@ -882,12 +882,12 @@ docker build -t my-hermes:latest .
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
   my-hermes:latest gateway run
 ```
 
-The entrypoint script and `/opt/data` semantics are inherited unchanged, so the rest of this page still applies. Remember to rebuild the image when pulling a newer upstream `nousresearch/hermes-agent`.
+The entrypoint script and `/opt/data` semantics are inherited unchanged, so the rest of this page still applies. Remember to rebuild the image when pulling a newer upstream `Q8iMK/SANA-agent`.
 
 ### Complex tools or multi-service stacks — run a sidecar container
 
@@ -896,14 +896,14 @@ For tools that bring their own service (a database, a web server, a queue, a hea
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     networks:
       - hermes-net
 
@@ -923,7 +923,7 @@ From inside the Hermes container, the sidecar is reachable at `http://my-tool:<p
 
 ### Broadly useful tools — open an issue or pull request
 
-If a tool is likely to be useful to most Hermes Agent users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [hermes-agent repository](https://github.com/NousResearch/hermes-agent) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
+If a tool is likely to be useful to most SANA Agent users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [hermes-agent repository](https://github.com/Q8iMK/SANA-agent) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
 
 ## Connecting to local inference servers (vLLM, Ollama, etc.)
 
@@ -954,14 +954,14 @@ services:
             - capabilities: [gpu]
 
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     networks:
       - hermes-net
 
@@ -970,7 +970,7 @@ networks:
     driver: bridge
 ```
 
-Then in your `~/.hermes/config.yaml`, use the **container name** as the hostname:
+Then in your `~/.sana/config.yaml`, use the **container name** as the hostname:
 
 ```yaml
 model:
@@ -996,9 +996,9 @@ If your inference server runs directly on the host (not in Docker), use `host.do
 ```sh
 docker run -d \
   --name hermes \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 ```yaml
@@ -1016,8 +1016,8 @@ model:
 docker run -d \
   --name hermes \
   --network host \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 ```yaml
@@ -1068,7 +1068,7 @@ Check logs: `docker logs hermes`. Common causes:
 
 ### "Permission denied" errors
 
-The container's stage2 hook drops privileges to the non-root `hermes` user (UID 10000) via `s6-setuidgid` inside each supervised service. If your host `~/.hermes/` is owned by a different UID, set `HERMES_UID`/`HERMES_GID` — or their `PUID`/`PGID` aliases, for parity with LinuxServer.io and NAS images — to match your host user, or ensure the data directory is writable:
+The container's stage2 hook drops privileges to the non-root `hermes` user (UID 10000) via `s6-setuidgid` inside each supervised service. If your host `~/.sana/` is owned by a different UID, set `HERMES_UID`/`HERMES_GID` — or their `PUID`/`PGID` aliases, for parity with LinuxServer.io and NAS images — to match your host user, or ensure the data directory is writable:
 
 Do not make the whole data tree world-readable. It contains credentials.
 Match the container UID/GID to the bind mount's owner instead.
@@ -1080,7 +1080,7 @@ docker run -d \
   --name hermes \
   -e PUID=1000 -e PGID=10 \
   -v /volume1/docker/hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 The first boot with a new `PUID` re-owns the files UID 10000 left in the data directory, once, and records that in `/opt/data/.hermes-uid-remap`; later boots with the same `PUID` skip the walk, so restarts stay fast on large volumes. If you copy files owned by UID 10000 into the directory from the host afterwards (a backup restore, say), delete that file and restart to re-own them.
@@ -1089,7 +1089,7 @@ The first boot with a new `PUID` re-owns the files UID 10000 left in the data di
 
 ### Shared data directory keeps resetting to `0700`
 
-Outside a container Hermes locks `HERMES_HOME` (and its `cron/`, `sessions/`, `logs/`, `memories/` subdirectories) to owner-only `0700` on every start. Inside a container it leaves directory modes alone, so a bind mount shared with a sibling container running as a different UID (a web UI, a permissions fixer) keeps whatever mode and ACLs you set on the host. To force a specific directory mode anyway, set `HERMES_HOME_MODE` (octal, e.g. `HERMES_HOME_MODE=0755`); it is applied in containers too.
+Outside a container Hermes locks `SANA_HOME` (and its `cron/`, `sessions/`, `logs/`, `memories/` subdirectories) to owner-only `0700` on every start. Inside a container it leaves directory modes alone, so a bind mount shared with a sibling container running as a different UID (a web UI, a permissions fixer) keeps whatever mode and ACLs you set on the host. To force a specific directory mode anyway, set `SANA_HOME_MODE` (octal, e.g. `SANA_HOME_MODE=0755`); it is applied in containers too.
 
 ### "Permission denied" on every `docker exec` (install dir locked to 0700)
 
@@ -1113,8 +1113,8 @@ Chromium needs shared memory. Add `--shm-size=1g` to your Docker run command:
 docker run -d \
   --name hermes \
   --shm-size=1g \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 ### Gateway not reconnecting after network issues
@@ -1129,6 +1129,6 @@ docker restart hermes
 
 ```sh
 docker logs --tail 50 hermes          # Recent logs
-docker run -it --rm nousresearch/hermes-agent:latest --version   # Verify version
+docker run -it --rm Q8iMK/SANA-agent:latest --version   # Verify version
 docker stats hermes                    # Resource usage
 ```

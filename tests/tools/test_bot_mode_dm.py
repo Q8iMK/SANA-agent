@@ -30,7 +30,7 @@ def _fresh_probe_cache():
 
 
 def _managed_home(tmp_path, *, teammates=("researcher",), peers=()) -> Path:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(exist_ok=True)
     for name in teammates:
         d = home / "profiles" / name
@@ -135,7 +135,7 @@ def test_never_injects_outside_bot_chat(tmp_path, title):
 
 def test_never_injects_on_unmanaged_install(tmp_path):
     """A 'Bot Chat'-titled session on a plain install stays tool-free."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     agent = _FakeAgent(home, title="Bot Chat")
     assert ensure_message_agent_tool(agent) is False
@@ -175,7 +175,7 @@ def test_tool_refuses_outside_bot_chat(tmp_path):
 
 
 def test_tool_refuses_on_unmanaged_install(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     agent = _FakeAgent(home, title="Bot Chat")
     result = json.loads(
@@ -665,7 +665,7 @@ def test_delivery_pins_the_hermes_entrypoint_beside_this_interpreter(tmp_path, m
     this interpreter instead; a published launcher outranks that sibling (#124868)."""
     venv_bin = tmp_path / "venv" / ("Scripts" if sys.platform == "win32" else "bin")
     venv_bin.mkdir(parents=True)
-    hermes_entry = venv_bin / ("hermes.exe" if sys.platform == "win32" else "hermes")
+    hermes_entry = venv_bin / ("sana.exe" if sys.platform == "win32" else "hermes")
     hermes_entry.write_text("#!/bin/sh\n", encoding="utf-8")
     monkeypatch.setattr(sys, "executable", str(venv_bin / "python3"))
     # An install without a published launcher keeps the sibling fallback; keep this
@@ -716,7 +716,7 @@ def test_peer_delivery_author_carries_the_sender_hostname_and_local_stays_bare(t
 
 
 def test_renamed_primary_signs_with_its_friendly_name_and_is_reachable_by_it(tmp_path, monkeypatch):
-    """#89720: `hermes profile rename default Maia` writes profile.yaml ``display_name`` (no Bot Mode
+    """#89720: `sana profile rename default Maia` writes profile.yaml ``display_name`` (no Bot Mode
     title). The primary must then sign `Maia (@hermes)`, not `hermes (@hermes)`, and a teammate must
     reach it as `maia` / `@maia` — the tag the Desktop roster inserts — while `@hermes` keeps resolving.
     A Bot Mode title outranks the display_name in the signature, as in the Desktop's botFriendlyNames."""
@@ -818,7 +818,7 @@ def test_live_dm_admitted_before_waiter_failure(tmp_path, monkeypatch):
     target = home / "profiles" / "researcher"
     authority = _canonical_target(monkeypatch, target)
     monkeypatch.setattr(bot_mode_dm, "_dm_dir", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "wrong-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "wrong-home"))
     import tools.terminal_tool as terminal
     monkeypatch.setattr(terminal, "terminal_tool", lambda *a, **k: json.dumps({"error": "spawn failed"}))
 
@@ -836,7 +836,7 @@ def test_live_dm_admitted_before_waiter_failure(tmp_path, monkeypatch):
 def test_live_dm_runner_retry_never_reexecutes_failed_admission(tmp_path, monkeypatch, capsys):
     home = _managed_home(tmp_path)
     target = home / "profiles" / "researcher"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     authority = _canonical_target(monkeypatch, target)
     # The authority still holds the admission, so the runner waits to its absolute deadline.
     monkeypatch.setattr(bot_mode_dm, "_LIVE_WAIT_SECONDS", 0.01)
@@ -1331,7 +1331,7 @@ def test_relay_waiter_that_cannot_start_reports_queued_not_failed(tmp_path, monk
     sender resend and deliver twice)."""
     from bots import relay as bot_relay
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "default").mkdir(parents=True)
     bot_relay.write_remote_roster(root, [{"profile": "researcher", "handle": "researcher",
                                           "connection_id": "laptop-1", "connection_label": "laptop"}])

@@ -43,15 +43,15 @@ def _entrypoint() -> list[str]:
 
 def _profile_args() -> list[str] | None:
     """``-p NAME`` for this process's home, default included: the resumed command starts in a fresh
-    environment, where a sticky profile or HERMES_HOME may differ. None for a home no ``-p`` value
-    names there: a HERMES_HOME outside the profiles root, or a custom root (Docker's /opt/data, a
-    HERMES_DATA_DIR_SUFFIX build), whose ``-p default`` means ``~/.hermes`` in a fresh environment."""
+    environment, where a sticky profile or SANA_HOME may differ. None for a home no ``-p`` value
+    names there: a SANA_HOME outside the profiles root, or a custom root (Docker's /opt/data, a
+    HERMES_DATA_DIR_SUFFIX build), whose ``-p default`` means ``~/.sana`` in a fresh environment."""
     import os
 
     from hermes_cli.profiles import get_active_profile_name, profile_matches_home
     from hermes_constants import get_default_hermes_root, hermes_root_for_environment
 
-    root_vars = {"HERMES_HOME", "HERMES_DATA_DIR_SUFFIX"}  # the resumed command carries neither
+    root_vars = {"SANA_HOME", "HERMES_DATA_DIR_SUFFIX"}  # the resumed command carries neither
     fresh_root = hermes_root_for_environment({k: v for k, v in os.environ.items() if k.upper() not in root_vars})
     if fresh_root is None or fresh_root.resolve() != get_default_hermes_root().resolve():
         return None
@@ -87,7 +87,7 @@ def _cached_prefix(surface: str, flags: tuple[str, ...], home: str) -> tuple[str
 
 
 def resume_argv_prefix(surface: str = "cli", *flags: str) -> tuple[str, ...] | None:
-    """``hermes -p NAME --cli|--tui [flags] [bypass flag]``, resolved once per home; None when no command
+    """``sana -p NAME --cli|--tui [flags] [bypass flag]``, resolved once per home; None when no command
     can bring this session back (report nothing)."""
     import os
 

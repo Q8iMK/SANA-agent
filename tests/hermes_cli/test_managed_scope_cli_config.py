@@ -13,7 +13,7 @@ def homes(tmp_path, monkeypatch):
     home.mkdir()
     managed = tmp_path / "managed"
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     import hermes_cli.config as cfg
     from hermes_cli import managed_scope
@@ -25,7 +25,7 @@ def homes(tmp_path, monkeypatch):
 
 
 def _load_cli_config(home):
-    """The classic CLI's loader; it resolves the home from HERMES_HOME (set by ``homes``)."""
+    """The classic CLI's loader; it resolves the home from SANA_HOME (set by ``homes``)."""
     import cli
 
     return cli.load_cli_config()

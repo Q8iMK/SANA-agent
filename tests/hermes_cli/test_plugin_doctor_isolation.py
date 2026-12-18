@@ -1,4 +1,4 @@
-"""`hermes plugins doctor` and the caller's ``plugins.isolation``.
+"""`sana plugins doctor` and the caller's ``plugins.isolation``.
 
 Doctor imports the plugin under a temporary home with outbound socket connects blocked. Under
 ``plugins.isolation: host`` it reports that the registration check needs the plugin's code in this
@@ -54,10 +54,10 @@ _TOOL = _SOURCE + textwrap.dedent("""
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("DOCTOR_TEST_CANARY", _CANARY)
     return home
 

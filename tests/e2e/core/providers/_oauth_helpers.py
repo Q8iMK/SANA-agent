@@ -1,7 +1,7 @@
 """Hermetic subprocess harness for the OAuth E2E tests (fake HOME, tagged tree).
 
 Every ``hermes`` child runs with an allowlisted environment (no inherited
-credentials or ``HERMES_*``), ``HOME``/``HERMES_HOME`` under ``tmp_path``, and
+credentials or ``HERMES_*``), ``HOME``/``SANA_HOME`` under ``tmp_path``, and
 a unique ``OAUTH_E2E_TAG`` so cleanup signals only this test's processes.
 """
 
@@ -44,19 +44,19 @@ class FakeHome:
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         import pwd  # POSIX-only; the suite is Linux-gated
 
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".sana").resolve()
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", (
-            f"fixture HERMES_HOME {fixture} is the real install's live home")
+            f"fixture SANA_HOME {fixture} is the real install's live home")
         env = {
             k: v for k, v in os.environ.items()
             if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)
         }
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
+            "HOME": str(self.home), "SANA_HOME": str(self.hermes_home),
             "PYTHONPATH": str(REPO_ROOT), "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             TAG_VAR: self.tag,
-            # The child's ~/.hermes/state.db IS the tmp home's db; see parity/_helpers.py.
+            # The child's ~/.sana/state.db IS the tmp home's db; see parity/_helpers.py.
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
         })
         env.update(extra or {})
@@ -77,8 +77,8 @@ class FakeHome:
 
 def make_home(root: Path) -> FakeHome:
     home = root / "home"
-    (home / ".hermes").mkdir(parents=True, exist_ok=True)
-    fh = FakeHome(root=root, home=home, hermes_home=home / ".hermes")
+    (home / ".sana").mkdir(parents=True, exist_ok=True)
+    fh = FakeHome(root=root, home=home, hermes_home=home / ".sana")
     fh.write_config({})
     return fh
 

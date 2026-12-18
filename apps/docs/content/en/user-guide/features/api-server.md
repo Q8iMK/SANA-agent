@@ -11,14 +11,14 @@ The API server exposes hermes-agent as an OpenAI-compatible HTTP endpoint. Any f
 Your agent handles requests with its full toolset (terminal, file operations, web search, memory, skills) and returns the final response. When streaming, tool progress indicators appear inline so frontends can show what the agent is doing.
 
 :::tip[One backend covers models + tools]
-Hermes itself needs a configured provider and tool backends for the API server to be useful. A [Nous Portal](./tool-gateway.mdx) subscription handles both — 300+ models plus web/image/TTS/browser via the Tool Gateway. Run `hermes setup --portal` once before starting the API server and frontends like Open WebUI or LobeChat get a fully tool-equipped backend.
+Hermes itself needs a configured provider and tool backends for the API server to be useful. A [Nous Portal](./tool-gateway.mdx) subscription handles both — 300+ models plus web/image/TTS/browser via the Tool Gateway. Run `sana setup --portal` once before starting the API server and frontends like Open WebUI or LobeChat get a fully tool-equipped backend.
 :::
 
 ## Quick Start
 
 ### 1. Enable the API server
 
-Add to `~/.hermes/.env`:
+Add to `~/.sana/.env`:
 
 ```bash
 API_SERVER_ENABLED=true
@@ -30,7 +30,7 @@ API_SERVER_KEY=change-me-local-dev
 ### 2. Start the gateway
 
 ```bash
-hermes gateway
+sana gateway
 ```
 
 You'll see:
@@ -532,7 +532,7 @@ Poll the current run state. This is useful for dashboards that need status witho
 
 Statuses are retained briefly after terminal states (`completed`, `failed`, `cancelled`, or `interrupted`) for polling and UI reconciliation. When the gateway shuts down while a run is active, the run is persisted as `interrupted` (error `Gateway shutdown interrupted the run.`, terminal event `run.interrupted`) before the agent is asked to stop, so a durable run never survives a restart as `running`; a late result from the interrupted turn cannot overwrite it. A canonical run whose owner restarted mid-turn reports `unknown` instead, which is not terminal: later turns in that session wait until it is acknowledged with `POST /v1/runs/{run_id}/resolve-unknown` (below).
 
-While the gateway is still draining (a `hermes gateway stop`/`restart` or SIGTERM with a turn in flight), every non-terminal run additionally carries `shutdown_requested_at` (Unix seconds) from the moment new turns are refused. `status` stays `running` because the turn is still being served; a poller that sees the field knows the process is on its way out and the run will end `interrupted` at the latest when the drain budget expires. Terminal runs never gain the field.
+While the gateway is still draining (a `sana gateway stop`/`restart` or SIGTERM with a turn in flight), every non-terminal run additionally carries `shutdown_requested_at` (Unix seconds) from the moment new turns are refused. `status` stays `running` because the turn is still being served; a poller that sees the field knows the process is on its way out and the run will end `interrupted` at the latest when the drain budget expires. Terminal runs never gain the field.
 
 ### GET /v1/runs/\{run_id\}/events
 
@@ -800,7 +800,7 @@ agent through a `/p/<profile>/` URL prefix — and **authentication is bound
 to the routed agent**:
 
 - Requests to `/p/<profile>/v1/...` must present that agent's own
-  `API_SERVER_KEY` (from `~/.hermes/profiles/<profile>/.env`). The default
+  `API_SERVER_KEY` (from `~/.sana/profiles/<profile>/.env`). The default
   listener's key is rejected on named-agent prefixes.
 - Unprefixed routes and `/p/default/...` keep using the default agent's key.
 - A named agent with no `API_SERVER_KEY` of its own fails closed — its
@@ -836,7 +836,7 @@ The API server gives full access to hermes-agent's toolset, **including terminal
 
 ### config.yaml
 
-The same settings can live in `~/.hermes/config.yaml` under a nested `gateway.api_server:` section:
+The same settings can live in `~/.sana/config.yaml` under a nested `gateway.api_server:` section:
 
 ```yaml
 gateway:
@@ -909,26 +909,26 @@ To give multiple users their own isolated Hermes instance (separate config, memo
 
 ```bash
 # Create a profile per user
-hermes profile create alice
-hermes profile create bob
+sana profile create alice
+sana profile create bob
 
 # Configure each profile's API server on a different port. API_SERVER_* are env
 # vars (not config.yaml keys), so write them to each profile's .env:
-cat >> ~/.hermes/profiles/alice/.env <<EOF
+cat >> ~/.sana/profiles/alice/.env <<EOF
 API_SERVER_ENABLED=true
 API_SERVER_PORT=8643
 API_SERVER_KEY=alice-secret
 EOF
 
-cat >> ~/.hermes/profiles/bob/.env <<EOF
+cat >> ~/.sana/profiles/bob/.env <<EOF
 API_SERVER_ENABLED=true
 API_SERVER_PORT=8644
 API_SERVER_KEY=bob-secret
 EOF
 
 # Start each profile's gateway
-hermes -p alice gateway &
-hermes -p bob gateway &
+sana -p alice gateway &
+sana -p bob gateway &
 ```
 
 Each agent's API server automatically advertises the agent name as the model ID:

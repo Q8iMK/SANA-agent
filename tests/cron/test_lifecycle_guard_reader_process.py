@@ -15,7 +15,7 @@ import pytest
 
 from cron import lifecycle_guard
 
-_LIFECYCLE_LINE = "hermes gateway " + "restart\n"
+_LIFECYCLE_LINE = "sana gateway " + "restart\n"
 
 
 def _child(tmp_path, monkeypatch, source: str) -> None:

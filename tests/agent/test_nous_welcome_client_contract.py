@@ -189,7 +189,7 @@ class TestRefusalCopy:
     def test_a_spent_trial_says_so_without_promising_a_wait(self):
         chat = anon_auth.welcome_refusal_copy({"reason": "free_trial_used", "retry_after": 604800})
         assert chat.startswith(anon_auth.FREE_TRIAL_USED_COPY) and chat.endswith(anon_auth._SIGNIN_CHAT)
-        assert "hermes model" in chat and "days" not in chat and "try again" not in chat.lower()
+        assert "sana model" in chat and "days" not in chat and "try again" not in chat.lower()
 
 
     @pytest.mark.parametrize("copy_fn, args", [

@@ -1,4 +1,4 @@
-"""``hermes dashboard password`` removing the overriding ``HERMES_DASHBOARD_BASIC_AUTH_*`` lines from a ``.env``
+"""``sana dashboard password`` removing the overriding ``HERMES_DASHBOARD_BASIC_AUTH_*`` lines from a ``.env``
 that holds a quoted value over several lines (a PEM key). The loader (python-dotenv) reads such a value whole,
 so only whole assignments, as it reads them, are removed: a look-alike line inside another value stays, a
 multi-line password goes with all its lines, and every other byte and the file's mode stay as they were. A
@@ -153,7 +153,7 @@ def _windows_newlines(monkeypatch):
 
 def test_the_multiline_cleanup_writes_crlf_once_with_windows_newline_translation(tmp_path, monkeypatch):
     from hermes_cli.config import remove_env_value
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", raising=False)
     _windows_newlines(monkeypatch)
     dotenv = tmp_path / ".env"
@@ -167,7 +167,7 @@ def test_the_plain_line_by_line_cleanup_is_unchanged_with_windows_newline_transl
     """Control: main's writer re-reads lines with universal newlines, so it writes CRLF once (it does turn an
     LF file into CRLF on Windows, as main always did)."""
     from hermes_cli.config import remove_env_value
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", raising=False)
     _windows_newlines(monkeypatch)
     dotenv = tmp_path / ".env"

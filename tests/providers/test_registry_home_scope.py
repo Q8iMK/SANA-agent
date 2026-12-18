@@ -1,6 +1,6 @@
 """Plugin-mirrored ``PROVIDER_REGISTRY`` rows are per profile home.
 
-One process serves many profiles (multiplex gateway, Desktop ``serve``). A ``$HERMES_HOME`` plugin
+One process serves many profiles (multiplex gateway, Desktop ``serve``). A ``$SANA_HOME`` plugin
 mirrors its profile into the process-wide auth registry, so after profile A served a turn, profile B
 (no such plugin) auto-detected that provider from a stray env token and handed the raw token to the
 plugin's endpoint through the generic env ladder. A home with no profile for a slug must see the slug
@@ -44,7 +44,7 @@ def homes(tmp_path, monkeypatch):
     plugin.mkdir(parents=True)
     (plugin / "__init__.py").write_text(_PLUGIN, encoding="utf-8")
     bare_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(bare_home))
+    monkeypatch.setenv("SANA_HOME", str(bare_home))
     monkeypatch.setenv("FAKE_AMBIENT_GH_TOKEN", TOKEN)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-deepseek-0123456789abcdef0123456789")
     monkeypatch.setattr(providers, "_REGISTRY", dict(providers._REGISTRY))

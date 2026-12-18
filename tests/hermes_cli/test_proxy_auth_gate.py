@@ -4,7 +4,7 @@ The proxy attaches the operator's real upstream credential to every forwarded
 request, and a loopback port is reachable from every local OS account, so each
 ``/v1`` caller must present the proxy's own token before a credential is even
 resolved. ``hermes proxy start`` takes the pinned HERMES_PROXY_TOKEN, else reuses the profile's
-published token, else mints one, and publishes it owner-only under HERMES_HOME. Browser
+published token, else mints one, and publishes it owner-only under SANA_HOME. Browser
 requests are refused separately by the ``local_only`` middleware (test_proxy.py).
 """
 
@@ -144,7 +144,7 @@ def _start(monkeypatch) -> str:
 
 def test_a_start_that_cannot_bind_leaves_the_published_token_alone(tmp_path, monkeypatch, capsys):
     """A second start on a busy port must not replace the running proxy's token or print a new one."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     published = tmp_path / proxy_cli.PROXY_TOKEN_FILE
     published.write_text("running-proxy-token\n")
@@ -179,7 +179,7 @@ async def test_a_publication_failure_closes_the_listener_and_is_not_a_bind_error
 
 
 def test_start_reports_a_publication_failure_as_such(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     monkeypatch.setattr(proxy_cli, "get_adapter", lambda _name: FakeAdapter("http://127.0.0.1:1/v1"))
 
@@ -199,7 +199,7 @@ def test_start_reports_a_publication_failure_as_such(tmp_path, monkeypatch, caps
 def test_a_directory_at_the_token_path_is_reported_not_raised(tmp_path, monkeypatch, capsys):
     """A directory where the token file belongs is neither reused nor removed: the start reports a
     publication failure instead of a traceback."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     monkeypatch.setattr(proxy_cli, "get_adapter", lambda _name: FakeAdapter("http://127.0.0.1:1/v1"))
     kept = tmp_path / proxy_cli.PROXY_TOKEN_FILE / "notes.txt"
@@ -214,7 +214,7 @@ def test_a_directory_at_the_token_path_is_reported_not_raised(tmp_path, monkeypa
 
 
 def test_start_mints_a_token_once_and_publishes_it_owner_only(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     first = _start(monkeypatch)
     published = tmp_path / proxy_cli.PROXY_TOKEN_FILE
@@ -258,7 +258,7 @@ async def _health_status(listener_token: str, presented: str) -> int:
 def test_listeners_in_one_profile_share_the_published_token(tmp_path, monkeypatch, capsys):
     """A second listener (another port or provider) in the same profile reuses the published token,
     so the file keeps naming a key the first listener, still running, accepts."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     first, first_err = _start_on(monkeypatch, 18645, capsys)
     second, second_err = _start_on(monkeypatch, 18646, capsys)
@@ -275,7 +275,7 @@ def test_listeners_in_one_profile_share_the_published_token(tmp_path, monkeypatc
 def test_a_published_token_saved_with_a_crlf_ending_is_reused(tmp_path, monkeypatch, capsys):
     """A token file re-saved by a Windows editor ends in CRLF; restarts keep serving that token
     instead of minting a new one, while a token with a stray CR inside is still refused."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     published = tmp_path / proxy_cli.PROXY_TOKEN_FILE
     published.write_bytes(b"saved-on-windows-token\r\n")
@@ -317,7 +317,7 @@ def test_start_replaces_a_token_file_it_cannot_trust(tmp_path, monkeypatch, plan
     """Only a regular, owner-only file holding a sendable token is reused; a link, a file others
     can read, one no client could send, or one too long to be a token (never a prefix of it) gets a
     freshly minted token published over it."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     published = tmp_path / proxy_cli.PROXY_TOKEN_FILE
     plant(published, tmp_path)
@@ -332,7 +332,7 @@ def test_start_replaces_a_token_file_it_cannot_trust(tmp_path, monkeypatch, plan
 def test_the_key_is_printed_only_to_a_terminal(tmp_path, monkeypatch, capsys):
     """Under a service manager or a redirect, stderr is a journal or log file other accounts may
     read, so the banner names the token file instead of the key."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     token, err = _start_on(monkeypatch, 18649, capsys)  # capsys: stderr is not a terminal
     assert token not in err
@@ -356,7 +356,7 @@ class _NoIsatty:  # a service wrapper's stream that only writes
 
 @pytest.mark.parametrize("make_stream", [lambda: None, _NoIsatty], ids=["no-stderr", "no-isatty"])
 def test_a_stderr_without_terminal_detection_does_not_stop_the_start(tmp_path, monkeypatch, capsys, make_stream):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     stream = make_stream()
     monkeypatch.setattr(proxy_cli.sys, "stderr", stream)
@@ -409,7 +409,7 @@ def test_a_refused_token_file_closes_its_descriptor(tmp_path, monkeypatch, shape
 
 
 def test_the_pin_overrides_a_published_token(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     minted = _start(monkeypatch)
     monkeypatch.setenv("HERMES_PROXY_TOKEN", "pinned-token")
@@ -419,7 +419,7 @@ def test_the_pin_overrides_a_published_token(tmp_path, monkeypatch):
 
 @pytest.mark.platforms("posix")
 def test_start_replaces_a_link_at_the_token_path_instead_of_writing_through_it(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     marker = tmp_path.parent / f"{tmp_path.name}-marker.txt"
     marker.write_text("marker\n")
@@ -433,7 +433,7 @@ def test_start_replaces_a_link_at_the_token_path_instead_of_writing_through_it(t
 
 
 def test_start_uses_the_pinned_token(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_PROXY_TOKEN", "pinned-token")
     assert _start(monkeypatch) == "pinned-token"
     assert (tmp_path / proxy_cli.PROXY_TOKEN_FILE).read_text().strip() == "pinned-token"
@@ -441,7 +441,7 @@ def test_start_uses_the_pinned_token(tmp_path, monkeypatch):
 
 def test_start_reads_the_pin_from_the_active_profile_env_file(tmp_path, monkeypatch):
     """The pin lives in the profile's .env; it is read from there, not only from os.environ."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_PROXY_TOKEN", raising=False)
     (tmp_path / ".env").write_text("HERMES_PROXY_TOKEN=profile-pinned-token\n")
     assert _start(monkeypatch) == "profile-pinned-token"
@@ -452,7 +452,7 @@ def test_start_reads_the_pin_from_the_active_profile_env_file(tmp_path, monkeypa
 def test_start_refuses_a_pin_clients_could_never_send(tmp_path, monkeypatch, capsys, pin):
     """Presented tokens are stripped and no header can carry a control character, so such a pin
     (as the .env reader can return it, multiline values included) would lock every client out."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(proxy_cli, "get_env_value", lambda name: pin if name == "HERMES_PROXY_TOKEN" else None)
     monkeypatch.setattr(proxy_cli, "get_adapter", lambda _name: FakeAdapter("http://127.0.0.1:1/v1"))
 
@@ -492,15 +492,15 @@ def test_published_proxy_token_is_protected_by_credential_file_guards(tmp_path, 
     from hermes_cli.web_routers.files import _is_sensitive_path
     from terminal_backends.credential_files import clear_credential_files, register_credential_file
 
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     token_path = hermes_home / proxy_cli.PROXY_TOKEN_FILE
     token_path.write_text("live-proxy-token\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_MEDIA_DELIVERY_STRICT", "false")
     monkeypatch.setattr(fs, "_hermes_home_path", lambda: hermes_home)
     monkeypatch.setattr(fs, "_hermes_root_path", lambda: hermes_home)
-    monkeypatch.setattr(gw_base, "_HERMES_HOME", hermes_home)
+    monkeypatch.setattr(gw_base, "_SANA_HOME", hermes_home)
     monkeypatch.setattr(gw_base, "_HERMES_ROOT", hermes_home)
     clear_credential_files()
     try:

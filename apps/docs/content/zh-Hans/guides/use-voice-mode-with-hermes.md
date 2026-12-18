@@ -60,19 +60,19 @@ What tools do you have available?
 ### CLI 麦克风 + 播放
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
 ```
 
 ### 消息平台
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
 ```
 
 ### 高级 ElevenLabs TTS
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
 ```
 
 ### 本地 NeuTTS（可选）
@@ -125,7 +125,7 @@ Hermes 同时支持本地和云端语音处理方案。
 
 ### 环境变量文件示例
 
-添加到 `~/.hermes/.env`：
+添加到 `~/.sana/.env`：
 
 ```bash
 # 云端 STT 选项（本地无需密钥）
@@ -152,7 +152,7 @@ ELEVENLABS_API_KEY=***
 - `openai` → 良好的中间选项
 - `mistral` → 多语言，原生 Opus
 
-### 如果使用 `hermes setup`
+### 如果使用 `sana setup`
 
 设置向导通过 PM 请求声明的 Python extras，不能绕过版本或平台限制：
 
@@ -317,7 +317,7 @@ Hermes 仍作为普通聊天机器人运行，但可以朗读回复。
 ### 启动 gateway
 
 ```bash
-hermes gateway
+sana gateway
 ```
 
 ### 开启语音回复
@@ -459,7 +459,7 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 如果你想走最短的成功路径：
 
 1. 让文本 Hermes 正常工作
-2. 运行 `hermes setup voice` 以启用语音支持
+2. 运行 `sana setup voice` 以启用语音支持
 3. 使用本地 STT + Edge TTS 的 CLI 语音模式
 4. 然后在 Telegram 或 Discord 中启用 `/voice on`
 5. 只有在此之后，再尝试 Discord 语音频道模式

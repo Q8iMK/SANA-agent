@@ -124,7 +124,7 @@ class TestAstra63MaxAnd900kParity:
         from agent import model_metadata as metadata
         from agent.transports.codex import ResponsesApiTransport
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         assert metadata.is_codex_context_variant("gpt-6.3-astra-900k")
         assert metadata._resolve_codex_oauth_context_length_with_source("gpt-6.3-astra") == (272_000, "fallback")
         assert metadata._resolve_codex_oauth_context_length_with_source("gpt-6.3-astra-900k") == (900_000, "fallback")

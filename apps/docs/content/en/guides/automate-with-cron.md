@@ -30,14 +30,14 @@ The `script` parameter is the secret weapon here. A Python script runs before ea
 Create the monitoring script:
 
 ```bash
-mkdir -p ~/.hermes/scripts
+mkdir -p ~/.sana/scripts
 ```
 
-```python title="~/.hermes/scripts/watch-site.py"
+```python title="~/.sana/scripts/watch-site.py"
 import hashlib, json, os, urllib.request
 
 URL = "https://example.com/pricing"
-STATE_FILE = os.path.expanduser("~/.hermes/scripts/.watch-site-state.json")
+STATE_FILE = os.path.expanduser("~/.sana/scripts/.watch-site-state.json")
 
 # Fetch current content
 req = urllib.request.Request(URL, headers={"User-Agent": "Hermes-Monitor/1.0"})
@@ -67,7 +67,7 @@ else:
 Set up the cron job:
 
 ```bash
-/cron add "every 1h" "If the script output says CHANGE DETECTED, summarize what changed on the page and why it might matter. If it says NO_CHANGE, respond with just [SILENT]." --script ~/.hermes/scripts/watch-site.py --name "Pricing monitor" --deliver telegram
+/cron add "every 1h" "If the script output says CHANGE DETECTED, summarize what changed on the page and why it might matter. If it says NO_CHANGE, respond with just [SILENT]." --script ~/.sana/scripts/watch-site.py --name "Pricing monitor" --deliver telegram
 ```
 
 :::tip[The [SILENT] Trick]
@@ -113,14 +113,14 @@ The `0 9 * * 1` is a standard cron expression: 9:00 AM every Monday.
 Monitor a repository for new issues, PRs, or releases.
 
 ```bash
-/cron add "every 6h" "Check the GitHub repository NousResearch/hermes-agent for:
+/cron add "every 6h" "Check the GitHub repository Q8iMK/SANA-agent for:
 - New issues opened in the last 6 hours
 - New PRs opened or merged in the last 6 hours
 - Any new releases
 
 Use the terminal to run gh commands:
-  gh issue list --repo NousResearch/hermes-agent --state open --json number,title,author,createdAt --limit 10
-  gh pr list --repo NousResearch/hermes-agent --state all --json number,title,author,createdAt,mergedAt --limit 10
+  gh issue list --repo Q8iMK/SANA-agent --state open --json number,title,author,createdAt --limit 10
+  gh pr list --repo Q8iMK/SANA-agent --state all --json number,title,author,createdAt,mergedAt --limit 10
 
 Filter to only items from the last 6 hours. If nothing new, respond with [SILENT].
 Otherwise, provide a concise summary of the activity." --name "Repo watcher" --deliver discord
@@ -136,11 +136,11 @@ Notice how the prompt includes the exact `gh` commands. The cron agent has no co
 
 Scrape data at regular intervals, save to files, and detect trends over time. This pattern combines a script (for collection) with the agent (for analysis).
 
-```python title="~/.hermes/scripts/collect-prices.py"
+```python title="~/.sana/scripts/collect-prices.py"
 import json, os, urllib.request
 from datetime import datetime
 
-DATA_DIR = os.path.expanduser("~/.hermes/data/prices")
+DATA_DIR = os.path.expanduser("~/.sana/data/prices")
 os.makedirs(DATA_DIR, exist_ok=True)
 
 # Fetch current data (example: crypto prices)
@@ -173,7 +173,7 @@ for r in recent[-6:]:
 
 If prices are flat and nothing notable, respond with [SILENT].
 If there's a significant move, explain what happened." \
-  --script ~/.hermes/scripts/collect-prices.py \
+  --script ~/.sana/scripts/collect-prices.py \
   --name "Price tracker" \
   --deliver telegram
 ```
@@ -264,7 +264,7 @@ instead of just having it archived in Run history.
 Things to know:
 
 - **Machine-local.** The agent must exist on the machine running the
-  scheduler (`hermes profile list`). Names are validated at create time;
+  scheduler (`sana profile list`). Names are validated at create time;
   agents on other gateways/machines cannot be targeted.
 - **Costs a bot turn.** Each delivery runs a full agent turn in the target
   bot's Bot Chat — budget accordingly for high-frequency jobs.

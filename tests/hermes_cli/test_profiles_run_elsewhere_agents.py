@@ -24,12 +24,12 @@ from hermes_cli import profiles_run_elsewhere as pre
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root (the default profile) with the named profile ``ops`` marked by a plugin."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "profiles" / "ops").mkdir(parents=True)
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     (home / "profiles" / "ops" / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(home / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin", root=home)
     return home
 
@@ -68,7 +68,7 @@ def test_agent_refuses_a_marked_sibling_built_by_a_multi_profile_host(root, monk
     """The machine backend (default profile) builds a sibling's agent under a home override."""
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     built = []
     monkeypatch.setattr("agent.agent_init.init_agent", lambda agent, **k: built.append(agent))
     token = set_hermes_home_override(str(root / "profiles" / "ops"))
@@ -89,7 +89,7 @@ def test_the_backend_denied_the_marker_folder_builds_its_agent(root, monkeypatch
 
 def test_an_unreadable_marker_folder_refuses_every_agent(root, monkeypatch):
     _fail_listing_marker_folder(monkeypatch, OSError(errno.EIO, "I/O error"))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     with pytest.raises(pre.ProfileRunsElsewhere, match="cannot tell"):
         pre.require_home_runs_here()
 
@@ -117,9 +117,9 @@ def test_cli_refusal_leaves_gateway_run_to_its_own_check_and_spares_unmarked_or_
     pre.exit_if_profile_runs_elsewhere("gateway")  # run_bootstrap refuses it with exit 78
     with pytest.raises(SystemExit):
         pre.exit_if_profile_runs_elsewhere("chat")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     pre.exit_if_profile_runs_elsewhere("chat")  # default is not marked
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     _fail_listing_marker_folder(monkeypatch, PermissionError(errno.EACCES, "Access is denied"))
     pre.exit_if_profile_runs_elsewhere("chat")  # inside the backend the plugin runs
 

@@ -124,7 +124,7 @@ def _is_blank(entry: Any) -> bool:
 def _fallback_candidates(key: str, raw: Any) -> list[tuple[str, Any]]:
     """Declared entries before normalization, each with its config location (``key[i]``): a lone
     dict is one entry, a list is many, and any other scalar is one (unusable) declared entry.
-    ``None``, ``{}`` and a blank string declare nothing, matching how ``hermes config`` reads an
+    ``None``, ``{}`` and a blank string declare nothing, matching how ``sana config`` reads an
     unconfigured fallback."""
     if not isinstance(raw, list):
         return [] if _is_blank(raw) else [(key, raw)]

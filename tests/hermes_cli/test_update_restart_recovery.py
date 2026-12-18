@@ -238,23 +238,23 @@ def test_abort_recovery_records_serve_runtimes_as_skipped_with_reason(monkeypatc
 
 def test_service_matching_is_exact_for_overlapping_profile_names():
     assert update_cmd._gateway_service_matches_profile(
-        "foo", "hermes-gateway-foo.service"
+        "foo", "sana-gateway-foo.service"
     )
     assert not update_cmd._gateway_service_matches_profile(
-        "foo", "hermes-gateway-foobar.service"
+        "foo", "sana-gateway-foobar.service"
     )
     assert update_cmd._gateway_service_matches_profile(
-        "default", "ai.hermes.gateway"
+        "default", "ai.sana.gateway"
     )
     assert not update_cmd._gateway_service_matches_profile(
-        "default", "ai.hermes.gateway-foo"
+        "default", "ai.sana.gateway-foo"
     )
     # Scope-qualified identities the restart phase may record.
     assert update_cmd._gateway_service_matches_profile(
-        "default", "gui/501/ai.hermes.gateway"
+        "default", "gui/501/ai.sana.gateway"
     )
     assert update_cmd._gateway_service_matches_profile(
-        "foo", "user/hermes-gateway-foo.service"
+        "foo", "user/sana-gateway-foo.service"
     )
 
 
@@ -298,7 +298,7 @@ def test_recovery_child_verifies_systemd_profiles_via_is_active(monkeypatch):
         calls.append(argv)
         if argv[0].endswith("systemctl"):
             unit = argv[-1]
-            active = unit == "hermes-gateway.service"
+            active = unit == "sana-gateway.service"
             return _Completed(0 if active else 3, stdout="active" if active else "inactive")
         return _Completed(0)
 
@@ -423,7 +423,7 @@ def test_recovery_module_end_to_end_in_a_real_fresh_process(tmp_path):
                 return subprocess.CompletedProcess(argv_list, 0, "", "")
             if argv_list and str(argv_list[0]).endswith("systemctl"):
                 unit = argv_list[-1]
-                if unit == "hermes-gateway.service":
+                if unit == "sana-gateway.service":
                     return subprocess.CompletedProcess(argv_list, 0, "active\\n", "")
                 return subprocess.CompletedProcess(argv_list, 3, "inactive\\n", "")
             return _real_run(argv, *args, **kwargs)
@@ -495,7 +495,7 @@ def test_serve_unit_names_take_their_profile_suffix_from_the_profile_id_owner(mo
     rejected = [
         "hermes-server.service", "hermes-serve-.service", "hermes-serve--x.service",
         "hermes-serve-Coder.service", f"hermes-serve-{longest}a.service", "hermes-serve-zz.custom.service",
-        "hermes-serve-coder.service.service", "hermes-gateway-coder.service",
+        "hermes-serve-coder.service.service", "sana-gateway-coder.service",
         "hermes-serve-coder.service.old",
     ]
     assert listed(accepted + rejected) == accepted

@@ -91,7 +91,7 @@ def test_voice_toggle_release_by_another_profile_follows_the_acquirer(
 
 @contextmanager
 def _as_home(home):
-    """Bind ``home`` by HERMES_HOME override only: no secret scope is hydrated (unlike
+    """Bind ``home`` by SANA_HOME override only: no secret scope is hydrated (unlike
     ``bind_profile_scope``), so every profile reads the one process-env SRV_TOKEN."""
     token = set_hermes_home_override(str(home))
     try:

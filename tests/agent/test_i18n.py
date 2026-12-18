@@ -95,7 +95,7 @@ def test_catalog_values_have_no_escaped_newlines(lang: str):
 def test_default_when_nothing_set(monkeypatch, tmp_path):
     """With no env var and no config override (or an empty language key), falls back to English."""
     monkeypatch.delenv("HERMES_LANGUAGE", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     i18n.reset_language_cache()
     assert i18n.get_language() == "en"
     (tmp_path / "config.yaml").write_text("display:\n  language: ''\n", encoding="utf-8")
@@ -114,7 +114,7 @@ def test_language_is_per_profile_under_multiplex(monkeypatch, tmp_path):
     (default_home / "config.yaml").write_text("display:\n  language: fr\n")
     (prof_b / "config.yaml").write_text("display:\n  language: de\n")
     monkeypatch.setenv("HERMES_LANGUAGE", "zh")  # default profile's .env, bridged into environ
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     i18n.reset_language_cache()
     secret_scope.set_multiplex_active(True)  # pins the launch home; a served turn binds an override
     token = secret_scope.set_secret_scope({})

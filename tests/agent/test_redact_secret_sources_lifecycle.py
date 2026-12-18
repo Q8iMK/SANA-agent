@@ -216,7 +216,7 @@ def test_startup_publish_leaves_the_redact_secrets_bridge_in_charge(tmp_path):
         "from agent.redact import redact_sensitive_text",
         f"print(redact_sensitive_text('bare {OPAQUE} key {key}'))",
     ])
-    env = {**os.environ, "HERMES_HOME": str(tmp_path), "PYTHONPATH": str(Path(__file__).resolve().parents[2])}
+    env = {**os.environ, "SANA_HOME": str(tmp_path), "PYTHONPATH": str(Path(__file__).resolve().parents[2])}
     env.pop("HERMES_REDACT_SECRETS", None)
     out = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True,
                          check=True, timeout=60).stdout

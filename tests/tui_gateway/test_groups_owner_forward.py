@@ -15,10 +15,10 @@ MEMBERS = [{"member_id": "default", "profile": "default", "handle": "hermes"},
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    path = tmp_path / ".hermes"
+    path = tmp_path / ".sana"
     (path / "profiles" / "ops").mkdir(parents=True)
     (path / "profiles" / "ops" / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(path))
+    monkeypatch.setenv("SANA_HOME", str(path))
     methods_groups.stop_hosted_room_service(timeout=1.0)
     methods_groups.start_hosted_room_service()
     yield path
@@ -195,7 +195,7 @@ def test_a_starting_gateway_is_waited_for_and_nothing_lands_locally(home, owner,
 def test_a_named_profile_gateway_never_hides_the_standalone_rooms(home, owner, monkeypatch):
     _discovery(monkeypatch, "absent")  # Desktop on its own first
     srv._methods["groups.create"](1, {"room_id": "room-desk", "name": "Desk", "members": MEMBERS})
-    _discovery(monkeypatch, "ready")  # then `hermes -p ops gateway` serves the selected profile
+    _discovery(monkeypatch, "ready")  # then `sana -p ops gateway` serves the selected profile
 
     listed = srv._methods["groups.list"](2, {"profile": "ops"})["result"]["rooms"]
     state = srv._methods["groups.state"](3, {"profile": "ops", "room_id": "room-desk"})

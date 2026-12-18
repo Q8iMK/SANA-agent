@@ -40,7 +40,7 @@ def _parse_env_var(name: str, default: str, converter: Any = int, type_label: st
     except (ValueError, json.JSONDecodeError):
         raise ValueError(
             f"Invalid value for {name}: {raw!r} (expected {type_label}). "
-            f"Check ~/.hermes/.env or environment variables."
+            f"Check ~/.sana/.env or environment variables."
         )
 
 
@@ -220,7 +220,7 @@ def _is_container_launch_dir(path: str) -> bool:
     Hermes root (``/opt/data`` in the official image, which is also the image user's HOME), ``home/`` under
     each, or the install root (``/opt/hermes``, as its real path). Those exist only in the container, never on
     an SSH target. The candidate is compared lexically: a symlink on this machine says nothing about the target.
-    On a host they are left alone, since an SSH target may share the layout (``~/.hermes`` on an NFS home)."""
+    On a host they are left alone, since an SSH target may share the layout (``~/.sana`` on an NFS home)."""
     from hermes_constants import _get_platform_default_hermes_home, get_hermes_home, is_container
 
     if not is_container():

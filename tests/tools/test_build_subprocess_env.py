@@ -21,12 +21,12 @@ def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, in
     try:
         env = build_subprocess_env(scrub_secrets=scrub, inherit_profile_home=inherit_home,
                                    extra={"MY_HARMLESS_VAR": "caller", "ANTHROPIC_API_KEY": "fake-extra"})
-        result = observe_child(env, ["HERMES_HOME", "ANTHROPIC_API_KEY", "AUXILIARY_FAKE_API_KEY",
+        result = observe_child(env, ["SANA_HOME", "ANTHROPIC_API_KEY", "AUXILIARY_FAKE_API_KEY",
                                      "GATEWAY_RELAY_FOO_TOKEN", "MY_HARMLESS_VAR"])
     finally:
         reset_hermes_home_override(token)
     assert result == {
-        "HERMES_HOME": str(routed) if scrub or inherit_home else before["HERMES_HOME"],
+        "SANA_HOME": str(routed) if scrub or inherit_home else before["SANA_HOME"],
         "ANTHROPIC_API_KEY": None if scrub else "fake-extra",
         "AUXILIARY_FAKE_API_KEY": None if scrub else "fake-auxiliary",
         "GATEWAY_RELAY_FOO_TOKEN": None if scrub else "fake-relay", "MY_HARMLESS_VAR": "caller",
@@ -36,9 +36,9 @@ def test_factory_child_policy_and_profile_home(child_env, monkeypatch, scrub, in
 
 def test_no_scrub_is_byte_preserving_except_explicit_extra():
     base = {"PATH": "/bin", "PYTHONHOME": "/poison", "VIRTUAL_ENV": "/venv",
-            "CONDA_PREFIX": "/conda", "SERVICE_TOKEN": "fake", "HERMES_HOME": "/original"}
+            "CONDA_PREFIX": "/conda", "SERVICE_TOKEN": "fake", "SANA_HOME": "/original"}
     assert build_subprocess_env(base, scrub_secrets=False, inherit_profile_home=False) == base
-    assert build_subprocess_env(base, scrub_secrets=False, extra={"HERMES_HOME": "/caller"})["HERMES_HOME"] == "/caller"
+    assert build_subprocess_env(base, scrub_secrets=False, extra={"SANA_HOME": "/caller"})["SANA_HOME"] == "/caller"
 
 
 def test_e2e_scrubbed_env_resolves_bare_hermes_under_minimal_parent_path(monkeypatch, tmp_path):
@@ -56,12 +56,12 @@ def test_e2e_scrubbed_env_resolves_bare_hermes_under_minimal_parent_path(monkeyp
 
     bin_dir = local_mod._resolve_hermes_bin_dir()
     if not bin_dir or not os.path.isfile(
-        os.path.join(bin_dir, "hermes.exe" if os.name == "nt" else "hermes")
+        os.path.join(bin_dir, "sana.exe" if os.name == "nt" else "hermes")
     ):
         pytest.skip("no real hermes console-script install available")
 
     # Simulate the service-manager minimal PATH: hermes dir absent. An empty directory, not
-    # /usr/bin:/bin — a distro-packaged hermes (/usr/bin/hermes) would already be on those.
+    # /usr/bin:/bin — a distro-packaged hermes (/usr/bin/sana) would already be on those.
     minimal_path = str(tmp_path / "service-manager-bin")
     os.mkdir(minimal_path)
     monkeypatch.setenv("PATH", minimal_path)

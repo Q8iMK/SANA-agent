@@ -138,7 +138,7 @@ def test_cli_pairing_writes_the_session_owner_only(host, tmp_path, monkeypatch):
 
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("WHATSAPP_MODE", "bot")
     monkeypatch.setenv("WHATSAPP_ALLOWED_USERS", "15550001111")
     monkeypatch.setattr("builtins.input", lambda _prompt="": "n")
@@ -153,7 +153,7 @@ def test_cli_pairing_writes_the_session_owner_only(host, tmp_path, monkeypatch):
 
 
 def test_managed_install_keeps_its_group_share_modes(host, tmp_path, monkeypatch):
-    """NixOS/systemd installs share HERMES_HOME with a group on purpose (#77579): the store and the
+    """NixOS/systemd installs share SANA_HOME with a group on purpose (#77579): the store and the
     child's files follow the service umask instead of being forced owner-only."""
     import hermes_constants
 

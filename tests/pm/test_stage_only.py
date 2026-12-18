@@ -48,7 +48,7 @@ def _seed_fetch_cache(store: Store, payload: bytes) -> None:
 def sandbox(tmp_path, monkeypatch):
     runtime = tmp_path / "runtime"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(runtime))
     store = Store(runtime)
     package = _FakePackage()
@@ -80,7 +80,7 @@ def test_bionic_deb_stages_real_packages_without_host_execution(tmp_path, monkey
     from pm.registry import get_package
     from tests.termux_fixtures import elf_with_runpath
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "store"))
     lock = Lockfile(tmp_path / "lock.json")
     monkeypatch.setattr(paths, "lockfile_path", lambda: lock.path)
@@ -117,7 +117,7 @@ def test_real_node_foreign_stage_checks_bytes_without_exec(tmp_path, monkeypatch
 
     assert current_target() == "linux-x64"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "runtime"))
     store = Store(paths.store_root())
     # Real Node package/unpacker/verifier, with a hash-verified offline archive.

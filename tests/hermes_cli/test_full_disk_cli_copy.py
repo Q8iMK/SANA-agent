@@ -61,7 +61,7 @@ def test_a_command_starting_on_a_full_disk_gives_back_the_reserve_and_says_so_on
     it before doing anything else, then runs in the room it gave back."""
     root = tmp_path / "root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     storage_space.ensure_reserve(1)
     monkeypatch.setattr(storage_space, "no_space_at", lambda _root: True)
     seen = []

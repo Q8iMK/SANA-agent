@@ -125,7 +125,7 @@ _DEFAULT_ROOTS = ["tests"]
 #   tests/integration/ — historical; legacy --ignore flags
 #   tests/docker/      — .github/workflows/docker.yml ::
 #                        build-amd64 job (runs against the freshly-loaded
-#                        nousresearch/hermes-agent:test image, via
+#                        Q8iMK/SANA-agent:test image, via
 #                        ``HERMES_TEST_IMAGE`` so the fixture skips
 #                        rebuild). The full pytest-shard runner can't
 #                        host these because the session-scoped
@@ -494,7 +494,7 @@ def _kill_detached_leftovers(temproot: str) -> None:
     server) leaves that group, is reparented to init when its parent exits, and
     used to run forever: 215 orphan gateways (~52 GB RSS) piled up on one host.
     Every descendant carries the attempt's unique temproot in its environment
-    (``PYTEST_DEBUG_TEMPROOT``/``TMPDIR``, or a ``HOME``/``HERMES_HOME`` a fixture
+    (``PYTEST_DEBUG_TEMPROOT``/``TMPDIR``, or a ``HOME``/``SANA_HOME`` a fixture
     made under it), so it names exactly this attempt's processes and nothing else.
     Linux-only (``/proc``); elsewhere the process-group kill is all there is.
     """

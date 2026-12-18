@@ -24,7 +24,7 @@ const DEFAULT_FETCH_TIMEOUT_MS = 30_000
 const ATTACHMENT_UPLOAD_DEFAULT_MAX_BYTES = 256 * 1024 * 1024
 const TEXT_PREVIEW_SOURCE_MAX_BYTES = 64 * 1024 * 1024
 // Renderer-supplied composer writes (pasted/dropped images, large text pastes)
-// land on disk under userData/HERMES_HOME; cap them like the attach reader so
+// land on disk under userData/SANA_HOME; cap them like the attach reader so
 // one IPC call can't allocate or write unbounded bytes in the main process.
 const COMPOSER_IMAGE_MAX_BYTES = ATTACHMENT_UPLOAD_DEFAULT_MAX_BYTES
 const COMPOSER_PASTE_MAX_BYTES = TEXT_PREVIEW_SOURCE_MAX_BYTES
@@ -342,7 +342,7 @@ function encryptDesktopSecret(value, safeStorageApi, options: { allowPlainText?:
     }
 
     throw new Error(
-      'Secure token storage is unavailable (no OS keyring service was found), so Hermes Desktop cannot save remote gateway tokens. ' +
+      'Secure token storage is unavailable (no OS keyring service was found), so SANA Desktop cannot save remote gateway tokens. ' +
         'Either enable an OS keyring (e.g. GNOME Keyring or KWallet providing org.freedesktop.secrets) and try again, ' +
         shellMessages.plainTextStoragePrompt() +
         'or set HERMES_DESKTOP_REMOTE_URL and HERMES_DESKTOP_REMOTE_TOKEN in your environment.'
@@ -756,7 +756,7 @@ function resolveRequestedPathForIpc(filePath, options: { purpose?: string; baseD
  * be resolved against the agent's working directory. Attachment references
  * stored in chat history are frequently HOME-relative (e.g.
  * "AppData/Local/hermes/attachments/foo.xlsx" on Windows, or
- * ".hermes/attachments/foo.xlsx" elsewhere) rather than relative to cwd
+ * ".sana/attachments/foo.xlsx" elsewhere) rather than relative to cwd
  * (#115609). Pure and DI-testable: takes `home`/`hermesHome` as arguments
  * instead of reaching for `app.getPath('home')` / a module-level constant.
  * Returns an empty array for absolute paths, `file:` URLs, and empty input —

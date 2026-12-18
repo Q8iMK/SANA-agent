@@ -1562,7 +1562,7 @@ class TestCuaCliFallbackResolution:
 
 
 class TestClickButtonPassthrough:
-    """Surface 5 (NousResearch/hermes-agent#47072) — `middle_click` must
+    """Surface 5 (Q8iMK/SANA-agent#47072) — `middle_click` must
     actually reach cua-driver as a middle button, not silently degrade to
     left. Pre-fix, the backend's `click()` chose the tool by name
     (`button == "right"` → `right_click`, everything else → `click` with
@@ -1727,7 +1727,7 @@ class TestZIndexSorting:
         assert desktop["z_index"] == 0
 
 class TestImageMimeTypePropagation:
-    """Surface 7 (NousResearch/hermes-agent#47072): trycua/cua#1961 made
+    """Surface 7 (Q8iMK/SANA-agent#47072): trycua/cua#1961 made
     `mimeType` part of every MCP image-part response, so the wrapper no
     longer has to sniff PNG vs JPEG by inspecting the first base64 bytes
     (`/9j/` for JPEG / `iVBOR` for PNG). The sniff is preserved as a
@@ -1774,7 +1774,7 @@ class TestImageMimeTypePropagation:
         )
 
 class TestMcpInvocationResolution:
-    """Surface 8 (NousResearch/hermes-agent#47072): instead of hardcoding
+    """Surface 8 (Q8iMK/SANA-agent#47072): instead of hardcoding
     `["mcp"]` as the cua-driver subcommand, we ask the driver via its
     `manifest` JSON (trycua/cua#1961) so a future rename or relocation of
     the MCP subcommand doesn't require a Hermes patch.
@@ -1846,7 +1846,7 @@ class TestMcpInvocationResolution:
 
 
 class TestStructuredElementsConsumption:
-    """Surface 2 (NousResearch/hermes-agent#47072): trycua/cua#1961 made
+    """Surface 2 (Q8iMK/SANA-agent#47072): trycua/cua#1961 made
     `structuredContent.elements` part of every `get_window_state` MCP
     response. The wrapper used to parse the markdown AX tree with a
     regex — lossy because bounds always came back (0,0,0,0). The
@@ -1922,7 +1922,7 @@ class TestStructuredElementsConsumption:
         assert cap.elements == []
 
 class TestCapabilityDiscovery:
-    """Surface 4 (NousResearch/hermes-agent#47072): the wrapper learns
+    """Surface 4 (Q8iMK/SANA-agent#47072): the wrapper learns
     what cua-driver supports from the per-tool `capabilities[]` array on
     `tools/list` (trycua/cua#1961) instead of name-checking. The infra
     here is consumed by other surfaces (e.g. Surface 6 only carries
@@ -2217,7 +2217,7 @@ class TestElementSpillFile:
                              window_title="Discord", png_bytes_len=0)
 
     def test_spill_file_holds_full_untruncated_tree(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         from tools.computer_use.tool import _capture_response
 
         out = json.loads(_capture_response(self._dense_capture()))
@@ -2232,7 +2232,7 @@ class TestElementSpillFile:
         assert spill["elements"][119]["label"].startswith("msg 119")
 
     def test_no_spill_when_nothing_dropped(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         from tools.computer_use.backend import CaptureResult, UIElement
         from tools.computer_use.tool import _capture_response
 
@@ -2246,7 +2246,7 @@ class TestElementSpillFile:
         assert "elements_file" not in out
 
     def test_spill_pruning_bounds_cache_growth(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         from tools.computer_use import tool as cu_tool
 
         cap = self._dense_capture()
@@ -2289,7 +2289,7 @@ class TestCaptureScreenshotPersistence:
     def test_multimodal_capture_exposes_shareable_screenshot(
         self, tmp_path, monkeypatch,
     ):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         from tools.computer_use import tool as cu_tool
 
         monkeypatch.setattr(
@@ -2304,7 +2304,7 @@ class TestCaptureScreenshotPersistence:
         assert Path(screenshot_path).read_bytes() == base64.b64decode(self._PNG_B64)
 
     def test_capture_cache_is_bounded(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         from tools.computer_use import tool as cu_tool
 
         monkeypatch.setattr(cu_tool, "_MAX_CAPTURE_FILES", 2)
@@ -2317,7 +2317,7 @@ class TestCaptureScreenshotPersistence:
 
 class TestBoundsScaleField:
     def test_scale_reported_when_spaces_diverge(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         from tools.computer_use.backend import CaptureResult, UIElement
         from tools.computer_use.tool import _capture_response
 

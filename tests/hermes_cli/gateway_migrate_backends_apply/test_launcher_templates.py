@@ -41,7 +41,7 @@ class TemplateHost(FakeHost):
 
     def gateway_environment(self):
         # An installed gateway unit, whatever this machine has (test_gateway_service_environment: not yet installed).
-        return self.unit_environment("hermes-gateway.service", "user")
+        return self.unit_environment("sana-gateway.service", "user")
 
 
 def _dotenv(home, text):

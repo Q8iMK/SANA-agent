@@ -267,7 +267,7 @@ def _read_grant(key: str) -> Optional[dict]:
 
 
 def forget_plugin_grants(plugin: str) -> None:
-    """Drop every grant of plugin key *plugin* from the active profile (``hermes plugins remove``)."""
+    """Drop every grant of plugin key *plugin* from the active profile (``sana plugins remove``)."""
     from hermes_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
 
     with _auth_store_lock():
@@ -477,7 +477,7 @@ def _origins(client: OAuthClient) -> frozenset:
 # ── hermes auth add|status|refresh|logout <plugin>:<id> ────────────────────────────────────────────
 
 def _installed_client(plugin: str, oauth_id: str) -> Optional[tuple[Path, OAuthClient]]:
-    """Resolve *plugin* the way ``hermes plugins show`` does, then its ``oauth:`` entry *oauth_id*."""
+    """Resolve *plugin* the way ``sana plugins show`` does, then its ``oauth:`` entry *oauth_id*."""
     from hermes_cli.plugins_cmd import _find_plugin_entry
 
     entry = _find_plugin_entry(plugin)

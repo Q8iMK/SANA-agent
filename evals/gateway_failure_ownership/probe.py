@@ -12,7 +12,7 @@ os.environ.clear()
 os.environ.update(keep)
 os.environ.update(
     HOME=str(HOME),
-    HERMES_HOME=str(HOME),
+    SANA_HOME=str(HOME),
     HERMES_DISABLE_PLUGINS="1",
     # The scrub above drops the test harness's hermetic switch; keep lazy PM installs off so no
     # background download's buffers land in the tracemalloc window the archive case measures.

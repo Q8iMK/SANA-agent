@@ -31,9 +31,9 @@ GHOST_KEY = "agent:ghost:telegram:dm:400"
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     from hermes_cli.profiles import create_profile
     for name in ("acme", "beta"):
         create_profile(name, no_alias=True, no_skills=True)
@@ -388,9 +388,9 @@ def test_legacy_main_rekey_for_named_main_profile_is_idempotent(tmp_path, monkey
     from hermes_cli.profiles import create_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     create_profile("main", no_alias=True, no_skills=True)
 
@@ -554,9 +554,9 @@ def test_standalone_profile_is_an_island_for_rekey_and_routing(tmp_path, monkeyp
     from hermes_cli.profiles import create_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     (root / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\n", encoding="utf-8")
     monkeypatch.setattr("hermes_cli.sessions_cmd_repair_profiles.default_snapshot", lambda store: "snap")
     for name in ("whatsapp", "acme"):

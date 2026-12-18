@@ -27,7 +27,7 @@ def _make_task(kb, *, assignee: str):
 
 def test_default_spawn_pins_assignee_profile_cli_toolsets(monkeypatch, tmp_path):
     """The transport client reaches the assigned profile with its exact run claim."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile = root / "profiles" / "elias"
     profile.mkdir(parents=True)
     profile.joinpath("config.yaml").write_text(
@@ -51,7 +51,7 @@ agent:
         encoding="utf-8",
     )
     root.joinpath("config.yaml").write_text("toolsets:\n  - kanban\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
 
     from hermes_cli import kanban_db as kb
     from hermes_cli import kanban_db_dispatch as kbd
@@ -75,7 +75,7 @@ agent:
     pid = kbd._default_spawn(_make_task(kb, assignee="elias"), str(workspace))
 
     assert pid == 4242
-    assert captured["env"]["HERMES_HOME"] == str(profile)
+    assert captured["env"]["SANA_HOME"] == str(profile)
     assert captured["env"]["HERMES_KANBAN_TASK"] == "t_spawn_tools"
     assert captured["cmd"][-3:] == ["-P", "-m", "hermes_cli.kanban_worker_client"]
     assert captured["env"]["HERMES_KANBAN_RUN_ID"] == "7"
@@ -84,10 +84,10 @@ agent:
 
 def test_default_spawn_does_not_pass_mutable_launch_overrides(monkeypatch, tmp_path):
     """Owner policy reads overrides from the claimed card, not executable argv."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "elias").mkdir(parents=True)
     root.joinpath("config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
 
     from hermes_cli import kanban_db as kb
     from hermes_cli import kanban_db_dispatch as kbd
@@ -124,12 +124,12 @@ def test_default_spawn_hands_the_assignee_owner_only_its_own_values(monkeypatch,
     target_home=<assignee>, inherit_credentials=True)`` (``gateway_runtime_start``), so that is the
     environment this asserts on.
     """
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile = root / "profiles" / "elias"
     profile.mkdir(parents=True)
     profile.joinpath("config.yaml").write_text("{}\n", encoding="utf-8")
     profile.joinpath(".env").write_text("MY_PASSTHROUGH_VAR=elias-value\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("MY_PASSTHROUGH_VAR", "dispatcher-value")
     # Injected into the dispatcher only (systemd, op run): one on its passthrough list, one not.
     root.joinpath("config.yaml").write_text(
@@ -176,7 +176,7 @@ def test_default_spawn_hands_the_assignee_owner_only_its_own_values(monkeypatch,
     from terminal_backends.local import served_profile_child_env
     owner_env = served_profile_child_env(base=captured["env"], target_home=str(profile), inherit_credentials=True)
     assert owner_env.get("MY_PASSTHROUGH_VAR") == "elias-value"
-    assert owner_env["HERMES_HOME"] == str(profile)
+    assert owner_env["SANA_HOME"] == str(profile)
     # A value only the dispatcher has never reaches the assignee: an overlay cannot remove it.
     for name in ("DISPATCHER_ONLY_TOKEN", "SERVICE_INJECTED_SETTING", "XDG_SERVICE_TOKEN", "HTTPS_PROXY"):
         assert name not in captured["env"] and name not in owner_env, name
@@ -200,7 +200,7 @@ def test_worker_toolsets_come_from_the_assignee_profile_not_the_parent_config(tm
     profile = tmp_path / "profiles" / "elias"
     profile.mkdir(parents=True)
     monkeypatch.setenv("HERMES_KANBAN_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     monkeypatch.setattr("hermes_cli.profiles.resolve_profile_env", lambda name: str(profile))

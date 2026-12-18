@@ -116,7 +116,7 @@ class TestRegister:
 
     def test_resolves_file_prefix(self, plugin, monkeypatch, tmp_path):
         token = _token()
-        token_file = tmp_path / "hermes-gateway-token"
+        token_file = tmp_path / "sana-gateway-token"
         token_file.write_text(f"\ufeff{token}\n", encoding="utf-8")  # BOM + newline
         monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", f"file:{token_file}")
         monkeypatch.setattr(plugin, "_load_session_token_auth_section", dict)
@@ -162,15 +162,15 @@ class TestRegister:
 
 
 class TestRealConfigLoader:
-    """The opt-out key is read from an actual config.yaml under a temp HERMES_HOME via the same
+    """The opt-out key is read from an actual config.yaml under a temp SANA_HOME via the same
     ``load_config_section`` path the plugin uses — no loader patch, so a misspelled section or
     key path fails here."""
 
     @pytest.fixture
     def home(self, monkeypatch, tmp_path):
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".sana"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", _token())
         return home
 

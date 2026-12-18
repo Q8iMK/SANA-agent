@@ -56,7 +56,7 @@ def test_current_stamp_does_not_hide_damaged_output(bundle, damage):
 
 
 def test_default_root_is_the_imported_checkout_not_cwd(tmp_path, monkeypatch):
-    # The Windows hand-off is spawned from HERMES_HOME; the receipt must describe the checkout anyway.
+    # The Windows hand-off is spawned from SANA_HOME; the receipt must describe the checkout anyway.
     monkeypatch.chdir(tmp_path)
     seen = {}
     monkeypatch.setattr(verify, '_desktop_packaged_executable', lambda desktop: seen.setdefault('desktop', desktop) and None)
@@ -80,7 +80,7 @@ def _app_only_under(root):
 
 
 def test_caller_root_without_a_packaged_app_falls_back_to_the_checkout(bundle, tmp_path, monkeypatch):
-    # A hand-off script read before the pull still passes HERMES_HOME, which never
+    # A hand-off script read before the pull still passes SANA_HOME, which never
     # holds a packaged app. The healthy checkout it just wrote must be verified instead.
     checkout, _, _ = bundle
     monkeypatch.setattr(verify, '_desktop_packaged_executable', _app_only_under(checkout))

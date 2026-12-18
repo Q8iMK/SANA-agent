@@ -183,7 +183,7 @@ class TestScanSkillCommands:
     def test_get_skill_commands_rescans_when_profile_home_changes(self, tmp_path):
         """Switching profiles must rescan even when the platform is unchanged
         (#88023): a Desktop session that switches profiles mid-session keeps
-        the same platform scope, so only ``HERMES_HOME`` moves. Each profile
+        the same platform scope, so only ``SANA_HOME`` moves. Each profile
         declares its own ``skills.external_dirs``, and the previous profile's
         skill list must not leak into the new one.
         """
@@ -587,7 +587,7 @@ class TestDuplicateNamesAgreeAcrossSurfaces:
         parts = _load_cron_skill_parts({"id": "j"}, ["dup-demo", "xdup"])
         assert ambiguous in parts[0] and "LOCAL XDUP" in "\n".join(parts)
 
-        # Disabling a duplicate by the exact path its row shows (what `hermes skills` / the web toggle
+        # Disabling a duplicate by the exact path its row shows (what `sana skills` / the web toggle
         # save) hides it from list and index and refuses the load — but not an unrelated, uniquely named
         # skill in another tier that merely sits at the same relative path.
         _make_skill(ext, "other", category="a", body="UNRELATED OTHER")

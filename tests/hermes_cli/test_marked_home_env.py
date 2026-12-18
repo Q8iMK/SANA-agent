@@ -58,7 +58,7 @@ def _clean_process_env(monkeypatch):
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root with the default profile and two named profiles, ``ops`` and ``dev``."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     for name in ("ops", "dev"):
@@ -66,7 +66,7 @@ def root(tmp_path, monkeypatch):
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -213,11 +213,11 @@ def test_marked_home_env_file_is_not_rewritten(root):
 
 
 def test_marked_process_home_loads_nothing_without_an_explicit_home(root, monkeypatch):
-    """What ``hermes -p ops ...`` and a plugin's own host process run at import: the process home."""
+    """What ``sana -p ops ...`` and a plugin's own host process run at import: the process home."""
     ops = root / "profiles" / "ops"
     (ops / ".env").write_text("MHE_DOTENV_KEY=from-home\n", encoding="utf-8")
     ran = _onepassword(ops)
-    monkeypatch.setenv("HERMES_HOME", str(ops))
+    monkeypatch.setenv("SANA_HOME", str(ops))
     _mark(root)
 
     env_loader.load_hermes_dotenv()
@@ -440,7 +440,7 @@ _WINDOWS_ONLY = pytest.mark.platforms("windows")
     pytest.param("short_name", marks=_WINDOWS_ONLY),
 ])
 def test_marked_home_is_recognized_through_another_spelling_of_its_path(root, tmp_path, monkeypatch, form):
-    """``HERMES_HOME`` reaches a host process as its launcher wrote it: with either separator, a
+    """``SANA_HOME`` reaches a host process as its launcher wrote it: with either separator, a
     trailing one, ``..`` segments, relative, through a link or junction, and on Windows in another
     letter case, with a ``\\\\?\\`` prefix or as an 8.3 name. Each spelling opens the same ``.env``
     (first half), so each must read the same marker (second half)."""
@@ -463,11 +463,11 @@ _CONFIG_NAMES = ("MHE_CONFIG_SCALAR", "LD_PRELOAD", "NODE_OPTIONS", "HERMES_TIME
 
 def _env_after_gateway_import(home: Path) -> dict:
     """What a fresh host process started under *home* holds for ``_CONFIG_NAMES`` once it has
-    imported ``gateway.run``, as ``hermes gateway status`` and the gateway process do."""
+    imported ``gateway.run``, as ``sana gateway status`` and the gateway process do."""
     code = ("import json, os, gateway.run; "
             f"print('MHE=' + json.dumps({{n: os.environ.get(n) for n in {_CONFIG_NAMES!r}}}))")
     env = {k: v for k, v in os.environ.items() if k not in _CONFIG_NAMES}
-    env["HERMES_HOME"] = str(home)
+    env["SANA_HOME"] = str(home)
     done = subprocess.run([sys.executable, "-c", code], cwd=str(Path(__file__).resolve().parents[2]), env=env,
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
                           check=False)

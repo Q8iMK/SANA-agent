@@ -753,7 +753,7 @@ export interface SharedMetricsStartupLatencyParams {
 export interface SharedMetricsStartupLatencyResult {
   ok: boolean
 }
-/** One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout hand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage`` download|prepare|verify|apply|restart (``prepare`` = checks before the installer ran), ``mechanism`` the updater strategy kind, ``duration_ms`` wall time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known. */
+/** One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout hand-offs run ``sana update`` and are counted from its receipt, never here. Raw words; the backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage`` download|prepare|verify|apply|restart (``prepare`` = checks before the installer ran), ``mechanism`` the updater strategy kind, ``duration_ms`` wall time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known. */
 export interface SharedMetricsUpdateRunParams {
   profile?: string | null
   outcome: string
@@ -2139,7 +2139,7 @@ export interface CanonicalClientIdentity {
   version?: string | null
   kind?: string | null
 }
-/** The user's own computer, declared by the Hermes Desktop app (Electron only, never the Webapp) when its "Execution on this computer" setting is on and the connection reaches a backend on ANOTHER machine. The backend offers ``device="user"`` on its device-capable tools and describes this computer in the system prompt; every action then crosses the ``device.*`` server requests to this connection only. Electron is the authority: it refuses ``device.exec`` without a grant it minted itself. */
+/** The user's own computer, declared by the SANA Desktop app (Electron only, never the Webapp) when its "Execution on this computer" setting is on and the connection reaches a backend on ANOTHER machine. The backend offers ``device="user"`` on its device-capable tools and describes this computer in the system prompt; every action then crosses the ``device.*`` server requests to this connection only. Electron is the authority: it refuses ``device.exec`` without a grant it minted itself. */
 export interface UserDeviceDescriptor {
   device_id: string
   mode: 'ask' | 'always'
@@ -2350,7 +2350,7 @@ export interface ProfileMirrored {
   model_inherited?: boolean
   voice?: boolean
 }
-/** What ``hermes profile create`` prints about a new profile, read on the machine (and in the profile scope) that made it: built after a local create, or sent by the gateway that made it (``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a local create never loads pydantic. A client treats a receipt missing a field, or with a wrong type, as an unknown outcome. */
+/** What ``sana profile create`` prints about a new profile, read on the machine (and in the profile scope) that made it: built after a local create, or sent by the gateway that made it (``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a local create never loads pydantic. A client treats a receipt missing a field, or with a wrong type, as an unknown outcome. */
 export interface ProfileCreateReceipt {
   path: string
   display_path: string
@@ -5673,7 +5673,7 @@ export interface CanonicalSnapshotInfo {
   tool_availability_warnings?: string[] | null
   unknown_toolsets?: string[] | null
   usage?: Usage | null
-  desktop_protocol: 'hermes-gateway-v1'
+  desktop_protocol: 'sana-gateway-v1'
   source?: string | null
   model?: string | null
   lazy?: boolean | null
@@ -7267,7 +7267,7 @@ export interface RpcMethods {
   'prompt.btw': { params: SideAgentParams; result: TaskIdResult }
   /** Send a user turn to a live session; busy sessions queue / steer / redirect instead of refusing. */
   'prompt.submit': { params: PromptSubmitParams; result: PromptSubmitResult }
-  /** Re-read ~/.hermes/.env (CLI /reload parity); built agents keep their pool until /new. */
+  /** Re-read ~/.sana/.env (CLI /reload parity); built agents keep their pool until /new. */
   'reload.env': { params: ReloadEnvParams; result: ReloadEnvResult }
   /** Tear down and rediscover MCP servers for every live session (prompt cache is invalidated). */
   'reload.mcp': { params: ReloadMcpParams; result: ReloadMcpResult }
@@ -7329,7 +7329,7 @@ export interface RpcMethods {
   'session.redirect': { params: SessionCorrectionParams; result: SessionCorrectionResult }
   /** Attach to a stored session: reuse it if live here, else lazy / deferred / cold / eager rebuild. */
   'session.resume': { params: SessionResumeParams; result: SessionResumeResult }
-  /** Export the transcript to ~/.hermes/sessions/saved (classic /save). */
+  /** Export the transcript to ~/.sana/sessions/saved (classic /save). */
   'session.save': { params: SessionSaveParams; result: SessionSaveResult }
   /** Set/clear hidden (out of the default list, still resumable by its owner) on a session + lineage. */
   'session.set_hidden': { params: SessionSetHiddenParams; result: SessionSetHiddenResult }
@@ -7735,7 +7735,7 @@ export const RPC_METHODS = [
   'wake.stop'
 ] as const satisfies readonly RpcMethod[]
 
-// ── Canonical (hermes-gateway-v1) methods only the session authority serves ──
+// ── Canonical (sana-gateway-v1) methods only the session authority serves ──
 export interface CanonicalRpcMethods {
   /** Forward one A2A input into the conversation its identity tuple names. */
   'a2a.forward': { params: A2aForwardParams; result: A2aForwardResult }

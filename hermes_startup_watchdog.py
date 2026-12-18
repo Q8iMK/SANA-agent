@@ -105,7 +105,7 @@ def _process_hermes_home() -> Path:
 
 
 def get_startup_watchdog_dump_path(home: Optional[Path] = None) -> Path:
-    """Return ``<HERMES_HOME>/logs/gateway-startup-watchdog.log``."""
+    """Return ``<SANA_HOME>/logs/gateway-startup-watchdog.log``."""
     base = home if home is not None else _process_hermes_home()
     return base.joinpath(*_DUMP_RELATIVE)
 

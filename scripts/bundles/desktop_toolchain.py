@@ -19,7 +19,7 @@ import uuid
 _INSTALL_ENV = {
     "HERMES_INSTALL_ROOT", "HERMES_PAYLOAD_ROOT", "HERMES_PAYLOAD_TAG", "HERMES_BUILD_COMMIT",
     "HERMES_SITE", "HERMES_PYTHON", "HERMES_NODE", "HERMES_PROFILE", "HERMES_REAL_HOME",
-    "HERMES_DATA_DIR_SUFFIX", "HERMES_BUNDLED_SKILLS", "HERMES_OPTIONAL_SKILLS",
+    "SANA_DATA_DIR_SUFFIX", "HERMES_BUNDLED_SKILLS", "HERMES_OPTIONAL_SKILLS",
     "HERMES_BUNDLED_PLUGINS", "HERMES_BUNDLED_LOCALES",
     "PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "VIRTUAL_ENV", "CONDA_PREFIX",
 }
@@ -29,7 +29,7 @@ def bootstrap_environment(source: Path, work: Path, cache: Path,
                           env: Mapping[str, str]) -> dict[str, str]:
     """Return launch state; never import PM, mutate the process, or write files."""
     source, work, cache = source.resolve(), work.resolve(), cache.resolve()
-    owned = {"HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "HERMES_HOME", "HERMES_RUNTIME_DIR",
+    owned = {"HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "SANA_HOME", "HERMES_RUNTIME_DIR",
              "HERMES_PYTHON_SRC_ROOT", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME",
              "UV_CACHE_DIR", "NPM_CONFIG_CACHE", "NPM_EXECPATH", "NPM_NODE_EXECPATH",
              "NPM_CONFIG_USERCONFIG", "NPM_CONFIG_GLOBALCONFIG", "NPM_CONFIG_PREFIX",
@@ -47,7 +47,7 @@ def bootstrap_environment(source: Path, work: Path, cache: Path,
         "HOME": str(home), "USERPROFILE": str(home),
         "LOCALAPPDATA": str(home / "AppData/Local"),
         "APPDATA": str(home / "AppData/Roaming"),
-        "HERMES_HOME": str(work / "hermes-home"),
+        "SANA_HOME": str(work / "hermes-home"),
         "HERMES_RUNTIME_DIR": str(cache / "tools"),
         "HERMES_PYTHON_SRC_ROOT": str(source),
         "XDG_CONFIG_HOME": str(home / "config"), "XDG_CACHE_HOME": str(home / "cache"),

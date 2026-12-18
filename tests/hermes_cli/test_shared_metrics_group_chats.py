@@ -135,7 +135,7 @@ def _group_chat_fields(snapshot):
 def root_home(tmp_path, monkeypatch):
     home = tmp_path / "root"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -145,7 +145,7 @@ def test_a_profile_counts_the_group_chats_its_gateway_hosts(tmp_path, monkeypatc
     profile.mkdir(parents=True)
     _seed_gateway_store(profile / "state.db")
     _seed_standalone_store(root / "shared-state.db")  # the root profile's to count, not this one's
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
 
     snapshot = collect_install_snapshot({})
 
@@ -219,7 +219,7 @@ def test_a_store_copied_with_its_wal_but_not_its_shm_still_counts_the_wal(root_h
 def test_a_home_path_with_uri_characters_reads_its_own_store(tmp_path, monkeypatch, name):
     home = tmp_path / name
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     _seed_standalone_store(home / "shared-state.db")
     beside = sorted(os.listdir(tmp_path))
 

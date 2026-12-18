@@ -14,7 +14,7 @@ class _StubAgent:
 def _build(monkeypatch, tmp_path, *, primary_fails: bool):
     from tui_gateway import server
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_IGNORE_RULES", "1")
     (tmp_path / "config.yaml").write_text("model:\n  default: gpt-5.6-sol\n  provider: openai-codex\n")
     monkeypatch.setattr(server, "_hermes_home", tmp_path)
@@ -52,7 +52,7 @@ def test_fallback_build_survives_model_string_shorthand(monkeypatch, tmp_path):
     build while it names the primary in the notice."""
     from tui_gateway import server
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_IGNORE_RULES", "1")
     (tmp_path / "config.yaml").write_text("model: gpt-5.6-sol\n", encoding="utf-8")
     monkeypatch.setattr(server, "_hermes_home", tmp_path)

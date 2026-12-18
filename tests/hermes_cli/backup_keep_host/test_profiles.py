@@ -14,7 +14,7 @@ def test_undo_owns_only_published_profile_identities(tmp_path, monkeypatch, nest
     from hermes_constants import named_profile_has_identity, named_profile_is_deleted
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     dst = root / "profiles/coder" if nested else root
     _write(root, "config.yaml", "display: {skin: mono}\n")
     _write(dst, "config.yaml", "display: {skin: mono}\n")
@@ -59,7 +59,7 @@ def test_old_undo_keeps_and_reports_profiles_without_ownership(homes, monkeypatc
 
 def test_undo_under_a_named_profile_preserves_the_install_profile_of_the_same_name(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root, src = tmp_path / ".hermes", tmp_path / "src"
+    root, src = tmp_path / ".sana", tmp_path / "src"
     coder, writer = root / "profiles/coder", root / "profiles/writer"
     for home in (root, coder, writer):
         _write(home, "config.yaml", "model:\n  provider: nous\n")

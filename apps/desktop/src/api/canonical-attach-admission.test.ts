@@ -58,7 +58,7 @@ const fakeOwner = async (method: string, result: unknown, owner: string) => {
           messages: [],
           pending: [],
           prompts: [],
-          info: { profile_name: 'alpha', desktop_protocol: 'hermes-gateway-v1' }
+          info: { profile_name: 'alpha', desktop_protocol: 'sana-gateway-v1' }
         })
       } else if (frame.method === method) {
         reply(socket, frame, result)

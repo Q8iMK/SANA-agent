@@ -46,7 +46,7 @@ def after_move_lines(plan, hermes: str, old: str) -> list[str]:
     *old* the address the Webapp takes. The restore command is named only for a
     move this command carries out and records, never beside steps to follow by hand."""
     pages = f"the Web Dashboard's pages ({', '.join(DASHBOARD_PAGES)} and its other pages)"
-    first = (f"{old} serves the Webapp (the browser version of Hermes Desktop); {pages} are not served at "
+    first = (f"{old} serves the Webapp (the browser version of SANA Desktop); {pages} are not served at "
              f"that address.")
     if plan.unsupported:
         keep = "To keep the Web Dashboard at this address, do not carry out the move."

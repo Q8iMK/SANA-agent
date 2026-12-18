@@ -26,7 +26,7 @@ def _isolated(tmp_path, monkeypatch):
     for name in ("_LOADED_DOTENV_KEYS", "_MANAGED_DOTENV_KEYS"):
         monkeypatch.setattr(env_loader, name, set())
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for key in (KEY, MARKER):  # setenv first so teardown also removes what the loaders write
         monkeypatch.setenv(key, "")
         monkeypatch.delenv(key)

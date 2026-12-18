@@ -18,7 +18,7 @@ from hermes_cli import kanban_db_dispatch as kbd
 
 @pytest.fixture
 def board(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_KANBAN_CRASH_GRACE_SECONDS", "0")
     conn = kbc.connect(tmp_path / "kanban.db")
     try:

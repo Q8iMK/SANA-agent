@@ -1,6 +1,6 @@
-"""`hermes plugins update` gives a linked plugin a next step that works.
+"""`sana plugins update` gives a linked plugin a next step that works.
 
-A plugin dir that is a link to a checkout elsewhere was told to run `hermes plugins adopt`, which
+A plugin dir that is a link to a checkout elsewhere was told to run `sana plugins adopt`, which
 refuses it ("resolves outside the plugins directory") so that Hermes never updates or removes
 files outside the plugins directory.
 """
@@ -44,7 +44,7 @@ def test_named_verb_on_a_linked_plugin_says_where_to_update_it(tmp_path, monkeyp
     checkout = _checkout(tmp_path / "src[bold]" / "plug")  # brackets in a path are text, not markup
     (home / "plugins").mkdir(parents=True)
     os.symlink(checkout, home / "plugins" / "plug")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("COLUMNS", "1000")  # one line, so the path is not wrapped
 
     with pytest.raises(SystemExit):

@@ -13,7 +13,7 @@ const { isObjCNil, quitInstalledApp, readAppExecutablePaths, resolveUrlPath } = 
   import.meta.url
 )(helperPath)
 
-const INSTALLED_BIN = '/var/folders/e2e/home/.hermes/hermes-agent/apps/desktop/release/mac-arm64/Hermes.app/Contents/MacOS/Hermes'
+const INSTALLED_BIN = '/var/folders/e2e/home/.sana/hermes-agent/apps/desktop/release/mac-arm64/Hermes.app/Contents/MacOS/Hermes'
 const RESOLVED_BIN = `/private${INSTALLED_BIN}`
 
 function makeObjCNil() {

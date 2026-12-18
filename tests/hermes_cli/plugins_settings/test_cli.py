@@ -1,6 +1,6 @@
-"""``hermes plugins config``: a plugin's manifest alone gives it a terminal settings editor.
+"""``sana plugins config``: a plugin's manifest alone gives it a terminal settings editor.
 
-Drives the real discovery, config writer and ``.env`` credential route against a temp HERMES_HOME.
+Drives the real discovery, config writer and ``.env`` credential route against a temp SANA_HOME.
 """
 
 import pytest
@@ -25,7 +25,7 @@ def plugin_home(tmp_path, monkeypatch):
     home = tmp_path / "hermes-home"
     (home / "plugins" / "demo-plugin").mkdir(parents=True)
     (home / "plugins" / "demo-plugin" / "plugin.yaml").write_text(MANIFEST, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("DEMO_SERVICE_URL", "DEMO_SERVICE_TOKEN", "DEMO_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     return home
@@ -112,4 +112,4 @@ def test_install_offer_never_reads_input_without_a_person(plugin_home, monkeypat
     monkeypatch.setattr(plugins_cmd, "_is_tty", lambda: tty)
     monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("a non-interactive install must not prompt"))
     cli.offer_settings_after_install(Console(), "demo-plugin", plugin_home / "plugins" / "demo-plugin", brief=brief)
-    assert "hermes plugins config demo-plugin" in capsys.readouterr().out
+    assert "sana plugins config demo-plugin" in capsys.readouterr().out

@@ -1,7 +1,7 @@
 """The interactive sign-in setup ``hermes serve --host 0.0.0.0`` offers on a real terminal when no sign-in
 provider is configured: what it prints and what it stores in ``dashboard.basic_auth``.
 
-These pin the prompt as it is before ``hermes dashboard password`` shares its storage: the same transcript,
+These pin the prompt as it is before ``sana dashboard password`` shares its storage: the same transcript,
 a signing secret written whenever ``config.yaml`` has none (also when ``HERMES_DASHBOARD_BASIC_AUTH_SECRET``
 is set in the environment), the plugin re-enable line before the closing lines, and a backend that then
 signs in with the typed password. The child runs in its own session with a pseudo-terminal as stdin/stdout/stderr and no controlling
@@ -37,7 +37,7 @@ def _home(tmp_path, extra: dict | None = None):
               "auxiliary": {"title_generation": {"enabled": False}}, **(extra or {})}
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
     env = child_env()
-    env.update(HOME=str(user), HERMES_HOME=str(home), PYTHONPATH=str(REPO_ROOT), PYTHONUNBUFFERED="1",
+    env.update(HOME=str(user), SANA_HOME=str(home), PYTHONPATH=str(REPO_ROOT), PYTHONUNBUFFERED="1",
                HERMES_DISABLE_LAZY_INSTALLS="1", TERM="dumb", PROMPT_TOOLKIT_NO_CPR="1")
     return home, env
 

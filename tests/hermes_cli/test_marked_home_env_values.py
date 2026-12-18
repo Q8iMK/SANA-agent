@@ -41,7 +41,7 @@ def _clean_process_env(monkeypatch):
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root whose named profile ``ops`` is this process's home; ``.env`` files in both."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     ops = home / "profiles" / "ops"
     ops.mkdir(parents=True)
     for folder in (home, ops):
@@ -49,7 +49,7 @@ def root(tmp_path, monkeypatch):
     (home / ".env").write_text("MH2_KEY=from-the-default-home\n", encoding="utf-8")
     (ops / ".env").write_text("MH2_KEY=from-the-ops-home\nMH2_OTHER=second\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(ops))
+    monkeypatch.setenv("SANA_HOME", str(ops))
     return home
 
 

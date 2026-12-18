@@ -194,7 +194,7 @@ export interface SourceMigrationGuardDeps {
     /** Limited follow-up: only re-inspect and replace confirmed stale/dangling source launchers. */
     repairDanglingShims?: boolean
   }) => Promise<SourceMigrationExecutionResult>
-  /** Invoked right after migration succeeds to re-link ~/.local/bin/hermes to the bundle. */
+  /** Invoked right after migration succeeds to re-link ~/.local/bin/sana to the bundle. */
   afterMigrate?: () => Promise<void> | void
   log: (message: string) => void
 }
@@ -757,5 +757,5 @@ export async function guardSourceToBundleMigration(
 }
 
 function appNameOrFallback(appName: string): string {
-  return appName || 'Hermes Agent'
+  return appName || 'SANA Agent'
 }

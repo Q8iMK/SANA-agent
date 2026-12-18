@@ -18,10 +18,10 @@ import pytest
 
 @pytest.fixture
 def worker_env(monkeypatch, tmp_path):
-    """Isolated HERMES_HOME with a running task; returns the task id."""
-    home = tmp_path / ".hermes"
+    """Isolated SANA_HOME with a running task; returns the task id."""
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_PROFILE", "test-worker")
     monkeypatch.delenv("HERMES_SESSION_ID", raising=False)
     from pathlib import Path as _Path

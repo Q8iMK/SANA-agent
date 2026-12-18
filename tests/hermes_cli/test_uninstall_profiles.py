@@ -14,7 +14,7 @@ from hermes_cli import gui_uninstall, uninstall
 def profile_install(tmp_path, monkeypatch):
     """An isolated default home with two named profiles; no removal may escape ``tmp_path``."""
     user_home = tmp_path / "user"
-    hermes_home = user_home / ".hermes"
+    hermes_home = user_home / ".sana"
     project_root = tmp_path / "checkout"
     (project_root / ".git").mkdir(parents=True)
     (hermes_home / "sessions").mkdir(parents=True)
@@ -33,7 +33,7 @@ def profile_install(tmp_path, monkeypatch):
         profiles.append(SimpleNamespace(name=name, path=profile_home, alias_path=alias, gateway_running=False))
 
     monkeypatch.setattr(Path, "home", lambda: user_home)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(uninstall, "get_project_root", lambda: project_root)
     monkeypatch.setattr(uninstall, "_discover_named_profiles", lambda: profiles)
     monkeypatch.setattr(uninstall, "uninstall_gateway_service", lambda: True)
@@ -115,7 +115,7 @@ def test_full_uninstall_keeping_profiles_removes_a_stale_gateway_socket(profile_
 
 @pytest.mark.platforms("windows")
 def test_rmtree_step_removes_read_only_git_objects(tmp_path):
-    """install.ps1 puts the git checkout, whose objects are read-only, inside HERMES_HOME."""
+    """install.ps1 puts the git checkout, whose objects are read-only, inside SANA_HOME."""
     target = tmp_path / "home"
     obj = target / ".git" / "objects" / "pack"
     obj.parent.mkdir(parents=True)

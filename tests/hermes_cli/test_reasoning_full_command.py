@@ -24,10 +24,10 @@ class _Stub(CLICommandsMixin):
         return None
 
 def _seed_config(tmp_path, monkeypatch):
-    hh = tmp_path / ".hermes"
+    hh = tmp_path / ".sana"
     hh.mkdir()
     (hh / "config.yaml").write_text("display:\n  show_reasoning: true\n")
-    monkeypatch.setenv("HERMES_HOME", str(hh))
+    monkeypatch.setenv("SANA_HOME", str(hh))
     # cli captures _hermes_home at import; force it to the temp home.
     import cli
 

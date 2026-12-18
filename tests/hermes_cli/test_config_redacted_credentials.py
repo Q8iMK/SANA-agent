@@ -2,7 +2,7 @@
 
 The agent sees credentials only through the redactor and ``mask_secret``; writing one of those
 back used to replace a working key with a dead string. Each test runs a real writer against a
-temp ``HERMES_HOME`` and checks what lands on disk.
+temp ``SANA_HOME`` and checks what lands on disk.
 """
 
 from __future__ import annotations
@@ -16,13 +16,13 @@ REAL = "sk-proj-" + "a1B2c3D4" * 6
 
 @pytest.fixture()
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / ".env").write_text(f"OPENAI_API_KEY={REAL}\n", encoding="utf-8")
     (home / "config.yaml").write_text(yaml.safe_dump({
         "auxiliary": {"vision": {"provider": "custom", "api_key": REAL}},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("OPENAI_API_KEY", "FAL_KEY", "HERMES_MODEL_API_KEY", "AUXILIARY_VISION_API_KEY",
                  "SUDO_PASSWORD"):
         monkeypatch.delenv(name, raising=False)

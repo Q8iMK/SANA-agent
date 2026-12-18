@@ -51,9 +51,9 @@ class ForeignRoot(ValueError):
 
 
 def _install_root(home: Path) -> Path:
-    # <root>/.hermes or <root>/.hermes/profiles/<name>: the root is the HOME that anchors it.
+    # <root>/.sana or <root>/.sana/profiles/<name>: the root is the HOME that anchors it.
     parts = home.parts
-    if len(parts) >= 3 and parts[-3] == ".hermes" and parts[-2] == "profiles":
+    if len(parts) >= 3 and parts[-3] == ".sana" and parts[-2] == "profiles":
         return home.parents[2]
     return home.parent
 
@@ -73,12 +73,12 @@ _PYTHON_EXECUTABLE = re.compile(r"python(?:w|\d+(?:\.\d+)*)?(?:\.exe)?")
 
 def _own_store_launcher(executable: str) -> bool:
     """Whether ``executable`` is a launcher ``installation_command`` writes for THIS install root
-    (root = gateway.PROJECT_ROOT), never another checkout's: the store's ``<root>/.hermes/bin/hermes``,
+    (root = gateway.PROJECT_ROOT), never another checkout's: the store's ``<root>/.sana/bin/sana``,
     or a macOS bundle's own ``bin/hermes`` (``_launchers.sealed_service_launcher``)."""
     from hermes_cli import gateway
     from hermes_cli._launchers import sealed_service_launcher
     root = Path(gateway.PROJECT_ROOT).resolve()
-    ours = (root / ".hermes" / "bin" / "hermes", sealed_service_launcher(root))
+    ours = (root / ".sana" / "bin" / "hermes", sealed_service_launcher(root))
     actual = os.path.normcase(str(Path(executable).resolve()))
     return any(actual == os.path.normcase(str(launcher)) for launcher in ours if launcher is not None)
 
@@ -130,7 +130,7 @@ def verify_gateway_argv(argv: list[str], home: Path, *, wrapped: bool = False) -
         if entry is None or entry[0] != "hermes_cli.main":
             _unverified("the Python command is not this install's -m hermes_cli.main")
         args = entry[1]
-    elif (executable in {"hermes", "hermes.exe"} and (not own_launcher_only or _own_store_launcher(argv[0]))
+    elif (executable in {"hermes", "sana.exe"} and (not own_launcher_only or _own_store_launcher(argv[0]))
           or not own_launcher_only and is_own_alias(argv[0])):  # a Store install's sign-in launcher (#154335)
         args = argv[1:]
     else:
@@ -225,9 +225,9 @@ def verify_systemd(props: dict[str, str], manager_env: str, home: Path, *, syste
     env = inherited if not system else {k: v for k, v in inherited.items() if k in props["PassEnvironment"].split()}
     env.update(environment_pairs(props["Environment"]))
     apply_unset_environment(env, props["UnsetEnvironment"])
-    configured = env.get("HERMES_HOME", "").strip()
+    configured = env.get("SANA_HOME", "").strip()
     if not configured:
-        configured = str(_absolute(env.get("HOME") or pwd.getpwuid(uid).pw_dir) / ".hermes")
+        configured = str(_absolute(env.get("HOME") or pwd.getpwuid(uid).pw_dir) / ".sana")
     verify_home(home, configured)
     match = re.fullmatch(r"\{ path=(.*?) ; argv\[\]=(.*?) ; ignore_errors=(?:yes|no) ;(?:.*?)\}", props["ExecStart"])
     if not match or any(char in match[2] for char in ("$", "\\", "{", "}")):
@@ -287,7 +287,7 @@ def verify_launchd_loaded(output: str, home: Path, *, uid: int, username: str) -
         if not sep or key in env:
             _unverified("the job environment has a malformed or repeated entry")
         env[key] = value
-    verify_home(home, env.get("HERMES_HOME", ""))
+    verify_home(home, env.get("SANA_HOME", ""))
     if home.parent.name != "profiles" and not env.get("HERMES_SUPERVISED_CHILD"):
         _unverified("the job does not set HERMES_SUPERVISED_CHILD")
     argv = [line.strip() for line in block("arguments")]
@@ -307,7 +307,7 @@ def verify_launchd_plist(definition: dict, label: str, home: Path) -> None:
     env = definition.get("EnvironmentVariables", {})
     if not isinstance(env, dict):
         _unverified("the plist EnvironmentVariables is not a dictionary")
-    verify_home(home, env.get("HERMES_HOME", ""))
+    verify_home(home, env.get("SANA_HOME", ""))
     argv = definition.get("ProgramArguments")
     if not isinstance(argv, list) or not all(isinstance(arg, str) for arg in argv):
         _unverified("the plist ProgramArguments is not a list of strings")
@@ -397,7 +397,7 @@ def _tail_mismatch(tail: list[str], waits: bool = False) -> int | None:
 
 
 def _vbs_identity(script: str) -> tuple[str, list[str]]:
-    # Recognize the vendor's complete template, not a HERMES_HOME substring
+    # Recognize the vendor's complete template, not a SANA_HOME substring
     # inside an arbitrary executable script. Doubled quotes are VB literals.
     literal = r'"(?:[^"\r\n]|"")*"'
     lines = script.splitlines()
@@ -416,7 +416,7 @@ def _vbs_identity(script: str) -> tuple[str, list[str]]:
         match = re.fullmatch(r'env.Item\("([A-Z_]+)"\) = (' + literal + ')', lines[index])
         if not match:
             break
-        if match[1] not in {"HERMES_HOME", "HERMES_SUPERVISED_CHILD", "HERMES_GATEWAY_DETACHED", "PYTHONIOENCODING", "VIRTUAL_ENV"} or match[1] in env:
+        if match[1] not in {"SANA_HOME", "HERMES_SUPERVISED_CHILD", "HERMES_GATEWAY_DETACHED", "PYTHONIOENCODING", "VIRTUAL_ENV"} or match[1] in env:
             _unverified(f"the launcher sets {match[1]} twice or sets an unexpected variable")
         env[match[1]] = match[2][1:-1].replace('""', '"')
         index += 1
@@ -443,11 +443,11 @@ def _vbs_identity(script: str) -> tuple[str, list[str]]:
         owned = re.fullmatch(r'If code = 1 And CreateObject\("Scripting\.FileSystemObject"\)\.FileExists\(('
                              + literal + r')\) Then code = 0', tail[9])
         pid_file = owned[1][1:-1].replace('""', '"') if owned else None
-        if pid_file is None or pid_file != launcher_pid_file(env.get("HERMES_HOME", "")):
+        if pid_file is None or pid_file != launcher_pid_file(env.get("SANA_HOME", "")):
             _unverified("the launcher's exit mapping is not the installer's")
     command = run[1][1:-1].replace('""', '"')
-    if "%" in command or "%" in env.get("HERMES_HOME", ""):
-        _unverified("the launcher command or HERMES_HOME contains %")
+    if "%" in command or "%" in env.get("SANA_HOME", ""):
+        _unverified("the launcher command or SANA_HOME contains %")
     # The template uses list2cmdline, with no embedded executable quote escapes.
     argv = [part.strip('"') for part in shlex.split(command, posix=False)]
     if guard and guard[1][1:-1].replace('""', '"') != argv[0]:
@@ -457,7 +457,7 @@ def _vbs_identity(script: str) -> tuple[str, list[str]]:
 
         if not is_own_alias(argv[0]):  # only a Store install's launcher carries the line, naming its alias
             _unverified("the launcher checks for a program that is not this install's app execution alias")
-    return env.get("HERMES_HOME", ""), argv
+    return env.get("SANA_HOME", ""), argv
 
 
 class LogonOnlyTask(Exception):

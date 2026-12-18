@@ -57,7 +57,7 @@ def relayed_webapp(monkeypatch, tmp_path):
     from hermes_cli import web_server as server
     from websockets.asyncio.client import connect
 
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     beta = launch / "profiles" / "beta"
     beta.mkdir(parents=True)
     for home in (launch, beta):
@@ -65,7 +65,7 @@ def relayed_webapp(monkeypatch, tmp_path):
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setattr(server.app.state, "session_authority", None, raising=False)
     monkeypatch.setattr(server.app.state, "ui_surface", "webapp", raising=False)
     monkeypatch.setattr(server.app.state, "auth_required", False, raising=False)
@@ -131,14 +131,14 @@ def test_beta_profile_ticket_connects_through_relay_and_dials_beta_home(relayed_
 
 def test_beta_profile_subprotocol_ticket_dials_beta_home(relayed_webapp):
     ticket = _mint_gateway_ticket(relayed_webapp.client, "beta")
-    subprotocols = ["hermes-gateway-v1", f"hermes-gateway-ticket.{ticket}"]
+    subprotocols = ["sana-gateway-v1", f"sana-gateway-ticket.{ticket}"]
 
     with relayed_webapp.client.websocket_connect(
         "/api/ws?native_dial=browser",
         headers=_ws_headers(),
         subprotocols=subprotocols,
     ) as ws:
-        assert ws.accepted_subprotocol == "hermes-gateway-v1"
+        assert ws.accepted_subprotocol == "sana-gateway-v1"
         ready = ws.receive_json()
         assert ready["params"]["type"] == "gateway.ready"
 

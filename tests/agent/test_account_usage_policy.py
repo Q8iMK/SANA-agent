@@ -440,7 +440,7 @@ def test_first_failed_saved_login_reports_unavailable_only_for_that_login(monkey
     from agent import account_usage_cache as cache
     from hermes_cli import inventory
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     profile = _register(monkeypatch, _PolicyProfile(policy={"display_mode": "persistent", "show_unavailable": True},
                                                     error=RuntimeError("offline")))
 

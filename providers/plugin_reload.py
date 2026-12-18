@@ -1,4 +1,4 @@
-"""Load ``$HERMES_HOME`` provider plugins into a home layer, and swap in an updated one whole (#153300).
+"""Load ``$SANA_HOME`` provider plugins into a home layer, and swap in an updated one whole (#153300).
 
 A provider plugin used to be imported once per process. An update then never reached a running gateway, and a
 plugin importing part of its package on first use (inside ``create_client``) read that one file from the new

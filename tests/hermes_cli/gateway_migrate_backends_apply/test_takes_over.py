@@ -91,7 +91,7 @@ def _legacy_host(home, tmp_path, **unit):
     host.legacy_records = [{"unit": "hermes.service", "path": str(path), "system": False, "enabled": "enabled",
                             "active": True, "main_pid": 7070, **unit}]
     host.legacy_env = ['Environment="TELEGRAM_HOME_CHANNEL=42"', "EnvironmentFile=/home/u/bot.env"]
-    host.unit_environment = lambda unit, scope: ({}, None)  # it pins no HERMES_HOME
+    host.unit_environment = lambda unit, scope: ({}, None)  # it pins no SANA_HOME
     host.default_home = lambda env: True  # ... and its HOME's default home is this one
     return host, path
 
@@ -180,7 +180,7 @@ def test_the_legacy_units_own_gateway_is_replaced_not_reported_as_outside_its_se
 
 @pytest.mark.parametrize(("unit", "env", "expected"), [
     ({"system": True}, ({}, None), "legacy system-wide gateway unit"),
-    ({}, ({"HERMES_HOME": "/srv/other"}, None), "it serves another Hermes home (/srv/other)"),
+    ({}, ({"SANA_HOME": "/srv/other"}, None), "it serves another Hermes home (/srv/other)"),
     ({}, ({}, "an EnvironmentFile cannot be read"), "which Hermes home it serves cannot be told"),
 ])
 def test_a_legacy_unit_it_cannot_replace_blocks(home, tmp_path, capsys, unit, env, expected):

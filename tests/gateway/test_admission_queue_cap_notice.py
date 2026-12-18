@@ -84,7 +84,7 @@ async def test_admit_native_overflow_wakes_evicted_full_fifo_with_clean_ingress_
     from gateway.session_ingress_context import native_callback
     from plugins.platforms.telegram.adapter import TelegramAdapter
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setenv('TELEGRAM_ALLOWED_USERS', '42')
     runner = GatewayRunner(GatewayConfig())
     adapter = TelegramAdapter(PlatformConfig(enabled=True, token='fixture-token', typing_indicator=False))
@@ -125,7 +125,7 @@ async def test_admit_native_overflow_wakes_evicted_full_fifo_with_clean_ingress_
 
 @pytest.mark.asyncio
 async def test_sibling_admission_paths_wake_idle_full_fifo_on_queue_full(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     runner = GatewayRunner(GatewayConfig())
     authority = await initialize_session_authority(runner, profile_id='default', instance_id='test-sibling-full')
     api = APIServerAdapter(PlatformConfig(enabled=True, extra={'host': '127.0.0.1', 'port': 0}))

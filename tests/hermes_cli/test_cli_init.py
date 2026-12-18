@@ -390,7 +390,7 @@ class TestHistoryDisplay:
             },
             {
                 "id": "20260401_201329_d85961",
-                "title": "Checking Running Hermes Agent",
+                "title": "Checking Running SANA Agent",
                 "preview": "check running gateways for hermes agent",
                 "last_active": 0,
             },
@@ -400,7 +400,7 @@ class TestHistoryDisplay:
         output = capsys.readouterr().out
 
         assert t("cli.session.recent_header") in output
-        assert "Checking Running Hermes Agent" in output
+        assert "Checking Running SANA Agent" in output
 
 
 
@@ -418,7 +418,7 @@ class TestHistoryDisplay:
         cli._session_db.list_sessions_rich.return_value = [
             {
                 "id": "20260401_201329_d85961",
-                "title": "Checking Running Hermes Agent",
+                "title": "Checking Running SANA Agent",
                 "preview": "check running gateways for hermes agent",
                 "last_active": 0,
             },
@@ -431,7 +431,7 @@ class TestHistoryDisplay:
 
         assert "Unknown command" not in output
         assert t("cli.session.recent_header") in output
-        assert "Checking Running Hermes Agent" in output
+        assert "Checking Running SANA Agent" in output
         assert "20260401_201329_d85961" in output
 
 
@@ -444,10 +444,10 @@ class TestHistoryDisplay:
         """
         cli = _make_cli()
         with patch.object(cli, "_handle_resume_command") as mock_resume:
-            cli.process_command("/resume Checking Running Hermes Agent")
+            cli.process_command("/resume Checking Running SANA Agent")
 
         mock_resume.assert_called_once_with(
-            "/resume Checking Running Hermes Agent"
+            "/resume Checking Running SANA Agent"
         )
 
 
@@ -551,9 +551,9 @@ class TestRootLevelProviderOverride:
         """model.provider takes priority — root-level provider is only a fallback."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
@@ -574,9 +574,9 @@ class TestRootLevelProviderOverride:
         """Legacy root-level provider still populates model.provider in the CLI loader."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
@@ -597,9 +597,9 @@ class TestRootLevelProviderOverride:
         """Legacy root-level base_url still populates model.base_url in the CLI loader."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         config_path = hermes_home / "config.yaml"
         config_path.write_text(yaml.safe_dump({
@@ -619,9 +619,9 @@ class TestRootLevelProviderOverride:
         """Classic CLI must expose terminal.vercel_runtime to terminal_tool.py."""
         import hermes_yaml as yaml
 
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.delenv("TERMINAL_VERCEL_RUNTIME", raising=False)
 
         config_path = hermes_home / "config.yaml"
@@ -779,7 +779,7 @@ class TestRootLevelProviderOverride:
                         "name": "discarded-name-value", "base_url": "https://nested.example/v1"},
             "base_url": "https://outer.example/v1",
         }}), encoding="utf-8")
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
+        with patch.dict(os.environ, {"SANA_HOME": str(tmp_path)}):
             save_config(load_config())
         model = yaml.safe_load((tmp_path / "config.yaml").read_text(encoding="utf-8"))["model"]
         assert model["default"] == "x/y" and model["provider"] == "openrouter"

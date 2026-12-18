@@ -15,9 +15,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def test_a_scrubbed_child_still_runs_with_lazy_installs_off(monkeypatch, tmp_path):
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
-    env = hermes_child_env(lambda k: not k.startswith("HERMES_"), HERMES_HOME=str(tmp_path))
+    env = hermes_child_env(lambda k: not k.startswith("HERMES_"), SANA_HOME=str(tmp_path))
     probe = ("import os, json; print(json.dumps([os.environ.get(k) for k in "
-             "('HERMES_DISABLE_LAZY_INSTALLS', 'HERMES_HOME')]))")
+             "('HERMES_DISABLE_LAZY_INSTALLS', 'SANA_HOME')]))")
     out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True,
                          timeout=60, check=True).stdout
     assert json.loads(out) == ["1", str(tmp_path)]
@@ -35,7 +35,7 @@ def test_prebuilt_tui_env_resolves_node_with_lazy_installs_off(tmp_path):
     if not node:
         pytest.skip("node not on PATH")
     home = tmp_path / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     tui_dir = tmp_path / "tui"
     entry = tui_dir / "dist" / "entry.js"
     entry.parent.mkdir(parents=True)
@@ -44,7 +44,7 @@ def test_prebuilt_tui_env_resolves_node_with_lazy_installs_off(tmp_path):
     env = hermes_child_env(
         lambda k: not k.startswith("HERMES_"),
         HOME=str(home),
-        HERMES_HOME=str(hermes_home),
+        SANA_HOME=str(hermes_home),
         PYTHONPATH=str(REPO_ROOT),
         **prebuilt_tui_env(tui_dir),
     )

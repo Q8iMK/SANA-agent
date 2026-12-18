@@ -203,7 +203,7 @@ result = model_switch.switch_model(
 print(json.dumps(vars(result)))
 """
     env = hermes_child_env(
-        ("PATH",), HOME=str(tmp_path), HERMES_HOME=str(tmp_path), LANG="C.UTF-8",
+        ("PATH",), HOME=str(tmp_path), SANA_HOME=str(tmp_path), LANG="C.UTF-8",
         OPENROUTER_API_KEY="key", PYTHONIOENCODING="utf-8",
     )
     completed = subprocess.run(

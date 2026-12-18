@@ -68,7 +68,7 @@ def register(ctx):
     ctx.register_middleware("tool_request", _passthrough)
     ctx.register_session_env("HOSTEDPROV_SESSION", _session_env)
     ctx.register_rpc("probe", _passthrough)
-    (Path(os.environ["HERMES_HOME"]) / "registered.json").write_text("{}")  # register() ran to the end
+    (Path(os.environ["SANA_HOME"]) / "registered.json").write_text("{}")  # register() ran to the end
 """
 
 _SCHEMA = """
@@ -86,7 +86,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
 def hosted_home(request, tmp_path, monkeypatch):
     """``hostedprov_pkg``: a pip provider whose package dir is named differently from the provider,
     found through its entry point (the loader registers under the dir's name)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     plugin_dir = home / "plugins" / request.param
     plugin_dir.mkdir(parents=True)
     if request.param != "hostedprov":
@@ -99,7 +99,7 @@ def hosted_home(request, tmp_path, monkeypatch):
     (home / "config.yaml").write_text(yaml.safe_dump(
         {"plugins": {"isolation": "host"}, "memory": {"provider": "hostedprov"}}), encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     plugins_mod._reset_plugin_managers_for_tests()
     yield home
     for manager in plugins_mod._known_plugin_managers():

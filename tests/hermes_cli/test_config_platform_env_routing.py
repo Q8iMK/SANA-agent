@@ -1,4 +1,4 @@
-"""``hermes config set/get/unset`` route every name Hermes registers as an environment variable to
+"""``sana config set/get/unset`` route every name Hermes registers as an environment variable to
 ``.env`` — the file the platform setup flows and ``/sethome`` already write (#111848)."""
 
 import pytest
@@ -9,7 +9,7 @@ def test_platform_env_key_round_trips_without_a_config_yaml_copy(tmp_path, monke
     """``config set/get/unset`` shares the platform setup flow's .env storage."""
     from hermes_cli import config as cfg
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
     config_path = tmp_path / "config.yaml"
     config_path.write_text("model:\n  default: test/model\n", encoding="utf-8")
@@ -39,7 +39,7 @@ def test_registered_env_setting_converges_stale_config_yaml_copy(tmp_path, monke
     value the other doesn't. Credentials keep their own ``.env`` lifecycle (control)."""
     from hermes_cli import config as cfg
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
@@ -67,7 +67,7 @@ def test_unregistered_upper_snake_name_routes_to_env_by_shape(tmp_path, monkeypa
     key keeps the open top-level namespace (control)."""
     from hermes_cli import config as cfg
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
     config_path = tmp_path / "config.yaml"
     config_path.write_text(
@@ -94,7 +94,7 @@ def test_env_writer_denylist_guards_upper_snake_names_and_unknown_names_get_a_no
     still stored in ``.env`` with a one-line note."""
     from hermes_cli import config as cfg
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
     config_path = tmp_path / "config.yaml"
     config_path.write_text("model:\n  default: test/model\n", encoding="utf-8")

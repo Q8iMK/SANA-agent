@@ -1,6 +1,6 @@
 """hermes fallback — manage the fallback provider chain (tried in order when the primary fails).
 
-Subcommands: ``list`` (default), ``add`` (same picker as `hermes model`), ``remove``, ``clear``, ``check``
+Subcommands: ``list`` (default), ``add`` (same picker as `sana model`), ``remove``, ``clear``, ``check``
 (readiness, in :mod:`hermes_cli.fallback_check`).
 """
 from __future__ import annotations
@@ -149,7 +149,7 @@ def cmd_fallback_list(args) -> None:
 
 
 def cmd_fallback_add(args) -> None:
-    """Launch the same picker as `hermes model`, then append the selection to the chain."""
+    """Launch the same picker as `sana model`, then append the selection to the chain."""
     from hermes_cli.main import _require_tty, select_provider_and_model
     from hermes_cli.config import load_config, save_config
     _require_tty("fallback add")
@@ -158,7 +158,7 @@ def cmd_fallback_add(args) -> None:
     model_before = copy.deepcopy(load_config().get("model"))
     active_provider_before = _snapshot_auth_active_provider()
     print("\n  Adding a fallback provider.  The picker below is the same one used by\n"
-          "  `hermes model` — select the provider + model you want as a fallback.\n")
+          "  `sana model` — select the provider + model you want as a fallback.\n")
 
     try:
         select_provider_and_model(args=args)

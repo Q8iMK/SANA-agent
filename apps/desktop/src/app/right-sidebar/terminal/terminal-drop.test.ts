@@ -117,12 +117,12 @@ describe('terminal drop in the browser-hosted Desktop', () => {
   })
 
   it("quotes staged paths for the terminal's own shell", async () => {
-    browserBridge(async () => 'C:\\Users\\me\\.hermes\\uploads\\it\'s.txt')
+    browserBridge(async () => 'C:\\Users\\me\\.sana\\uploads\\it\'s.txt')
     const { host, unbind, write } = bind('powershell.exe')
 
     drop(host, transfer([file("it's.txt")]))
 
-    await vi.waitFor(() => expect(write).toHaveBeenCalledWith('term-1', "'C:\\Users\\me\\.hermes\\uploads\\it''s.txt' "))
+    await vi.waitFor(() => expect(write).toHaveBeenCalledWith('term-1', "'C:\\Users\\me\\.sana\\uploads\\it''s.txt' "))
     unbind()
   })
 

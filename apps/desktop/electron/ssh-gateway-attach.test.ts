@@ -45,7 +45,7 @@ import {
 import { createChildLineStream } from './ssh-line-channel'
 
 const ENDPOINT = {
-  profile_id: '/home/me/.hermes',
+  profile_id: '/home/me/.sana',
   instance_id: 'gw-1',
   authority_epoch: 1,
   runtime_protocol: 1,
@@ -167,10 +167,10 @@ describe('the version rule (probe)', () => {
   })
 
   test('a host whose CLI ran and has no tickets verb probes as null (definite)', async () => {
-    const ssh = fakeSsh(() => "hermes gateway: 'tickets' is not a `hermes gateway` command.\n__HERMES_DESKTOP_EXIT=2\n")
-    expect(await probeSshGateway(ssh, "\"$HOME\"'/.local/bin/hermes'")).toBeNull()
+    const ssh = fakeSsh(() => "sana gateway: 'tickets' is not a `sana gateway` command.\n__HERMES_DESKTOP_EXIT=2\n")
+    expect(await probeSshGateway(ssh, "\"$HOME\"'/.local/bin/sana'")).toBeNull()
     expect(ssh.execs).toHaveLength(1)
-    expect(ssh.execs[0]).toContain("\"$HOME\"'/.local/bin/hermes' gateway tickets --probe --json 2>/dev/null")
+    expect(ssh.execs[0]).toContain("\"$HOME\"'/.local/bin/sana' gateway tickets --probe --json 2>/dev/null")
     expect(ssh.execs[0]).toMatch(/echo "__HERMES_DESKTOP_EXIT=\$\?"$/)
   })
 
@@ -236,18 +236,18 @@ describe('the version rule (probe)', () => {
 
 describe('attach', () => {
   test('commands: profile pinned as a slug, --start only when asked', () => {
-    expect(attachCommand('hermes', '', true)).toMatch(/^hermes --profile default gateway attach --start --json --timeout \d+ 2>\/dev\/null; echo "__HERMES_DESKTOP_EXIT=\$\?"$/)
-    expect(attachCommand('hermes', 'Work', false)).toMatch(/^hermes --profile work gateway attach --json /)
+    expect(attachCommand('hermes', '', true)).toMatch(/^sana --profile default gateway attach --start --json --timeout \d+ 2>\/dev\/null; echo "__HERMES_DESKTOP_EXIT=\$\?"$/)
+    expect(attachCommand('hermes', 'Work', false)).toMatch(/^sana --profile work gateway attach --json /)
     expect(() => attachCommand('hermes', 'bad name;rm', true)).toThrow(/is not a valid profile name/)
-    expect(ticketsServeCommand('hermes', 'work')).toBe('hermes --profile work gateway tickets --serve --json')
+    expect(ticketsServeCommand('hermes', 'work')).toBe('sana --profile work gateway tickets --serve --json')
   })
 
   test('the default profile is named explicitly, so a saved active_profile on the host is not followed', () => {
     // connection-config resolves `default` (and an unset profile) to ''; `gateway attach` and
     // `tickets --serve` would otherwise run against the CLI's sticky active profile.
     for (const profile of ['', 'default', 'Default']) {
-      expect(attachCommand('hermes', profile, true), profile).toMatch(/^hermes --profile default gateway attach --start /)
-      expect(ticketsServeCommand('hermes', profile), profile).toBe('hermes --profile default gateway tickets --serve --json')
+      expect(attachCommand('hermes', profile, true), profile).toMatch(/^sana --profile default gateway attach --start /)
+      expect(ticketsServeCommand('hermes', profile), profile).toBe('sana --profile default gateway tickets --serve --json')
     }
   })
 
@@ -363,9 +363,9 @@ describe('connectSshGateway', () => {
     const { deps: d, forwards, cancels } = deps(ssh, { profile: 'work' })
     const gateway = (await connectSshGateway(d))!
 
-    expect(ssh.execs[1]).toMatch(/^hermes --profile work gateway attach --start --json/)
+    expect(ssh.execs[1]).toMatch(/^sana --profile work gateway attach --start --json/)
     expect(forwards).toEqual([[47001, '127.0.0.1']])
-    expect(ssh.opened).toEqual(['hermes --profile work gateway tickets --serve --json'])
+    expect(ssh.opened).toEqual(['sana --profile work gateway tickets --serve --json'])
     expect(gateway.baseUrl).toBe('http://127.0.0.1:51000')
     expect(gateway.endpoint.transport).toBe('ssh')
     expect(gateway.started).toBe(true)

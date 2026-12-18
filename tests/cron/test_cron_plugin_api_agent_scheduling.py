@@ -119,7 +119,7 @@ def test_ctx_reads_its_own_named_profile_not_the_ambient_one_in_process(tmp_path
     work_home = tmp_path / "profiles" / "work"
     _write_config(default_home, {"allow_agent_scheduling": ambient})
     _write_config(work_home, {"allow_agent_scheduling": own})
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
 
     ctx = PluginContext(PluginManifest(name="demo"), PluginManager(scope_key=str(work_home), owner_home=work_home))
     assert ctx.cron_agent_scheduling_allowed() is own
@@ -145,7 +145,7 @@ def test_a_hosted_named_profile_plugin_reads_its_own_profile(tmp_path, monkeypat
     bundled = tmp_path / "bundled"
     bundled.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: bundled)
 
     manager = PluginManager(scope_key=str(work_home), owner_home=work_home)

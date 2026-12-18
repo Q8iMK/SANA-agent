@@ -91,10 +91,10 @@ def _reset_providers() -> None:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     _reset_providers()
     yield home
     host = getattr(plugins_mod.get_plugin_manager(), "_plugin_host_instance", None)

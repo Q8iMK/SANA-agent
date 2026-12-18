@@ -1,4 +1,4 @@
-"""Real TUI gateway MCP RPC and helper journeys against real temp HERMES_HOME and FakeMCPServer."""
+"""Real TUI gateway MCP RPC and helper journeys against real temp SANA_HOME and FakeMCPServer."""
 
 from __future__ import annotations
 

@@ -197,7 +197,7 @@ class CredentialPoolSelectionMixin:
             try:
                 probe_atomic_write(target, 4096)  # room for the rotated pair, too
             except OSError as exc:
-                login = f"hermes -p {get_hermes_home().name} auth add {self.provider}"
+                login = f"sana -p {get_hermes_home().name} auth add {self.provider}"
                 hint = f", or give this profile its own login with '{login}'" if root else ""
                 logger.warning(
                     "%s: not refreshing OAuth credential %s: its refresh token is single-use and the rotated one could "

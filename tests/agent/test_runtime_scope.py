@@ -61,7 +61,7 @@ def _profile(root: Path, name: str, backend: str) -> Path:
 def two_profiles(tmp_path, monkeypatch):
     launch = tmp_path / "launch"
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.delenv("TERMINAL_ENV", raising=False)
     return _profile(tmp_path, "a", "local"), _profile(tmp_path, "b", "docker")
 
@@ -363,19 +363,19 @@ def test_a_reset_cannot_leave_a_hosted_agent_from_inside_it(two_profiles):
 
 
 def test_a_mirrored_hermes_home_is_not_mistaken_for_the_launch_profile(tmp_path, monkeypatch):
-    """An embedding host pins the launch home and mirrors the served profile into ``HERMES_HOME``:
+    """An embedding host pins the launch home and mirrors the served profile into ``SANA_HOME``:
     binding that profile must give it its own secrets, never the launch profile's env-only keys."""
     from hermes_constants import pin_process_hermes_home
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting
     launch, served = tmp_path / "launch", _profile(tmp_path, "b", "local")
     launch.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("OPENAI_API_KEY", "launch-only-key")
     monkeypatch.setattr("agent.secret_scope._MULTIPLEX_ACTIVE", False)
     pin_process_hermes_home(launch)
     try:
         activate_multi_profile_hosting()
-        monkeypatch.setenv("HERMES_HOME", str(served))
+        monkeypatch.setenv("SANA_HOME", str(served))
         with bind_profile_scope(served, hydrate_secrets=False):
             assert (current_secret_scope() or {}).get("OPENAI_API_KEY") is None
             assert current_secret_scope_home() == str(served)

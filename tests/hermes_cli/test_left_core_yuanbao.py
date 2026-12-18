@@ -156,7 +156,7 @@ def test_plugins_disabled_naming_the_bundled_adapter_is_not_use_and_still_disabl
     assert lcm.yuanbao_in_use(home) is False
     manifest = PluginManifest(name="yuanbao", source="user", path=str(home / "plugins" / "yuanbao"), key="yuanbao")
     assert gate_manifest(manifest, {name}, None).error == "disabled via config"
-    assert lcm.legacy_plugin_alias(name) == "yuanbao"  # `hermes plugins <verb> <name>` names the catalog plugin
+    assert lcm.legacy_plugin_alias(name) == "yuanbao"  # `sana plugins <verb> <name>` names the catalog plugin
     # Installed and enabled (before the update, or by hand): core's old disable still wins.
     assert gate_manifest(manifest, {name}, {"yuanbao"}).error == \
         "listed in both plugins.enabled and plugins.disabled — disabled wins"
@@ -170,7 +170,7 @@ def test_a_bare_yuanbao_in_plugins_disabled_is_still_use(tmp_path):
     home = _home(tmp_path, env="YUANBAO_APP_ID=a\nYUANBAO_APP_SECRET=s\n",
                  config="plugins:\n  disabled: [yuanbao]\n")
     assert lcm.yuanbao_in_use(home) is True
-    sentence = "so it is installed but off: run `hermes plugins enable yuanbao`"
+    sentence = "so it is installed but off: run `sana plugins enable yuanbao`"
     for kept_off in (True, False):
         said = []
 
@@ -205,9 +205,9 @@ def test_every_platform_core_knows_but_yuanbao_keeps_the_yb_tools_off():
 
 def test_a_legacy_hermes_list_kept_the_yb_tools_off_and_keeps_them_off(tmp_path):
     """tools_config reads a saved ``[hermes]`` as hermes-cli + hermes-api-server, neither of which carried yb_*;
-    ``hermes-gateway`` included ``hermes-yuanbao``, so that row keeps them."""
+    ``sana-gateway`` included ``hermes-yuanbao``, so that row keeps them."""
     home = _home(tmp_path, env="YUANBAO_APP_ID=a\nYUANBAO_APP_SECRET=s\n",
-                 config="platform_toolsets:\n  telegram: [hermes]\n  slack: [hermes-gateway]\n")
+                 config="platform_toolsets:\n  telegram: [hermes]\n  slack: [sana-gateway]\n")
     lcm.migrate_home(home, install=lambda name: (home / "plugins" / name).mkdir(parents=True) or {"ok": True},
                      say=lambda message: None)
     from hermes_cli.config import read_user_config_raw
@@ -215,9 +215,9 @@ def test_a_legacy_hermes_list_kept_the_yb_tools_off_and_keeps_them_off(tmp_path)
     assert known["telegram"] == ["yuanbao"] and "slack" not in known
 
 
-@pytest.mark.parametrize("bundle", ["hermes-yuanbao", "hermes-gateway"])
+@pytest.mark.parametrize("bundle", ["hermes-yuanbao", "sana-gateway"])
 def test_a_disabled_hermes_yuanbao_bundle_keeps_the_yb_tools_disabled(tmp_path, bundle):
-    """Core's ``hermes-yuanbao`` bundle was the core tools plus yb_*, and ``hermes-gateway`` included it;
+    """Core's ``hermes-yuanbao`` bundle was the core tools plus yb_*, and ``sana-gateway`` included it;
     ``agent.disabled_toolsets`` naming either removed the yb_* tools. Neither does once the bundle is gone,
     so the conversion disables the plugin's ``yuanbao`` toolset there, once, and turns nothing else off."""
     home = _home(tmp_path, env="YUANBAO_APP_ID=a\nYUANBAO_APP_SECRET=s\n",
@@ -258,7 +258,7 @@ def test_a_present_plugin_the_home_disables_is_said_off_once_and_stays_disabled(
     assert calls == []
     assert read_user_config_raw(home / "config.yaml")["plugins"]["disabled"] == ["yuanbao"]
     off = [line for line in said if "plugins.disabled lists 'yuanbao'" in line]
-    assert len(off) == 1 and "so it is installed but off: run `hermes plugins enable yuanbao`" in off[0], said
+    assert len(off) == 1 and "so it is installed but off: run `sana plugins enable yuanbao`" in off[0], said
 
 
 def test_a_failed_config_write_reports_one_outcome_once(tmp_path, monkeypatch):
@@ -286,4 +286,4 @@ def test_a_failed_config_write_reports_one_outcome_once(tmp_path, monkeypatch):
     said = []
     lcm.migrate_home(home, install=lambda name: {"ok": True}, say=said.append)
     told = [line for line in said if "could not be kept" in line]
-    assert len(told) == 1 and "`hermes plugins install yuanbao`" in told[0], said
+    assert len(told) == 1 and "`sana plugins install yuanbao`" in told[0], said

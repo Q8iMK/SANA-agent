@@ -4,7 +4,7 @@ import json
 
 
 def test_legacy_user_caps_do_not_change_runtime(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_MAX_TOKENS", "13")
     config = {
         "model": {"default": "fixture", "provider": "local-fixture", "max_tokens": 17},

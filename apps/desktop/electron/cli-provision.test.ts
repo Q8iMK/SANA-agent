@@ -69,7 +69,7 @@ test('repairs owned dangling CLI links without changing foreign or live entries'
     const foreign = path.join(root, 'removed-other-tool', 'hermes')
     const otherName = path.join(root, 'old', 'agent-payload', 'bin', 'other')
 
-    for (const destination of [source, foreign, otherName, 'agent-payload/bin/hermes']) {
+    for (const destination of [source, foreign, otherName, 'agent-payload/bin/sana']) {
       fs.unlinkSync(target)
       fs.symlinkSync(destination, target)
       const original = fs.readlinkSync(target)
@@ -208,9 +208,9 @@ const writable = (): void => undefined
 
 test('skips CLI links into a translocated or read-only macOS payload', (): void => {
   for (const [payloadRoot, access, location] of [
-    ['/Volumes/Hermes Agent/Hermes Agent.app/Contents/Resources/agent-payload', readOnly, 'read-only-volume'],
+    ['/Volumes/SANA Agent/SANA Agent.app/Contents/Resources/agent-payload', readOnly, 'read-only-volume'],
     [
-      '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/Hermes Agent.app/Contents/Resources/agent-payload',
+      '/private/var/folders/aa/bb/T/AppTranslocation/1111/d/SANA Agent.app/Contents/Resources/agent-payload',
       writable,
       'app-translocation'
     ]
@@ -236,7 +236,7 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
   // The prompt offers a move from Downloads, but links into it stay valid until the user moves the app.
   assert.equal(
     shouldProvisionBundledCliLinks(
-      '/Users/alice/Downloads/Hermes Agent.app/Contents/Resources/agent-payload',
+      '/Users/alice/Downloads/SANA Agent.app/Contents/Resources/agent-payload',
       log,
       'darwin',
       writable
@@ -245,7 +245,7 @@ test('links a payload the move prompt flags or a root-owned one, keeps Linux as 
   )
   assert.equal(
     shouldProvisionBundledCliLinks(
-      '/Applications/Hermes Agent.app/Contents/Resources/agent-payload',
+      '/Applications/SANA Agent.app/Contents/Resources/agent-payload',
       log,
       'darwin',
       permissionDenied

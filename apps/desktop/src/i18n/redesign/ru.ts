@@ -28,7 +28,7 @@ export const ruRedesign: RedesignOverlay = {
     },
     guide: {
       upgradeRequired:
-        'Для настройки без чата необходимо обновить Hermes на этом компьютере. Выполните на нём hermes update, перезапустите Hermes и повторите попытку. Ваши чаты не изменены.'
+        'Для настройки без чата необходимо обновить Hermes на этом компьютере. Выполните на нём sana update, перезапустите Hermes и повторите попытку. Ваши чаты не изменены.'
     }
   },
   common: {
@@ -81,15 +81,15 @@ export const ruRedesign: RedesignOverlay = {
     },
     desktopCommands: {
       configFooter:
-        'Меняйте настройки в «Настройках» или редактируйте config.yaml командой `hermes config edit` на подключённом компьютере.',
+        'Меняйте настройки в «Настройках» или редактируйте config.yaml командой `sana config edit` на подключённом компьютере.',
       historyHermes: 'Агент',
       saveLegacyRefused:
         'Не сохранено: Hermes на этом компьютере не умеет экспортировать скрытую, именованную или не-JSON копию. Обновите Hermes или выполните /save без параметров, чтобы записать исходный JSON на подключённом компьютере.',
       savedOnHost: (path: string) => `Сохранено на подключённом компьютере: ${path}`,
       exportRemote:
-        '/export упаковывает агента с подключённого компьютера, а не с этого устройства. Выполните `hermes profile export` на подключённом компьютере.',
+        '/export упаковывает агента с подключённого компьютера, а не с этого устройства. Выполните `sana profile export` на подключённом компьютере.',
       importRemote:
-        '/import устанавливает агента на подключённый компьютер, а не на это устройство. Выполните `hermes profile import <archive>` на подключённом компьютере.',
+        '/import устанавливает агента на подключённый компьютер, а не на это устройство. Выполните `sana profile import <archive>` на подключённом компьютере.',
       checkpointsDisabled: 'Контрольные точки для этого чата не включены (задайте checkpoints.enabled в config.yaml).',
       backupUsage: 'использование: /backup export [agent] | /backup import — /backup snapshot работает в терминале'
     }
@@ -225,7 +225,7 @@ export const ruRedesign: RedesignOverlay = {
       unavailableTitle: 'Настройки компьютера недоступны',
       unavailableDesc: 'IPC-мост приложения не предоставляет настройки компьютера.',
       webappHostDesc:
-        'Webapp всегда работает на компьютере, который её обслуживает. Сохранённые подключения ниже — список этого компьютера, общий с приложением Hermes Desktop; другие компьютеры доступны через этот.',
+        'Webapp всегда работает на компьютере, который её обслуживает. Сохранённые подключения ниже — список этого компьютера, общий с приложением SANA Desktop; другие компьютеры доступны через этот.',
       webappOauthPaste: {
         description:
           'Если вкладка входа остановилась на адресе, который не открывается (этот браузер не на компьютере с Hermes), вставьте этот адрес сюда.'
@@ -468,7 +468,7 @@ export const ruRedesign: RedesignOverlay = {
     failedImport: 'Не удалось импортировать агента',
     failedExport: 'Не удалось экспортировать агента',
     exportNeedsHost: name =>
-      `Браузер не может сохранить архив агента. На компьютере с Hermes выполните: hermes profile export ${name}`,
+      `Браузер не может сохранить архив агента. На компьютере с Hermes выполните: sana profile export ${name}`,
     allProfiles: 'Все агенты',
     showAllProfiles: 'Показать всех агентов',
     manageProfiles: 'Управлять агентами…',
@@ -656,7 +656,7 @@ export const ruRedesign: RedesignOverlay = {
   install: {
     setupChoiceDesc:
       'Подключите это приложение к компьютеру, на котором уже работает Hermes, или установите Hermes локально на этот компьютер.',
-    remoteSetupDesc: 'Введите URL вашего компьютера. Hermes Desktop определит, нужен токен или вход через браузер.',
+    remoteSetupDesc: 'Введите URL вашего компьютера. SANA Desktop определит, нужен токен или вход через браузер.',
     remoteUrlTitle: 'URL компьютера',
     remoteUrlDesc: 'Используйте базовый URL Hermes на компьютере, включая https:// для удалённых подключений.',
     probing: 'Определяем способ аутентификации на компьютере...',
@@ -766,7 +766,7 @@ export const ruRedesign: RedesignOverlay = {
       },
       gatewayDisconnected: 'Hermes не подключён',
       alwaysDescription: pattern =>
-        `Это добавит паттерн «${pattern}» в ваш постоянный список разрешений (~/.hermes/config.yaml). Агент больше не будет спрашивать о подобных командах — ни в этом чате, ни в будущих.`,
+        `Это добавит паттерн «${pattern}» в ваш постоянный список разрешений (~/.sana/config.yaml). Агент больше не будет спрашивать о подобных командах — ни в этом чате, ни в будущих.`,
       allowSession: 'Разрешить в этом чате'
     },
     clarify: {
@@ -816,7 +816,7 @@ export const ruRedesign: RedesignOverlay = {
     poolSlotTimeoutBody:
       'Все слоты локальных бэкендов агентов заняты. Увеличьте лимит готовых бэкендов агентов в «Настройки» → «Дополнительно» или повторите попытку после освобождения неактивного бэкенда.',
     handoff: {
-      timedOut: 'Превышено время ожидания Hermes. Выполняется ли `hermes gateway`?'
+      timedOut: 'Превышено время ожидания Hermes. Выполняется ли `sana gateway`?'
     },
     sessionUnavailable: 'Чат недоступен',
     createSessionFailed: 'Не удалось создать новый чат',

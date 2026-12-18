@@ -152,7 +152,7 @@ def test_hermes_webapp_status_prints_what_main_prints(monkeypatch, tmp_path, cap
     from hermes_cli import webapp_launcher as launcher
 
     home = _home(tmp_path, f"webapp:\n  enabled: true\n  host: '{host}'\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     url = webapp.dial_origin(host, 9120) if host != "localhost" else "http://localhost:9120"
     monkeypatch.setattr(launcher, "_control", lambda _home, verb, params=None: {
         "ok": True, "result": {"state": "serving", "url": url, "reason": None}})
@@ -185,7 +185,7 @@ def test_a_bind_error_gives_mains_reason(monkeypatch, tmp_path, host, error):
     from gateway.control_socket import GatewayControlServer
 
     home = _home(tmp_path, f"webapp:\n  enabled: true\n  host: '{host}'\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     async def start(runner, *, host="127.0.0.1", port=0, webapp=None):
         if webapp is not None:

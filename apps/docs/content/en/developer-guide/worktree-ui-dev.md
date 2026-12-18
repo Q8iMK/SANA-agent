@@ -36,7 +36,7 @@ Neither is read by Hermes itself — they're private to these helpers. The varia
 
 ## `htui` — TUI from the worktree
 
-The Ink TUI has a dev path already: `hermes --tui --dev` runs the TypeScript sources via `tsx` instead of the prebuilt bundle. `htui` is a one-liner over it that also points the run at the current worktree's `ui-tui/`:
+The Ink TUI has a dev path already: `sana --tui --dev` runs the TypeScript sources via `tsx` instead of the prebuilt bundle. `htui` is a one-liner over it that also points the run at the current worktree's `ui-tui/`:
 
 ```bash
 htui() {
@@ -50,7 +50,7 @@ htui() {
 `--dev` compiles from source, so it links `ui-tui/node_modules` from `HERMES_MAIN_CHECKOUT` when the root lockfile matches and installs locally otherwise (see [`_hermes_root` / linking helpers](#shared-helpers)).
 
 :::warning[`--dev` and `HERMES_TUI_DIR` are mutually exclusive]
-`HERMES_TUI_DIR` points Hermes at a *prebuilt* bundle (Nix, system packages), which has no source to hot-reload. If it's set in your shell, `hermes --tui --dev` exits with an error. Run `unset HERMES_TUI_DIR` before `htui`.
+`HERMES_TUI_DIR` points Hermes at a *prebuilt* bundle (Nix, system packages), which has no source to hot-reload. If it's set in your shell, `sana --tui --dev` exits with an error. Run `unset HERMES_TUI_DIR` before `htui`.
 :::
 
 ## `hgui` — desktop app from the worktree
@@ -92,7 +92,7 @@ hgui() (
   export HERMES_DESKTOP_CDP_PORT="$cdp_port"
   export HERMES_DESKTOP_USER_DATA_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/hermes-hgui/slot-$slot"
   # A userData override would otherwise also relocate the agent's home.
-  export HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+  export SANA_HOME="${SANA_HOME:-$HOME/.sana}"
   export XCURSOR_SIZE=24
 
   # Mirror the dev scripts, replacing their fixed ports. No repo edits needed.
@@ -125,12 +125,12 @@ Slot `0` uses ports `5174`/`9222`; slot `1` uses `5175`/`9223`. Slots are caller
 | `HERMES_DESKTOP_DEV_SERVER` | Points Electron at this instance's Vite server. |
 | `HERMES_DESKTOP_CDP_PORT` | Gives each instance its own renderer debugging port. |
 | `HERMES_DESKTOP_USER_DATA_DIR` | Separates Electron's single-instance lock, browser storage, and desktop preferences. |
-| `HERMES_HOME` | Explicitly preserves the agent home despite the Electron user-data override. |
+| `SANA_HOME` | Explicitly preserves the agent home despite the Electron user-data override. |
 
 Each slot starts with fresh desktop preferences and remembers them on later launches. This example does not copy browser storage, saved navigation, or backend ownership from a running app.
 
 :::warning[Separate desktops are not separate agent data]
-The default `HERMES_HOME` is shared: sessions, configuration, credentials, and agents remain the same. Avoid editing the same conversation from both instances. For destructive tests or incompatible database migrations, pass a separate temporary `HERMES_HOME` and configure that sandbox independently.
+The default `SANA_HOME` is shared: sessions, configuration, credentials, and agents remain the same. Avoid editing the same conversation from both instances. For destructive tests or incompatible database migrations, pass a separate temporary `SANA_HOME` and configure that sandbox independently.
 :::
 
 Quit the app normally or press Ctrl-C in its launching terminal. `concurrently -k` manages its own child commands, and Electron owns its backend shutdown. Do not add a global `killport`, `pkill electron`, or a sweep of all `serve`/`dashboard --port 0` processes: those can terminate another instance. Remove the old `_hermes_gui_cleanup` trap if replacing an earlier version of this helper.
@@ -162,7 +162,7 @@ A symlink to a divergent `node_modules` is worse than no install — the worktre
 ## See also
 
 - [Git Worktrees](../user-guide/git-worktrees.md) — the isolation model these helpers build on
-- [TUI](../user-guide/tui.mdx) — `hermes --tui --dev` and the `HERMES_TUI_DIR` prebuild path
+- [TUI](../user-guide/tui.mdx) — `sana --tui --dev` and the `HERMES_TUI_DIR` prebuild path
 - [Desktop App](../user-guide/desktop.md) — building from source and the backend resolution ladder
-- [`apps/desktop/README.md`](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/README.md) — dev server, sandbox script, and packaging
+- [`apps/desktop/README.md`](https://github.com/Q8iMK/SANA-agent/blob/main/apps/desktop/README.md) — dev server, sandbox script, and packaging
 - [Environment Variables](../reference/environment-variables.md) — every `HERMES_*` variable Hermes reads

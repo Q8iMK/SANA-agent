@@ -1,6 +1,6 @@
 """An update run from one checkout never rewrites or restarts a gateway of another checkout.
 
-A worktree's update (HERMES_HOME a scratch dir under the account's ``~/.hermes``) shares the
+A worktree's update (SANA_HOME a scratch dir under the account's ``~/.sana``) shares the
 account's units and gateway processes. It used to repoint the account's live unit at the
 worktree's launcher and SIGUSR1 the live gateway it ran inside, though its own fleet report
 already called that gateway "separate checkout, not updated by this run".
@@ -40,17 +40,17 @@ def _checkout(path: Path) -> Path:
 
 
 def _unit(tmp_path: Path, launcher_root: Path, home: Path) -> Path:
-    unit = tmp_path / "units" / "hermes-gateway.service"
+    unit = tmp_path / "units" / "sana-gateway.service"
     unit.parent.mkdir(parents=True, exist_ok=True)
-    unit.write_text(f'[Service]\nExecStart="{launcher_root}/.hermes/bin/hermes" "gateway" "run"\n'
-                    f'Environment="HERMES_HOME={home}"\n{STALE}', encoding="utf-8")
+    unit.write_text(f'[Service]\nExecStart="{launcher_root}/.sana/bin/sana" "gateway" "run"\n'
+                    f'Environment="SANA_HOME={home}"\n{STALE}', encoding="utf-8")
     return unit
 
 
 @pytest.fixture
 def account(tmp_path, monkeypatch):
-    """The incident shape: account root ``<tmp>/.hermes``, the updater's home a scratch dir in it."""
-    root = tmp_path / ".hermes"
+    """The incident shape: account root ``<tmp>/.sana``, the updater's home a scratch dir in it."""
+    root = tmp_path / ".sana"
     scratch = root / "cache" / "scratch" / "worktree-home"
     scratch.mkdir(parents=True)
     monkeypatch.setattr("hermes_cli.update_receipt._profile_homes", lambda: [("default", root)])
@@ -70,7 +70,7 @@ def test_scratch_home_update_never_rewrites_the_account_unit_or_another_checkout
     other = _checkout(tmp_path / "runtime-checkout")
 
     # A scratch home nested in the account root is not the account's default profile.
-    monkeypatch.setenv("HERMES_HOME", str(scratch))
+    monkeypatch.setenv("SANA_HOME", str(scratch))
     unit = _unit(tmp_path, _updater_code_root(), root)
     monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: unit)
     update_launch_files.refresh_launch_files()
@@ -79,24 +79,24 @@ def test_scratch_home_update_never_rewrites_the_account_unit_or_another_checkout
     # The account's own home, but the unit launches another checkout: left alone, named. Both the
     # published-launcher form and the ``python -c "sys.path.insert(0, '<root>')"`` form, whose
     # checkout path may contain spaces.
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     spaced = _checkout(tmp_path / "Hermes Live")
     unit = _unit(tmp_path, other, root)
     update_launch_files.refresh_launch_files()
     assert unit.read_text(encoding="utf-8").endswith(STALE) and events == []
     assert f"another Hermes checkout ({other.resolve()})" in capsys.readouterr().out
     unit.write_text(f'[Service]\nExecStart="/usr/bin/python3" "-I" "-c" "import sys; sys.path.insert(0, \'{spaced}\')" '
-                    f'"gateway" "run"\nEnvironment="HERMES_HOME={root}"\n{STALE}', encoding="utf-8")
+                    f'"gateway" "run"\nEnvironment="SANA_HOME={root}"\n{STALE}', encoding="utf-8")
     update_launch_files.refresh_launch_files()
     assert unit.read_text(encoding="utf-8").endswith(STALE) and events == []
     assert f"another Hermes checkout ({spaced.resolve()})" in capsys.readouterr().out
 
     # The launchd restart applies the same checkout rule before ``launchd_restart`` refreshes the plist.
     import plistlib
-    plist = tmp_path / "ai.hermes.gateway.plist"
-    plist.write_bytes(plistlib.dumps({"Label": "ai.hermes.gateway", "EnvironmentVariables": {"HERMES_HOME": str(root)},
-                                      "ProgramArguments": [str(other / ".hermes" / "bin" / "hermes"), "gateway", "run"]}))
-    monkeypatch.setattr(gateway_cli, "get_launchd_label", lambda: "ai.hermes.gateway")
+    plist = tmp_path / "ai.sana.gateway.plist"
+    plist.write_bytes(plistlib.dumps({"Label": "ai.sana.gateway", "EnvironmentVariables": {"SANA_HOME": str(root)},
+                                      "ProgramArguments": [str(other / ".sana" / "bin" / "hermes"), "gateway", "run"]}))
+    monkeypatch.setattr(gateway_cli, "get_launchd_label", lambda: "ai.sana.gateway")
     monkeypatch.setattr(gateway_cli, "get_launchd_plist_path", lambda: plist)
     monkeypatch.setattr(gateway_cli, "launchd_restart", lambda: events.append(("launchd_restart",)))
     assert fleet._restart_launchd_gateway_after_update(supervision_verify=False) == ([], [])
@@ -129,7 +129,7 @@ def test_ancestor_gateway_of_another_checkout_is_never_signalled(tmp_path, monke
         monkeypatch.setattr(gateway_cli, "_request_gateway_self_restart", lambda pid: signalled.append(pid) or True)
         monkeypatch.setattr("hermes_cli.update_fleet_scope.gateway_pid_home", lambda pid: None)
 
-        result = fleet._drain_or_signal_gateway_for_update(gateway.pid, 5.0, "hermes-gateway")
+        result = fleet._drain_or_signal_gateway_for_update(gateway.pid, 5.0, "sana-gateway")
         assert (result, signalled) == ((True, [gateway.pid]) if own else (False, []))
 
         # The manual restart pass: a profile-mapped gateway of another checkout is neither armed for

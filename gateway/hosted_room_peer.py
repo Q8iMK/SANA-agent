@@ -96,9 +96,9 @@ def gateway_room_grant_secret(root: Path | str | None = None) -> bytes:
     """
     if root is None:
         from hermes_constants import get_hermes_home
-        # Profile routing uses a context-local HERMES_HOME override; the process environment
+        # Profile routing uses a context-local SANA_HOME override; the process environment
         # retains the installation root and is the authority here.
-        root = os.environ.get("HERMES_HOME") or get_hermes_home()
+        root = os.environ.get("SANA_HOME") or get_hermes_home()
     return _gateway_room_grant_secret_for_home(str(Path(root).expanduser().resolve()))
 
 
@@ -108,7 +108,7 @@ def gateway_room_grant_secret_available(root: Path | str | None = None) -> bool:
     when a grant is first issued)."""
     if root is None:
         from hermes_constants import get_hermes_home
-        root = os.environ.get("HERMES_HOME") or get_hermes_home()
+        root = os.environ.get("SANA_HOME") or get_hermes_home()
     home = Path(root).expanduser().resolve()
     path = home / _ROOM_GRANT_SECRET_FILE
     try:
@@ -321,7 +321,7 @@ def served_room_link_endpoint(target_profile: str) -> dict[str, Any]:
     listener's ``/p/<profile>`` mirror, so every lender call runs in that profile's request scope
     and its grant (``target_profile``) never answers on another profile's route. The root config's
     listener is inherited only by a multiplexed gateway, whose shared listener serves the mirror: a
-    single-profile ``hermes -p <profile> gateway run`` is its own process, and the root gateway
+    single-profile ``sana -p <profile> gateway run`` is its own process, and the root gateway
     neither serves that profile nor holds its grant secret."""
     if target_profile == "default":
         return local_room_link_endpoint()

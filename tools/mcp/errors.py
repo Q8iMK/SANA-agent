@@ -98,7 +98,7 @@ def node_abi_error(server_name: str, stderr_text: str) -> Optional[NodeAbiMismat
     )
     if node is None or npm is None:
         return NodeAbiMismatchError(
-            f"{head}: install Hermes's Node with `hermes pm install npm`, then run `hermes mcp test {server_name}`"
+            f"{head}: install Hermes's Node with `sana pm install npm`, then run `hermes mcp test {server_name}`"
         )
     root, package = _addon_package_of(module) if module else (None, "")
     return NodeAbiMismatchError(f"{head}: {_node_abi_remedy(root, package, node, npm)}")

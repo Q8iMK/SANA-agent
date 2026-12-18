@@ -240,7 +240,7 @@ def _send_only_home_with_installer_in_flight(tmp_path, *, mode: str = "places"):
     signals = tmp_path / "signals"
     signals.mkdir()
     child = subprocess.Popen([sys.executable, "-c", _INSTALLER_CHILD, str(home), str(signals), mode],
-                             env={**os.environ, "HERMES_HOME": str(home)}, cwd=str(Path(lcm.__file__).parents[2]))
+                             env={**os.environ, "SANA_HOME": str(home)}, cwd=str(Path(lcm.__file__).parents[2]))
     wait_until(lambda: (signals / "holding").exists(), timeout=60, what="installer child holding the lock")
     return home, signals, child
 
@@ -405,14 +405,14 @@ def test_a_send_never_reinstalls_weixin_the_default_installer_placed_and_the_use
 
 
 def test_update_skips_a_profile_whose_default_weixin_was_removed_and_still_migrates_the_next(tmp_path, monkeypatch):
-    """`hermes update` queued two Weixin profiles; before it got the installer lock the default installer placed weixin
+    """`sana update` queued two Weixin profiles; before it got the installer lock the default installer placed weixin
     in the first and the user removed it. The first stays without weixin, and the update still installs it in the
     second instead of treating the skip as a failure for the whole group."""
     import pm.plugins_state as ps
     from hermes_cli import default_plugins
     homes = []
     for name in ("first", "second"):
-        home = tmp_path / name / ".hermes"
+        home = tmp_path / name / ".sana"
         home.mkdir(parents=True)
         (home / ".env").write_text(_CREDS, encoding="utf-8")
         (home / "config.yaml").write_text("platforms:\n  weixin:\n    enabled: false\n", encoding="utf-8")
@@ -468,7 +468,7 @@ def test_a_bare_hermes_weixin_row_reads_as_its_core_tools_without_the_plugin():
     tools_config._save_platform_tools(config, "telegram", enabled)
     assert toolsets._get_platform_tools(config, "telegram") >= {"file", "terminal", "web"}
     assert "hermes-weixin" not in get_toolset_names()
-    assert "hermes-weixin" not in TOOLSETS["hermes-gateway"]["includes"]
+    assert "hermes-weixin" not in TOOLSETS["sana-gateway"]["includes"]
 
 
 def test_an_mcp_server_named_hermes_weixin_does_not_shadow_the_old_preset(monkeypatch):

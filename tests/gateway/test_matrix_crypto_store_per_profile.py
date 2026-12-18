@@ -2,11 +2,11 @@
 
 Under ``gateway.multiplex_profiles`` one process imports
 ``plugins.platforms.matrix.adapter`` once; the old module-level
-``_STORE_DIR``/``_CRYPTO_DB_PATH`` resolved against the root HERMES_HOME at
+``_STORE_DIR``/``_CRYPTO_DB_PATH`` resolved against the root SANA_HOME at
 import time, so every profile's adapter opened the SAME crypto.db and inbound
 E2EE failed with "no session found" (#89168). ``connect()`` calls
 ``_resolve_store_dir()`` inside ``_profile_runtime_scope`` (context-local
-HERMES_HOME), so resolving there -- and caching on the instance -- gives each
+SANA_HOME), so resolving there -- and caching on the instance -- gives each
 profile its own store. Exercised via ``_resolve_store_dir`` directly so the
 test needs no mautrix install.
 """
@@ -109,7 +109,7 @@ def test_recovery_key_dir_outside_every_named_home_gets_no_elevated_grant(tmp_pa
     monkeypatch.setattr(hermes_dir_acl, "process_is_elevated", lambda: True)
     monkeypatch.setattr(hermes_dir_acl, "_granted", set())
     monkeypatch.setattr(hermes_dir_acl, "grant_user_access", lambda p, **_k: granted.append(Path(p)) or True)
-    target = tmp_path / {"outside": "secure", "profiles-root": ".hermes/profiles"}[where] / "matrix-recovery-key.txt"
+    target = tmp_path / {"outside": "secure", "profiles-root": ".sana/profiles"}[where] / "matrix-recovery-key.txt"
     target.parent.mkdir(parents=True)
     monkeypatch.setattr(matrix_adapter, "_recovery_key_output_path", lambda: target)
     assert matrix_adapter._get_matrix_recovery_key_output_target() == (target, "")

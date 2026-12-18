@@ -4,7 +4,7 @@ sha: f814c83d070944b376f16b20379867d64cef3d4b
 subdir: singularity
 description: 'Singularity/Apptainer terminal backend: Hermes''s terminal, file and code tools run inside a
   hardened, rootless container on this machine (--containall --no-home), with CPU/memory limits and an
-  optional per-session persistent overlay (`hermes config set terminal.backend singularity`; image from
+  optional per-session persistent overlay (`sana config set terminal.backend singularity`; image from
   `terminal.singularity_image`). Formerly built into Hermes core; existing users are migrated automatically.
   Disclosure — no Python dependencies and no network calls of its own: it drives the `apptainer` (or
   `singularity`) CLI you install, which pulls the configured image (default

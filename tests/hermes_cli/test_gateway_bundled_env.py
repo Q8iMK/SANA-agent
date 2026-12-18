@@ -24,14 +24,14 @@ class TestBundledResourceEnvPropagation:
 
     def test_systemd_unit_omits_bundled_env_when_absent(self, monkeypatch, tmp_path):
         self._clear_bundled_env(monkeypatch)
-        monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: tmp_path / "hermes-gateway.service")
+        monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: tmp_path / "sana-gateway.service")
         unit = gateway_cli.generate_systemd_unit(system=False)
         for name in BUNDLED_RESOURCE_ENV_VARS:
             assert name not in unit
 
     def test_systemd_unit_bakes_wrapper_pointers_escaped(self, monkeypatch, tmp_path):
         self._clear_bundled_env(monkeypatch)
-        monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: tmp_path / "hermes-gateway.service")
+        monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: tmp_path / "sana-gateway.service")
         monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", '/opt/he"rmes/plu%gins')
         monkeypatch.setenv("HERMES_TUI_DIR", "/opt/tui")
         unit = gateway_cli.generate_systemd_unit(system=False)
@@ -44,7 +44,7 @@ class TestBundledResourceEnvPropagation:
 
     def test_systemd_unit_carries_on_disk_pointers_forward(self, monkeypatch, tmp_path):
         self._clear_bundled_env(monkeypatch)
-        unit_path = tmp_path / "hermes-gateway.service"
+        unit_path = tmp_path / "sana-gateway.service"
         monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: unit_path)
         monkeypatch.setenv("HERMES_BUNDLED_SKILLS", "/opt/skills")
         unit_path.write_text(gateway_cli.generate_systemd_unit(system=False), encoding="utf-8")
@@ -55,7 +55,7 @@ class TestBundledResourceEnvPropagation:
 
     def test_systemd_wrapper_env_overrides_on_disk_pointer(self, monkeypatch, tmp_path):
         self._clear_bundled_env(monkeypatch)
-        unit_path = tmp_path / "hermes-gateway.service"
+        unit_path = tmp_path / "sana-gateway.service"
         monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: unit_path)
         monkeypatch.setenv("HERMES_BUNDLED_SKILLS", "/opt/old")
         unit_path.write_text(gateway_cli.generate_systemd_unit(system=False), encoding="utf-8")
@@ -71,7 +71,7 @@ class TestBundledResourceEnvPropagation:
         ``_unit_environment_value`` (undoing that quoting) and re-escapes it, so the on-disk line
         must be identical and ``_unit_environment_value`` must recover the exact original value."""
         self._clear_bundled_env(monkeypatch)
-        unit_path = tmp_path / "hermes-gateway.service"
+        unit_path = tmp_path / "sana-gateway.service"
         monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: unit_path)
         hostile = '/opt/he"rmes/pl%ug\\ins'
         monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", hostile)

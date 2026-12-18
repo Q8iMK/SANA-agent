@@ -173,7 +173,7 @@ def _dispatch_tick_lock(db_path: Path):
     gateway's async watcher must never stall; the loser retries next interval.
     Without ``fcntl``/``msvcrt`` it degrades to a no-op (yields ``True``).
 
-    Motivation (issue #35240): a ``hermes gateway run --replace`` / ``gateway restart`` invoked from a shell
+    Motivation (issue #35240): a ``sana gateway run --replace`` / ``gateway restart`` invoked from a shell
     on a systemd/launchd host can leave an orphan gateway whose dispatcher escapes the service cgroup,
     survives ``systemctl restart``, and becomes a *second* long-lived writer on the same ``kanban.db``. The
     startup guard (``_guard_supervised_gateway_conflict``) blocks the common way an orphan is born, but this

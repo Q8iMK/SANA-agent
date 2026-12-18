@@ -48,7 +48,7 @@ def register(ctx):
 
 
 def _home_with_plugins(tmp_path, monkeypatch, plugins: dict, isolation="host"):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(parents=True, exist_ok=True)
     for name, body in plugins.items():
         plugin_dir = home / "plugins" / name
@@ -60,7 +60,7 @@ def _home_with_plugins(tmp_path, monkeypatch, plugins: dict, isolation="host"):
     empty_bundled = tmp_path / "bundled"
     empty_bundled.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: empty_bundled)
     return home
 

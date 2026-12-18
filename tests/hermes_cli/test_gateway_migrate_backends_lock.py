@@ -38,8 +38,8 @@ def race(tmp_path, monkeypatch):
     (home / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
     (home / ".env").write_text("OPENAI_API_KEY=***\n", encoding="utf-8")
     os.chmod(home / ".env", 0o600)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    env = {**os.environ, "HERMES_HOME": str(home), "RACE_DIR": str(race_dir), "PYTHONPATH": str(_REPO)}
+    monkeypatch.setenv("SANA_HOME", str(home))
+    env = {**os.environ, "SANA_HOME": str(home), "RACE_DIR": str(race_dir), "PYTHONPATH": str(_REPO)}
     yield home, race_dir, env
     (race_dir / "release").write_text("", encoding="utf-8")  # never leave a held run behind
 

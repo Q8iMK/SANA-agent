@@ -1,12 +1,12 @@
 ---
 sidebar_position: 18
 title: "Desktop Native Sign-In (RFC 8252)"
-description: "How the Hermes Desktop app signs in to a gated machine using your system browser and PKCE, and how Hermes Cloud accounts and machines are signed in"
+description: "How the SANA Desktop app signs in to a gated machine using your system browser and PKCE, and how Hermes Cloud accounts and machines are signed in"
 ---
 
 # Desktop Native Sign-In (RFC 8252)
 
-When the Hermes Desktop app connects to a **gated machine** (a hosted or
+When the SANA Desktop app connects to a **gated machine** (a hosted or
 self-hosted dashboard that sits behind an OAuth provider), it can sign in two
 ways:
 
@@ -162,7 +162,7 @@ dashboard-auth subsystem. OAuth providers (e.g. the bundled **Nous** provider)
 broker the upstream IDP redirect; password providers (e.g. the bundled
 **basic-auth** plugin) can land a native client's system browser on the
 machine's `/login` credential form instead, where OS password managers (macOS
-Passwords, etc.) can autofill it. Hermes Desktop itself currently chooses its
+Passwords, etc.) can autofill it. SANA Desktop itself currently chooses its
 embedded login window when every advertised provider is password-only (see
 below). Token-only credentials (e.g. drain) are not interactive sign-ins and do
 not advertise `native_pkce`.
@@ -187,6 +187,6 @@ The relevant endpoints (all public, pre-auth bootstrap, same as the existing
 - [OAuth over SSH / Remote Hosts](./oauth-over-ssh.md) — the loopback-callback
   pattern for provider/MCP OAuth on remote machines.
 - [Run Hermes with Nous Portal](./run-hermes-with-nous-portal.md)
-- [Hermes Desktop](../user-guide/desktop.md) — connection modes, including
+- [SANA Desktop](../user-guide/desktop.md) — connection modes, including
   Hermes Cloud.
 - [Webapp Authentication](../user-guide/features/webapp-auth.md) — remote sign-in setup for the gateway Webapp.

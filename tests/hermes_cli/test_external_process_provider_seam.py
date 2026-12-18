@@ -150,10 +150,10 @@ def test_a_named_profile_never_borrows_the_root_profiles_agent_cli_logins(fake_c
     from hermes_cli.auth import read_credential_pool, resolve_external_process_provider_credentials
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile = root / "profiles" / "coder"
     _install_acme(profile)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     row = {"label": "root-login", "auth_type": "oauth", "priority": 0, "source": "manual:acme_login"}
     (root / "auth.json").write_text(json.dumps({"version": 1, "credential_pool": {
         "acme-acp": [{**row, "id": "root01", "access_token": "acme-login:/logins/root", "base_url": "acp://acme"}],

@@ -22,7 +22,7 @@
       "$ref": "#/$defs/uuid"
     },
     "install_id": {
-      "description": "Random persistent identifier scoped to one HERMES_HOME.",
+      "description": "Random persistent identifier scoped to one SANA_HOME.",
       "$ref": "#/$defs/uuid"
     },
     "period_start": {
@@ -3252,7 +3252,7 @@
                 "hermes-discord",
                 "hermes-email",
                 "hermes-feishu",
-                "hermes-gateway",
+                "sana-gateway",
                 "hermes-matrix",
                 "hermes-mattermost",
                 "hermes-qqbot",

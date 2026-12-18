@@ -35,7 +35,7 @@ test('desktop stamp uses the admitted checkout rather than the dispatch SHA', ()
     const build = path.join(repo, 'apps/desktop/build')
     fs.mkdirSync(path.join(build, 'agent-payload/app'), { recursive: true })
     fs.mkdirSync(path.join(build, 'agent-payload/bin'), { recursive: true })
-    fs.writeFileSync(path.join(build, 'agent-payload/bin/hermes'), 'launcher fixture')
+    fs.writeFileSync(path.join(build, 'agent-payload/bin/sana'), 'launcher fixture')
     fs.writeFileSync(path.join(build, 'agent-payload/manifest.json'), JSON.stringify({ target: 'darwin-arm64', launchers: ['hermes'], runtime }))
     const out = path.join(build, 'install-stamp.json')
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GITHUB_') && !key.startsWith('HERMES_PAYLOAD_') && !key.startsWith('HERMES_BUILD_')))
@@ -56,7 +56,7 @@ test('desktop stamp uses the admitted checkout rather than the dispatch SHA', ()
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(build, 'agent-payload/app/install-stamp.json'), 'utf8')), stamp)
     // A commit bundle records its baked defaults/clears as data so the smoke
     // driver can replay them without running the app.
-    const bundleEnv = { HERMES_HOME: null, HERMES_DATA_DIR_SUFFIX: '-suffix', HERMES_PREVIEW_FULL_CONNECTORS: '1' }
+    const bundleEnv = { SANA_HOME: null, SANA_DATA_DIR_SUFFIX: '-suffix', HERMES_PREVIEW_FULL_CONNECTORS: '1' }
     assert.equal(run({ HERMES_BUNDLE_ENV_JSON: JSON.stringify(bundleEnv) }).status, 0)
     assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')).bundleEnv, bundleEnv)
     const before = fs.readFileSync(out)

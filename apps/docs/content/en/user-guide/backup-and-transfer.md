@@ -6,7 +6,7 @@ description: "Back up your whole agent, or replace a Hermes Cloud agent with it,
 
 # Backup & Transfer
 
-**Settings ▸ Backup & Transfer** in Hermes Desktop (and the Webapp) does two things:
+**Settings ▸ Backup & Transfer** in SANA Desktop (and the Webapp) does two things:
 
 - **Back up** saves your whole agent to one file.
 - **Transfer to Hermes Cloud** replaces one of your Hermes Cloud agents with this agent. You can undo it.
@@ -39,7 +39,7 @@ Hermes checks that the cloud agent can receive a transfer (one older than this f
 
 **Signing in from the Webapp:** the Webapp uses this install's own Nous Portal sign-in (Settings ▸ Providers). If the browser is on another computer, the sign-in to the cloud agent ends on an address that computer can't open; paste that address into the field the section shows to finish.
 
-**New cloud agent** opens Nous Portal, where you create one. Hermes Desktop cannot create agents yet; `hermes cloud transfer --new` can (below).
+**New cloud agent** opens Nous Portal, where you create one. SANA Desktop cannot create agents yet; `hermes cloud transfer --new` can (below).
 
 ## From the command line
 

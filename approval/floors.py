@@ -78,7 +78,7 @@ def _user_deny_block_result(pattern: str) -> dict:
             "BLOCKED: the user's approvals.deny rules could not be read because config.yaml is unreadable, "
             "has a formatting error, or its approvals section is malformed, so no command can be checked against "
             "them — not even with --yolo, /yolo, or approvals.mode=off. Do NOT retry: ask the user to repair "
-            "config.yaml (`hermes config check`).")}
+            "config.yaml (`sana config check`).")}
     return {"approved": False, "user_deny": True, "message": (
         f"BLOCKED: this command matches the user-defined deny rule "
         f"'{pattern}' (approvals.deny in config.yaml). It cannot be "

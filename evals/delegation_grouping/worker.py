@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.join(HARNESS, "..", "core_tool_deferral"))
 from sandbox import isolate_host
 
 tmp_root = tempfile.mkdtemp(prefix=f"dg-{ARM}-{TASK_ID}-")
-hermes_home = os.path.join(tmp_root, ".hermes")
+hermes_home = os.path.join(tmp_root, ".sana")
 ws = os.path.join(tmp_root, "ws")
 os.makedirs(hermes_home)
 os.makedirs(os.path.join(ws, "out"))
@@ -51,7 +51,7 @@ with open(os.path.join(hermes_home, "config.yaml"), "w", encoding="utf-8") as f:
         "delegation:\n  independent_completions: true\n  subagent_auto_approve: true\n"
         f"  max_concurrent_children: 5\n  model: {CHILD_MODEL}\n"
     )
-os.environ["HERMES_HOME"] = hermes_home
+os.environ["SANA_HOME"] = hermes_home
 os.environ["TERMINAL_CWD"] = ws
 os.chdir(ws)
 sys.path.insert(0, TREE)

@@ -10,9 +10,9 @@ LEGACY = "# Me\n\nBe terse.\n\n## Messaging other agents\n\nold plugin text\n- `
 def test_load_soul_md_drops_legacy_protocol_section(tmp_path, monkeypatch):
     from agent import prompt_builder
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "SOUL.md").write_text(LEGACY + "\n## Symbols\n\nuse ◆\n", encoding="utf-8")
 
     soul = prompt_builder.load_soul_md(home_override=home)
@@ -35,9 +35,9 @@ def _voice_pinned():
 def test_migration_41_strips_every_profile_soul_once(tmp_path, monkeypatch):
     from hermes_cli.config_migrations import run_migrations
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "profiles" / "worker").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "SOUL.md").write_text(LEGACY, encoding="utf-8")
     (home / "profiles" / "worker" / "SOUL.md").write_text("# Worker\n\n## Messaging other agents\nx\n", encoding="utf-8")
 

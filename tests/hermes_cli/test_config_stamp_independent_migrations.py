@@ -7,8 +7,8 @@ steps. Every caller that gates the pass on ``current_ver < latest_ver`` then ski
 such a home kept the retired ``disabled: true`` and ``security.tirith_*`` keys forever.
 
 These tests drive the entry points that made that decision — boot maintenance, ``hermes
-update``, ``hermes config migrate``, the sibling-profile sweep, the Docker boot, ``hermes doctor``
-and ``hermes profile create`` — plus the probe they now ask (``migration_due``).
+update``, ``sana config migrate``, the sibling-profile sweep, the Docker boot, ``sana doctor``
+and ``sana profile create`` — plus the probe they now ask (``migration_due``).
 """
 from __future__ import annotations
 
@@ -20,10 +20,10 @@ import hermes_yaml as yaml
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)  # sibling-profile scan stays in tmp
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -61,7 +61,7 @@ def _assert_demo_turned_off(home: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Boot maintenance (`hermes update` tail and the first start of a new revision)
+# Boot maintenance (`sana update` tail and the first start of a new revision)
 # ---------------------------------------------------------------------------
 
 
@@ -89,7 +89,7 @@ def test_boot_maintenance_still_skips_a_clean_current_config(hermes_home):
 
 
 # ---------------------------------------------------------------------------
-# `hermes update` (active profile + siblings)
+# `sana update` (active profile + siblings)
 # ---------------------------------------------------------------------------
 
 
@@ -122,7 +122,7 @@ def test_update_repairs_a_sibling_profile_at_a_current_stamp(hermes_home):
 
 
 # ---------------------------------------------------------------------------
-# `hermes config migrate` — the user's explicit repair command
+# `sana config migrate` — the user's explicit repair command
 # ---------------------------------------------------------------------------
 
 
@@ -204,7 +204,7 @@ def test_probe_ignores_an_inert_falsy_disabled(hermes_home):
 
 
 # ---------------------------------------------------------------------------
-# `hermes doctor` and `hermes profile create` ask the same gate
+# `sana doctor` and `sana profile create` ask the same gate
 # ---------------------------------------------------------------------------
 
 

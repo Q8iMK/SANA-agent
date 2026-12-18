@@ -2,7 +2,7 @@
 name: teams-meeting-pipeline
 description: Teams meeting summaries, job replay, Graph subscriptions.
 version: 1.1.0
-author: Hermes Agent + Teknium
+author: SANA Agent + Teknium
 license: MIT
 platforms: [linux, macos, windows]
 prerequisites:
@@ -44,13 +44,13 @@ Multilingual trigger examples (not exhaustive):
 
 ## Prerequisites
 
-The `hermes teams-pipeline` CLI comes from the official `teams-pipeline` catalog plugin, which is opt-in and not installed by default. If `hermes teams-pipeline --help` fails with an unknown command, install it (profiles that had the old bundled `teams_pipeline` plugin enabled get it automatically on `hermes update`):
+The `hermes teams-pipeline` CLI comes from the official `teams-pipeline` catalog plugin, which is opt-in and not installed by default. If `hermes teams-pipeline --help` fails with an unknown command, install it (profiles that had the old bundled `teams_pipeline` plugin enabled get it automatically on `sana update`):
 
 ```bash
-hermes plugins install teams-pipeline --enable
+sana plugins install teams-pipeline --enable
 ```
 
-Then verify these are set in `${HERMES_HOME:-~/.hermes}/.env`:
+Then verify these are set in `${SANA_HOME:-~/.sana}/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=...

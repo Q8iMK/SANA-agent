@@ -35,7 +35,7 @@ def state_db(monkeypatch, tmp_path):
     db_path = tmp_path / "state.db"
     # cmd_sessions opens the ACTIVE home's store by explicit path (a served-profile process has
     # no single default store), so the home is the seam.
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     with open_persistence(profile_scope(home=tmp_path)) as seed:
         seed_session(seed, "seed", "cli")
         seed_messages(seed, "seed", {"role": "user", "content": "hello"})

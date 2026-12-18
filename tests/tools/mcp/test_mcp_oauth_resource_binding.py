@@ -31,7 +31,7 @@ URL_B = "https://reports-b.example/mcp"
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     return tmp_path
 
 

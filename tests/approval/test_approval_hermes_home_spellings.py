@@ -1,12 +1,12 @@
-"""A sed -i of Hermes's own config.yaml is gated whichever way the shell spells HERMES_HOME (#144033).
+"""A sed -i of Hermes's own config.yaml is gated whichever way the shell spells SANA_HOME (#144033).
 
 The home fold knew only the absolute native path. On Windows the default home is
 ``%LOCALAPPDATA%\\hermes``, and the agent's Git Bash terminal writes that file as
-``/c/Users/<me>/AppData/Local/hermes/config.yaml``, ``~/AppData/Local/hermes/config.yaml``,
-``$HOME/AppData/Local/hermes/config.yaml`` or ``$LOCALAPPDATA/hermes/config.yaml``. Every one of
+``/c/Users/<me>/AppData/Local/sana/config.yaml``, ``~/AppData/Local/sana/config.yaml``,
+``$HOME/AppData/Local/sana/config.yaml`` or ``$LOCALAPPDATA/sana/config.yaml``. Every one of
 those passed as safe, so an in-place edit there rewrote the approval policy (approvals.mode, yolo,
 allowlist) mid-session. Platform-independent: the spellings are folded from the resolved home, and a
-custom HERMES_HOME under the user home reproduces the same gap on any OS.
+custom SANA_HOME under the user home reproduces the same gap on any OS.
 """
 
 import pytest
@@ -23,61 +23,61 @@ def _is_dangerous(cmd: str) -> bool:
 
 @pytest.fixture
 def windows_default_home(monkeypatch):
-    """The Windows default HERMES_HOME, reached through the profile the way Git Bash spells it."""
+    """The Windows default SANA_HOME, reached through the profile the way Git Bash spells it."""
     monkeypatch.setenv("HOME", _PROFILE)
     monkeypatch.setenv("USERPROFILE", _PROFILE)
     monkeypatch.setenv("LOCALAPPDATA", _PROFILE + r"\AppData\Local")
-    monkeypatch.setenv("HERMES_HOME", _PROFILE + r"\AppData\Local\hermes")
+    monkeypatch.setenv("SANA_HOME", _PROFILE + r"\AppData\Local\sana")
 
 
 class TestSpellingsOfTheHermesHome:
     def test_the_native_and_forward_slash_forms_were_always_gated(self, windows_default_home):
-        assert _is_dangerous("sed -i s/a/b/ ~/.hermes/config.yaml") is True
-        assert _is_dangerous("sed -i s/a/b/ C:/Users/tester/AppData/Local/hermes/config.yaml") is True
+        assert _is_dangerous("sed -i s/a/b/ ~/.sana/config.yaml") is True
+        assert _is_dangerous("sed -i s/a/b/ C:/Users/tester/AppData/Local/sana/config.yaml") is True
 
     @pytest.mark.parametrize("target", [
-        "/c/Users/tester/AppData/Local/hermes/config.yaml",  # Git Bash drive form
-        "/C/Users/tester/AppData/Local/hermes/config.yaml",
-        "~/AppData/Local/hermes/config.yaml",  # home-relative
-        "$HOME/AppData/Local/hermes/config.yaml",
-        "${HOME}/AppData/Local/hermes/config.yaml",
-        "$LOCALAPPDATA/hermes/config.yaml",  # the variable the default is built from
+        "/c/Users/tester/AppData/Local/sana/config.yaml",  # Git Bash drive form
+        "/C/Users/tester/AppData/Local/sana/config.yaml",
+        "~/AppData/Local/sana/config.yaml",  # home-relative
+        "$HOME/AppData/Local/sana/config.yaml",
+        "${HOME}/AppData/Local/sana/config.yaml",
+        "$LOCALAPPDATA/sana/config.yaml",  # the variable the default is built from
         "${LOCALAPPDATA}/hermes/config.yaml",
-        "${USERPROFILE}/AppData/Local/hermes/config.yaml",
+        "${USERPROFILE}/AppData/Local/sana/config.yaml",
         r"%LOCALAPPDATA%\hermes\config.yaml",
     ])
     def test_every_spelling_of_the_windows_default_home_is_gated(self, windows_default_home, target):
         assert _is_dangerous(f"sed -i s/a/b/ {target}") is True
 
     def test_the_hermes_env_file_is_gated_too(self, windows_default_home):
-        assert _is_dangerous("sed -i s/a/b/ /c/Users/tester/AppData/Local/hermes/.env") is True
-        assert _is_dangerous("sed -i s/a/b/ $LOCALAPPDATA/hermes/.env") is True
+        assert _is_dangerous("sed -i s/a/b/ /c/Users/tester/AppData/Local/sana/.env") is True
+        assert _is_dangerous("sed -i s/a/b/ $LOCALAPPDATA/sana/.env") is True
 
     def test_the_long_in_place_flag_and_perl_are_gated(self, windows_default_home):
-        assert _is_dangerous("sed --in-place s/a/b/ ~/AppData/Local/hermes/config.yaml") is True
-        assert _is_dangerous("perl -pi -e s/a/b/ ${HOME}/AppData/Local/hermes/config.yaml") is True
+        assert _is_dangerous("sed --in-place s/a/b/ ~/AppData/Local/sana/config.yaml") is True
+        assert _is_dangerous("perl -pi -e s/a/b/ ${HOME}/AppData/Local/sana/config.yaml") is True
 
     def test_a_custom_home_under_the_user_home_is_gated_on_any_os(self, monkeypatch):
         monkeypatch.setenv("HOME", "/home/tester")
-        monkeypatch.setenv("HERMES_HOME", "/home/tester/hermes-data")
+        monkeypatch.setenv("SANA_HOME", "/home/tester/hermes-data")
         assert _is_dangerous("sed -i s/a/b/ ~/hermes-data/config.yaml") is True
         assert _is_dangerous("sed -i s/a/b/ $HOME/hermes-data/config.yaml") is True
 
     @pytest.mark.platforms("windows")
     def test_a_home_spelled_in_another_case_still_folds_on_windows(self, monkeypatch):
         monkeypatch.setenv("HOME", r"c:\users\tester")
-        monkeypatch.setenv("HERMES_HOME", r"C:\Users\tester\AppData\Local\hermes")
-        assert _is_dangerous("sed -i s/a/b/ ~/AppData/Local/hermes/config.yaml") is True
+        monkeypatch.setenv("SANA_HOME", r"C:\Users\tester\AppData\Local\sana")
+        assert _is_dangerous("sed -i s/a/b/ ~/AppData/Local/sana/config.yaml") is True
 
 
 class TestPathBelowCaseFold:
-    """``_path_below`` folds case only on a Windows host, so a HOME and HERMES_HOME that differ
+    """``_path_below`` folds case only on a Windows host, so a HOME and SANA_HOME that differ
     only in case still nest there. Runs on every lane by stubbing the host fact."""
 
-    @pytest.mark.parametrize(("family", "expected"), [("win32", "AppData/Local/hermes"), ("linux", None)])
+    @pytest.mark.parametrize(("family", "expected"), [("win32", "AppData/Local/sana"), ("linux", None)])
     def test_case_fold_follows_the_host_os_family(self, monkeypatch, family, expected):
         monkeypatch.setattr(approval_home_fold.facts, "os_family", lambda: family)
-        assert approval_home_fold._path_below(r"c:\users\tester", r"C:\Users\tester\AppData\Local\hermes") == expected
+        assert approval_home_fold._path_below(r"c:\users\tester", r"C:\Users\tester\AppData\Local\sana") == expected
 
 
 class TestUnrelatedPathsStaySafe:
@@ -94,7 +94,7 @@ class TestUnrelatedPathsStaySafe:
 
     def test_a_sibling_of_a_custom_home_is_not_flagged(self, monkeypatch):
         monkeypatch.setenv("HOME", "/home/tester")
-        monkeypatch.setenv("HERMES_HOME", "/home/tester/hermes-data")
+        monkeypatch.setenv("SANA_HOME", "/home/tester/hermes-data")
         assert _is_dangerous("sed -i s/a/b/ ~/hermes-data-old/config.yaml") is False
         assert _is_dangerous("sed -i s/a/b/ $HOME/hermes-data-old/config.yaml") is False
 
@@ -108,8 +108,8 @@ class TestShellEscapedSpaceInWindowsHome:
         monkeypatch.setenv("HOME", profile)
         monkeypatch.setenv("USERPROFILE", profile)
         monkeypatch.setenv("LOCALAPPDATA", profile + r"\AppData\Local")
-        monkeypatch.setenv("HERMES_HOME", profile + r"\AppData\Local\hermes")
-        assert _is_dangerous(r"sed -i s/a/b/ /c/Users/John\ Smith/AppData/Local/hermes/config.yaml") is True
+        monkeypatch.setenv("SANA_HOME", profile + r"\AppData\Local\sana")
+        assert _is_dangerous(r"sed -i s/a/b/ /c/Users/John\ Smith/AppData/Local/sana/config.yaml") is True
         assert _is_dangerous(r"sed -i s/a/b/ /c/Users/John\ Smith/AppData/Local/hermes2/config.yaml") is False
 
 
@@ -123,12 +123,12 @@ class TestEscapedSpaceFailsClosed:
     @pytest.fixture
     def spaced_hermes_home(self, monkeypatch):
         monkeypatch.setenv("HOME", "/home/tester")
-        monkeypatch.setenv("HERMES_HOME", "/home/tester/hermes data")
+        monkeypatch.setenv("SANA_HOME", "/home/tester/hermes data")
 
     @pytest.fixture
     def spaced_user_home(self, monkeypatch):
         monkeypatch.setenv("HOME", "/home/John Smith")
-        monkeypatch.setenv("HERMES_HOME", "/home/John Smith/hermes")
+        monkeypatch.setenv("SANA_HOME", "/home/John Smith/hermes")
 
     def test_the_escaped_home_itself_is_still_gated(self, spaced_hermes_home):
         assert _is_dangerous(r"mv /home/tester/hermes\ data /home/tester/backup") is True
@@ -142,22 +142,22 @@ class TestEscapedSpaceFailsClosed:
 
     def test_an_escaped_space_after_a_spaceless_home_continues_the_name(self, monkeypatch):
         monkeypatch.setenv("HOME", "/home/tester")
-        monkeypatch.setenv("HERMES_HOME", "/home/tester/hermes")
+        monkeypatch.setenv("SANA_HOME", "/home/tester/hermes")
         assert _is_dangerous(r"mv /home/tester/hermes\ backup /home/tester/backup") is False
 
     def test_an_escaped_backslash_before_a_space_ends_the_word(self, monkeypatch):
         # `\\\\` is one literal backslash, so the space after it splits words: a match ending on that
         # backslash is not followed by an escaped space and still folds, as on main.
         monkeypatch.setenv("HOME", "/home/tester")
-        monkeypatch.setenv("HERMES_HOME", "/home/tester/.hermes")
-        assert _is_dangerous("sed -i s/a/b/ /home/tester/.hermes/config.yaml\\\\ x") is True
+        monkeypatch.setenv("SANA_HOME", "/home/tester/.sana")
+        assert _is_dangerous("sed -i s/a/b/ /home/tester/.sana/config.yaml\\\\ x") is True
 
     def test_an_escaped_space_in_a_child_name_folds_the_home(self, monkeypatch):
         # `My\ Documents` and `hermes\ data-backup` are children of the user home: it still folds,
         # so an rm there is an ordinary home-relative delete, as on main, not a "delete in root path".
         monkeypatch.setenv("HOME", "/home/tester")
-        for hermes_home in ("/home/tester/.hermes", "/home/tester/hermes data"):
-            monkeypatch.setenv("HERMES_HOME", hermes_home)
+        for hermes_home in ("/home/tester/.sana", "/home/tester/hermes data"):
+            monkeypatch.setenv("SANA_HOME", hermes_home)
             assert _is_dangerous(r"rm /home/tester/My\ Documents/a.txt") is False
             assert _is_dangerous(r"rm -f /home/tester/old\ notes.txt") is False
             assert _is_dangerous(r"rm /home/tester/hermes\ data-backup/state.db") is False
@@ -183,7 +183,7 @@ class TestEscapedSpaceFailsClosed:
         # An unquoted expansion can still name the original file. Bash leaves braces literal
         # inside double quotes; those rows check that the detector errs on the side of prompting.
         monkeypatch.setenv("HOME", home)
-        monkeypatch.setenv("HERMES_HOME", hermes_home)
+        monkeypatch.setenv("SANA_HOME", hermes_home)
         hermes = user_home + hermes_home[len(home):].replace(" ", "\\ ")
         assert _is_dangerous(template.format(hermes=hermes, home=user_home, suffix=suffix)) is True
 
@@ -211,7 +211,7 @@ class TestEscapedSpaceFailsClosed:
         # Earlier quote-like text must not prevent the detector from folding the later path,
         # even when the prefix itself would not parse in Bash.
         monkeypatch.setenv("HOME", home)
-        monkeypatch.setenv("HERMES_HOME", hermes_home)
+        monkeypatch.setenv("SANA_HOME", hermes_home)
         assert _is_dangerous(prefix + "sed -i s/a/b/ " + path) is True
 
     @pytest.mark.parametrize("command", [
@@ -227,4 +227,4 @@ class TestEscapedSpaceFailsClosed:
         path = r"/home/John\ Smith/hermes/config.yaml"
         # Every level is a double-quoted `"$(`, a fresh quote context the shell reads the escape in.
         command = "echo " + '"$(' * 3000 + "sed -i s/a/b/ " + path + ')"' * 3000
-        assert "~/.hermes/config.yaml" in approval_home_fold._rewrite_resolved_hermes_home(command)
+        assert "~/.sana/config.yaml" in approval_home_fold._rewrite_resolved_hermes_home(command)

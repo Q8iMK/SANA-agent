@@ -1,14 +1,14 @@
 """Who may write a gateway service definition (systemd unit, launchd plist).
 
-A service definition pins the ``HERMES_HOME`` its gateway runs with. Service names are derived from the
+A service definition pins the ``SANA_HOME`` its gateway runs with. Service names are derived from the
 home (bare / profile name / path hash), and two homes can still resolve to the same name: a custom root's
-``<root>/profiles/<name>`` takes the same ``hermes-gateway-<name>`` unit as ``~/.hermes/profiles/<name>``.
+``<root>/profiles/<name>`` takes the same ``sana-gateway-<name>`` unit as ``~/.sana/profiles/<name>``.
 Every gateway boot refreshes "its" unit, so a scratch or E2E gateway started from such a home rewrote the
 real install's unit to point at the scratch directory, and the real gateway failed on its next restart.
 
 The rule: a definition that pins a home is written only by a process acting for that home. Uninstall
 already refused a unit pinning another home (``_systemd_unit_belongs_to_current_home``); the writers now
-refuse the same way. ``hermes gateway install --force-unit-path`` is the explicit repoint.
+refuse the same way. ``sana gateway install --force-unit-path`` is the explicit repoint.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from hermes_cli.gateway_systemd_unit_text import account_ids, installed_unit_acc
 
 
 def pinned_home(definition_path: Path) -> str | None:
-    """``HERMES_HOME`` pinned by the systemd unit or launchd plist at *definition_path*, or None."""
+    """``SANA_HOME`` pinned by the systemd unit or launchd plist at *definition_path*, or None."""
     if definition_path.suffix == ".plist":
         try:
             with definition_path.open("rb") as fh:
@@ -37,7 +37,7 @@ def pinned_home(definition_path: Path) -> str | None:
         except (OSError, ValueError, ExpatError):  # unreadable / not a plist: pins nobody
             return None
         env = data.get("EnvironmentVariables") if isinstance(data, dict) else None
-        value = env.get("HERMES_HOME") if isinstance(env, dict) else None
+        value = env.get("SANA_HOME") if isinstance(env, dict) else None
         return (str(value).strip() or None) if value is not None else None
     from hermes_cli import gateway as gw
     return gw._hermes_home_pinned_by_unit(definition_path)
@@ -51,9 +51,9 @@ def _resolve(raw: str | Path) -> Path | None:
 
 
 def service_home_for_unit(unit_path: Path, system: bool) -> Path:
-    """The ``HERMES_HOME`` this process acts for when it writes the systemd unit at *unit_path*.
+    """The ``SANA_HOME`` this process acts for when it writes the systemd unit at *unit_path*.
 
-    User scope: its own home. System scope: an explicit ``HERMES_HOME`` remapped to the unit's ``User=``
+    User scope: its own home. System scope: an explicit ``SANA_HOME`` remapped to the unit's ``User=``
     account the way ``generate_systemd_unit`` pins it; with none (``sudo`` strips it, HOME=/root), the
     unit's own pinned home, which is the only thing naming the install being operated on. Pure: it never
     adopts the unit's home into ``os.environ``, so a check on this value compares caller and unit.
@@ -62,7 +62,7 @@ def service_home_for_unit(unit_path: Path, system: bool) -> Path:
 
     if not system:
         return gw.get_hermes_home()
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not os.environ.get("SANA_HOME", "").strip():
         pinned = pinned_home(unit_path) if unit_path.exists() else None
         return Path(pinned).expanduser() if pinned else gw.get_hermes_home()
     user = gw._read_systemd_user_from_unit(unit_path)
@@ -76,7 +76,7 @@ def service_home_for_unit(unit_path: Path, system: bool) -> Path:
 
 
 def definition_belongs_to_home(definition_path: Path, home: Path, action: str) -> bool:
-    """False (with guidance printed) when the existing definition pins a ``HERMES_HOME`` other than *home*.
+    """False (with guidance printed) when the existing definition pins a ``SANA_HOME`` other than *home*.
 
     A missing definition, or one that pins no home (hand-written, pre-pinning), belongs to nobody else.
     """
@@ -85,10 +85,10 @@ def definition_belongs_to_home(definition_path: Path, home: Path, action: str) -
     raw = pinned_home(definition_path)
     if raw is None or _resolve(raw) == _resolve(home):
         return True
-    print(f"✗ Refusing to {action} {definition_path}: it runs HERMES_HOME={raw}, "
-          f"but this process has HERMES_HOME={home}.")
+    print(f"✗ Refusing to {action} {definition_path}: it runs SANA_HOME={raw}, "
+          f"but this process has SANA_HOME={home}.")
     print("  That file is another install's gateway. Use that install, or pass --force-unit-path")
-    print("  to `hermes gateway install` if you really mean to repoint it at this home.")
+    print("  to `sana gateway install` if you really mean to repoint it at this home.")
     return False
 
 
@@ -113,9 +113,9 @@ def unit_belongs_to_caller(unit_path: Path, system: bool, action: str, run_as_us
 
 
 def foreign_systemd_unit_home(system: bool) -> str | None:
-    """``HERMES_HOME`` of the unit at this scope when it belongs to ANOTHER install, else None.
+    """``SANA_HOME`` of the unit at this scope when it belongs to ANOTHER install, else None.
 
-    A throwaway ``HOME`` used to resolve the bare ``hermes-gateway`` name (its ``.hermes`` looked native) and
+    A throwaway ``HOME`` used to resolve the bare ``sana-gateway`` name (its ``.sana`` looked native) and
     reach the account's real unit — user scope through the account-anchored unit dir, system scope
     because system units are global. Naming now follows the account home, but two homes can still share
     a name (a custom root's ``profiles/<name>``, a pre-pinning unit), so every systemd verb asks this.
@@ -146,7 +146,7 @@ def foreign_systemd_unit_home(system: bool) -> str | None:
 @dataclass
 class _ServiceOperation:
     """What one service command learned adopting system units' homes (``service_operation``)."""
-    caller_env: str | None  # HERMES_HOME as the operation opened (None: unset), put back at its end if it adopted
+    caller_env: str | None  # SANA_HOME as the operation opened (None: unset), put back at its end if it adopted
     adopted: bool = False  # True once any sync adopted a unit home during this operation
     # A noted unit home (``_home_key``, and its referent then) -> (its account or None, that referent)
     unit_homes: dict[str, tuple[str | None, str]] = field(default_factory=dict)
@@ -162,7 +162,7 @@ def service_operation():
     """Scope of one service command (the ``gateway`` dispatcher, its install/uninstall choice wrapper,
     and each systemd verb, so a direct caller such as the setup wizard gets one too). Adoption facts
     live here and end with it, so a later command, or another profile's, starts clean; so does the
-    adoption itself: ``HERMES_HOME`` goes back to the caller's value, and code after the service call
+    adoption itself: ``SANA_HOME`` goes back to the caller's value, and code after the service call
     (the wizard's config save) runs for the caller's home. Re-entering an open operation keeps it: the
     wrapper's post-uninstall choice must see what the uninstall adopted. Usable as a decorator.
 
@@ -172,7 +172,7 @@ def service_operation():
     if _operation.get() is not None:
         yield
         return
-    operation = _ServiceOperation(caller_env=os.environ.get("HERMES_HOME"))
+    operation = _ServiceOperation(caller_env=os.environ.get("SANA_HOME"))
     token = _operation.set(operation)
     try:
         yield
@@ -180,16 +180,16 @@ def service_operation():
         _operation.reset(token)
         if operation.adopted:
             if operation.caller_env is None:
-                os.environ.pop("HERMES_HOME", None)
+                os.environ.pop("SANA_HOME", None)
             else:
-                os.environ["HERMES_HOME"] = operation.caller_env
+                os.environ["SANA_HOME"] = operation.caller_env
 
 
 @contextmanager
 def separate_service_operations():
     """Run a block whose service calls each end their own ``service_operation``, even inside an open one.
     For an interactive flow (the gateway setup wizard) that reads and saves its own home between
-    service calls: each call puts ``HERMES_HOME`` back as it returns, not when the dispatcher's
+    service calls: each call puts ``SANA_HOME`` back as it returns, not when the dispatcher's
     operation ends. Usable as a decorator."""
     token = _operation.set(None)
     try:
@@ -199,14 +199,14 @@ def separate_service_operations():
 
 
 def note_adopted_system_home(unit_home: str) -> None:
-    """Record whether *unit_home*, the system unit's ``HERMES_HOME`` this process is about to run with
+    """Record whether *unit_home*, the system unit's ``SANA_HOME`` this process is about to run with
     (``_sync_hermes_home_from_systemd_unit``, before it switches ``os.environ``), belongs to another account.
 
     A system verb adopts that home so status/PID reads find the right gateway. A ``load_config`` /
     ``save_config`` there would then have this account (root under ``sudo``) back up the service
     account's config and build its home skeleton. The unit's account is compared by uid (a name
     that resolves to no account here is another account); when the unit names none, the home counts
-    as another account's unless it is the ``HERMES_HOME`` the operation opened with (not an adopted
+    as another account's unless it is the ``SANA_HOME`` the operation opened with (not an adopted
     home, nor the host scope a ``--all`` verb sets later) or this account's own default home
     (``_unit_account``). Config loads, diagnostics and writes all go by this one decision.
     Outside a ``service_operation`` nothing is recorded.
@@ -348,27 +348,27 @@ def refuse_foreign_systemd_unit(action: str, system: bool) -> None:
         return
     gw.print_error(
         f"Refusing to {action} {gw.get_service_name()}: that {gw._service_scope_label(system)} unit runs "
-        f"HERMES_HOME={unit_home}, but this process has HERMES_HOME={gw.get_hermes_home()}.\n"
-        f"It belongs to another Hermes install. Run this from that install's HERMES_HOME."
+        f"SANA_HOME={unit_home}, but this process has SANA_HOME={gw.get_hermes_home()}.\n"
+        f"It belongs to another Hermes install. Run this from that install's SANA_HOME."
     )
     sys.exit(1)
 
 
 def refuse_foreign_launchd_plist(verb: str) -> None:
     """The launchd half of ``refuse_foreign_systemd_unit``: exit 1 rather than start/stop/restart/remove a
-    LaunchAgent pinning another HERMES_HOME. (Windows task names derive from LOCALAPPDATA, not HOME.)"""
+    LaunchAgent pinning another SANA_HOME. (Windows task names derive from LOCALAPPDATA, not HOME.)"""
     from hermes_cli import gateway as gw
     if not definition_belongs_to_home(gw.get_launchd_plist_path(), gw.get_hermes_home(), verb):
         sys.exit(1)
 
 
 def service_definition_homes(definition: str) -> list[str]:
-    """Every HERMES_HOME a gateway service definition sets: systemd ``Environment=``, launchd
+    """Every SANA_HOME a gateway service definition sets: systemd ``Environment=``, launchd
     ``EnvironmentVariables``, the Windows ``gateway.cmd`` ``set`` line and the ``gateway.vbs`` env item."""
     import re
-    homes = re.findall(r'HERMES_HOME=([^"\r\n]+)', definition)
-    homes += re.findall(r"<key>HERMES_HOME</key>\s*<string>(.*?)</string>", definition, flags=re.DOTALL)
-    homes += re.findall(r'Item\("HERMES_HOME"\)\s*=\s*"([^"\r\n]+)"', definition)
+    homes = re.findall(r'SANA_HOME=([^"\r\n]+)', definition)
+    homes += re.findall(r"<key>SANA_HOME</key>\s*<string>(.*?)</string>", definition, flags=re.DOTALL)
+    homes += re.findall(r'Item\("SANA_HOME"\)\s*=\s*"([^"\r\n]+)"', definition)
     return homes
 
 
@@ -381,13 +381,13 @@ def service_definition_launchers(definition: str) -> list[str]:
 
 
 def temp_home_in_service_definition(definition: str) -> str | None:
-    """Temp-dir HERMES_HOME baked into a systemd unit / launchd plist, or None. A temp home means a
+    """Temp-dir SANA_HOME baked into a systemd unit / launchd plist, or None. A temp home means a
     test/E2E harness generated it; installing it leaves the gateway "running" but deaf to every platform."""
     import tempfile
     candidates = service_definition_homes(definition)
     temp_roots = {
         Path(tempfile.gettempdir()).resolve(),
-        Path("/tmp"), Path("/var/tmp"), Path("/private/tmp"), Path("/private/var/tmp"),  # no-tmp: ok — detects a temp HERMES_HOME in service definitions
+        Path("/tmp"), Path("/var/tmp"), Path("/private/tmp"), Path("/private/var/tmp"),  # no-tmp: ok — detects a temp SANA_HOME in service definitions
     }
     for raw in candidates:
         try:
@@ -401,19 +401,19 @@ def temp_home_in_service_definition(definition: str) -> str | None:
 
 def refuse_service_write(definition: str, kind: str, *, system: bool = False, run_as_user: str | None = None) -> bool:
     """Every writer's last gate before it publishes a launcher and writes *definition*: refuse a temp
-    HERMES_HOME, or a launcher that would exit at start (the installed definition is kept)."""
+    SANA_HOME, or a launcher that would exit at start (the installed definition is kept)."""
     return (refuse_temp_home_service_write(definition, kind)
             or refuse_unbootable_launcher_write(definition, kind, system=system, run_as_user=run_as_user))
 
 
 def refuse_temp_home_service_write(definition: str, kind: str) -> bool:
-    """Refuse (with guidance) when a service definition carries a temp HERMES_HOME."""
+    """Refuse (with guidance) when a service definition carries a temp SANA_HOME."""
     temp_home = temp_home_in_service_definition(definition)
     if temp_home is None:
         return False
-    print(f"✗ Refusing to write the gateway {kind}: HERMES_HOME resolves to a temporary directory ({temp_home}).")
+    print(f"✗ Refusing to write the gateway {kind}: SANA_HOME resolves to a temporary directory ({temp_home}).")
     print(
-        "  This usually means a test/E2E environment exported HERMES_HOME. "
+        "  This usually means a test/E2E environment exported SANA_HOME. "
         "Unset it (or run from a clean shell) and retry."
     )
     return True

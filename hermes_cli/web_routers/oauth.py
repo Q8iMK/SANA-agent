@@ -624,7 +624,7 @@ def _oauth_provider_disconnect_command(
 def _oauth_provider_disconnect_hint(provider: dict[str, Any], status: dict[str, Any]) -> Optional[str]:
     """Return the manual disconnect path when the API cannot clear this provider."""
     # "anthropic" is flow == "external" (no in-dashboard login) but Hermes still
-    # OWNS its credential (the PKCE file ~/.hermes/.anthropic_oauth.json and its
+    # OWNS its credential (the PKCE file ~/.sana/.anthropic_oauth.json and its
     # credential-pool entry, written by `hermes auth add anthropic`), so it is
     # excluded from the "external providers can't be auto-disconnected" rule.
     if provider.get("flow") == "external" and provider.get("id") != "anthropic":
@@ -638,14 +638,14 @@ def _oauth_provider_disconnect_hint(provider: dict[str, Any], status: dict[str, 
         # Root owns that login: deleting it from here would sign out every profile, and rewriting
         # the rest of root's rows into this profile would shadow root from then on.
         return ("Signed in through the default profile; disconnect it there. "
-                f"`hermes -p <profile> auth add {provider.get('id')}` gives this profile a login of its own.")
+                f"`sana -p <profile> auth add {provider.get('id')}` gives this profile a login of its own.")
     return None
 
 
 def _build_oauth_catalog() -> list[dict[str, Any]]:
     """Accounts-tab provider list: ``_OAUTH_PROVIDER_CATALOG`` cards first (curated
     order, win on metadata), then every other accounts-tab ``provider_catalog()`` entry
-    in ``hermes model`` order, so plugin-added OAuth/external providers appear automatically."""
+    in ``sana model`` order, so plugin-added OAuth/external providers appear automatically."""
     rows: list[dict[str, Any]] = []
     seen: set[str] = set()
     for entry in _OAUTH_PROVIDER_CATALOG:

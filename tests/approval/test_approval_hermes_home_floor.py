@@ -14,19 +14,19 @@ from approval.detection.patterns import detect_dangerous_command
 @pytest.fixture
 def home(monkeypatch, tmp_path):
     path = tmp_path / "data"
-    monkeypatch.setenv("HERMES_HOME", str(path))
+    monkeypatch.setenv("SANA_HOME", str(path))
     return str(path)
 
 
 _DESTRUCTIVE = (
     "mv {h} /tmp/x",
     "mv {h}/ /tmp/x",
-    "mv ~/.hermes ~/old",
-    "rm -rf ~/.hermes/*",
+    "mv ~/.sana ~/old",
+    "rm -rf ~/.sana/*",
     "rm {h}/state.db",
     "rm {h}/state.db-wal",
-    'rm "$HERMES_HOME/state.db"',
-    "rm -rf ~/.hermes/sessions",
+    'rm "$SANA_HOME/state.db"',
+    "rm -rf ~/.sana/sessions",
     "unlink {h}/state.db",
     "shred -u {h}/state.db",
     "truncate -s0 {h}/state.db",
@@ -87,7 +87,7 @@ _BENIGN = (
     "echo x | tee {h}/sessions-grep.txt",
     # Moving something INTO the home and the VACUUM INTO backup destroy nothing.
     "mv /tmp/skill {h}/",
-    "mv /tmp/skill ~/.hermes",
+    "mv /tmp/skill ~/.sana",
     'sqlite3 {h}/state.db "VACUUM INTO \'/tmp/b.db\'"',
     'sqlite3 {h}/state.db "vacuum main into \'/tmp/b.db\'"',
     'sqlite3 {h}/state.db <<< "select count(*) from messages"',
@@ -119,7 +119,7 @@ def test_repeated_verb_words_stay_linear(home):
 
 def test_repeated_heredoc_lines_stay_linear(home):
     # The heredoc clause must not let the verb lookahead cross newlines (quadratic per line).
-    command = "sqlite3 ~/.hermes/state.db <<E\n" * 1990
+    command = "sqlite3 ~/.sana/state.db <<E\n" * 1990
     started = time.monotonic()
     assert detect_dangerous_command(command)[0] is True
     assert time.monotonic() - started < 6
@@ -158,7 +158,7 @@ _STORE_NEIGHBOUR_WRITES = (
     ("echo x > {p}", "sessions/new.jsonl"),
     ("cp {p} /tmp/k", "vault/vault.key"),
 )
-_SHELL_HOMES = ("~/.hermes/{}", '"$HERMES_HOME/{}"')
+_SHELL_HOMES = ("~/.sana/{}", '"$SANA_HOME/{}"')
 
 
 @pytest.mark.parametrize("shell_home", _SHELL_HOMES)

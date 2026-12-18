@@ -15,9 +15,9 @@ import pytest
 @pytest.fixture
 def running_child_with_parent(monkeypatch, tmp_path):
     """A claimed (running) child whose parent is NOT done. Returns ids."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_PROFILE", "test-worker")
     monkeypatch.delenv("HERMES_SESSION_ID", raising=False)
     from pathlib import Path as _Path

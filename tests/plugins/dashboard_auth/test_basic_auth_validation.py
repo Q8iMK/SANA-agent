@@ -24,7 +24,7 @@ class _Ctx:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in ("USERNAME", "PASSWORD", "PASSWORD_HASH", "SECRET", "TTL_SECONDS"):
         monkeypatch.delenv(f"HERMES_DASHBOARD_BASIC_AUTH_{var}", raising=False)
     return tmp_path

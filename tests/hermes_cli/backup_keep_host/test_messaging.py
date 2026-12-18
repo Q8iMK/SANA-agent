@@ -101,7 +101,7 @@ def test_transfer_legacy_bot_arrives_off(homes, monkeypatch, with_config):
     bot = load_gateway_config().platforms[Platform.TELEGRAM]
     assert bot.token == "legacy"
     with monkeypatch.context() as profile:
-        profile.setenv("HERMES_HOME", str(dst / "profiles/work"))
+        profile.setenv("SANA_HOME", str(dst / "profiles/work"))
         work = load_gateway_config().platforms[Platform.TELEGRAM]
         assert work.token == "work"
         assert not work.enabled
@@ -162,7 +162,7 @@ def test_transfer_profile_plugin_bot_arrives_off(homes, monkeypatch):
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True, messaging_off=True)
 
     assert "workchat" not in platform_ids()
-    monkeypatch.setenv("HERMES_HOME", str(dst / "profiles/work"))
+    monkeypatch.setenv("SANA_HOME", str(dst / "profiles/work"))
     profile_env = load_dotenv_dict(dst / "profiles/work/.env", lookup_env={})
     assert profile_env["BOT_ENABLED"] == "true"
     monkeypatch.setenv("BOT_ENABLED", profile_env["BOT_ENABLED"])
@@ -188,7 +188,7 @@ def test_a_declared_profile_plugin_bot_enabled_by_its_shorthand_block_arrives_of
            "workchat: {enabled: true}\nplatforms: {workchat: {token: work-token}}\n")
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True, messaging_off=True)
 
-    monkeypatch.setenv("HERMES_HOME", str(dst / "profiles/work"))
+    monkeypatch.setenv("SANA_HOME", str(dst / "profiles/work"))
     assert not load_gateway_config().platforms[Platform("workchat")].enabled
     write_platform_config_field("workchat", "enabled", True)
     assert load_gateway_config().platforms[Platform("workchat")].enabled
@@ -228,7 +228,7 @@ def test_an_inbound_endpoint_spelled_in_capitals_stays_on(homes, monkeypatch):
     _write(src, "profiles/work/config.yaml", "platforms: {API_SERVER: {enabled: true}}\n")
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True, messaging_off=True)
 
-    monkeypatch.setenv("HERMES_HOME", str(dst / "profiles/work"))
+    monkeypatch.setenv("SANA_HOME", str(dst / "profiles/work"))
     assert load_gateway_config().platforms[Platform("api_server")].enabled
 
 
@@ -241,7 +241,7 @@ def test_a_bot_spelled_in_capitals_arrives_off_with_its_settings(homes, monkeypa
     _write(src, "profiles/work/config.yaml", "platforms: {Telegram: {enabled: true, token: work-token}}\n")
     _import(monkeypatch, dst, _backup(monkeypatch, src, tmp / "src.zip"), keep_host=True, messaging_off=True)
 
-    monkeypatch.setenv("HERMES_HOME", str(dst / "profiles/work"))
+    monkeypatch.setenv("SANA_HOME", str(dst / "profiles/work"))
     bot = load_gateway_config().platforms[Platform("telegram")]
     assert not bot.enabled
     assert bot.token == "work-token"

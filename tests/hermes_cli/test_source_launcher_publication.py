@@ -23,7 +23,7 @@ BOOT_FILES = (
     "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
     "hermes_cli/venv_sync.py", "hermes_cli/steward.py",
     "hermes_cli/stderr_timestamp.py",
-    "scripts/hermes-gateway",
+    "scripts/sana-gateway",
 )
 
 
@@ -40,7 +40,7 @@ def fixture_tree(tmp_path, monkeypatch):
         "def main():\n"
         "    import selected_probe\n"
         "    print(json.dumps({'value': selected_probe.VALUE, 'argv': sys.argv[1:], "
-        "'home': os.environ.get('HERMES_HOME'), 'exe': sys.executable}))\n"
+        "'home': os.environ.get('SANA_HOME'), 'exe': sys.executable}))\n"
         "    return 7\n"
         "if __name__ == '__main__':\n    sys.exit(main())\n"
     )
@@ -49,9 +49,9 @@ def fixture_tree(tmp_path, monkeypatch):
     # Windows resolves its default under LOCALAPPDATA, not HOME.
     if os.name == "nt":
         monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    home = tmp_path / ("hermes" if os.name == "nt" else ".hermes")
+    home = tmp_path / ("hermes" if os.name == "nt" else ".sana")
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
     store = home / "tools"
     store.mkdir(parents=True)
@@ -100,7 +100,7 @@ def test_source_launchers_boot_selected_generation_from_custom_home(tmp_path, mo
     for number in (1, 2):
         select_generation(repo, number, number)
         env = dict(os.environ)
-        env.pop("HERMES_HOME", None)
+        env.pop("SANA_HOME", None)
         env.pop("HERMES_RUNTIME_DIR", None)
         env["PYTHONHOME"] = str(tmp_path / "foreign-python")
         env["PYTHONPATH"] = str(tmp_path / "foreign-deps")
@@ -126,16 +126,16 @@ def test_launcher_resolves_default_home_at_use_not_publication(tmp_path, monkeyp
     new_user_home = tmp_path / "second-user"
     new_user_home.mkdir()
     monkeypatch.setenv("HOME", str(new_user_home))
-    monkeypatch.setenv("HERMES_HOME", str(new_user_home / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(new_user_home / ".sana"))
     select_generation(repo, "second", "from-second-user")
     env = dict(os.environ)
-    env.pop("HERMES_HOME")
+    env.pop("SANA_HOME")
     result = subprocess.run([str(launcher)], cwd=tmp_path, env=env,
                             capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
     assert result.returncode == 7, result.stdout + result.stderr
-    assert json.loads(result.stdout)["home"] == str(new_user_home / ".hermes")
+    assert json.loads(result.stdout)["home"] == str(new_user_home / ".sana")
     assert json.loads(result.stdout)["value"] == "from-second-user"
-    assert published_home != new_user_home / ".hermes"
+    assert published_home != new_user_home / ".sana"
 
 
 @pytest.mark.parametrize("publisher", [
@@ -167,9 +167,9 @@ def test_profile_publication_preserves_shared_launcher_default_home(tmp_path, mo
 
     def assert_home(override, expected):
         env = dict(os.environ)
-        env.pop("HERMES_HOME", None)
+        env.pop("SANA_HOME", None)
         if override is not None:
-            env["HERMES_HOME"] = str(override)
+            env["SANA_HOME"] = str(override)
         for launcher in launchers:
             result = subprocess.run([str(launcher)], cwd=tmp_path, env=env,
                                     capture_output=True, text=True, encoding="utf-8", timeout=30, check=False)
@@ -180,7 +180,7 @@ def test_profile_publication_preserves_shared_launcher_default_home(tmp_path, mo
             assert Path(receipt["exe"]).samefile(interpreter)
 
     assert_home(None, home)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     if publisher == "boot":
         # Keep the real per-profile boot gate and exposure step, not unrelated
         # migrations. A named profile's first boot republishes the shared files.
@@ -200,7 +200,7 @@ def test_profile_publication_preserves_shared_launcher_default_home(tmp_path, mo
     other_home = tmp_path / "explicit custom home"
     other_home.mkdir()
     # A custom home is its own dependency root: it sees only generations committed there.
-    monkeypatch.setenv("HERMES_HOME", str(other_home))
+    monkeypatch.setenv("SANA_HOME", str(other_home))
     select_generation(repo, "shared", "ready")
     assert_home(other_home, other_home)
 
@@ -215,7 +215,7 @@ def test_posix_materializer_publishes_only_executable_shell_launchers(tmp_path, 
     assert {p.name for p in launchers} == set(_launchers.ENTRY_POINTS)
     assert all(os.access(p, os.X_OK) for p in launchers)
     assert set(out.iterdir()) == set(launchers)
-    local = repo / ".hermes" / "bin"
+    local = repo / ".sana" / "bin"
     assert {p.name for p in local.iterdir()} == set(_launchers.ENTRY_POINTS)
     launcher = local / "hermes"
     expected = launcher.read_bytes()
@@ -260,13 +260,13 @@ def test_boot_migrates_legacy_conveniences_to_selected_runtime(tmp_path, monkeyp
     old_wrapper = (f'#!/bin/sh\nexec "{repo}/venv/bin/python" "{repo}/hermes" "$@"\n'
                    if legacy_hermes == "venv-python" else
                    f'#!/usr/bin/env bash\nunset PYTHONPATH\nunset PYTHONHOME\n'
-                   f'exec "{repo}/venv/bin/hermes" "$@"\n')
+                   f'exec "{repo}/venv/bin/sana" "$@"\n')
     (out / "hermes").write_text(old_wrapper, encoding="utf-8")
     (out / "hermes-acp").write_text(
-        '#!/usr/bin/env bash\n# Hermes Agent — ACP launcher (written by `hermes update`).\n'
+        '#!/usr/bin/env bash\n# SANA Agent — ACP launcher (written by `sana update`).\n'
         f'exec "{out}/hermes" acp "$@"\n', encoding="utf-8")
     # Mentions this install only in a comment and runs another checkout's venv.
-    foreign = f'#!/bin/sh\n# user note about {repo}/venv/bin/hermes\nexec "{tmp_path}/other/venv/bin/hermes" "$@"\n'
+    foreign = f'#!/bin/sh\n# user note about {repo}/venv/bin/sana\nexec "{tmp_path}/other/venv/bin/sana" "$@"\n'
     (out / "hermes-agent").write_text(foreign, encoding="utf-8")
 
     result = _launchers.expose_cli()
@@ -301,7 +301,7 @@ def _command_survives_generation_collection(tmp_path, monkeypatch, surface):
         (selected.parent / ".lease-managed").touch()
         if value == "old":
             if surface == "legacy":
-                command = [sys.executable, "-I", str(repo / "scripts/hermes-gateway"), "--help"]
+                command = [sys.executable, "-I", str(repo / "scripts/sana-gateway"), "--help"]
                 args = ["gateway", "--help"]
             elif surface == "ssh":
                 from hermes_cli.windows_ssh_runtime import _resolve_direct_command
@@ -369,12 +369,12 @@ def test_running_source_launcher_can_republish_itself(tmp_path, monkeypatch, lau
         "from hermes_cli._launchers import ensure_install_launchers, ENTRY_POINTS\n"
         "def main():\n"
         "    root = Path(__file__).resolve().parents[1]\n"
-        "    written = ensure_install_launchers(root, root / '.hermes/bin')\n"
+        "    written = ensure_install_launchers(root, root / '.sana/bin')\n"
         "    print('published', len(written), len(ENTRY_POINTS), flush=True)\n"
         "    return 0 if len(written) == len(ENTRY_POINTS) else 1\n",
         encoding="utf-8",
     )
-    out = repo / ".hermes/bin"
+    out = repo / ".sana/bin"
     if launcher_form == "cmd":
         without_distlib(monkeypatch)
     launchers = _launchers.ensure_install_launchers(repo, out)
@@ -398,7 +398,7 @@ def test_repin_without_distlib_retires_stale_native_launcher(tmp_path, monkeypat
     (repo / "hermes_cli/main.py").write_text(
         "import sys\ndef main():\n    print('ready', flush=True)\n    sys.stdin.read()\n    return 0\n",
         encoding="utf-8")
-    local = repo / ".hermes/bin"
+    local = repo / ".sana/bin"
     original = Path(_launchers.ensure_install_launchers(repo, local)[0])
     assert original.suffix == ".exe"
     new_python = home / "tools" / "repinned" / "python.exe"
@@ -417,7 +417,7 @@ def test_repin_without_distlib_retires_stale_native_launcher(tmp_path, monkeypat
     process = None
     try:
         if running:
-            # The launcher a repin retires is the one running `hermes update`.
+            # The launcher a repin retires is the one running `sana update`.
             process = subprocess.Popen([str(original)], cwd=tmp_path, stdin=subprocess.PIPE,
                                        stdout=subprocess.PIPE, text=True, encoding="utf-8")
             first = queue.Queue()
@@ -432,20 +432,20 @@ def test_repin_without_distlib_retires_stale_native_launcher(tmp_path, monkeypat
                 process.kill()
                 process.communicate()
     if store_pip:
-        # Desktop's backend sweep, shortcuts and the install E2E all name hermes.exe.
-        assert result == local / "hermes.exe"
+        # Desktop's backend sweep, shortcuts and the install E2E all name sana.exe.
+        assert result == local / "sana.exe"
         assert _launchers._launcher_python(result) == new_python
-        assert not (local / "hermes.cmd").exists()
+        assert not (local / "sana.cmd").exists()
     else:
-        assert result == local / "hermes.cmd"
+        assert result == local / "sana.cmd"
         assert not original.exists()  # cmd.exe must not run the old exe first
         assert result is not None and str(new_python) in result.read_text(encoding="utf-8-sig")
     if process is not None:
         assert process.returncode == 0  # the retired launcher finished its own run
         # distlib is back for the next publication: the aside copy still goes.
         monkeypatch.setattr(_launchers, "_load_script_maker", real_maker)
-        assert _launchers.stage_launcher("hermes", repo, local) == local / "hermes.exe"
-        assert not list(local.glob("hermes.exe*.deleteme"))
+        assert _launchers.stage_launcher("hermes", repo, local) == local / "sana.exe"
+        assert not list(local.glob("sana.exe*.deleteme"))
 
 
 @pytest.mark.platforms("windows")
@@ -460,10 +460,10 @@ def test_windows_repair_upgrades_healthy_old_pm_external_launchers(tmp_path, mon
     for name in _launchers.ENTRY_POINTS:
         (external / f"{name}.exe").write_bytes(b"old PM launcher without a venv binding")
     assert ensure_windows_bin_launchers(managed, user_path_entries=[])
-    local = managed / ".hermes" / "bin"
-    launcher = local / "hermes.exe"
+    local = managed / ".sana" / "bin"
+    launcher = local / "sana.exe"
     if not launcher.exists():
-        launcher = local / "hermes.cmd"
+        launcher = local / "sana.cmd"
     result = subprocess.run([str(launcher), "--print-runtime-command"], capture_output=True,
                             text=True, timeout=30, encoding="utf-8", check=False)
     assert result.returncode == 0, result.stderr
@@ -508,7 +508,7 @@ def test_pre_pm_base_dependencies_activate_only_at_boot(tmp_path, monkeypatch):
 
 
 def test_external_interpreter_keeps_its_owned_dependencies(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "empty-store"))
     command = _launchers.runtime_command(ROOT, code="import ruamel.yaml; print('external-runtime-ready')")
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=30, encoding="utf-8", check=False)
@@ -631,7 +631,7 @@ def test_a_merge_killed_writing_hermes_constants_is_repaired_by_the_next_launch(
     checkout module, so a torn ``hermes_constants.py`` is put back instead of killing every launch."""
     repo, home, interpreter, pre, original, marker = _torn_by_a_killed_merge(tmp_path, monkeypatch)
     env = dict(os.environ)
-    env.pop("HERMES_HOME", None)  # the default-home pin itself needs hermes_constants
+    env.pop("SANA_HOME", None)  # the default-home pin itself needs hermes_constants
     env.pop("HERMES_RUNTIME_DIR", None)
     env.pop("PYTEST_CURRENT_TEST", None)  # the repair stands down in a checkout pytest itself runs from
     no_git = tmp_path / "path-without-git"
@@ -700,7 +700,7 @@ def test_stage_launcher_ignores_an_inherited_runtime_directory(tmp_path, monkeyp
 
     # Publication callers create the bin dir before staging (see
     # ensure_install_launchers); the launcher writer does not invent it.
-    out = repo / ".hermes" / "bin"
+    out = repo / ".sana" / "bin"
     out.mkdir(parents=True, exist_ok=True)
     published = _launchers.stage_launcher("hermes", repo, out)
 
@@ -733,7 +733,7 @@ def test_service_launcher_binds_the_tree_store_despite_inherited_runtime_overrid
 
     gateway._prepare_service_launcher()
 
-    wrapper = (repo / ".hermes" / "bin" / "hermes").read_text(encoding="utf-8-sig")
+    wrapper = (repo / ".sana" / "bin" / "hermes").read_text(encoding="utf-8-sig")
     assert "python-A" in wrapper
     assert "python-foreign" not in wrapper
 
@@ -777,7 +777,7 @@ def test_install_launchers_never_bind_a_fixture_store_under_scratch(tmp_path, mo
     _record_store_python(fixture, interpreter)
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(fixture))
 
-    written = _launchers.ensure_install_launchers(repo, repo / ".hermes" / "bin")
+    written = _launchers.ensure_install_launchers(repo, repo / ".sana" / "bin")
 
     assert len(written) == len(_launchers.WINDOWS_BIN_LAUNCHERS)
     for path in written:
@@ -788,7 +788,7 @@ def test_install_launchers_never_bind_a_fixture_store_under_scratch(tmp_path, mo
 
 @pytest.mark.platforms("posix")
 def test_publication_uses_the_runtime_store_when_the_tree_records_none(tmp_path, monkeypatch):
-    # The desktop source-backend contract keeps its store beside HERMES_HOME
+    # The desktop source-backend contract keeps its store beside SANA_HOME
     # and names it through HERMES_RUNTIME_DIR. A tree with no store of its own
     # still publishes from that one.
     repo, home, interpreter = fixture_tree(tmp_path, monkeypatch)
@@ -797,7 +797,7 @@ def test_publication_uses_the_runtime_store_when_the_tree_records_none(tmp_path,
     python = _record_store_python(runtime, interpreter)
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(runtime))
 
-    written = _launchers.ensure_install_launchers(repo, repo / ".hermes" / "bin")
+    written = _launchers.ensure_install_launchers(repo, repo / ".sana" / "bin")
 
     assert len(written) == len(_launchers.WINDOWS_BIN_LAUNCHERS)
     for path in written:
@@ -815,7 +815,7 @@ def test_harden_import_path_drops_zipapp_exe_before_metadata_scan(tmp_path, monk
     import zipimport
     import hermes_bootstrap
 
-    exe = tmp_path / "hermes.exe"
+    exe = tmp_path / "sana.exe"
     with zipfile.ZipFile(exe, "w") as archive:
         archive.writestr("__main__.py", "pass\n")
 
@@ -868,9 +868,9 @@ def test_install_staged_exe_retires_mapped_target_and_surfaces_sharing_violation
     (never colliding with a lingering .deleteme) and surfaces WinError 32 sharing locks."""
     out = tmp_path / "bin"
     out.mkdir()
-    target = out / "hermes.exe"
+    target = out / "sana.exe"
     target.write_bytes(b"old")
-    (out / f"hermes.exe.{os.getpid()}.deleteme").write_bytes(b"still-mapped-earlier")
+    (out / f"sana.exe.{os.getpid()}.deleteme").write_bytes(b"still-mapped-earlier")
     candidate = tmp_path / "candidate.exe"
     candidate.write_bytes(b"new")
 
@@ -906,7 +906,7 @@ def test_compatible_locked_exe_accepts_same_python_and_rejects_repin_or_foreign_
     """Sharing-locked fallback accepts a same-Python/same-root older bootstrap script
     and flags it as deferred for boot_bootstrap, but rejects a Python repin or foreign root."""
     repo, home, interpreter = fixture_tree(tmp_path, monkeypatch)
-    local = repo / ".hermes" / "bin"
+    local = repo / ".sana" / "bin"
     local.mkdir(parents=True)
     user_bin = home / "bin"
     user_bin.mkdir(parents=True)
@@ -915,7 +915,7 @@ def test_compatible_locked_exe_accepts_same_python_and_rejects_repin_or_foreign_
     older_script = current_script.replace("for name in list(sys.modules):", "for name in [n for n in sys.modules]:")
     assert older_script != current_script
 
-    exe = _write_fake_distlib_exe(local / "hermes.exe", interpreter, older_script)
+    exe = _write_fake_distlib_exe(local / "sana.exe", interpreter, older_script)
     assert _launchers._is_compatible_locked_exe(exe, "hermes", repo, interpreter) is True
     assert _launchers._has_deferred_windows_launcher(repo, user_bin) is True
 
@@ -929,7 +929,7 @@ def test_compatible_locked_exe_accepts_same_python_and_rejects_repin_or_foreign_
     assert _launchers._is_compatible_locked_exe(exe, "hermes", foreign, interpreter) is False
 
     # Once refreshed to the current script, boot_bootstrap no longer owes a retry.
-    _write_fake_distlib_exe(local / "hermes.exe", interpreter, current_script)
+    _write_fake_distlib_exe(local / "sana.exe", interpreter, current_script)
     assert _launchers._has_deferred_windows_launcher(repo, user_bin) is False
 
 
@@ -938,11 +938,11 @@ def test_expose_windows_user_bin_marks_owed_when_deferred_exe_remains(tmp_path, 
     """_expose_windows_user_bin sets owed=True while a compatible locked .exe remains
     deferred and omits it once refreshed, so boot_bootstrap retries expose_cli."""
     repo, _home, interpreter = fixture_tree(tmp_path, monkeypatch)
-    local = repo / ".hermes" / "bin"
+    local = repo / ".sana" / "bin"
     local.mkdir(parents=True)
     current_script = _launchers._launcher_script("hermes", repo, None)
     older_script = current_script.replace("for name in list(sys.modules):", "for name in [n for n in sys.modules]:")
-    _write_fake_distlib_exe(local / "hermes.exe", interpreter, older_script)
+    _write_fake_distlib_exe(local / "sana.exe", interpreter, older_script)
 
     monkeypatch.setattr(_launchers, "ensure_install_launchers",
                         lambda root, out: [str(out / f"{name}.exe") for name in _launchers.WINDOWS_BIN_LAUNCHERS])
@@ -953,7 +953,7 @@ def test_expose_windows_user_bin_marks_owed_when_deferred_exe_remains(tmp_path, 
     assert deferred["ok"] is True
     assert deferred.get("owed") is True
 
-    _write_fake_distlib_exe(local / "hermes.exe", interpreter, current_script)
+    _write_fake_distlib_exe(local / "sana.exe", interpreter, current_script)
     refreshed = _launchers._expose_windows_user_bin(repo, create=True)
     assert refreshed["ok"] is True
     assert "owed" not in refreshed
@@ -961,7 +961,7 @@ def test_expose_windows_user_bin_marks_owed_when_deferred_exe_remains(tmp_path, 
 
 @pytest.mark.platforms("windows")
 def test_running_native_launcher_republishes_after_importlib_metadata_scan(tmp_path, monkeypatch):
-    """A running Windows native hermes.exe that scans importlib.metadata.distributions()
+    """A running Windows native sana.exe that scans importlib.metadata.distributions()
     must still be able to replace itself in place when its embedded script changes."""
     repo, _home, _interpreter = fixture_tree(tmp_path, monkeypatch)
     select_generation(repo, "selected", "ready")
@@ -974,12 +974,12 @@ def test_running_native_launcher_republishes_after_importlib_metadata_scan(tmp_p
         "    root = Path(__file__).resolve().parents[1]\n"
         "    orig = _launchers._launcher_script\n"
         "    _launchers._launcher_script = lambda *a, **kw: orig(*a, **kw) + '# changed\\n'\n"
-        "    published = _launchers.stage_launcher('hermes', root, root / '.hermes/bin')\n"
+        "    published = _launchers.stage_launcher('hermes', root, root / '.sana/bin')\n"
         "    print('published', published, flush=True)\n"
-        "    return 0 if published == root / '.hermes/bin/hermes.exe' else 1\n",
+        "    return 0 if published == root / '.sana/bin/sana.exe' else 1\n",
         encoding="utf-8",
     )
-    out = repo / ".hermes/bin"
+    out = repo / ".sana/bin"
     launchers = _launchers.ensure_install_launchers(repo, out)
     command = next(Path(p) for p in launchers if Path(p).stem == "hermes")
     assert command.suffix == ".exe"
@@ -987,38 +987,38 @@ def test_running_native_launcher_republishes_after_importlib_metadata_scan(tmp_p
     result = subprocess.run([str(command)], cwd=tmp_path, capture_output=True,
                             text=True, encoding="utf-8", timeout=30, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert not (out / "hermes.cmd").exists()
+    assert not (out / "sana.cmd").exists()
 
 
 @pytest.mark.platforms("windows")
 def test_windows_sharing_locked_launcher_keeps_compatible_exe_without_stray_cmd(tmp_path, monkeypatch):
-    """When a pre-fix parent holds a non-FILE_SHARE_DELETE handle on hermes.exe (WinError 32),
+    """When a pre-fix parent holds a non-FILE_SHARE_DELETE handle on sana.exe (WinError 32),
     stage_launcher keeps a compatible same-Python exe (marking expose_cli owed for next boot)
-    and rejects a repin without leaving a stray hermes.cmd behind."""
+    and rejects a repin without leaving a stray sana.cmd behind."""
     repo, home, interpreter = fixture_tree(tmp_path, monkeypatch)
-    local = repo / ".hermes/bin"
+    local = repo / ".sana/bin"
     local.mkdir(parents=True)
     current_script = _launchers._launcher_script("hermes", repo, None)
     older_script = current_script.replace("for name in list(sys.modules):", "for name in [n for n in sys.modules]:")
     assert older_script != current_script
 
-    # Mint real distlib launchers, then replace hermes.exe with an older-script zipapp
+    # Mint real distlib launchers, then replace sana.exe with an older-script zipapp
     # carrying the exact same Python shebang, and hold an open handle (no FILE_SHARE_DELETE).
     _launchers.ensure_install_launchers(repo, local)
-    exe = local / "hermes.exe"
+    exe = local / "sana.exe"
     _write_fake_distlib_exe(exe, interpreter, older_script)
     with open(exe, "rb"):
         kept = _launchers.stage_launcher("hermes", repo, local)
         assert kept == exe
-        assert not (local / "hermes.cmd").exists()
+        assert not (local / "sana.cmd").exists()
         assert _launchers._has_deferred_windows_launcher(repo, home / "bin") is True
 
         # A Python repin under the same sharing lock must NOT keep the wrong-Python exe,
-        # and must not leave a stray hermes.cmd beside it.
+        # and must not leave a stray sana.cmd beside it.
         repinned = home / "tools" / "repinned" / "python.exe"
         repinned.parent.mkdir(parents=True)
         repinned.touch()
         (home / "tools/facts.json").write_text(
             json.dumps({"packages": {"python": {"entry": "repinned"}}}), encoding="utf-8")
         assert _launchers.stage_launcher("hermes", repo, local) is None
-        assert not (local / "hermes.cmd").exists()
+        assert not (local / "sana.cmd").exists()

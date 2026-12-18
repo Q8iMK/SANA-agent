@@ -20,7 +20,7 @@ known_issues:
   - "A delegated sub-agent's claims are judged only by that child's own tool calls, kept separate from the parent session's evidence; see /check subagents."
   - "Developed and tested on macOS (Hermes CLI, gateway and Desktop). The engine is standard-library Python; Linux and Windows are untested."
   - "Accuracy numbers (held-out precision and recall, real-world alert rates) are dated and sourced in the README's Results section. Part of the test bench was used to tune the plugin, so bench catch counts are tuned results, not real-world rates."
-  - "The Desktop status-bar chip ran in a real Hermes Desktop window on 2026-11-09. The pane's 0.4.2 label changes are checked by a Node render harness, not yet in a real window."
+  - "The Desktop status-bar chip ran in a real SANA Desktop window on 2026-11-09. The pane's 0.4.2 label changes are checked by a Node render harness, not yet in a real window."
 capabilities:
   provides_tools: []
   provides_hooks:

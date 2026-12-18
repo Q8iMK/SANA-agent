@@ -47,12 +47,12 @@ def test_desktop_switch_preserves_retained_install_channel(tmp_path: Path, monke
 
 
 def test_official_origin_url_matching() -> None:
-    assert is_official_origin_url("https://github.com/NousResearch/hermes-agent")
-    assert is_official_origin_url("https://github.com/NousResearch/hermes-agent.git")
-    assert is_official_origin_url("git@github.com:NousResearch/hermes-agent.git")
-    assert is_official_origin_url("ssh://git@github.com/nousresearch/hermes-agent.git")
+    assert is_official_origin_url("https://github.com/Q8iMK/SANA-agent")
+    assert is_official_origin_url("https://github.com/Q8iMK/SANA-agent.git")
+    assert is_official_origin_url("git@github.com:Q8iMK/SANA-agent.git")
+    assert is_official_origin_url("ssh://git@github.com/Q8iMK/SANA-agent.git")
     assert not is_official_origin_url("https://github.com/someone-else/hermes-agent.git")
-    assert not is_official_origin_url("git@gitlab.com:NousResearch/hermes-agent.git")
+    assert not is_official_origin_url("git@gitlab.com:Q8iMK/SANA-agent.git")
     assert not is_official_origin_url("")
     assert not is_official_origin_url(None)
 
@@ -102,7 +102,7 @@ def test_clean_official_source_full_migration_preserves_data_and_local_bin_path(
     local_bin = fake_home / ".local" / "bin"
     local_bin.mkdir(parents=True)
     source_shim = local_bin / "hermes"
-    source_shim.write_text(f'#!/bin/sh\nexec "{source_root}/.hermes/bin/hermes" "$@"\n', encoding="utf-8")
+    source_shim.write_text(f'#!/bin/sh\nexec "{source_root}/.sana/bin/sana" "$@"\n', encoding="utf-8")
     bundle_cmd = bundle_root.parent / "bin" / "hermes-acp"
     bundle_cmd.parent.mkdir(parents=True, exist_ok=True)
     bundle_cmd.write_text("#!/bin/sh\n", encoding="utf-8")
@@ -120,14 +120,14 @@ def test_clean_official_source_full_migration_preserves_data_and_local_bin_path(
     # Source-owned systemd user unit + source desktop entry + build stamp.
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    unit_file = unit_dir / "hermes-gateway.service"
-    unit_file.write_text(f"[Service]\nExecStart={source_root}/.hermes/bin/hermes gateway run\n", encoding="utf-8")
+    unit_file = unit_dir / "sana-gateway.service"
+    unit_file.write_text(f"[Service]\nExecStart={source_root}/.sana/bin/sana gateway run\n", encoding="utf-8")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(fake_home / ".config"))
     monkeypatch.setenv("XDG_DATA_HOME", str(fake_home / ".local" / "share"))
 
     desktop_dir = fake_home / ".local" / "share" / "applications"
     desktop_dir.mkdir(parents=True)
-    src_desktop = desktop_dir / "com.nousresearch.hermes.desktop"
+    src_desktop = desktop_dir / "com.q8imk.sana.desktop"
     src_desktop.write_text(f"[Desktop Entry]\nExec={source_root}/apps/desktop/release/hermes\n", encoding="utf-8")
     (hermes_home / "desktop-build-stamp.json").write_text("{}\n", encoding="utf-8")
 
@@ -162,7 +162,7 @@ def test_clean_official_source_full_migration_preserves_data_and_local_bin_path(
     assert not source_shim.exists()
     assert bundle_link.is_symlink()  # bundle CLI symlink untouched
     assert not unit_file.exists()
-    assert removed_svcs == ["hermes-gateway"]
+    assert removed_svcs == ["sana-gateway"]
     assert reregistered == [("default", False)]
     assert not src_desktop.exists()
     assert not (hermes_home / "desktop-build-stamp.json").exists()
@@ -195,13 +195,13 @@ def test_unsafe_source_checkouts_refuse_deletion_but_allow_switch_over(
         _init_source_repo(source_root)
         local_bin = fake_home / ".local" / "bin"
         local_bin.mkdir(parents=True)
-        (local_bin / "hermes").write_text(f'#!/bin/sh\nexec "{source_root}/.hermes/bin/hermes" "$@"\n', encoding="utf-8")
+        (local_bin / "hermes").write_text(f'#!/bin/sh\nexec "{source_root}/.sana/bin/sana" "$@"\n', encoding="utf-8")
     else:
         source_root = hermes_home / "hermes-agent"
         origin = (
             "https://github.com/alice/hermes-agent.git"
             if dirty_kind == "fork_remote"
-            else "https://github.com/NousResearch/hermes-agent.git"
+            else "https://github.com/Q8iMK/SANA-agent.git"
         )
         _init_source_repo(source_root, origin_url=origin)
         if dirty_kind == "dirty_file":
@@ -356,7 +356,7 @@ def test_desktop_switch_only_removes_generated_menu_entry_for_this_checkout(
     monkeypatch.setenv("XDG_DATA_HOME", str(fake_home / ".local" / "share"))
     entry = menu.desktop_entry_path()
     entry.parent.mkdir(parents=True)
-    command = menu._quote_exec_arg(str(root / ".hermes" / "bin" / "hermes"))
+    command = menu._quote_exec_arg(str(root / ".sana" / "bin" / "hermes"))
     entry.write_text(menu.render_desktop_entry(f"{command} desktop", "hermes"), encoding="utf-8")
     other = entry.with_name(menu.LEGACY_DESKTOP_ENTRY_NAME)
     custom = menu.render_desktop_entry("/opt/fork/hermes desktop", str(menu.icon_path(root)))
@@ -419,7 +419,7 @@ def test_windows_dangling_source_shims_detected_and_cleaned(
     missing_checkout = hermes_home / "hermes-agent"
     bin_dir = hermes_home / "bin"
     bin_dir.mkdir()
-    cmd_shim = bin_dir / "hermes.cmd"
+    cmd_shim = bin_dir / "sana.cmd"
     cmd_shim.write_text(
         f'@echo off\r\n"C:\\python.exe" -I -c "sys.path.insert(0, \'{missing_checkout}\')" %*\r\n',
         encoding="utf-8",
@@ -462,7 +462,7 @@ def test_cli_migrate_from_source_bypasses_bundled_steward_refusal(
         env={
             "PATH": str(Path(sys.executable).parent) + ":/usr/bin:/bin",
             "HOME": str(hermes_home.parent),
-            "HERMES_HOME": str(hermes_home),
+            "SANA_HOME": str(hermes_home),
             "HERMES_DISABLE_LAZY_INSTALLS": "1",
         },
     )
@@ -472,7 +472,7 @@ def test_cli_migrate_from_source_bypasses_bundled_steward_refusal(
     assert data["can_delete_checkout"] is True
     assert Path(data["source_root"]).resolve() == source_root.resolve()
 
-    # Now exercise `hermes uninstall --migrate-from-source <path> --yes --json` via hermes_cli.main
+    # Now exercise `sana uninstall --migrate-from-source <path> --yes --json` via hermes_cli.main
     # even while the active runtime is a sealed bundled install (where plain `uninstall` refuses).
     from hermes_cli import uninstall as uninstall_mod
 
@@ -667,7 +667,7 @@ def test_windows_base64_cmd_launcher_is_detected_and_removed(
     b64 = base64.b64encode(script_body.encode("utf-8")).decode("ascii")
     decode_expr = f"base64.b64decode('{b64}')"
     inline_code = f"import base64;exec({decode_expr})"
-    cmd_shim = bin_dir / "hermes.cmd"
+    cmd_shim = bin_dir / "sana.cmd"
     cmd_shim.write_text(
         f'@echo off\r\n"C:\\hermes\\tools\\python.exe" -I -c "{inline_code}" %*\r\n',
         encoding="utf-8",
@@ -723,10 +723,10 @@ def test_switch_only_retains_node_and_user_tools_in_shell_paths(
     bashrc = fake_home / ".bashrc"
     fish = fake_home / ".config" / "fish" / "config.fish"
     fish.parent.mkdir(parents=True)
-    tools = "$HOME/.hermes/hermes-agent/tools/bin"
-    node = "$HOME/.hermes/node/bin"
+    tools = "$HOME/.sana/hermes-agent/tools/bin"
+    node = "$HOME/.sana/node/bin"
     bashrc.write_text(f'export PATH="{tools}:{root}/venv/bin:{node}:$PATH"\n', encoding="utf-8")
-    fish.write_text(f'fish_add_path {node} {root}/.hermes/bin {tools}\n', encoding="utf-8")
+    fish.write_text(f'fish_add_path {node} {root}/.sana/bin {tools}\n', encoding="utf-8")
     original = bashrc.read_bytes(), fish.read_bytes()
 
     result = migrate_from_source(
@@ -903,7 +903,7 @@ def test_windows_switch_only_preserves_retained_runtime_path_entries(
         hermes_home,
         target_root=source_root,
         deleted_checkout=False,
-        removed_shims=[str(hermes_home / "bin" / "hermes.cmd")],
+        removed_shims=[str(hermes_home / "bin" / "sana.cmd")],
         removed_runtimes=[],
     )
     assert dirs_switch_only == []
@@ -993,7 +993,7 @@ def test_desktop_rechecks_custom_checkout_before_force_stop(
     _init_source_repo(source_root, version="0.24.0")
     shim = fake_home / ".local" / "bin" / "hermes"
     shim.parent.mkdir(parents=True)
-    command = f'#!/bin/sh\nexec "{source_root}/.hermes/bin/hermes" "$@"\n'
+    command = f'#!/bin/sh\nexec "{source_root}/.sana/bin/sana" "$@"\n'
     shim.write_text(command, encoding="utf-8")
     assert inspect_source_install(hermes_home).can_delete_checkout
     if change == "dirty":
@@ -1021,7 +1021,7 @@ def test_desktop_defers_when_existing_database_cannot_be_checked(
     _init_source_repo(source_root, version="0.24.0")
     shim = fake_home / ".local" / "bin" / "hermes"
     shim.parent.mkdir(parents=True)
-    command = f'#!/bin/sh\nexec "{source_root}/.hermes/bin/hermes" "$@"\n'
+    command = f'#!/bin/sh\nexec "{source_root}/.sana/bin/sana" "$@"\n'
     shim.write_text(command, encoding="utf-8")
     db = sqlite3.connect(hermes_home / "state.db")
     try:
@@ -1082,7 +1082,7 @@ def test_desktop_switch_requires_a_working_posix_replacement(
     _init_source_repo(source_root, version="0.24.0")
     shim = fake_home / ".local" / "bin" / "hermes"
     shim.parent.mkdir(parents=True)
-    command = f'#!/bin/sh\nexec "{source_root}/.hermes/bin/hermes" "$@"\n'
+    command = f'#!/bin/sh\nexec "{source_root}/.sana/bin/sana" "$@"\n'
     shim.write_text(command, encoding="utf-8")
     payload = _fake_bundle_root(tmp_path).parent / "bin"
     payload.mkdir(exist_ok=True)
@@ -1121,9 +1121,9 @@ def test_desktop_switch_checks_windows_alias_before_removing_source_command(
     _, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / "hermes-agent"
     _init_source_repo(source_root)
-    shim = hermes_home / "bin" / "hermes.cmd"
+    shim = hermes_home / "bin" / "sana.cmd"
     shim.parent.mkdir()
-    target = source_root / "venv" / "Scripts" / "hermes.exe"
+    target = source_root / "venv" / "Scripts" / "sana.exe"
     command = f'@echo off\n"{target}" %*\n'.encode()
     shim.write_bytes(command)
     console = {"LOCALAPPDATA": r"C:\Local", "PATH": r"C:\Tools", "PATHEXT": ".COM;.EXE;.BAT;.CMD"}
@@ -1133,8 +1133,8 @@ def test_desktop_switch_checks_windows_alias_before_removing_source_command(
     monkeypatch.setattr(gateway_windows_store, "_alias_name", lambda: "hermes")
     monkeypatch.setattr(windows_package, "package_full_name", lambda *_: "Nous.Hermes_1.2.3.0_x64__abc123")
     apps = r"C:\Local\Microsoft\WindowsApps"
-    private = apps + r"\Nous.Hermes_abc123\hermes.exe"
-    shared = apps + r"\hermes.exe"
+    private = apps + r"\Nous.Hermes_abc123\sana.exe"
+    shared = apps + r"\sana.exe"
     links: dict[str, bytes] = {}
     monkeypatch.setattr(windows_package, "alias_present", lambda path: path in links)
     assert str(shim) in inspect_source_install(hermes_home, platform="win32").cli_shims
@@ -1178,8 +1178,8 @@ def test_desktop_switch_recognizes_generated_local_launchers_without_permitting_
     fake_home, home = _seed_hermes_home(tmp_path, monkeypatch)
     root = home / "hermes-agent"
     _init_source_repo(root)
-    (root / ".git" / "info" / "exclude").write_text(".hermes/\n", encoding="utf-8")
-    local = root / ".hermes" / "bin"
+    (root / ".git" / "info" / "exclude").write_text(".sana/\n", encoding="utf-8")
+    local = root / ".sana" / "bin"
     local.mkdir(parents=True)
     commands = (*_launchers.WINDOWS_BIN_LAUNCHERS, "hermes-agent")
     python = _record_source_python(home)
@@ -1247,11 +1247,11 @@ def test_installer_desktop_output_allows_switch_but_never_checkout_deletion(
     root = home / "hermes-agent"
     head = _init_source_repo(root)
     (root / ".git" / "info" / "exclude").write_text(
-        ".hermes/\napps/desktop/release/\n.hermes-bootstrap-complete\ninstall-stamp.json\n.bytecode-fingerprint\n"
+        ".sana/\napps/desktop/release/\n.hermes-bootstrap-complete\ninstall-stamp.json\n.bytecode-fingerprint\n"
         "hermes_cli/web_dist/\napps/desktop/dist-webapp/\n.web_ui_build.lock\n",
         encoding="utf-8",
     )
-    local = root / ".hermes" / "bin"
+    local = root / ".sana" / "bin"
     local.mkdir(parents=True)
     python = _record_source_python(home)
     script = _launchers._launcher_script("hermes", root, None).encode()
@@ -1342,7 +1342,7 @@ def test_windows_alias_replaces_only_verified_source_launchers_together(
     script = _launchers._launcher_script("hermes", root, None).encode()
     folder = home / "bin"
     folder.mkdir()
-    exe, cmd = folder / "hermes.exe", folder / "hermes.cmd"
+    exe, cmd = folder / "sana.exe", folder / "sana.cmd"
     _write_windows_launcher(exe, script, python)
     _write_windows_launcher(cmd, script, python)
     private = r"C:\Local\Microsoft\WindowsApps\Nous.Hermes_abc123"
@@ -1351,7 +1351,7 @@ def test_windows_alias_replaces_only_verified_source_launchers_together(
     monkeypatch.setattr(cleanup, "_clean_windows_source_env", lambda *a, **kw: [])
     monkeypatch.setattr(gateway_windows_store, "_alias_name", lambda: "hermes")
     monkeypatch.setattr(windows_package, "package_full_name", lambda *_: "Nous.Hermes_1.2.3.0_x64__abc123")
-    monkeypatch.setattr(windows_package, "alias_present", lambda path: path == private + r"\hermes.exe")
+    monkeypatch.setattr(windows_package, "alias_present", lambda path: path == private + r"\sana.exe")
     # Map the console's source bin to the temporary filesystem, including drive-less POSIX paths.
     source_bin = ntpath.normpath(folder)
     isabs = ntpath.isabs
@@ -1392,13 +1392,13 @@ def test_desktop_switch_verifies_windows_user_bin_separately(
     _, home = _seed_hermes_home(tmp_path, monkeypatch)
     root = home / "hermes-agent"
     _init_source_repo(root)
-    (root / ".git" / "info" / "exclude").write_text(".hermes/\n", encoding="utf-8")
+    (root / ".git" / "info" / "exclude").write_text(".sana/\n", encoding="utf-8")
     monkeypatch.setattr(shim_repair, "bundled_cli_unavailable_reason", lambda *_: None)
     monkeypatch.setattr(cleanup, "_clean_windows_source_env", lambda *a, **kw: [])
     python = _record_source_python(home)
     script = (_v0236_bootstrap(root) if legacy else _launchers._launcher_script("hermes", root, None)).encode()
     user = home / "bin" / f"hermes{suffix}"
-    local = root / ".hermes" / "bin" / user.name
+    local = root / ".sana" / "bin" / user.name
     user.parent.mkdir()
     local.parent.mkdir(parents=True)
     _write_windows_launcher(local, script, python)
@@ -1429,8 +1429,8 @@ def test_desktop_switch_requires_unmodified_windows_bootstrap(
     _, home = _seed_hermes_home(tmp_path, monkeypatch)
     root = home / "hermes-agent"
     _init_source_repo(root)
-    (root / ".git" / "info" / "exclude").write_text(".hermes/\n", encoding="utf-8")
-    launcher = root / ".hermes" / "bin" / f"hermes{suffix}"
+    (root / ".git" / "info" / "exclude").write_text(".sana/\n", encoding="utf-8")
+    launcher = root / ".sana" / "bin" / f"hermes{suffix}"
     launcher.parent.mkdir(parents=True)
     generated = (_v0236_bootstrap(root) if legacy else _launchers._launcher_script("hermes", root, None)).encode()
 
@@ -1460,7 +1460,7 @@ def test_automatic_switch_rechecks_compatibility_before_removing_launchers(
     _init_source_repo(source_root, version="0.24.0")
     shim = fake_home / ".local" / "bin" / "hermes"
     shim.parent.mkdir(parents=True)
-    command = f'#!/bin/sh\nexec "{source_root}/.hermes/bin/hermes" "$@"\n'
+    command = f'#!/bin/sh\nexec "{source_root}/.sana/bin/sana" "$@"\n'
     shim.write_text(command, encoding="utf-8")
     opts = ["--source-root", str(source_root), "--bundle-version", "0.25.0", "--json"]
     assert module_main(["inspect", *opts]) == 0

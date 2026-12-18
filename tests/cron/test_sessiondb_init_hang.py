@@ -21,7 +21,7 @@ def owner_run(tmp_path, monkeypatch):
     """The owner holds a handle on its profile's store; ``owner.db`` is the handle cron opens on it."""
     from persistence_assembly import profile_scope
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     db = MagicMock()
     db.lineage.tip.return_value = None
     owner = SimpleNamespace(db=db, persistence=MagicMock(scope=profile_scope(home=tmp_path)))

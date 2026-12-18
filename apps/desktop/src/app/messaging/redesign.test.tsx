@@ -92,7 +92,7 @@ const qqbot: MessagingCatalogPlatform = {
   blocked: '',
   blocked_reason: '',
   disclosure: '',
-  install_command: 'hermes plugins install qqbot',
+  install_command: 'sana plugins install qqbot',
   name: 'qqbot',
   summary: 'QQ Bot messaging platform.',
   title: 'qqbot'

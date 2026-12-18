@@ -21,7 +21,7 @@ if (import.meta.env.PROD) startChunkLoadRecovery();
 exposePluginSDK();
 
 // Outside the sign-in gate the page carries no credential: this tab holds one only after a
-// launch link from `hermes dashboard` (kept across reloads in its sessionStorage).
+// launch link from `sana dashboard` (kept across reloads in its sessionStorage).
 const signedIn = !!window.__HERMES_AUTH_REQUIRED__ || adoptLaunchSession(HERMES_BASE_PATH);
 
 createRoot(document.getElementById("root")!).render(

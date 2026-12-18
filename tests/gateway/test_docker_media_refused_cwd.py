@@ -35,7 +35,7 @@ def docker_media(tmp_path, monkeypatch):
     """Persistent Docker with cwd mounting on, a fake user home holding the Hermes home, and the
     profile sandbox's ``/workspace`` holding one container-made file. Marker files only."""
     home = tmp_path / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     project = home / "projects" / "app"
     sandbox = tmp_path / "sandboxes"
     for path in (hermes_home / "memories", project, home / "notes"):
@@ -51,7 +51,7 @@ def docker_media(tmp_path, monkeypatch):
     monkeypatch.delenv("HERMES_REAL_HOME", raising=False)
     # The guard also protects the OS account's root, read from the password database, not HOME.
     monkeypatch.setattr("hermes_constants._account_home", lambda: home)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("TERMINAL_CONTAINER_PERSISTENT", "true")
     monkeypatch.setenv("TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE", "true")
@@ -75,7 +75,7 @@ def test_a_refused_launch_dir_delivers_from_the_sandbox_workspace(docker_media, 
 
 @pytest.mark.parametrize("launch,named", [
     ("home", "/workspace/notes/marker.txt"),
-    ("home", "/workspace/.hermes/memories/marker.txt"),
+    ("home", "/workspace/.sana/memories/marker.txt"),
     ("hermes_home", "/workspace/memories/marker.txt"),
 ])
 def test_a_refused_launch_dir_is_never_the_host_side_of_workspace(docker_media, monkeypatch, launch, named):

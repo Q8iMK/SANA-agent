@@ -35,8 +35,8 @@ def test_desktop_switch_defers_before_stopping_dashboard_launchagent(
     plist.parent.mkdir(parents=True)
     original = plistlib.dumps({
         "Label": plist.stem,
-        "ProgramArguments": [str(root / "venv/bin/hermes"), "serve"],
-        "EnvironmentVariables": {"HERMES_HOME": str(home)},
+        "ProgramArguments": [str(root / "venv/bin/sana"), "serve"],
+        "EnvironmentVariables": {"SANA_HOME": str(home)},
     })
     plist.write_bytes(original)
     inspection = inspect_source_install(home, platform="darwin")
@@ -84,9 +84,9 @@ def test_pending_reregister_refuses_foreign_owned_service_and_never_passes_force
     # 2. Linux systemd: foreign-owned unit at target path blocks pending replay & keeps pending entry.
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    target_unit = unit_dir / "hermes-gateway.service"
+    target_unit = unit_dir / "sana-gateway.service"
     original_unit_text = (
-        f"[Service]\nEnvironment=HERMES_HOME={other_home}\nExecStart=/opt/other/hermes gateway run\n"
+        f"[Service]\nEnvironment=SANA_HOME={other_home}\nExecStart=/opt/other/hermes gateway run\n"
     )
     target_unit.write_text(original_unit_text, encoding="utf-8")
     assert save_pending_reregister_services(hermes_home, [("default", False)]) is True
@@ -113,13 +113,13 @@ def test_pending_reregister_refuses_foreign_owned_service_and_never_passes_force
     # 3. macOS launchd: foreign-owned plist at target path also blocks pending replay & keeps pending entry.
     agents_dir = fake_home / "Library" / "LaunchAgents"
     agents_dir.mkdir(parents=True)
-    target_plist = agents_dir / "ai.hermes.gateway.plist"
+    target_plist = agents_dir / "ai.sana.gateway.plist"
     target_plist.write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway",
+                "Label": "ai.sana.gateway",
                 "ProgramArguments": ["/opt/other/hermes", "gateway", "run"],
-                "EnvironmentVariables": {"HERMES_HOME": str(other_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(other_home)},
             }
         )
     )
@@ -209,8 +209,8 @@ def test_pending_reregister_refuses_foreign_owned_service_and_never_passes_force
     isolated_home = tmp_path / "isolated-proc-home"
     iso_unit_dir = isolated_home / ".config" / "systemd" / "user"
     iso_unit_dir.mkdir(parents=True)
-    (iso_unit_dir / "hermes-gateway.service").write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={other_home}\nExecStart=/opt/other/hermes gateway run\n",
+    (iso_unit_dir / "sana-gateway.service").write_text(
+        f"[Service]\nEnvironment=SANA_HOME={other_home}\nExecStart=/opt/other/hermes gateway run\n",
         encoding="utf-8",
     )
     target_unit.unlink()
@@ -233,7 +233,7 @@ def test_pending_reregister_refuses_foreign_owned_service_and_never_passes_force
     # 4. Once unit belongs to THIS hermes_home, pending replay proceeds and clears the pending entry.
     assert save_pending_reregister_services(hermes_home, [("default", False)]) is True
     target_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart=/opt/own/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart=/opt/own/hermes gateway run\n",
         encoding="utf-8",
     )
     rereg_calls: list[tuple[str, bool]] = []
@@ -261,7 +261,7 @@ def test_windows_task_removal_checks_live_owner_macos_pwd_order_non_english_abse
     # _remove_windows_service must not /End or /Delete a task whose live XML points to another home.
     stale_vbs = hermes_home / "gateway-service" / "Hermes_Gateway.vbs"
     stale_vbs.parent.mkdir(parents=True)
-    stale_vbs.write_bytes(f'env.Item("HERMES_HOME") = "{hermes_home}"\r\n'.encode("utf-16"))
+    stale_vbs.write_bytes(f'env.Item("SANA_HOME") = "{hermes_home}"\r\n'.encode("utf-16"))
     foreign_xml = _build_scheduled_task_xml("Hermes_Gateway", other_home / "gateway-service" / "Hermes_Gateway.vbs", None)
     schtasks_calls: list[list[str]] = []
 
@@ -292,22 +292,22 @@ def test_windows_task_removal_checks_live_owner_macos_pwd_order_non_english_abse
         real_env_home = tmp_path / "env-real-home"
         (pwd_home / "Library" / "LaunchAgents").mkdir(parents=True)
         (real_env_home / "Library" / "LaunchAgents").mkdir(parents=True)
-        (pwd_home / "Library" / "LaunchAgents" / "ai.hermes.gateway.plist").write_bytes(
+        (pwd_home / "Library" / "LaunchAgents" / "ai.sana.gateway.plist").write_bytes(
             plistlib.dumps(
                 {
-                    "Label": "ai.hermes.gateway",
+                    "Label": "ai.sana.gateway",
                     "ProgramArguments": ["/opt/other/hermes", "gateway", "run"],
-                    "EnvironmentVariables": {"HERMES_HOME": str(other_home)},
+                    "EnvironmentVariables": {"SANA_HOME": str(other_home)},
                 }
             )
         )
         monkeypatch.setattr(pwd, "getpwuid", lambda _uid: SimpleNamespace(pw_dir=str(pwd_home)))
         monkeypatch.setenv("HERMES_REAL_HOME", str(real_env_home))
-        pwd_hermes = pwd_home / ".hermes"
+        pwd_hermes = pwd_home / ".sana"
         pwd_hermes.mkdir()
         conflict = services_mod.find_foreign_target_service("default", system=False, home=pwd_hermes, platform="darwin")
         assert conflict is not None
-        assert conflict[0] == pwd_home / "Library" / "LaunchAgents" / "ai.hermes.gateway.plist"
+        assert conflict[0] == pwd_home / "Library" / "LaunchAgents" / "ai.sana.gateway.plist"
 
     # Non-English Windows schtasks /Query error must still recognize an absent task via /Query /FO CSV /NH.
     def _fake_non_english_absent(cmd, **_kw):
@@ -329,17 +329,17 @@ def test_windows_task_removal_checks_live_owner_macos_pwd_order_non_english_abse
         '<?xml version="1.0" encoding="UTF-16"?>'
         '<Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">'
         "<Actions><Exec>"
-        "<Command>C:\\Users\\Jane Doe\\AppData\\Local\\hermes\\gateway-service\\Hermes_Gateway.cmd</Command>"
+        "<Command>C:\\Users\\Jane Doe\\AppData\\Local\\sana\\gateway-service\\Hermes_Gateway.cmd</Command>"
         "</Exec></Actions></Task>"
     )
     ref = services_mod._launcher_ref_from_task_xml(legacy_cmd_xml)
-    assert ref == "C:\\Users\\Jane Doe\\AppData\\Local\\hermes\\gateway-service\\Hermes_Gateway.cmd"
-    assert services_mod._home_from_gateway_service_path(ref) == Path("C:\\Users\\Jane Doe\\AppData\\Local\\hermes")
+    assert ref == "C:\\Users\\Jane Doe\\AppData\\Local\\sana\\gateway-service\\Hermes_Gateway.cmd"
+    assert services_mod._home_from_gateway_service_path(ref) == Path("C:\\Users\\Jane Doe\\AppData\\Local\\sana")
 
-    # Apostrophe inside double-quoted VBS HERMES_HOME (e.g. C:\Users\O'Brien) must not truncate.
-    vbs_obrien = 'env.Item("HERMES_HOME") = "C:\\Users\\O\'Brien\\AppData\\Local\\hermes"\r\n'
+    # Apostrophe inside double-quoted VBS SANA_HOME (e.g. C:\Users\O'Brien) must not truncate.
+    vbs_obrien = 'env.Item("SANA_HOME") = "C:\\Users\\O\'Brien\\AppData\\Local\\sana"\r\n'
     assert services_mod._parse_windows_script_hermes_home(vbs_obrien) == Path(
-        "C:\\Users\\O'Brien\\AppData\\Local\\hermes"
+        "C:\\Users\\O'Brien\\AppData\\Local\\sana"
     )
 
 
@@ -352,8 +352,8 @@ def test_windows_scheduled_task_xml_wscript_flags_accepts_own_home_and_rejects_f
     foreign_vbs = foreign_home / "gateway-service" / "Hermes_Gateway.vbs"
     own_vbs.parent.mkdir(parents=True)
     foreign_vbs.parent.mkdir(parents=True)
-    own_vbs.write_bytes(f'env.Item("HERMES_HOME") = "{own_home}"\r\n'.encode("utf-16"))
-    foreign_vbs.write_bytes(f'env.Item("HERMES_HOME") = "{foreign_home}"\r\n'.encode("utf-16"))
+    own_vbs.write_bytes(f'env.Item("SANA_HOME") = "{own_home}"\r\n'.encode("utf-16"))
+    foreign_vbs.write_bytes(f'env.Item("SANA_HOME") = "{foreign_home}"\r\n'.encode("utf-16"))
 
     own_xml = _build_scheduled_task_xml("Hermes_Gateway", own_vbs, None)
     foreign_xml = _build_scheduled_task_xml("Hermes_Gateway", foreign_vbs, None)
@@ -410,7 +410,7 @@ def test_windows_startup_discovery_follows_chained_target_for_foreign_and_own_ho
     # Foreign-home Startup wrapper generated by _build_startup_launcher chains to foreign_home/gateway-service.
     foreign_cmd = foreign_home / "gateway-service" / "Hermes_Gateway_deadbeef.cmd"
     foreign_cmd.with_suffix(".vbs").write_text(
-        f'env("HERMES_HOME") = "{foreign_home}"\r\n'
+        f'env("SANA_HOME") = "{foreign_home}"\r\n'
         f'sh.Run """{source_root}/.venv/Scripts/python.exe"" -m hermes_cli.main gateway run", 0, True\r\n',
         encoding="utf-16",
     )
@@ -419,7 +419,7 @@ def test_windows_startup_discovery_follows_chained_target_for_foreign_and_own_ho
     # Active-home Startup wrapper chains to active_home/gateway-service.
     own_cmd = active_home / "gateway-service" / "Hermes_Gateway.cmd"
     own_cmd.with_suffix(".vbs").write_text(
-        f'env("HERMES_HOME") = "{active_home}"\r\n'
+        f'env("SANA_HOME") = "{active_home}"\r\n'
         f'sh.Run """{source_root}/.venv/Scripts/python.exe"" -m hermes_cli.main gateway run", 0, True\r\n',
         encoding="utf-16",
     )
@@ -443,9 +443,9 @@ def test_dangling_source_service_blocks_on_live_work_until_force_stop(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale_unit = unit_dir / "hermes-gateway.service"
+    stale_unit = unit_dir / "sana-gateway.service"
     stale_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -527,7 +527,7 @@ def test_dangling_source_service_blocks_on_live_work_until_force_stop(
     )
     assert forced.ok is True
     assert forced.status == "cleaned_dangling_shims"
-    assert events == ["stop:(77123,)", "remove:hermes-gateway", "reregister:default"]
+    assert events == ["stop:(77123,)", "remove:sana-gateway", "reregister:default"]
     assert forced.stopped_pids == (77123,)
     assert not stale_unit.exists()
 
@@ -551,9 +551,9 @@ def test_dangling_gateway_scoping_socket_fallback_pid_reuse_and_default_root(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale_unit = unit_dir / "hermes-gateway.service"
+    stale_unit = unit_dir / "sana-gateway.service"
     stale_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -598,9 +598,9 @@ def test_dangling_gateway_scoping_socket_fallback_pid_reuse_and_default_root(
     # A3: Never pool missing roots across homes — a gateway in default running from work's missing root
     #     must NOT match at discovery OR at stop time when argv was unreadable during discovery.
     work_missing = tmp_path / "work-missing-checkout"
-    work_unit = unit_dir / "hermes-gateway-work.service"
+    work_unit = unit_dir / "sana-gateway-work.service"
     work_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={work_home}\nExecStart={work_missing}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={work_home}\nExecStart={work_missing}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
     cross_services = (
@@ -608,7 +608,7 @@ def test_dangling_gateway_scoping_socket_fallback_pid_reuse_and_default_root(
         SourceServiceRef(
             kind="systemd_user",
             profile="work",
-            identifier="hermes-gateway-work",
+            identifier="sana-gateway-work",
             path=str(work_unit),
             hermes_home=str(work_home),
             source_root=str(work_missing),
@@ -781,13 +781,13 @@ def test_dangling_gateway_scoping_socket_fallback_pid_reuse_and_default_root(
     assert terminated == []
 
     # A5: When HERMES_PROFILE=work is active and hermes_home=None, migrate_from_source must resolve
-    #     the same default root (~/.hermes) as inspect_source_install(None), not ~/.hermes/profiles/work.
+    #     the same default root (~/.sana) as inspect_source_install(None), not ~/.sana/profiles/work.
     stale_unit.unlink(missing_ok=True)
     _init_source_repo(missing_checkout)
     monkeypatch.setattr("hermes_cli.gateway.find_gateway_pids", lambda all_profiles=True: [])
     monkeypatch.setattr("hermes_cli.gateway_lifecycle_guards.live_work", lambda _h: {})
     monkeypatch.setenv("HERMES_PROFILE", "work")
-    monkeypatch.setenv("HERMES_HOME", str(work_home))
+    monkeypatch.setenv("SANA_HOME", str(work_home))
     insp_default = inspect_source_install(None, running_bundle_root=bundle_root, platform="linux")
     assert insp_default.found is True
     assert Path(insp_default.hermes_home).resolve() == hermes_home.resolve()
@@ -910,14 +910,14 @@ def test_unremovable_systemd_system_service_refuses_before_stopping_live_gateway
     _fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     bundle_root = _fake_bundle_root(tmp_path)
     missing_checkout = hermes_home / "hermes-agent"
-    sys_unit_path = tmp_path / "etc-systemd-system" / "hermes-gateway.service"
+    sys_unit_path = tmp_path / "etc-systemd-system" / "sana-gateway.service"
     sys_unit_path.parent.mkdir(parents=True)
     sys_unit_path.write_text("[Service]\nExecStart=/tmp/missing\n", encoding="utf-8")
 
     sys_service = SourceServiceRef(
         kind="systemd_system",
         profile="default",
-        identifier="hermes-gateway",
+        identifier="sana-gateway",
         path=str(sys_unit_path),
         hermes_home=str(hermes_home),
         source_root=str(missing_checkout),
@@ -984,13 +984,13 @@ def test_unremovable_systemd_system_service_refuses_before_stopping_live_gateway
     #    git discovery stays intact and verify the refusal cites the exact unremovable service.
     real_access = os.access
     monkeypatch.setattr(os, "geteuid", lambda: 0)
-    user_unit_path = tmp_path / "ro-user-units" / "hermes-gateway.service"
+    user_unit_path = tmp_path / "ro-user-units" / "sana-gateway.service"
     user_unit_path.parent.mkdir(parents=True)
     user_unit_path.write_text("[Service]\nExecStart=/tmp/missing\n", encoding="utf-8")
     user_service = SourceServiceRef(
         kind="systemd_user",
         profile="default",
-        identifier="hermes-gateway",
+        identifier="sana-gateway",
         path=str(user_unit_path),
         hermes_home=str(hermes_home),
         source_root=str(missing_checkout),

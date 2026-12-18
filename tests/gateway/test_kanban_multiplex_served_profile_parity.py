@@ -1,6 +1,6 @@
 """Standalone-vs-served parity for the kanban dispatcher and notifier under
 ``gateway.multiplex_profiles``: a worker spawned for served profile X gets the env a standalone
-``hermes -p X`` dispatcher would build, and X's notifications are rendered/filtered under X's
+``sana -p X`` dispatcher would build, and X's notifications are rendered/filtered under X's
 config.
 """
 
@@ -23,14 +23,14 @@ from hermes_constants import get_hermes_home
 
 @pytest.fixture
 def served(tmp_path, monkeypatch):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     alpha = root / "profiles" / "alpha"
     alpha.mkdir(parents=True)
     (root / ".env").write_text("HERMES_MODEL=default-model\nTERMINAL_ENV=docker\n")
     (root / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\nterminal:\n  backend: docker\n")
     (alpha / ".env").write_text("")
     (alpha / "config.yaml").write_text("display:\n  language: zh\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("HERMES_MODEL", "default-model")
     monkeypatch.setenv("TERMINAL_ENV", "docker")
     monkeypatch.setenv("HERMES_KANBAN_DB", str(tmp_path / "board.db"))
@@ -65,7 +65,7 @@ def test_worker_for_served_profile_gets_its_own_env_and_toolset_pin(served, monk
     kbd._default_spawn(task, str(served.alpha), board=None)
 
     env = spawned["env"]
-    assert env["HERMES_HOME"] == str(served.alpha)
+    assert env["SANA_HOME"] == str(served.alpha)
     assert "HERMES_MODEL" not in env and "TERMINAL_ENV" not in env
     assert spawned["argv"][-3:] == ["-P", "-m", "hermes_cli.kanban_worker_client"]
 

@@ -8,7 +8,7 @@ description: >-
   Uncensored), each with its context window, tool support, reasoning and image input declared,
   reasoning effort sent as the top-level reasoning_effort clamped to each model's levels, and the
   cost Hermes records taken from the amount Morse charged (usage.cost). Pick Morse in
-  `hermes model` or use `--provider morse`. Disclosure — registers one model provider at import
+  `sana model` or use `--provider morse`. Disclosure — registers one model provider at import
   and nothing else (no tools, hooks, middleware, commands, background work or file access); chat
   requests (prompts, tool schemas and results, attached images) and the model list go to
   https://inference.trymorse.ai/v1 (or MORSE_BASE_URL) through Hermes's own client with

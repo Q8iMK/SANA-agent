@@ -63,7 +63,7 @@ def _run_gateway_import(
         """
     )
     env = dict(initial_env)
-    env["HERMES_HOME"] = str(hermes_home)
+    env["SANA_HOME"] = str(hermes_home)
     # Keep interpreter paths plus the Windows bootstrap variables required by
     # stdlib platform detection and native dependency loading.  The child is
     # otherwise intentionally clean so stale Hermes settings cannot leak in.
@@ -127,7 +127,7 @@ def _write_env(home: Path, entries: dict[str, str]) -> None:
 
 @pytest.fixture
 def hermes_home(tmp_path: Path) -> Path:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     return home
 

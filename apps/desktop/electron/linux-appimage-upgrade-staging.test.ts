@@ -52,7 +52,7 @@ function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
 
   const deps: LinuxAppImageGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'SANA Agent',
     isPackaged: true,
     installStamp: makeStableStamp('v0.25.0'),
     execPath: `${appDir}/hermes-desktop`,
@@ -78,7 +78,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     fs.writeFileSync(installedAppImage, 'old-0.24.0-binary')
     fs.writeFileSync(downloadedAppImage, 'new-0.25.0-binary')
 
-    // Installed 0.24.0 build WITHOUT a ~/.local/bin/hermes CLI link.
+    // Installed 0.24.0 build WITHOUT a ~/.local/bin/sana CLI link.
     const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
     const oldDir = path.join(bundlesRoot, '0.24.0-installed')
     const newDir = path.join(bundlesRoot, '0.25.0-new')
@@ -406,7 +406,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     fs.writeFileSync(oldVersioned, 'old-0.24.0-binary')
     fs.writeFileSync(newVersioned, 'new-0.25.0-binary')
 
-    // Installed 0.24.0 versioned build WITHOUT a ~/.local/bin/hermes CLI link, plus a stopped named-profile systemd unit.
+    // Installed 0.24.0 versioned build WITHOUT a ~/.local/bin/sana CLI link, plus a stopped named-profile systemd unit.
     const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
     const oldDir = path.join(bundlesRoot, '0.24.0-installed')
     const oldPayloadDir = path.join(oldDir, 'agent-payload')
@@ -419,7 +419,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
     const unitDir = path.join(homeDir, '.config', 'systemd', 'user')
     fs.mkdirSync(unitDir, { recursive: true })
-    const namedUnit = path.join(unitDir, 'hermes-gateway-work.service')
+    const namedUnit = path.join(unitDir, 'sana-gateway-work.service')
     fs.writeFileSync(
       namedUnit,
       `[Service]\nExecStart=${oldPayloadDir}/tools/python/bin/python3 -m hermes_cli.main gateway run\n`,

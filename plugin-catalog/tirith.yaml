@@ -27,7 +27,7 @@ platforms: []
 known_issues:
   - >-
     Hermes 0.21.5 still runs a built-in tirith check before plugins; run
-    `hermes config set security.tirith_enabled false` so each command is not checked twice.
+    `sana config set security.tirith_enabled false` so each command is not checked twice.
     Hermes 0.21.6 and later do not have it.
 capabilities:
   provides_tools: []

@@ -32,7 +32,7 @@ def _pyproject_project(debug_fmt: str | None = None) -> dict | None:
     return project if isinstance(project, dict) else None
 
 
-# Install-scoped breadcrumbs live next to the venv (not under $HERMES_HOME)
+# Install-scoped breadcrumbs live next to the venv (not under $SANA_HOME)
 # because the venv is shared across profiles.
 #   ``.update-incomplete``       — generic core ``.[all]`` install was interrupted;
 #     cleared only after a confirmed full dependency reinstall/recovery.
@@ -111,7 +111,7 @@ def _hermes_exe_shims(scripts_dir: Path) -> list[Path]:
     names = set(_load_console_script_names()) or {"hermes", "hermes-agent", "hermes-acp"}
     # Not a [project.scripts] entry point, but older update/install paths still
     # rewrite and quarantine it.
-    names.add("hermes-gateway")
+    names.add("sana-gateway")
     return [scripts_dir / f"{name}.exe" for name in sorted(names)]
 
 
@@ -200,14 +200,14 @@ def _recover_update_debts_on_startup() -> None:
     from hermes_cli.update_pause_record import recover as _recover_paused_gateways
     # Unconditional: recover() itself skips the PARSED `update`/`gateway run` commands; a raw argv
     # value equal to "update" (`--resume update`) is no reason to strand paused gateways.
-    _recover_paused_gateways()  # a killed `hermes update` left gateways paused (Windows)
+    _recover_paused_gateways()  # a killed `sana update` left gateways paused (Windows)
 
 
 def _cleanup_quarantined_exes(scripts_dir: Path | None = None) -> None:
-    """Sweep — and where necessary RESCUE — ``hermes.exe.old.*`` from updates.
+    """Sweep — and where necessary RESCUE — ``sana.exe.old.*`` from updates.
 
     Called early on every invocation. Two cases an unconditional ``unlink()`` gets wrong:
-    (1) orphan rescue — ``hermes.exe`` missing while ``hermes.exe.old.*`` exists means the .old
+    (1) orphan rescue — ``sana.exe`` missing while ``sana.exe.old.*`` exists means the .old
     file is the ONLY surviving copy (update died between rename and uv's write); put it back via
     the same retry-and-report helper the update-time restore uses. (2) concurrency — a fresh
     quarantine file may belong to an update in flight in another process; leave anything inside
@@ -274,7 +274,7 @@ def _configured_features_missing_deps() -> list[tuple[str, str, str]]:
                 missing.extend((entry.label, install_hint(name), name)
                                for name in entry.extra_names_fn(config.platforms[platform]) if not available(name))
             elif not entry.check_fn():
-                missing.append((entry.label, entry.install_hint or "Run `hermes setup` to install support.",
+                missing.append((entry.label, entry.install_hint or "Run `sana setup` to install support.",
                                 entry.name))
     except Exception as exc:
         logger.debug("configured-platform dependency check skipped: %s", exc)
@@ -283,7 +283,7 @@ def _configured_features_missing_deps() -> list[tuple[str, str, str]]:
         from hermes_cli.config import load_config_readonly
 
         if (load_config_readonly().get("mcp_servers") or {}) and importlib.util.find_spec("mcp") is None:
-            missing.append(("MCP servers", "Run `hermes pm install` to install MCP support.", "mcp"))
+            missing.append(("MCP servers", "Run `sana pm install` to install MCP support.", "mcp"))
     except Exception as exc:
         logger.debug("configured-MCP dependency check skipped: %s", exc)
     return missing
@@ -302,7 +302,7 @@ def _install_configured_features_missing_deps(project_root: Path) -> None:
     missing = _configured_features_missing_deps()
     if not missing:
         return
-    # `hermes pm install --without NAME` outranks a platform still left in config.
+    # `sana pm install --without NAME` outranks a platform still left in config.
     declared = set(declared_extras(project_root)) - declined_extras(project_root)
     extras = sorted({extra for *_, name in missing
                      if (extra := name.replace("_", "-")) in declared and extra_supported(extra)})

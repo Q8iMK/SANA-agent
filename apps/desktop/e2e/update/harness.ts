@@ -191,7 +191,7 @@ function displayEnv(): Record<string, string> {
 
 /**
  * The environment a user's desktop session hands the app: the install's HOME /
- * HERMES_HOME / PATH (with the git URL rewrite that points "GitHub" at the
+ * SANA_HOME / PATH (with the git URL rewrite that points "GitHub" at the
  * local origin) plus the display. No HERMES_DESKTOP_HERMES_ROOT: the app must
  * find the install the way it does for a real user.
  */
@@ -263,7 +263,7 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
 // ─── Observation ───────────────────────────────────────────────────────
 
 /**
- * Processes carrying this install's HERMES_HOME, plus every process of its packaged app:
+ * Processes carrying this install's SANA_HOME, plus every process of its packaged app:
  * Electron 44 zeroes the app's /proc environ, so only the executable path names those.
  */
 export function installProcesses(facts: InstallFacts): ProcInfo[] {
@@ -302,7 +302,7 @@ export function desktopMainProcesses(facts: InstallFacts): ProcInfo[] {
 
 /** The `hermes serve` backend(s) of this install (children of the backend excluded). */
 export function backendServeProcesses(facts: InstallFacts): ProcInfo[] {
-  // The local backend is the gateway `hermes gateway ensure` attached to or started
+  // The local backend is the gateway `sana gateway ensure` attached to or started
   // (`hermes_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
   const serve = installProcesses(facts).filter(
     proc =>
@@ -323,7 +323,7 @@ export function nonGatewayProcesses(facts: InstallFacts): ProcInfo[] {
   return installProcesses(facts).filter(proc => !gateways.has(proc.pid) && !gateways.has(proc.ppid))
 }
 
-/** `hermes gateway stop` with the install's own CLI: attach-mode Desktop never owns the gateway. */
+/** `sana gateway stop` with the install's own CLI: attach-mode Desktop never owns the gateway. */
 export function stopInstallGateway(facts: InstallFacts): { code: number | null; output: string } {
   const result = spawnSync(facts.hermes, ['gateway', 'stop'], { env: facts.env, encoding: 'utf8', timeout: 90_000 })
 
@@ -385,7 +385,7 @@ export function diagnostics(facts: InstallFacts, extra = ''): string {
   return parts.filter(Boolean).join('\n')
 }
 
-/** SIGKILL every process that carries this install's HERMES_HOME (end of every spec). */
+/** SIGKILL every process that carries this install's SANA_HOME (end of every spec). */
 export function killInstallProcesses(facts: InstallFacts | null): void {
   if (!facts) {
     return
@@ -426,9 +426,9 @@ export async function waitFor<T>(
 
 /** Copy of the first-run chooser / bootstrap installer overlay (the screens a healthy install must never show). */
 export const FIRST_RUN_SCREENS = [
-  'Set up Hermes Desktop',
+  'Set up SANA Desktop',
   'Hermes needs a one-time install',
-  'Setting up Hermes Agent',
+  'Setting up SANA Agent',
   'Install Hermes locally',
   'Use Hermes on this computer'
 ]

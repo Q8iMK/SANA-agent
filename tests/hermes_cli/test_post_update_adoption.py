@@ -16,12 +16,12 @@ from hermes_cli.post_update import step_adopt_blessed_checkout
 
 @pytest.fixture
 def blessed_checkout(tmp_path, monkeypatch):
-    """A .git checkout at the blessed $HERMES_HOME/hermes-agent root."""
-    home = tmp_path / ".hermes"
+    """A .git checkout at the blessed $SANA_HOME/hermes-agent root."""
+    home = tmp_path / ".sana"
     root = home / "hermes-agent"
     root.mkdir(parents=True)
     (root / ".git").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
     return root
 
@@ -56,12 +56,12 @@ def test_existing_stamp_is_never_touched(blessed_checkout):
 
 def test_non_blessed_checkout_untouched(tmp_path, monkeypatch):
     """.git anywhere else → never adopted."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     dev = tmp_path / "src" / "hermes-agent"
     dev.mkdir(parents=True)
     (dev / ".git").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(dev))
     result = step_adopt_blessed_checkout()
     assert result.get("skipped") == "not-a-blessed-root"
@@ -71,10 +71,10 @@ def test_non_blessed_checkout_untouched(tmp_path, monkeypatch):
 def test_sealed_tree_untouched(tmp_path, monkeypatch):
     """No .git → not a checkout, nothing to adopt (sealed trees always
     ship stamps anyway)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     root = home / "hermes-agent"
     root.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
     result = step_adopt_blessed_checkout()
     assert result.get("skipped") == "not-a-checkout"
@@ -114,7 +114,7 @@ def test_adoption_of_real_checkout_records_full_identity(tmp_path, monkeypatch):
 
     git_env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"]}
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     root = home / "hermes-agent"
     root.mkdir(parents=True)
 
@@ -129,7 +129,7 @@ def test_adoption_of_real_checkout_records_full_identity(tmp_path, monkeypatch):
     git("add", "tracked")
     git("commit", "-qm", "release")
     git("tag", "v0.21.4")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
 
     result = step_adopt_blessed_checkout()

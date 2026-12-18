@@ -23,7 +23,7 @@ IDLE = 10 * 3600.0
 
 @pytest.fixture
 def ctx(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     return PluginContext(PluginManifest(name="wisdom", source="user"), PluginManager())
 
 

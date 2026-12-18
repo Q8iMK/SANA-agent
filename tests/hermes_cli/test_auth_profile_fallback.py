@@ -1,6 +1,6 @@
 """Tests for cross-profile auth fallback.
 
-When ``HERMES_HOME`` points to a named profile, ``read_credential_pool()``
+When ``SANA_HOME`` points to a named profile, ``read_credential_pool()``
 and ``get_provider_auth_state()`` fall back to the global-root
 ``auth.json`` per-provider when the profile has no entries for that
 provider.  Writes still target the profile only.
@@ -31,21 +31,21 @@ def _make_auth_store(pool: dict | None = None, providers: dict | None = None) ->
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
-    """Set up a global root + an active profile under Path.home()/.hermes/profiles/coder.
+    """Set up a global root + an active profile under Path.home()/.sana/profiles/coder.
 
     * Path.home() -> tmp_path
-    * Global root -> tmp_path/.hermes            (has its own auth.json fixture)
-    * Profile     -> tmp_path/.hermes/profiles/coder   (active, HERMES_HOME points here)
+    * Global root -> tmp_path/.sana            (has its own auth.json fixture)
+    * Profile     -> tmp_path/.sana/profiles/coder   (active, SANA_HOME points here)
 
     This mirrors the real "named profile mounted under the default root"
     layout that profile users actually have on disk.
     """
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    global_root = tmp_path / ".hermes"
+    global_root = tmp_path / ".sana"
     global_root.mkdir()
     profile_dir = global_root / "profiles" / "coder"
     profile_dir.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+    monkeypatch.setenv("SANA_HOME", str(profile_dir))
     return {"global": global_root, "profile": profile_dir}
 
 
@@ -342,7 +342,7 @@ def test_auth_lock_is_shared_by_homes_whose_auth_json_symlinks_one_store(tmp_pat
     for home in (home_a, home_b):
         home.mkdir()
         (home / "auth.json").symlink_to(shared)
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
 
     outcome: list = []
 
@@ -377,7 +377,7 @@ def test_auth_lock_stays_beside_the_link_when_the_shared_directory_is_read_only(
     home = tmp_path / "agent-a"
     home.mkdir()
     (home / "auth.json").symlink_to(shared)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     shared.parent.chmod(0o555)
     try:
         with auth._auth_store_lock(timeout_seconds=1.0):
@@ -409,13 +409,13 @@ def test_auth_lock_stays_beside_the_link_when_the_shared_directory_is_read_only(
 
 @pytest.fixture()
 def classic_env(tmp_path, monkeypatch):
-    """Classic single-root layout (HERMES_HOME != ~/.hermes, no profiles)."""
+    """Classic single-root layout (SANA_HOME != ~/.sana, no profiles)."""
     fake_home = tmp_path / "home"
     fake_home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: fake_home)
     hermes_home = tmp_path / "classic"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     return hermes_home
 
 

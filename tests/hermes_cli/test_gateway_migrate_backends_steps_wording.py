@@ -1,10 +1,10 @@
-"""The printed by-hand steps match what ``hermes gateway status`` and ``hermes webapp --status`` print.
+"""The printed by-hand steps match what ``sana gateway status`` and ``hermes webapp --status`` print.
 
 The branch step reads "# then by what it prints: 'A' or 'B' -> install; ... -> start; ... -> restart".
 Each case runs the real status function with controlled inputs on the host it belongs to (systemd on
 Linux, launchd on macOS, the Windows service on Windows), captures its output, and checks that the
 first group of the step whose quoted line appears there names the right command. The functions are the
-systemd and launchd service status, the no-service and by-hand paths of ``hermes gateway status``, and
+systemd and launchd service status, the no-service and by-hand paths of ``sana gateway status``, and
 the Windows service status. The closing ``webapp --status`` runs while a just-started gateway may still
 be binding, so the step before it quotes what ``webapp --status`` prints then (captured the same way)
 and says to wait and run it again.
@@ -24,11 +24,11 @@ from hermes_cli import gateway_migrate_backends_windows as win
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `sana -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
-_H = "hermes -p work"
+_H = "sana -p work"
 
 
 def _groups(steps: list[str]) -> list[tuple[list[str], str]]:
@@ -36,7 +36,7 @@ def _groups(steps: list[str]) -> list[tuple[list[str], str]]:
     (line,) = [s for s in steps if s.startswith("# then by what it prints")]
     groups = []
     # Each alternative starts with a quoted status line, so "; '" separates them even when a command pins
-    # HERMES_HOME for PowerShell ("$env:HERMES_HOME='…'; hermes -p NAME …").
+    # SANA_HOME for PowerShell ("$env:SANA_HOME='…'; sana -p NAME …").
     for part in re.split(r";\s*(?=')", line.split(":", 1)[1]):
         quoted, _, command = part.partition(" -> ")
         groups.append((re.findall(r"'([^']+)'", quoted), command.strip()))
@@ -49,12 +49,12 @@ def _command_for(steps: list[str], printed: str) -> str | None:
 
 def _system_unit_steps():
     item = SimpleNamespace(supervisor="systemd", scope="system", unit="hermes-dashboard.service", pid=None)
-    return plan.manual_steps("127.0.0.1", 9119, item, env_keys=(), home="/home/u/.hermes/profiles/work")
+    return plan.manual_steps("127.0.0.1", 9119, item, env_keys=(), home="/home/u/.sana/profiles/work")
 
 
 def _windows_steps():
-    item = SimpleNamespace(supervisor="scheduled-task", unit="Hermes Dashboard", unit_path=None, pid=11)
-    return win.manual_steps("127.0.0.1", 9119, item, home="/home/u/.hermes/profiles/work")
+    item = SimpleNamespace(supervisor="scheduled-task", unit="SANA Dashboard", unit_path=None, pid=11)
+    return win.manual_steps("127.0.0.1", 9119, item, home="/home/u/.sana/profiles/work")
 
 
 def _printed(capsys, call) -> str:
@@ -66,7 +66,7 @@ def _printed(capsys, call) -> str:
 
 def _systemd(monkeypatch, tmp_path, active: bool):
     from hermes_cli import gateway as gw
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\n", encoding="utf-8")
     monkeypatch.setattr(gw, "_select_systemd_scope", lambda system=False: system)
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
@@ -81,11 +81,11 @@ def _systemd(monkeypatch, tmp_path, active: bool):
 
 def _launchd(monkeypatch, state: str):
     from hermes_cli import gateway_launchd as ld
-    listed = {"not-loaded": (1, ""), "registered": (0, '{\n\t"Label" = "ai.hermes.gateway";\n};'),
-              "supervised": (0, '{\n\t"PID" = 4321;\n\t"Label" = "ai.hermes.gateway";\n};')}
+    listed = {"not-loaded": (1, ""), "registered": (0, '{\n\t"Label" = "ai.sana.gateway";\n};'),
+              "supervised": (0, '{\n\t"PID" = 4321;\n\t"Label" = "ai.sana.gateway";\n};')}
     code, out = listed[state]
-    fake = SimpleNamespace(get_launchd_plist_path=lambda: "/Users/u/Library/LaunchAgents/ai.hermes.gateway.plist",
-                           get_launchd_label=lambda: "ai.hermes.gateway", _CAPTURE_TEXT={},
+    fake = SimpleNamespace(get_launchd_plist_path=lambda: "/Users/u/Library/LaunchAgents/ai.sana.gateway.plist",
+                           get_launchd_label=lambda: "ai.sana.gateway", _CAPTURE_TEXT={},
                            _parse_launchd_pid_from_list_output=lambda text: 4321 if '"PID"' in text else None,
                            _launchd_unsupported_marker_exists=lambda: False, launchd_plist_is_current=lambda: True)
     monkeypatch.setattr(ld, "_gw", lambda: fake)
@@ -107,7 +107,7 @@ def _no_service(monkeypatch, pids: list[int]):
 
 
 def _windows(monkeypatch, tmp_path, installed: str | None, pids: list[int]):
-    """The whole of `hermes gateway status` on Windows: the service ladder in ``_cmd_status`` picks
+    """The whole of `sana gateway status` on Windows: the service ladder in ``_cmd_status`` picks
     ``gateway_windows.status()`` only when a Scheduled Task or Startup entry exists. Only the machine's
     state is set here (task, Startup entry, gateway pids); the host checks are the real ones."""
     from hermes_cli import gateway as gw
@@ -135,7 +135,7 @@ def _windows(monkeypatch, tmp_path, installed: str | None, pids: list[int]):
 def _assert_posix_branch(capsys, call, verb: str) -> None:
     printed = _printed(capsys, call)
     steps = _system_unit_steps()
-    assert "not installed ->" not in "\n".join(steps)  # `hermes gateway status` never prints that there
+    assert "not installed ->" not in "\n".join(steps)  # `sana gateway status` never prints that there
     assert _command_for(steps, printed) == f"{_H} gateway {verb}", printed
 
 
@@ -176,7 +176,7 @@ def test_the_windows_branch_names_the_right_command_for_what_status_prints(insta
 
 @pytest.mark.parametrize("steps", [_system_unit_steps, _windows_steps,
                                    lambda: plan.manual_steps("127.0.0.1", 9119, None, env_keys=(),
-                                                             home="/home/u/.hermes/profiles/work", no_service=True)])
+                                                             home="/home/u/.sana/profiles/work", no_service=True)])
 def test_the_closing_check_quotes_what_webapp_status_prints_while_the_gateway_starts(steps, monkeypatch,
                                                                                      tmp_path, capsys):
     from gateway import webapp_listener

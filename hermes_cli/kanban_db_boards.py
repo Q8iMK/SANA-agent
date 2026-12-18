@@ -108,7 +108,7 @@ def write_board_metadata(
 
 
 def retarget_project_owner(old: str, new: str) -> list[str]:
-    """Re-point every board whose project belongs to agent ``old`` at ``new`` (``hermes profile
+    """Re-point every board whose project belongs to agent ``old`` at ``new`` (``sana profile
     rename`` moved that agent's ``projects.db`` with it). Only ``project_profile`` changes; returns
     the slugs rewritten."""
     changed = []

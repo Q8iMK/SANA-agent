@@ -24,10 +24,10 @@ _PII = (_MESSAGE, _DISPLAY_NAME, _ROOM_ID, _IP, _HOME_PATH, "landlord", "Elm Str
 
 @pytest.fixture
 def pii_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     logs = home / "logs"
     logs.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text(
         "model:\n  default: secret-model-name\n  provider: openrouter\n"
         f"terminal:\n  cwd: {_HOME_PATH}\n"
@@ -153,9 +153,9 @@ def test_lines_bounds_the_scanned_tail(tmp_path, monkeypatch):
     """``--lines`` is the window the summary counts, as the help and docs say."""
     from hermes_cli.debug_summary import collect_public_summary
 
-    logs = tmp_path / ".hermes" / "logs"
+    logs = tmp_path / ".sana" / "logs"
     logs.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     (logs / "agent.log").write_text("".join(
         f"2026-04-12 17:00:00,001 WARNING agent.conversation_loop: row {i}\n" for i in range(300)))
 

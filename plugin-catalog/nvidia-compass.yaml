@@ -16,7 +16,7 @@ description: >-
   ETHOS.md) to the model endpoint you configure, by default your Hermes main model's provider; every
   agent-started run goes through Hermes's approval prompt (blocked unattended by default) and runs Compass
   as a background child process that stops itself at a time limit (30 minutes by default) and keeps going
-  if Hermes exits; stores each run's session text and report in <HERMES_HOME>/plugin-data/nvidia-compass/;
+  if Hermes exits; stores each run's session text and report in <SANA_HOME>/plugin-data/nvidia-compass/;
   reads COMPASS_API_KEY only through get_secret and passes it to the child; `hermes compass report` opens
   the browser. No telemetry.
 docs_url: https://github.com/NVIDIA-NeMo/nemo-compass/blob/953ed34d464a751bd3cc0712b2a77d111e1d7b10/integrations/hermes/README.md

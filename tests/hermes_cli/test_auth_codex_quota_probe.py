@@ -225,7 +225,7 @@ def test_resolver_recovers_when_probe_confirms_reset(tmp_path, monkeypatch):
     probe must clear the cooldown and return the pool credential."""
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, _pool_only_rate_limited_store())
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     monkeypatch.setattr(
         auth_mod, "_probe_codex_quota_restored", lambda token, **kw: True
@@ -255,7 +255,7 @@ def test_resolver_probe_recovery_keeps_other_accounts_benched(tmp_path, monkeypa
     store["credential_pool"]["openai-codex"].append(other)
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, store)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     probed = []
     monkeypatch.setattr(
         auth_codex, "_probe_codex_quota_restored", lambda token, **kw: probed.append(token) or True
@@ -291,7 +291,7 @@ def test_resolver_selects_entry_with_expired_millisecond_reset(tmp_path, monkeyp
     store["credential_pool"]["openai-codex"].append(reserve)
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, store)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(auth_mod, "_probe_codex_quota_restored", lambda token, **kw: False)
     monkeypatch.setattr(auth_codex, "_probe_codex_quota_restored", lambda token, **kw: False)
 
@@ -318,7 +318,7 @@ def test_pool_probe_not_fired_for_non_quota_exhaustion(tmp_path, monkeypatch):
     entry["last_error_code"] = 401
     entry["last_error_reason"] = "token_expired"
     entry["last_error_message"] = "expired"
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path / "hermes", store)
 
     from agent.credential_pool import load_pool
@@ -407,7 +407,7 @@ def test_unexpired_codex_probe_rejection_rotates_only_once(tmp_path, monkeypatch
         store["providers"]["openai-codex"] = {"tokens": {"access_token": old, "refresh_token": "rf-old"}}
         resolve = partial(resolve_runtime_provider, requested="openai-codex")
     _write_auth_store(home, store)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     rotations = []
     if retry_status == "refresh-429":
         def throttled(access_token, refresh_token):
@@ -467,7 +467,7 @@ def test_resolver_refreshes_expired_token_before_probe(tmp_path, monkeypatch):
     now = time.time()
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, _expired_jwt_pool_store(now))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     fresh = _jwt({"exp": now + 3600})
     refresh_calls: list = []
     _fake_refresh(monkeypatch, fresh, refresh_calls)
@@ -494,7 +494,7 @@ def test_pool_probe_refresh_keeps_a_grant_rotated_during_the_refresh(tmp_path, m
     newer = _jwt({"exp": now + 7200, "n": "other-process"})
     store["credential_pool"]["openai-codex"][0].update({"access_token": newer, "refresh_token": "rf-other"})
     _write_auth_store(hermes_home, store)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     refresh_calls: list = []
     _fake_refresh(monkeypatch, _jwt({"exp": now + 3600}), refresh_calls)
     calls = _patch_httpx(monkeypatch, _StubResponse(401, {}))
@@ -533,10 +533,10 @@ def test_borrowed_pool_probe_refresh_survives_the_profile_gaining_its_own_rows(t
 
     now = time.time()
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
-    root, profile = tmp_path / ".hermes", tmp_path / ".hermes" / "profiles" / "coder"
+    root, profile = tmp_path / ".sana", tmp_path / ".sana" / "profiles" / "coder"
     _write_auth_store(root, _expired_jwt_pool_store(now))
     _write_auth_store(profile, {"version": 1, "providers": {}, "credential_pool": {}})
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     own_row = dict(_expired_jwt_pool_store(now)["credential_pool"]["openai-codex"][0], id="own", refresh_token="rf-own")
     added = threading.Event()
 
@@ -567,10 +567,10 @@ def test_borrowed_pool_probe_refresh_lands_in_root_and_releases_the_row(tmp_path
     ROOT's row (single-use refresh token) so the scoped cooldown clear finds it by token."""
     now = time.time()
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
-    root, profile = tmp_path / ".hermes", tmp_path / ".hermes" / "profiles" / "coder"
+    root, profile = tmp_path / ".sana", tmp_path / ".sana" / "profiles" / "coder"
     _write_auth_store(root, _expired_jwt_pool_store(now))
     _write_auth_store(profile, {"version": 1, "providers": {}, "credential_pool": {"openai-codex": []}})
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     fresh = _jwt({"exp": now + 3600})
     _fake_refresh(monkeypatch, fresh, [])
     _patch_expiry_aware_httpx(monkeypatch, _StubResponse(200, _usage_payload(0.0, 0.0)))
@@ -587,10 +587,10 @@ def test_borrowed_cooling_row_is_not_refreshed_when_root_refuses_new_files(tmp_p
     import tempfile
 
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
-    root, profile = tmp_path / ".hermes", tmp_path / ".hermes" / "profiles" / "coder"
+    root, profile = tmp_path / ".sana", tmp_path / ".sana" / "profiles" / "coder"
     _write_auth_store(root, _expired_jwt_pool_store(time.time()))
     _write_auth_store(profile, {"version": 1, "providers": {}, "credential_pool": {}})
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     before, refresh_calls, mkstemp = (root / "auth.json").read_text(), [], tempfile.mkstemp
     _fake_refresh(monkeypatch, "unused", refresh_calls)
 
@@ -618,7 +618,7 @@ def test_pool_selection_refreshes_expired_token_before_probe(tmp_path, monkeypat
     store["providers"]["openai-codex"] = {
         "tokens": {"access_token": stale["access_token"], "refresh_token": "rf-old"}}
     _write_auth_store(hermes_home, store)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     fresh = _jwt({"exp": now + 3600})
     refresh_calls: list = []
     _fake_refresh(monkeypatch, fresh, refresh_calls)
@@ -648,7 +648,7 @@ def test_pool_selection_keeps_probe_rotated_tokens_when_quota_restored(tmp_path,
     store = _expired_jwt_pool_store(now)
     store["credential_pool"]["openai-codex"][0]["source"] = "manual:device_code"  # no singleton re-sync
     _write_auth_store(hermes_home, store)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     fresh = _jwt({"exp": now + 3600})
     refresh_calls: list = []
     _fake_refresh(monkeypatch, fresh, refresh_calls)
@@ -685,7 +685,7 @@ def test_pool_instances_probing_one_cooling_row_spend_its_refresh_token_once(tmp
         store["providers"]["openai-codex"] = {"auth_mode": "chatgpt", "tokens": {
             "access_token": row["access_token"], "refresh_token": row["refresh_token"]}}
     _write_auth_store(hermes_home, store)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     spent: list = []
 
     def _slow_refresh(access_token, refresh_token, **kw):
@@ -730,7 +730,7 @@ def test_pool_selection_throttles_failing_pre_probe_refresh(tmp_path, monkeypatc
     now = time.time()
     hermes_home = tmp_path / "hermes"
     _write_auth_store(hermes_home, _expired_jwt_pool_store(now))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     attempts: list = []
 
     def _failing_refresh(access_token, refresh_token, **kw):

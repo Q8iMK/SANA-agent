@@ -20,7 +20,7 @@ def test_bootstrap_environment_isolates_owned_paths_without_mutating_caller(tmp_
         "HOME": str(original_home), "USERPROFILE": str(original_home),
         "LOCALAPPDATA": str(original_home / "AppData/Local"),
         "APPDATA": str(original_home / "AppData/Roaming"),
-        "HERMES_HOME": str(original_home / "profile"),
+        "SANA_HOME": str(original_home / "profile"),
         "HERMES_RUNTIME_DIR": str(original_home / "tools"),
         "HERMES_INSTALL_ROOT": str(original_home / "installed"),
         "HERMES_PAYLOAD_ROOT": str(original_home / "payload"),
@@ -51,7 +51,7 @@ def test_bootstrap_environment_isolates_owned_paths_without_mutating_caller(tmp_
     assert dict(os.environ) == process_before
     assert environment["CARGO_HOME"] == inherited["CARGO_HOME"]
     assert environment["RUSTUP_HOME"] == inherited["RUSTUP_HOME"]
-    for key in ("HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "HERMES_HOME",
+    for key in ("HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "SANA_HOME",
                 "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
         assert Path(environment[key]).is_relative_to(work)
     assert Path(environment["HERMES_RUNTIME_DIR"]) == cache / "tools"

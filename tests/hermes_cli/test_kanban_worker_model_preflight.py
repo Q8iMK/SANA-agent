@@ -13,13 +13,13 @@ import pytest
 def dispatch_profile(tmp_path, monkeypatch):
     from hermes_cli import kanban_db as kb, kanban_db_dispatch as dispatch
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile = root / "profiles" / "worker"
     profile.mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: launch-model\n", encoding="utf-8")
     (profile / ".env").write_text("", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("HERMES_KANBAN_HOME", str(root))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
@@ -51,9 +51,9 @@ def test_unresolved_model_refused_before_spawn_with_task_log(dispatch_profile):
     assert not spawned and not result.spawned
     assert task.status == "ready" and task.worker_pid is None
     assert "No model configured for profile worker; pin one on this card with `hermes kanban set-model`" in task.last_failure_error
-    assert any(e.kind == "spawn_failed" and "hermes -p worker model" in e.payload["error"] for e in events)
+    assert any(e.kind == "spawn_failed" and "sana -p worker model" in e.payload["error"] for e in events)
     assert len(runs) == 1 and runs[0].outcome == "spawn_failed"
-    assert "hermes -p worker model" in cli.run_slash(f"--board work log {task_id}")
+    assert "sana -p worker model" in cli.run_slash(f"--board work log {task_id}")
 
 
 @pytest.mark.parametrize("config_yaml, task", [
@@ -165,7 +165,7 @@ def test_deferred_routes_are_left_to_the_turn_without_a_network_call(config, tmp
         opened.append(args)
         raise OSError("network blocked by test")
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(socket, "socket", no_network)
     monkeypatch.setattr(socket, "create_connection", no_network)
     real_resolve = auth.resolve_provider
@@ -230,7 +230,7 @@ def test_owner_policy_takes_the_card_model_or_refuses_before_a_receipt(tmp_path,
     from persistence.core.errors import AuthorityRefusal
 
     monkeypatch.setenv("HERMES_KANBAN_HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     monkeypatch.setattr("hermes_cli.profiles.resolve_profile_env", lambda name: str(tmp_path))
     monkeypatch.setattr(models, "get_default_model_for_provider", lambda provider: {"anthropic": "claude-opus-4-6"}.get(provider, ""))
@@ -254,7 +254,7 @@ def test_preflight_never_imports_the_gateway_runner(tmp_path):
     import subprocess
     import sys
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile = root / "profiles" / "worker"
     profile.mkdir(parents=True)
     (profile / ".env").write_text("", encoding="utf-8")
@@ -271,12 +271,12 @@ def test_preflight_never_imports_the_gateway_runner(tmp_path):
         "print('gateway.run' in sys.modules, os.environ.get('_HERMES_GATEWAY'))\n"
     )
     env = {k: v for k, v in os.environ.items() if k != "_HERMES_GATEWAY"}
-    env.update(HOME=str(tmp_path), HERMES_HOME=str(root), HERMES_KANBAN_HOME=str(root))
+    env.update(HOME=str(tmp_path), SANA_HOME=str(root), HERMES_KANBAN_HOME=str(root))
     out = subprocess.run([sys.executable, "-c", probe], env=env, capture_output=True, text=True, timeout=120, check=False)
     assert out.returncode == 0, out.stderr
     lines = out.stdout.strip().splitlines()
     assert lines[0].startswith("refused No model configured for profile worker")
-    assert f"HERMES_HOME={profile.parent.parent}" in lines[0] and str(profile) not in lines[0]
+    assert f"SANA_HOME={profile.parent.parent}" in lines[0] and str(profile) not in lines[0]
     assert lines[-1] == "False None"
 
 

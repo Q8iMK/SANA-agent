@@ -1,15 +1,15 @@
 ---
 sidebar_position: 8
 title: "Memory Provider Plugins"
-description: "How to build a memory provider plugin for Hermes Agent"
+description: "How to build a memory provider plugin for SANA Agent"
 ---
 
 # Building a Memory Provider Plugin
 
-Memory provider plugins give Hermes Agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. This guide covers how to build one.
+Memory provider plugins give SANA Agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. This guide covers how to build one.
 
 :::tip
-Memory providers are one of two **provider plugin** types. The other is [Context Engine Plugins](./context-engine-plugin.md), which replace the built-in context compressor. Both follow the same pattern: single-select, config-driven, managed via `hermes plugins`.
+Memory providers are one of two **provider plugin** types. The other is [Context Engine Plugins](./context-engine-plugin.md), which replace the built-in context compressor. Both follow the same pattern: single-select, config-driven, managed via `sana plugins`.
 :::
 
 ## Installation Layouts
@@ -18,9 +18,9 @@ Hermes discovers memory providers from four sources, in this precedence order:
 
 | Source | Location | Notes |
 |---|---|---|
-| Bundled | `plugins/memory/<name>/` | Ships with Hermes. Closed to new providers — see [CONTRIBUTING](https://github.com/NousResearch/hermes-agent/blob/main/CONTRIBUTING.md). |
-| User | `$HERMES_HOME/plugins/<name>/` | Dropped in by the user, per agent. |
-| Project | `./.hermes/plugins/<name>/` | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`. |
+| Bundled | `plugins/memory/<name>/` | Ships with Hermes. Closed to new providers — see [CONTRIBUTING](https://github.com/Q8iMK/SANA-agent/blob/main/CONTRIBUTING.md). |
+| User | `$SANA_HOME/plugins/<name>/` | Dropped in by the user, per agent. |
+| Project | `./.sana/plugins/<name>/` | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`. |
 | Package | `hermes_agent.memory_providers` entry point | Distribution supplied by the installation owner; nothing to copy. |
 
 Earlier sources win on a name collision, so a directory dropped into a working
@@ -52,8 +52,8 @@ checks and setup commands remain separate from the Python union.
 ### Directory Provider
 
 A directory provider lives in `plugins/memory/<name>/` when bundled with
-Hermes, in `$HERMES_HOME/plugins/<name>/` when installed by a user, or in
-`./.hermes/plugins/<name>/` for a project-local one:
+Hermes, in `$SANA_HOME/plugins/<name>/` when installed by a user, or in
+`./.sana/plugins/<name>/` for a project-local one:
 
 ```
 plugins/memory/my-provider/
@@ -76,7 +76,7 @@ my-provider = "my_provider:register"
 
 Point the entry point at the **package**, or at a `register(ctx)` inside it, and
 keep your implementation, skills, and other resources in the normal Python
-package layout. No copy under `$HERMES_HOME/plugins/` is required.
+package layout. No copy under `$SANA_HOME/plugins/` is required.
 
 A package entry point gets everything a directory install does, including the
 two files Hermes reads from disk rather than importing — `config_schema.py`
@@ -105,7 +105,7 @@ class MyMemoryProvider(MemoryProvider):
         """Called once at agent startup.
 
         kwargs always includes:
-          hermes_home (str): Active HERMES_HOME path. Use for storage.
+          hermes_home (str): Active SANA_HOME path. Use for storage.
         """
         self._api_key = get_secret("MY_API_KEY") or ""
         self._session_id = session_id
@@ -153,7 +153,7 @@ is best-effort: an image turn stored by an older Hermes, or one that repair or c
 with another turn, still carries its plugin and gateway notes, and
 other runtime notices a gateway replays after a restart (a cron delivery, a process
 heartbeat, a watch-disabled or batched-completion notice) can still come through. A process
-that resumed a session (`hermes chat --resume`, a gateway after a restart) never ran the previous
+that resumed a session (`sana chat --resume`, a gateway after a restart) never ran the previous
 turn's end, so a provider that prepares recall in `queue_prefetch()` can redo that work from it, even
 when it stores no transcript of its own. Older Hermes omits it: read it with `kwargs.get`.
 
@@ -368,12 +368,12 @@ own directory, so a provider installed from the plugin catalog keeps all of them
 | Desktop → Capabilities → Tools → Memory (config panel) | `config_schema.py` (below) |
 | `hermes memory setup` wizard | `get_config_schema()` declares the fields the wizard prompts for, `save_config(config, hermes_home)` persists them, `post_setup(hermes_home, config)` runs afterwards for anything interactive (OAuth, first sync); `get_status_config()` feeds `hermes memory status` |
 | `hermes <provider> …` subcommands | `cli.py` with `register_cli(subparser)` ([Adding CLI Commands](#adding-cli-commands)) |
-| Python dependencies | `pyproject.toml` `[project] dependencies` (or `python_dependencies` in `plugin.yaml`); installed under Hermes' own pins at install time and re-applied across `hermes update` |
+| Python dependencies | `pyproject.toml` `[project] dependencies` (or `python_dependencies` in `plugin.yaml`); installed under Hermes' own pins at install time and re-applied across `sana update` |
 
 Your provider's name, `memory.<name>` config section, data directory and tool names are the
 contract with existing users. A provider that moves out of core keeps all four; Hermes then
 installs the catalog plugin automatically for anyone whose `memory.provider` still names it
-(on `hermes update`, and once at agent start when `security.allow_lazy_installs` is on).
+(on `sana update`, and once at agent start when `security.allow_lazy_installs` is on).
 
 ## Config Schema
 
@@ -407,7 +407,7 @@ def get_config_schema(self):
 Fields with `secret: True` and `env_var` go to `.env`. Non-secret fields are passed to `save_config()`.
 
 :::tip[Minimal vs Full Schema]
-Every field in `get_config_schema()` is prompted during `hermes memory setup`. Providers with many options should keep the schema minimal — only include fields the user **must** configure (API key, required credentials). Document optional settings in a config file reference (e.g. `$HERMES_HOME/myprovider.json`) rather than prompting for them all during setup. This keeps the setup wizard fast while still supporting advanced configuration. See the [Supermemory provider](https://github.com/supermemoryai/hermes-supermemory) (a plugin catalog entry) for an example — it only prompts for the API key; all other options live in `supermemory.json`.
+Every field in `get_config_schema()` is prompted during `hermes memory setup`. Providers with many options should keep the schema minimal — only include fields the user **must** configure (API key, required credentials). Document optional settings in a config file reference (e.g. `$SANA_HOME/myprovider.json`) rather than prompting for them all during setup. This keeps the setup wizard fast while still supporting advanced configuration. See the [Supermemory provider](https://github.com/supermemoryai/hermes-supermemory) (a plugin catalog entry) for an example — it only prompts for the API key; all other options live in `supermemory.json`.
 :::
 
 ### Provider-owned storage
@@ -415,7 +415,7 @@ Every field in `get_config_schema()` is prompted during `hermes memory setup`. P
 `config_schema.py` imports its types (`ProviderConfigSchema`, `ProviderField`, the `KIND_*` and
 `STORAGE_*` constants) from `plugins.memory.config_schema`, the one Hermes module it may import.
 It defaults to `storage=STORAGE_FLAT_JSON`: core reads and writes
-`$HERMES_HOME/<name>/config.json` for the panel. A provider whose config has its own layout
+`$SANA_HOME/<name>/config.json` for the panel. A provider whose config has its own layout
 (several agents in one file, OAuth tokens beside settings) declares `storage=STORAGE_PROVIDER`
 and implements two methods; core never opens the file:
 
@@ -488,7 +488,7 @@ hooks:
 
 ## Threading Contract
 
-**`sync_turn()` MUST be non-blocking.** If your backend has latency (API calls, LLM processing), run the work in a daemon thread — spawned with `agent.memory_provider.spawn_context_thread`, never a bare `threading.Thread`. Agent isolation (the active `HERMES_HOME`, the per-turn secret scope) lives in `contextvars`, and a plain thread starts with an empty context: under multiplexed agents it would silently write into the *default* agent's store, and `get_secret()` fails closed there.
+**`sync_turn()` MUST be non-blocking.** If your backend has latency (API calls, LLM processing), run the work in a daemon thread — spawned with `agent.memory_provider.spawn_context_thread`, never a bare `threading.Thread`. Agent isolation (the active `SANA_HOME`, the per-turn secret scope) lives in `contextvars`, and a plain thread starts with an empty context: under multiplexed agents it would silently write into the *default* agent's store, and `get_secret()` fails closed there.
 
 ```python
 from agent.memory_provider import spawn_context_thread
@@ -506,7 +506,7 @@ def sync_turn(self, user_content, assistant_content, *, session_id="", messages=
     self._sync_thread.start()
 ```
 
-The same applies to prefetch and writer threads. Small JSON config sidecars (`$HERMES_HOME/<provider>.json`) are read with `utils.read_json_or_empty` and written with `utils.atomic_json_write`; anything under `config.yaml` goes through `hermes_cli.config.save_config(..., merge_existing=True)`.
+The same applies to prefetch and writer threads. Small JSON config sidecars (`$SANA_HOME/<provider>.json`) are read with `utils.read_json_or_empty` and written with `utils.atomic_json_write`; anything under `config.yaml` goes through `hermes_cli.config.save_config(..., merge_existing=True)`.
 
 `messages` is optional OpenAI-style conversation context as of the completed
 turn. When present, it includes user/assistant messages, assistant tool calls,
@@ -520,7 +520,7 @@ workspace data.
 
 ## Agent Isolation [#profile-isolation]
 
-All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.hermes`:
+All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.sana`:
 
 ```python
 # CORRECT — profile-scoped, bound on the instance
@@ -528,7 +528,7 @@ def initialize(self, session_id, **kwargs):
     self._data_dir = Path(kwargs["hermes_home"]) / "my-provider"
 
 # WRONG — shared across all profiles
-data_dir = Path("~/.hermes/my-provider").expanduser()
+data_dir = Path("~/.sana/my-provider").expanduser()
 ```
 
 ### Multiplexed gateways
@@ -539,7 +539,7 @@ One gateway process can serve several agents at once, and their turns run concur
 - **Bind from `initialize()`.** Derive every store, path, client, bank and tenant from the `hermes_home` keyword (and secrets read through `get_secret()` during `initialize`), and keep that binding on `self`.
 - **Keep nothing agent-specific at module or class level.** No global "current store", and no rebinding a shared binding on each call. Two agents' calls interleave, so a per-call rebind races.
 
-The manager enforces the other half. It runs tool calls and every lifecycle hook (`prefetch`, `queue_prefetch`, `sync_turn`, `on_memory_write`, `on_session_end`, …) only from the agent the instance was initialized for. On a multiplexed gateway a caller that names no agent is refused, and the refusal is logged as `memory_caller_profile_unresolved` in the agent's `errors.log` (`hermes logs errors`) and in `gateway.log`. Background hooks run under the owning agent's `HERMES_HOME`. `handle_tool_call(..., **kwargs)` also receives `hermes_home`, `agent_identity` and `caller_gsk`. They name the agent your instance is already bound to, so you can assert on them, but don't rebind from them.
+The manager enforces the other half. It runs tool calls and every lifecycle hook (`prefetch`, `queue_prefetch`, `sync_turn`, `on_memory_write`, `on_session_end`, …) only from the agent the instance was initialized for. On a multiplexed gateway a caller that names no agent is refused, and the refusal is logged as `memory_caller_profile_unresolved` in the agent's `errors.log` (`sana logs errors`) and in `gateway.log`. Background hooks run under the owning agent's `SANA_HOME`. `handle_tool_call(..., **kwargs)` also receives `hermes_home`, `agent_identity` and `caller_gsk`. They name the agent your instance is already bound to, so you can assert on them, but don't rebind from them.
 
 Hermes can't verify a provider's internals. A provider that keeps a process-wide binding still mixes agents' memories, even with these checks in place.
 
@@ -574,7 +574,7 @@ Memory provider plugins can register their own CLI subcommand tree (e.g. `hermes
 3. The memory plugin system discovers it at startup via `discover_plugin_cli_commands()`
 4. Your commands appear under `hermes <provider-name> <subcommand>`
 
-**Active-provider gating:** Your CLI commands only appear when your provider is the active `memory.provider` in config. If a user hasn't configured your provider, your commands won't show in `hermes --help`.
+**Active-provider gating:** Your CLI commands only appear when your provider is the active `memory.provider` in config. If a user hasn't configured your provider, your commands won't show in `sana --help`.
 
 ### Example
 
@@ -620,12 +620,12 @@ plugins/memory/my-provider/
 
 Only **one** external memory provider can be active at a time. If a user tries to register a second, the MemoryManager rejects it with a warning. This prevents tool schema bloat and conflicting backends.
 
-## `HERMES_HOME` survival contract (what wrappers can rely on)
+## `SANA_HOME` survival contract (what wrappers can rely on)
 
 For wrapper-style providers that keep their runtime in a sidecar venv outside Hermes-managed Python (no dependency surface — no `pyproject.toml`, `pip_dependencies`, or `python_dependencies` — at the scanned plugin root; a `pyproject.toml` belonging solely to an external or nested sidecar is not scanned):
 
-- **Location.** `$HERMES_HOME/plugins/<name>/` is the agent-scoped plugin location, and `HERMES_HOME` follows the active context override, then `$HERMES_HOME`, then the platform default. Propagate `HERMES_HOME` when launching the wrapper or sidecar so agent isolation holds; `MemoryManager.initialize_all` injects the active `hermes_home` into every provider.
-- **Survival.** Ordinary Hermes updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$HERMES_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`hermes uninstall`, `hermes plugins remove`, agent deletion, user deletion) are excluded from this guarantee.
+- **Location.** `$SANA_HOME/plugins/<name>/` is the agent-scoped plugin location, and `SANA_HOME` follows the active context override, then `$SANA_HOME`, then the platform default. Propagate `SANA_HOME` when launching the wrapper or sidecar so agent isolation holds; `MemoryManager.initialize_all` injects the active `hermes_home` into every provider.
+- **Survival.** Ordinary Hermes updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$SANA_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`sana uninstall`, `sana plugins remove`, agent deletion, user deletion) are excluded from this guarantee.
 - **Sidecar isolation.** A plugin root with no dependency surface never joins the pm workspace dependency union; a resync or venv rebuild neither provisions deps for it nor touches its tree.
 - **Conflicts.** For native shared-venv plugins, an unsatisfiable dependency union fails loudly: the candidate plugin stays unenabled and unimported (the admission authority refuses before publishing config, reporting the plugin identity plus the resolver's reason, with a re-enable/retry path and a machine-readable pm receipt). Dependency resolution does not automatically disable other plugins or run a bisect. Explicit plugin updates, removal, and independent security gates are separate operations.
 

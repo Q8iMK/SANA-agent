@@ -4,7 +4,7 @@ repo: https://github.com/Fiction000/hermes-lectern
 sha: ec89465544bbec0bd6cfea82df8e60dd20d49dfd
 version: "0.5.0"
 description: >-
-  A desk you share with Hermes, inside Hermes Desktop: one dashboard of what Hermes just changed
+  A desk you share with Hermes, inside SANA Desktop: one dashboard of what Hermes just changed
   with write_file and patch, recent notes and your tasks that are overdue, due within 7 days or in progress, plus a reader and
   editor for an Obsidian vault. Open notes reload when Hermes edits them, and saves are
   conflict-safe: if Hermes or another app changes the note you are editing, your draft is
@@ -18,7 +18,7 @@ description: >-
   Disclosure — reads the Markdown files of the vault folder you choose, plus image files
   inside that vault so notes can show them (hidden folders and symlinks are skipped); writes
   to the vault only when you save or create a note, and has no delete. Stores its settings and
-  a SQLite search index in $HERMES_HOME/hermes-lectern, outside the vault (safe to delete;
+  a SQLite search index in $SANA_HOME/hermes-lectern, outside the vault (safe to delete;
   about 175 MB for a 5,500-note vault). The Desktop side listens to Hermes tool.complete
   events for write_file and patch to learn which notes Hermes changed, keeps the 50 most
   recent paths in Desktop local storage, and while you edit a note re-reads that one note

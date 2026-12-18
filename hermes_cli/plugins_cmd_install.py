@@ -1,4 +1,4 @@
-"""``hermes plugins install``: dependency/env consent, the atomic clone-scan-publish installer core, and
+"""``sana plugins install``: dependency/env consent, the atomic clone-scan-publish installer core, and
 the dashboard/TUI non-interactive install.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
@@ -22,7 +22,7 @@ from hermes_cli.plugin_install_phase import InstallPhase
 logger = logging.getLogger(__name__)
 
 # Answers to the dependency questions, reused while one plugin is installed into several profile
-# homes that share one environment (memory-provider migration on ``hermes update``, #125794).
+# homes that share one environment (memory-provider migration on ``sana update``, #125794).
 _shared_answers: ContextVar[Optional[dict]] = ContextVar("plugin_dependency_answers", default=None)
 
 
@@ -37,7 +37,7 @@ def shared_dependency_answers():
 
 
 # Pinned checkouts already cloned in this block, reused while one catalog entry is installed into
-# several profile homes (the default plugins on ``hermes update``): ``(url, commit, subdir)`` ->
+# several profile homes (the default plugins on ``sana update``): ``(url, commit, subdir)`` ->
 # ``(copy, head)``, with the copies under a temporary directory removed when the block ends.
 _shared_clones: ContextVar[Optional[tuple[Path, dict]]] = ContextVar("plugin_shared_clones", default=None)
 
@@ -177,7 +177,7 @@ def _install_plugin_python_deps(
             if node_reason:
                 console.print(f"[yellow]⚠[/yellow] Node deps: {node_reason}")
         else:
-            console.print("[dim]Skipped Node deps — run `hermes plugins install` again to retry.[/dim]\n")
+            console.print("[dim]Skipped Node deps — run `sana plugins install` again to retry.[/dim]\n")
 
     if not has_python:
         return True, None
@@ -212,12 +212,12 @@ def _consent_python_deps(
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         console.print(
             "[dim]Non-interactive install — skipping dependency install. "
-            "Run `hermes plugins enable` when ready to prepare them.[/dim]\n"
+            "Run `sana plugins enable` when ready to prepare them.[/dim]\n"
         )
         return False, _ConsentRefusal("dependency install skipped (non-interactive)", "non_interactive")
     if not _ask_yes_no(("python", plugin_name, deps), "  Prepare these with Hermes through PM now? [y/N]: ", console):
         console.print(
-            "[dim]Skipped — run `hermes plugins enable` when ready "
+            "[dim]Skipped — run `sana plugins enable` when ready "
             "to prepare them.[/dim]\n"
         )
         return False, _ConsentRefusal("dependency install declined", "deps_declined")
@@ -620,7 +620,7 @@ def _install_plugin_core(
         # Saved update_url tag (settled: claims vs provenance): the
         # manifest's update_url is COPIED into the row at install. Check
         # time compares manifest vs tag; a mismatch is needs-fixing and
-        # only `hermes plugins trust-update-url` moves the tag.
+        # only `sana plugins trust-update-url` moves the tag.
         if manifest.get("update_url"):
             from hermes_cli.plugins_updates import https_update_url
             try:
@@ -723,9 +723,9 @@ def _not_enabled_notice(target: Path, installed_name: str) -> str:
     from providers import _plugin_disabled
     if _pc()._default_on(target, "user") and not _plugin_disabled(target):
         return (f"[dim]Plugin installed. Provider plugins are active without an entry in plugins.enabled; "
-                f"`hermes plugins disable {installed_name}` turns it off.[/dim]")
+                f"`sana plugins disable {installed_name}` turns it off.[/dim]")
     return (f"[dim]Plugin installed but not enabled. "
-            f"Run `hermes plugins enable {installed_name}` to activate.[/dim]")
+            f"Run `sana plugins enable {installed_name}` to activate.[/dim]")
 
 
 def cmd_install(
@@ -793,7 +793,7 @@ def cmd_install(
     from hermes_cli.observability.shared_metrics.install_origin import install_origin
 
     try:
-        with install_origin("user"):  # `hermes plugins install` (or setup's import step): a person asked
+        with install_origin("user"):  # `sana plugins install` (or setup's import step): a person asked
             target, installed_manifest, installed_name = recorded_install(
                 _install, catalog_name=entry.name if entry is not None else None, identifier=identifier)
     except _pc().PluginOperationError as e:
@@ -937,7 +937,7 @@ def _catalog_install_on_disk(catalog_name: str, ref: Optional[str],
     names catalog entry *catalog_name*, else None. A refused enable leaves the published clone in
     place (there is no rollback), so the card's Try again, or the model asking again, stopped at
     "already exists" on a second clone and the plugin could never be turned on from the card.
-    Like ``hermes plugins enable``, the tree is used at the commit it has; an explicit *ref*, or the
+    Like ``sana plugins enable``, the tree is used at the commit it has; an explicit *ref*, or the
     commit an install dialog reviewed (*inspected_sha*), only matches a tree checked out at that commit.
     Any other tree is not reused: the fresh install then answers "already exists" instead of enabling
     code nobody reviewed."""

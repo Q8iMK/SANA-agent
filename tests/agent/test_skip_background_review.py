@@ -106,15 +106,15 @@ def test_finalize_turn_fires_review_when_flag_unset() -> None:
 
 
 def test_persistence_failure_error_fallback_is_pinned_and_leaves_final_response_empty(monkeypatch, tmp_path) -> None:
-    """With no model text, result["error"] carries a profile-pinned `hermes doctor`, while the
+    """With no model text, result["error"] carries a profile-pinned `sana doctor`, while the
     memory sync and the background-review gate still see the turn as having produced nothing."""
     from hermes_constants import profile_cli_selector
 
     # A named profile home must exist before an agent is built inside it: setup_logging() now
     # opens agent.log under the ACTIVE home and refuses to materialize a missing profile.
-    profile_home = tmp_path / ".hermes" / "profiles" / "research"
+    profile_home = tmp_path / ".sana" / "profiles" / "research"
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     selector = profile_cli_selector()
     assert selector.strip()
     agent = _make_agent()

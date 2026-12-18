@@ -1,6 +1,6 @@
 """The environment the gateway's service will start with, which the ``.env`` sign-in template check compares
 against the old backend's. A first move installs the gateway's service, so the service the move creates is
-modelled: the user manager's environment plus the ``Environment=`` lines ``hermes gateway install`` writes
+modelled: the user manager's environment plus the ``Environment=`` lines ``sana gateway install`` writes
 (or the LaunchAgent's ``EnvironmentVariables``). An installed unit's own ``UnsetEnvironment=`` is applied last,
 as systemd does, on the gateway's side and the old backend's. Follow-up to #157403.
 """
@@ -83,7 +83,7 @@ def test_a_gateway_unit_not_installed_yet_starts_with_the_manager_and_what_insta
 
     assert why is None
     assert env["SOMEVAR"] == "same"  # the user manager's
-    assert env["HERMES_HOME"] == _installed(home) and env["HERMES_SUPERVISED_CHILD"] == "1"  # the installer's
+    assert env["SANA_HOME"] == _installed(home) and env["HERMES_SUPERVISED_CHILD"] == "1"  # the installer's
     assert env["PATH"] != "/usr/bin"  # the unit's Environment=PATH wins over the manager's
 
 
@@ -99,15 +99,15 @@ def test_the_installer_unit_environment_is_read_with_systemd_quoting():
     ("SOMEVAR=same\n", _TEMPLATE, False),  # the manager gives the gateway the old backend's value
     ("SOMEVAR=other\n", _TEMPLATE, True),
     ("", _TEMPLATE, True),
-    # the old unit and the unit `gateway install` writes both set HERMES_HOME to this home
-    ("", "HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin\nHERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${HERMES_HOME}-pw\n",
+    # the old unit and the unit `gateway install` writes both set SANA_HOME to this home
+    ("", "HERMES_DASHBOARD_BASIC_AUTH_USERNAME=admin\nHERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${SANA_HOME}-pw\n",
      False),
 ])
 def test_a_first_move_compares_with_the_service_it_installs(home, capsys, monkeypatch, no_gateway_unit,
                                                            manager, dotenv, refused):
     _dotenv(home, dotenv)
     monkeypatch.setattr(backends_host, "_systemctl", FakeSystemctl(manager))
-    host = FirstMoveHost(home, {"HERMES_HOME": _installed(home), "SOMEVAR": "same"})
+    host = FirstMoveHost(home, {"SANA_HOME": _installed(home), "SOMEVAR": "same"})
 
     code, out = _plan(host, capsys)
 
@@ -119,7 +119,7 @@ def test_a_first_move_refuses_a_template_when_the_manager_environment_cannot_be_
     _dotenv(home, _TEMPLATE)
     monkeypatch.setattr(backends_host, "_systemctl", FakeSystemctl("SOMEVAR=same\n", manager_rc=1))
 
-    code, out = _plan(FirstMoveHost(home, {"HERMES_HOME": _installed(home), "SOMEVAR": "same"}), capsys)
+    code, out = _plan(FirstMoveHost(home, {"SANA_HOME": _installed(home), "SOMEVAR": "same"}), capsys)
 
     assert code == engine.EXIT_BLOCKED
     (blocker,) = _template_blockers(out)
@@ -132,7 +132,7 @@ def test_a_launchagent_not_installed_yet_starts_with_what_install_writes(home, m
 
     env, why = host.gateway_environment()
 
-    assert why is None and env["HERMES_HOME"] == _installed(home) and env["HERMES_SUPERVISED_CHILD"] == "1"
+    assert why is None and env["SANA_HOME"] == _installed(home) and env["HERMES_SUPERVISED_CHILD"] == "1"
 
 
 def test_an_installed_gateway_unit_is_still_read_from_systemd(home, monkeypatch, tmp_path):
@@ -193,7 +193,7 @@ def _show(env, unset=""):
 def test_unset_environment_is_applied_on_both_sides_before_comparing(home, capsys, monkeypatch, gateway_unit,
                                                                      old, gateway, refused):
     _dotenv(home, _TEMPLATE)
-    old = old.replace("HOME_PIN", f"HERMES_HOME={_installed(home)}")
+    old = old.replace("HOME_PIN", f"SANA_HOME={_installed(home)}")
     monkeypatch.setattr(backends_host, "_systemctl",
                         FakeSystemctl("", {"hermes-dashboard.service": old, gateway_unit: gateway}))
 
@@ -203,8 +203,8 @@ def test_unset_environment_is_applied_on_both_sides_before_comparing(home, capsy
 
 
 def test_a_unit_that_unsets_its_hermes_home_is_not_this_homes(home, capsys, monkeypatch, gateway_unit, tmp_path):
-    """``Environment=HERMES_HOME=<this home>`` with ``UnsetEnvironment=HERMES_HOME`` runs the account's default home."""
-    old = _show(f"HERMES_HOME={_installed(home)} HOME={tmp_path / 'acct'}", "HERMES_HOME")
+    """``Environment=SANA_HOME=<this home>`` with ``UnsetEnvironment=SANA_HOME`` runs the account's default home."""
+    old = _show(f"SANA_HOME={_installed(home)} HOME={tmp_path / 'acct'}", "SANA_HOME")
     monkeypatch.setattr(backends_host, "_systemctl",
                         FakeSystemctl("", {"hermes-dashboard.service": old, gateway_unit: _show("")}))
 

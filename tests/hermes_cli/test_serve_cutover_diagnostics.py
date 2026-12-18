@@ -1,4 +1,4 @@
-"""``hermes doctor`` / ``hermes status`` web-surface rows: Hermes Cloud stays quiet, ``dashboard.sessions:
+"""``sana doctor`` / ``sana status`` web-surface rows: Hermes Cloud stays quiet, ``dashboard.sessions:
 legacy`` and a standalone serve/dashboard get a read-only next step, a plain gateway host stays clean, and
 nothing is written or started."""
 
@@ -19,7 +19,7 @@ _UNIT = BackendItem(supervisor="systemd", running=True, pid=4242, unit="hermes-d
 @pytest.fixture
 def host(monkeypatch, tmp_path):
     """A self-hosted home with every probe stubbed; tests set the facts they need."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     facts = SimpleNamespace(mode="gateway", backends=[], webapp=False, gateway=(True, True))
     monkeypatch.setattr(serve_cutover, "_sessions_mode", lambda: facts.mode)
@@ -65,7 +65,7 @@ def test_legacy_gets_a_hint(host, capsys):
 
 
 def test_legacy_read_from_real_config(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     (tmp_path / "config.yaml").write_text("dashboard:\n  sessions: legacy\n")
     assert serve_cutover._sessions_mode() == "legacy"
@@ -133,7 +133,7 @@ def test_probes_change_nothing(monkeypatch, tmp_path, capsys):
     """Real probes against a home with legacy config: no file written, no service verb run. The home is
     first loaded the way every ``hermes`` command loads it (that seeds SOUL.md and the layout)."""
     from hermes_cli.config import load_config
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_HOSTING", raising=False)
     (tmp_path / "config.yaml").write_text("dashboard:\n  sessions: legacy\nwebapp:\n  enabled: true\n")
     load_config()
@@ -177,14 +177,14 @@ def _unit_environment(monkeypatch, env):
     from hermes_cli.gateway_migrate_backends_host import SystemHost
     monkeypatch.setattr(SystemHost, "unit_environment", lambda self, unit, scope: (dict(env), None))
     monkeypatch.setattr(SystemHost, "unit_props",
-                        lambda self, unit, scope: {"ExecStart": "{ argv[]=/usr/bin/hermes dashboard ; }"})
+                        lambda self, unit, scope: {"ExecStart": "{ argv[]=/usr/bin/sana dashboard ; }"})
 
 
 def test_stopped_default_home_unit_without_hermes_home_counts(host, monkeypatch, tmp_path):
-    """An enabled user unit naming no HERMES_HOME runs its own default home (the update notice's check)."""
-    default = tmp_path / ".hermes"
+    """An enabled user unit naming no SANA_HOME runs its own default home (the update notice's check)."""
+    default = tmp_path / ".sana"
     default.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(default))
+    monkeypatch.setenv("SANA_HOME", str(default))
     host.backends = [_stopped_user_unit()]
     _unit_environment(monkeypatch, {"HOME": str(tmp_path)})
     facts = serve_cutover.collect()
@@ -194,26 +194,26 @@ def test_stopped_default_home_unit_without_hermes_home_counts(host, monkeypatch,
 
 
 def test_stopped_unit_whose_environment_file_names_another_home_is_not_ours(host, monkeypatch, tmp_path):
-    """Greptile P2: an EnvironmentFile= HERMES_HOME (which the report's Environment= read misses) wins."""
-    default = tmp_path / ".hermes"
+    """Greptile P2: an EnvironmentFile= SANA_HOME (which the report's Environment= read misses) wins."""
+    default = tmp_path / ".sana"
     default.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(default))
+    monkeypatch.setenv("SANA_HOME", str(default))
     host.backends = [_stopped_user_unit()]  # hermes_home None, this_home None: Environment= named no home
-    _unit_environment(monkeypatch, {"HOME": str(tmp_path), "HERMES_HOME": str(tmp_path / "other")})
+    _unit_environment(monkeypatch, {"HOME": str(tmp_path), "SANA_HOME": str(tmp_path / "other")})
     assert serve_cutover.collect().verdict == "clean"
-    _unit_environment(monkeypatch, {"HOME": str(tmp_path), "HERMES_HOME": str(default)})
+    _unit_environment(monkeypatch, {"HOME": str(tmp_path), "SANA_HOME": str(default)})
     assert serve_cutover.collect().verdict == "standalone"
 
 
 def test_stopped_unit_that_picks_a_profile_is_not_attributed(host, monkeypatch, tmp_path):
     from hermes_cli.gateway_migrate_backends_host import SystemHost
-    default = tmp_path / ".hermes"
+    default = tmp_path / ".sana"
     default.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(default))
+    monkeypatch.setenv("SANA_HOME", str(default))
     host.backends = [_stopped_user_unit()]
     _unit_environment(monkeypatch, {"HOME": str(tmp_path)})
     monkeypatch.setattr(SystemHost, "unit_props",
-                        lambda self, unit, scope: {"ExecStart": "{ argv[]=/usr/bin/hermes -p work dashboard ; }"})
+                        lambda self, unit, scope: {"ExecStart": "{ argv[]=/usr/bin/sana -p work dashboard ; }"})
     assert serve_cutover.collect().verdict == "clean"
 
 
@@ -241,7 +241,7 @@ def test_unit_a_migration_retired_is_not_standalone(host, tmp_path):
 
 
 def _profile(tmp_path, root_config="", name="work"):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     work = root / "profiles" / name
     work.mkdir(parents=True)
     (root / "config.yaml").write_text(root_config)
@@ -252,7 +252,7 @@ def _profile(tmp_path, root_config="", name="work"):
 def test_multiplexed_profile_reads_the_serving_gateway(monkeypatch, tmp_path):
     from hermes_cli import gateway
     _, work = _profile(tmp_path, "webapp:\n  enabled: true\n")
-    monkeypatch.setenv("HERMES_HOME", str(work))
+    monkeypatch.setenv("SANA_HOME", str(work))
     assert serve_cutover._webapp_enabled() is True
     snap = SimpleNamespace(running=False, service_installed=False)
     monkeypatch.setattr(gateway, "get_gateway_runtime_snapshot", lambda **_: snap)
@@ -269,7 +269,7 @@ def test_printed_commands_target_this_profile(host, monkeypatch, tmp_path):
     from hermes_cli import gateway
     from hermes_cli.gateway_migrate_backends_plan import hermes_command
     root, work = _profile(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(work))
+    monkeypatch.setenv("SANA_HOME", str(work))
     host.backends, host.gateway = [_UNIT], (False, False)
     facts = serve_cutover.collect()
     prefix = hermes_command(str(work))
@@ -287,7 +287,7 @@ def test_named_profile_without_a_service_reads_the_host_gateway(monkeypatch, tmp
     from hermes_cli import gateway
     from hermes_constants import get_hermes_home
     root, work = _profile(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(work))
+    monkeypatch.setenv("SANA_HOME", str(work))
     installed, snapshots = {str(root): True, str(work): False}, []
     monkeypatch.setattr(gateway, "get_gateway_runtime_snapshot", lambda **_: snapshots.append(get_hermes_home()) or
                         SimpleNamespace(running=False, service_installed=installed[str(get_hermes_home())]))
@@ -331,7 +331,7 @@ def test_unit_file_hint_reads_the_usual_folders(monkeypatch, tmp_path):
     monkeypatch.setattr(serve_cutover, "_UNIT_DIRS", (str(folder), str(tmp_path / "missing")))
     monkeypatch.setattr(main_dashboard, "_launchd_plist_dirs", list)  # never this machine's plists
     assert serve_cutover._unit_files_present() is False
-    (folder / "hermes-gateway.service").write_text("")
+    (folder / "sana-gateway.service").write_text("")
     assert serve_cutover._unit_files_present() is False
     (folder / "hermes-dashboard.service").write_text("")
     assert serve_cutover._unit_files_present() is True
@@ -348,7 +348,7 @@ def test_unit_file_hint_reads_what_a_plist_runs(monkeypatch, tmp_path):
 
     def plist(label, *argv):
         (agents / f"{label}.plist").write_bytes(plistlib.dumps({"Label": label, "ProgramArguments": list(argv)}))
-    plist("ai.hermes.gateway", "/usr/local/bin/hermes", "gateway", "run")
+    plist("ai.sana.gateway", "/usr/local/bin/sana", "gateway", "run")
     assert serve_cutover._unit_files_present() is False
-    plist("ai.hermes.dashboard", "/usr/local/bin/hermes", "dashboard", "--port", "9119")
+    plist("ai.hermes.dashboard", "/usr/local/bin/sana", "dashboard", "--port", "9119")
     assert serve_cutover._unit_files_present() is True

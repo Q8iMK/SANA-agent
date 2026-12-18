@@ -98,7 +98,7 @@ def source_checkout(tmp_path, monkeypatch):
     assert node and pnpm, "source-build integration requires node and pnpm"
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "0")
     monkeypatch.setenv("ESBUILD_BINARY_PATH", "/wrong/esbuild")
@@ -247,7 +247,7 @@ def test_preparation_reuses_only_the_exact_completed_workspace_union(source_chec
     assert first[0]["python"] == env["HERMES_PYTHON"]
     assert first[0]["ci"] == "1"
     assert "esbuild" not in first[0]
-    assert first[0]["npmrc"] == str(Path(os.environ["HERMES_HOME"]) / "npmrc")
+    assert first[0]["npmrc"] == str(Path(os.environ["SANA_HOME"]) / "npmrc")
     # npmrc settings reach install scripts as npm did it (node-pre-gyp mirrors); credentials never do.
     assert first[0]["mirror"] == "https://mirror.invalid/get-windows/"
     assert first[0]["electron"] == "https://mirror.invalid/electron/"
@@ -256,8 +256,8 @@ def test_preparation_reuses_only_the_exact_completed_workspace_union(source_chec
     # Updates and builds keep pnpm's default download retries; only a launch lowers them.
     assert "retries" not in first[0]
     # pnpm's store lives under the Hermes root, never the user's XDG data dir.
-    assert first[0]["store"] == str(Path(os.environ["HERMES_HOME"]) / "cache/pnpm/store")
-    assert (Path(os.environ["HERMES_HOME"]) / "cache/pnpm/store").is_dir()
+    assert first[0]["store"] == str(Path(os.environ["SANA_HOME"]) / "cache/pnpm/store")
+    assert (Path(os.environ["SANA_HOME"]) / "cache/pnpm/store").is_dir()
     assert (root / "ui-tui/node_modules/fixture-dep").exists()
     assert (root / "web/node_modules/fixture-dep").exists()
     assert not (root / "apps/desktop/node_modules").exists()
@@ -354,7 +354,7 @@ def test_update_failure_raises_without_retries_or_replacing_live_app(source_prod
     if step == "desktop":
         # A failed desktop build never replaces the live app nor stamps it.
         assert app.read_text() == "previous app"
-        assert not (Path(os.environ["HERMES_HOME"]) / "desktop-build-stamp.json").exists()
+        assert not (Path(os.environ["SANA_HOME"]) / "desktop-build-stamp.json").exists()
 
 
 @pytest.mark.platforms("linux")
@@ -403,7 +403,7 @@ def test_desktop_dependency_failure_still_builds_the_tui_and_web_ui(source_produ
     assert not (root / "apps/desktop/node_modules").exists()
     out = capsys.readouterr().out
     assert "Desktop app build owed: desktop dependencies failed" in out
-    assert "hermes uninstall --gui" in out
+    assert "sana uninstall --gui" in out
 
 
 @pytest.mark.platforms("linux")
@@ -465,7 +465,7 @@ def test_packaged_desktop_is_reused_only_while_it_names_head(tmp_path, monkeypat
 
 @pytest.mark.parametrize("enabled", [False, True])
 def test_update_rebuilds_the_webapp_bundle_a_home_serves(tmp_path, monkeypatch, enabled):
-    """``hermes update`` rebuilds ``apps/desktop/dist-webapp``, with the function ``hermes webapp``
+    """``sana update`` rebuilds ``apps/desktop/dist-webapp``, with the function ``hermes webapp``
     uses, when any home sharing this install has ``webapp.enabled``: that home's gateway serves the
     bundle as built, so an old one would talk to the updated backend. Otherwise it is left alone."""
     import hermes_cli.left_core_migration as left_core
@@ -498,7 +498,7 @@ def test_update_rebuilds_the_webapp_bundle_a_home_serves(tmp_path, monkeypatch, 
 
 @pytest.mark.parametrize("built", [True, False])
 def test_a_failed_webapp_rebuild_in_update_marks_the_served_bundle_out_of_date(tmp_path, monkeypatch, capsys, built):
-    """When ``hermes update`` cannot rebuild the Webapp bundle a home serves, the previous bundle
+    """When ``sana update`` cannot rebuild the Webapp bundle a home serves, the previous bundle
     stays on disk but is marked out of date: its gateway reports the Webapp unavailable and says to
     run ``hermes webapp`` (which rebuilds it) instead of serving it against the updated backend. The
     update still reports the failure. With no bundle built there is nothing to mark."""

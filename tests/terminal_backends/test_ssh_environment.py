@@ -180,7 +180,7 @@ class TestControlSocketPath:
         # macOS $TMPDIR shape from #11840: ``/var/folders/XX/YYYYYYYYY/T``.
         "/var/folders/2t/wbkw5yb158jc3zhswgl7tz9c0000gn/T",
         # Named-profile scratch TMPDIR from #133436.
-        "/home/raffymontemayor/.hermes/profiles/video-agent/cache/scratch",
+        "/home/raffymontemayor/.sana/profiles/video-agent/cache/scratch",
     ], ids=["macos-tmpdir", "profile-scratch"])
     def test_fits_under_macos_socket_limit_with_ipv6_host(self, monkeypatch, fake_tmp):
         """A deep $TMPDIR + IPv6 host must still produce a control socket
@@ -244,7 +244,7 @@ class TestTerminalToolConfig:
         resolver = MagicMock(return_value=({}, set()))
         monkeypatch.setattr(ssh_env, "resolve_passthrough_env", resolver)
         monkeypatch.setattr(ssh_env, "_popen_bash", MagicMock())
-        with patch.dict(os.environ, HERMES_HOME=str(home)):
+        with patch.dict(os.environ, SANA_HOME=str(home)):
             os.environ.pop("TERMINAL_SSH_SYNC_FILES", None)
             os.environ.pop("TERMINAL_SSH_PASSTHROUGH_ENV", None)
             if scoped:

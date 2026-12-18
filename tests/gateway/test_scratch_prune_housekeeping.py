@@ -36,7 +36,7 @@ def test_housekeeping_prunes_every_served_home_again_once_its_hour_is_up(scratch
     for home in (launch, served, unused):
         home.mkdir(parents=True)
         (home / "config.yaml").write_text("model:\n  provider: nous\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     # Its ``git gc`` is not what this test is about, and it can block for tens of seconds.
     monkeypatch.setattr(checkpoint_maintenance, "auto_prune_from_config", lambda: None)
     runner = SimpleNamespace(config=SimpleNamespace(

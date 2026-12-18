@@ -30,7 +30,7 @@ def _j(raw: str) -> dict:
 def _bind_local(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
 
 
 class FileLedgerStateMachine(RuleBasedStateMachine):

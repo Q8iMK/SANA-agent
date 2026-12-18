@@ -1,7 +1,7 @@
 """A ready pinned-Git store for the install.ps1 stage tests.
 
-install.ps1 keeps its tool store under HERMES_RUNTIME_DIR, else under HERMES_HOME. run_tests.sh
-never forwards HERMES_RUNTIME_DIR, so a stage started with a temporary HERMES_HOME found no Git
+install.ps1 keeps its tool store under HERMES_RUNTIME_DIR, else under SANA_HOME. run_tests.sh
+never forwards HERMES_RUNTIME_DIR, so a stage started with a temporary SANA_HOME found no Git
 and downloaded and extracted PortableGit from GitHub, once per home. Tests whose subject is not
 that download point HERMES_RUNTIME_DIR here: install.ps1 then finds a ready Git and writes nothing.
 """

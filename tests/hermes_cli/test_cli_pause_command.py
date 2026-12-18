@@ -11,7 +11,7 @@ from agent.i18n import t
 
 @pytest.fixture
 def cli(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from cli import HermesCLI
     return HermesCLI.__new__(HermesCLI)
 

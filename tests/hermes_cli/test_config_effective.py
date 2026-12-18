@@ -21,7 +21,7 @@ def homes(tmp_path, monkeypatch):
     home.mkdir()
     managed = tmp_path / "managed"
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     monkeypatch.setenv("FIXTURE_USER_KEY", "user-secret")
     monkeypatch.setenv("FIXTURE_MANAGED_URL", "https://managed.example")
@@ -249,7 +249,7 @@ def _reset_caches_keep_last_good():
 # home; the profile is bound the way a multiplexed request binds it.
 
 def test_load_root_config_reads_root_keys_and_secrets_from_inside_a_profile_scope():
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SANA_HOME"])
     root.mkdir(parents=True, exist_ok=True)
     (root / "config.yaml").write_text("myplugin:\n  callback_url: ${ROOT_CALLBACK}\n", encoding="utf-8")
     (root / ".env").write_text("ROOT_CALLBACK=https://root.example.test/cb\n", encoding="utf-8")
@@ -268,7 +268,7 @@ def test_load_root_config_reads_root_keys_and_secrets_from_inside_a_profile_scop
 # root's config.yaml / .env during the call and the probe prints how many it saw.
 _WORKER_PROBE = """
 import os, sys
-root = os.path.realpath(os.environ["HERMES_HOME"])
+root = os.path.realpath(os.environ["SANA_HOME"])
 watched = {os.path.join(root, "config.yaml"), os.path.join(root, ".env")}
 opened = []
 from agent.safe_worker_policy import _bind_worker_config
@@ -286,7 +286,7 @@ print(value, len(opened))
 
 def _worker_reads(home: Path) -> str:
     repo = Path(__file__).resolve().parents[2]
-    env = {**os.environ, "PYTHONPATH": str(repo), "HERMES_HOME": str(home)}
+    env = {**os.environ, "PYTHONPATH": str(repo), "SANA_HOME": str(home)}
     return subprocess.run(
         [sys.executable, "-c", _WORKER_PROBE], cwd=repo, env=env,
         capture_output=True, text=True, encoding="utf-8", timeout=60, check=True, stdin=subprocess.DEVNULL,
@@ -294,7 +294,7 @@ def _worker_reads(home: Path) -> str:
 
 
 def test_a_managed_worker_reads_its_snapshot_as_root_only_when_the_session_runs_in_the_root():
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SANA_HOME"])
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
     for home in (root, profile):
@@ -418,4 +418,4 @@ def test_raw_last_good_warns_defaults_once_when_no_last_good_exists(homes, capsy
     assert load_user_config_raw_last_good() == {}
     err = capsys.readouterr().err
     assert "default settings" in err
-    assert err.count("⚠️  hermes config:") == 1
+    assert err.count("⚠️  sana config:") == 1

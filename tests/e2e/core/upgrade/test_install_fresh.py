@@ -5,7 +5,7 @@ stdin at EOF, setup wizard skipped) inside the bwrap sandbox with an empty fake 
 only a fresh distro's dotfiles. Its git clone is redirected to a local bare clone of this
 checkout (``_install_helpers``); uv comes from the host's warm cache. After the install the
 user's shell resolves ``hermes`` from ``~/.local/bin`` (the installer wires PATH into the
-shell rc), ``hermes --version`` answers from the installed checkout, and a one-shot turn reaches
+shell rc), ``sana --version`` answers from the installed checkout, and a one-shot turn reaches
 the (fake) provider and is persisted.
 
 Re-running the installer on that live install (what users do to "repair" or to update) must be
@@ -130,7 +130,7 @@ def test_fresh_install_serves_head_and_runs_a_turn(installed, provider):
         assert imported.read_bytes() == (sb.checkout / imported.relative_to(workspace)).read_bytes(), (
             f"installed PM workspace does not match the checkout: {line}")
     for rel in ("config.yaml", ".env", "SOUL.md"):
-        assert (sb.hermes_home / rel).is_file(), f"installer did not seed ~/.hermes/{rel}"
+        assert (sb.hermes_home / rel).is_file(), f"installer did not seed ~/.sana/{rel}"
     _configure(sb, provider)
     _turn(sb, provider, "first turn on a fresh install")
     db = I.db_state(sb.hermes_home / "state.db")

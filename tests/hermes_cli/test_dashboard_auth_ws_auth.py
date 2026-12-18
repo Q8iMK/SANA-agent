@@ -311,7 +311,7 @@ class TestWsAuthOkGated:
         missing_public = _fake_ws(
             query={},
             path="/api/ws",
-            protocols=(f"hermes-gateway-ticket.{first}",),
+            protocols=(f"sana-gateway-ticket.{first}",),
         )
         assert _web_server_chat._ws_auth_ok(missing_public) is False
 
@@ -320,9 +320,9 @@ class TestWsAuthOkGated:
             query={},
             path="/api/ws",
             protocols=(
-                "hermes-gateway-v1",
-                f"hermes-gateway-ticket.{first}",
-                f"hermes-gateway-ticket.{second}",
+                "sana-gateway-v1",
+                f"sana-gateway-ticket.{first}",
+                f"sana-gateway-ticket.{second}",
             ),
         )
         assert _web_server_chat._ws_auth_ok(ambiguous) is False
@@ -419,7 +419,7 @@ class TestWsAuthOkGated:
 
     def test_session_token_audit_logs(self, gated_app, tmp_path, monkeypatch):
         """Accept and reject of a session token both audit."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
         access_token = _sign({
             "sub": "remote-desktop-user",
@@ -441,7 +441,7 @@ class TestWsAuthOkGated:
         assert "token_auth_failure" in content
 
     def test_rejection_audit_logs(self, gated_app, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
         ws = _fake_ws(query={"ticket": "never-minted"})
         assert _web_server_chat._ws_auth_ok(ws) is False
@@ -563,7 +563,7 @@ class TestWsHostOriginGuardOrigins:
 
 
     def test_explicit_non_loopback_file_origin_allowed(self, insecure_explicit_host_app):
-        """Packaged Hermes Desktop also uses file:// when connecting to a
+        """Packaged SANA Desktop also uses file:// when connecting to a
         Tailscale/LAN dashboard bind.
 
         The WebSocket route calls _ws_auth_ok before this guard, so in

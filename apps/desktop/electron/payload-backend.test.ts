@@ -71,7 +71,7 @@ test('ticket minting runs the payload python, never the CLI shim', () => {
     storePython: '/p/tools/python',
     repoDir: '/p/repo',
     sitePackages: '/p/venv/site-packages',
-    shim: '/p/bin/hermes'
+    shim: '/p/bin/sana'
   }
 
   const runtime = payloadTicketRuntime(payload, {}, 'win32')
@@ -106,10 +106,10 @@ test('the ticket bridge caches bytecode where the POSIX bin launchers do, outsid
 // ─── update channel helpers ─────────────────────────────────────────
 
 test('installIdForRoot matches the Python install id (sha16 of the canonical path)', () => {
-  // sha256('/home/u/.hermes/hermes-agent')[:16] — recomputed independently.
+  // sha256('/home/u/.sana/hermes-agent')[:16] — recomputed independently.
   assert.equal(
-    installIdForRoot('/home/u/.hermes/hermes-agent'),
-    createHash('sha256').update('/home/u/.hermes/hermes-agent', 'utf8').digest('hex').slice(0, 16)
+    installIdForRoot('/home/u/.sana/hermes-agent'),
+    createHash('sha256').update('/home/u/.sana/hermes-agent', 'utf8').digest('hex').slice(0, 16)
   )
   // The canonicalizer output is what gets hashed (symlinked homes).
   assert.equal(

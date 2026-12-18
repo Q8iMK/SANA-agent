@@ -127,17 +127,17 @@ rewritten path, command, or URL is the value downstream policy will evaluate.
 Middleware only runs for enabled plugins. For a bundled plugin:
 
 ```bash
-hermes plugins enable <plugin-name>
+sana plugins enable <plugin-name>
 ```
 
-For isolated local testing, use one `HERMES_HOME` for plugin enablement and the
+For isolated local testing, use one `SANA_HOME` for plugin enablement and the
 agent run:
 
 ```bash
-export HERMES_HOME=$HOME/.hermes/cache/scratch/hermes-middleware-test
-mkdir -p "$HERMES_HOME"
-hermes plugins enable <plugin-name>
-hermes chat --query 'Reply exactly ok'
+export SANA_HOME=$HOME/.sana/cache/scratch/hermes-middleware-test
+mkdir -p "$SANA_HOME"
+sana plugins enable <plugin-name>
+sana chat --query 'Reply exactly ok'
 ```
 
 For source checkouts, use the [PM developer workflow](../reference/package-management.md#developer-workflow)
@@ -145,11 +145,11 @@ and a separate development home so the runtime sees plugins and middleware from
 the working tree:
 
 ```bash
-export HERMES_HOME="$HOME/hermes-middleware-test"
-export HERMES_RUNTIME_DIR="$HERMES_HOME/tools"
+export SANA_HOME="$HOME/hermes-middleware-test"
+export HERMES_RUNTIME_DIR="$SANA_HOME/tools"
 source ./activate
-python hermes plugins enable <plugin-name>
-python hermes chat --query 'Reply exactly ok'
+python sana plugins enable <plugin-name>
+python sana chat --query 'Reply exactly ok'
 ```
 
 ## Generic Plugin Examples
@@ -197,7 +197,7 @@ def normalize_terminal_workdir(**kwargs):
     if kwargs.get("tool_name") != "terminal":
         return None
     args = dict(kwargs["args"])
-    args.setdefault("workdir", str(Path.home() / ".hermes" / "cache" / "scratch" / "hermes-middleware-demo"))
+    args.setdefault("workdir", str(Path.home() / ".sana" / "cache" / "scratch" / "hermes-middleware-demo"))
     return {
         "args": args,
         "source": "middleware-demo",

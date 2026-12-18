@@ -3,7 +3,7 @@ title: Oikos
 repo: https://github.com/ousiaresearch/oikos
 sha: dce93799b2e8c7e2d6ac4839dbd6483663435207
 description: >-
-  Pixel habitat page for Hermes Desktop: each of your Hermes profiles becomes a resident with its own
+  Pixel habitat page for SANA Desktop: each of your Hermes profiles becomes a resident with its own
   home and routines on a 9-district pixel-art map, and live gateway activity (turns, tool use,
   subagents, approval prompts) shows up as residents walking to stations. Desktop-only:
   desktop/plugin.js uses one route, a sidebar row, a palette command and a status-bar chip through the

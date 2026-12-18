@@ -22,7 +22,7 @@ def _picker_env(monkeypatch, tmp_path, *, hung=None):
     ``hung`` is a slug whose probe blocks on the returned event — a stand-in for a degraded
     provider. Returns ``(live_calls, release_event)``; ``live_calls`` records every live probe.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
     release = threading.Event()
     live_calls: list[str] = []
@@ -44,7 +44,7 @@ def _picker_env(monkeypatch, tmp_path, *, hung=None):
 
 
 def _drain_background_warms(timeout=10.0) -> None:
-    """Let spawned catalog warms finish so a tmp HERMES_HOME can be torn down with no writers left."""
+    """Let spawned catalog warms finish so a tmp SANA_HOME can be torn down with no writers left."""
     deadline = time.time() + timeout
     while time.time() < deadline and models_mod._swr_refresh_inflight:
         time.sleep(0.02)

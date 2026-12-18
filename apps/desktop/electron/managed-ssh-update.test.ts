@@ -365,7 +365,7 @@ test.runIf(process.platform !== 'win32').each([0, 23])(
     try {
       await writeFile(
         launcher,
-        `#!${shell}\nprintf '%s\\n' "$@" "$HERMES_HOME" "$HERMES_UPDATE_CORRELATION_ID" "$HERMES_UPDATE_ORIGIN_PROFILE" "$HERMES_UPDATE_ORIGIN_HOME" "$HERMES_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
+        `#!${shell}\nprintf '%s\\n' "$@" "$SANA_HOME" "$HERMES_UPDATE_CORRELATION_ID" "$HERMES_UPDATE_ORIGIN_PROFILE" "$HERMES_UPDATE_ORIGIN_HOME" "$HERMES_UPDATE_OUTPUT_PATH"\nexit ${exitCode}\n`,
         { encoding: 'utf8', mode: 0o700 }
       )
 
@@ -379,7 +379,7 @@ test.runIf(process.platform !== 'win32').each([0, 23])(
         CORRELATION
       )
 
-      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, HERMES_HOME: home } })
+      const { stdout, stderr } = await exec(command, { shell, env: { ...process.env, HOME: home, SANA_HOME: home } })
       const statusPath: string = path.join(home, `.update_exit_code.${CORRELATION}`)
       const logPath: string = path.join(home, 'logs', `desktop-update-${CORRELATION}.log`)
       let status: string | undefined
@@ -422,8 +422,8 @@ test('Windows managed launcher starts a hidden child and leaves exit 75 to the e
     {
       ssh: { exec: async () => '' },
       platform: 'Windows',
-      hermesPath: 'C:\\Hermes\\hermes.exe',
-      hermesHome: 'C:\\Users\\alice\\.hermes',
+      hermesPath: 'C:\\Hermes\\sana.exe',
+      hermesHome: 'C:\\Users\\alice\\.sana',
       pythonPath: 'C:\\Hermes\\python.exe'
     },
     CORRELATION
@@ -601,7 +601,7 @@ test.runIf(process.platform !== 'win32')(
       const detail = managedSshUpdateAllRow({ id: 'home' }, partial).detail || ''
       assert.ok(detail.includes(instruction), detail)
       assert.match(detail, /local_changes/)
-      assert.doesNotMatch(detail, /Re-run `hermes update`/)
+      assert.doesNotMatch(detail, /Re-run `sana update`/)
     } finally {
       await rm(home, { force: true, recursive: true })
     }
@@ -724,8 +724,8 @@ test('Windows coordinator handoff is pending until its marker clears and correla
 
   const target = {
     platform: 'Windows' as const,
-    hermesPath: 'C:\\Hermes\\hermes.exe',
-    hermesHome: 'C:\\Users\\alice\\.hermes',
+    hermesPath: 'C:\\Hermes\\sana.exe',
+    hermesHome: 'C:\\Users\\alice\\.sana',
     pythonPath: 'C:\\Hermes\\python.exe',
     ssh: {
       exec: async () => {
@@ -752,8 +752,8 @@ test('terminal status without its durable receipt fails instead of claiming succ
 
   const target = {
     platform: 'Linux' as const,
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesPath: '~/.local/bin/sana',
+    hermesHome: '~/.sana',
     ssh: { exec: async () => observation({ marker: 'absent', exitCode: 0 }) }
   }
 
@@ -775,8 +775,8 @@ test('live or malformed remote markers fail actionably at bounded update and rec
 
     const target = {
       platform: 'Linux' as const,
-      hermesPath: '~/.local/bin/hermes',
-      hermesHome: '~/.hermes',
+      hermesPath: '~/.local/bin/sana',
+      hermesHome: '~/.sana',
       ssh: { exec: async () => observation({ marker, ...(marker === 'live' ? { markerPid: 44 } : {}) }) }
     }
 
@@ -800,8 +800,8 @@ test('a journaled launch requires correlated terminal proof or an observed live-
 
   const target = {
     platform: 'Linux' as const,
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesPath: '~/.local/bin/sana',
+    hermesHome: '~/.sana',
     ssh: { exec: async () => observation({ marker: 'absent' }) }
   }
 
@@ -834,8 +834,8 @@ test('remote launch intent fences crash recovery even before the local journal r
 
   const target = {
     platform: 'Linux' as const,
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesPath: '~/.local/bin/sana',
+    hermesHome: '~/.sana',
     ssh: { exec: async () => observation({ marker: 'absent', launchIntent: 'present' }) }
   }
 
@@ -1240,7 +1240,7 @@ test('a connection attached to the remote host gateway is a per-row skip: Deskto
 
   assert.equal(blocker?.reason, 'remote-gateway-attached')
   assert.match(blocker?.message || '', /gateway running on the remote \(default, work\)/)
-  assert.match(blocker?.message || '', /Run `hermes update` on the remote/)
+  assert.match(blocker?.message || '', /Run `sana update` on the remote/)
 
   const row: any = managedSshUpdateAllRow({ connectionId: 'box' }, refusedManagedSshUpdate('box', CORRELATION, blocker!.message, blocker!.reason))
   assert.equal(row.skipped, true)
@@ -1316,8 +1316,8 @@ test('a local apply refuses, without spawning anything, while a managed operatio
   )
 })
 
-test('a blocked gateway migration names its own fix, not a rerun of hermes update', async () => {
-  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  hermes gateway migrate --multiplex'
+test('a blocked gateway migration names its own fix, not a rerun of sana update', async () => {
+  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  sana gateway migrate --multiplex'
 
   const result = await runManagedSshUpdate({
     connectionId: 'home',
@@ -1337,5 +1337,5 @@ test('a blocked gateway migration names its own fix, not a rerun of hermes updat
 
   assert.equal(result.ok, true)
   assert.ok((result.message || '').includes(reason), result.message)
-  assert.doesNotMatch(result.message || '', /Re-run `hermes update`/)
+  assert.doesNotMatch(result.message || '', /Re-run `sana update`/)
 })

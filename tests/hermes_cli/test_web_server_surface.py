@@ -1,6 +1,6 @@
 """Routes only the Webapp or native Desktop's Web Access pane use exist only on the surfaces that use them.
 
-One dashboard app serves every surface: the standalone ``hermes dashboard``, the headless
+One dashboard app serves every surface: the standalone ``sana dashboard``, the headless
 ``hermes serve``, the gateway's own listener for native clients, and the gateway's Webapp. The surface
 policy (``hermes_cli.web_server_surface``) says which of them serve:
 

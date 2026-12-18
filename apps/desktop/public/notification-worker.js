@@ -5,7 +5,7 @@
 // lands here.
 //
 // It has no fetch handler and caches nothing, on purpose: it never serves a
-// page, so it can never keep an old renderer alive after `hermes update`.
+// page, so it can never keep an old renderer alive after `sana update`.
 
 /** What the tab a click brings forward receives; src/lib/browser-notifications.ts reads it. */
 const FOCUS_SESSION_MESSAGE = 'hermes:focus-session'

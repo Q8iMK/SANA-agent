@@ -15,7 +15,7 @@ description: "构建一个自动化 AI 代码审查器，监控你的仓库、�
 ```
 ┌───────────────────────────────────────────────────────────────────┐
 │                                                                   │
-│   Cron Timer  ──▶  Hermes Agent  ──▶  GitHub API  ──▶  Review     │
+│   Cron Timer  ──▶  SANA Agent  ──▶  GitHub API  ──▶  Review     │
 │   (every 2h)       + gh CLI           (PR diffs)       delivery   │
 │                    + skill                             (Telegram, │
 │                    + memory                            Discord,   │
@@ -34,12 +34,12 @@ description: "构建一个自动化 AI 代码审查器，监控你的仓库、�
 
 ## 前提条件
 
-- **已安装 Hermes Agent** — 参见[安装指南](../getting-started/installation.md)
+- **已安装 SANA Agent** — 参见[安装指南](../getting-started/installation.md)
 - **Gateway 已运行**（用于 cron 任务）：
   ```bash
-  hermes gateway install   # Install as a service
+  sana gateway install   # Install as a service
   # or
-  hermes gateway           # Run in foreground
+  sana gateway           # Run in foreground
   ```
 - **已安装并认证 GitHub CLI（`gh`）**：
   ```bash
@@ -53,7 +53,7 @@ description: "构建一个自动化 AI 代码审查器，监控你的仓库、�
 - **已配置消息通知**（可选）— [Telegram](../user-guide/messaging/telegram.md) 或 [Discord](../user-guide/messaging/discord.md)
 
 :::tip[没有消息通知？没关系]
-使用 `deliver: "local"` 将审查结果保存到 `~/.hermes/cron/output/`。在接入通知之前用于测试非常方便。
+使用 `deliver: "local"` 将审查结果保存到 `~/.sana/cron/output/`。在接入通知之前用于测试非常方便。
 :::
 
 ---
@@ -69,7 +69,7 @@ hermes
 用一个简单命令测试：
 
 ```
-Run: gh pr list --repo NousResearch/hermes-agent --state open --limit 3
+Run: gh pr list --repo Q8iMK/SANA-agent --state open --limit 3
 ```
 
 你应该能看到一个开放 PR 的列表。如果成功，就可以继续了。
@@ -84,7 +84,7 @@ Run: gh pr list --repo NousResearch/hermes-agent --state open --limit 3
 Review this pull request. Read the diff, check for bugs, security issues,
 and code quality. Be specific about line numbers and quote problematic code.
 
-Run: gh pr diff 3888 --repo NousResearch/hermes-agent
+Run: gh pr diff 3888 --repo Q8iMK/SANA-agent
 ```
 
 Hermes 将会：
@@ -101,10 +101,10 @@ Hermes 将会：
 Skill 为 Hermes 提供一致的审查准则，在会话和 cron 运行之间持久保存。没有 skill，审查质量会参差不齐。
 
 ```bash
-mkdir -p ~/.hermes/skills/code-review
+mkdir -p ~/.sana/skills/code-review
 ```
 
-创建 `~/.hermes/skills/code-review/SKILL.md`：
+创建 `~/.sana/skills/code-review/SKILL.md`：
 
 ```markdown
 ---
@@ -285,7 +285,7 @@ Gateway 在精简环境中运行。请确保 `gh` 在系统 PATH 中，然后重
 
 ### Cron 任务未运行
 ```bash
-hermes gateway status    # Is the gateway running?
+sana gateway status    # Is the gateway running?
 hermes cron list         # Is the job enabled?
 ```
 

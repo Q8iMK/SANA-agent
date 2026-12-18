@@ -68,7 +68,7 @@ export interface PayloadCopyHost {
   freeBytes?: (dir: string) => Promise<number>
   /** Paths live processes run from or hold open (/proc/<pid>/exe and /proc/<pid>/fd). */
   livePaths?: () => Promise<string[]>
-  /** Where `hermes gateway install` writes systemd units (see gatewayUnitDirs). */
+  /** Where `sana gateway install` writes systemd units (see gatewayUnitDirs). */
   serviceUnitDirs?: string[]
   isAlive?: (pid: number) => boolean
   pid?: number
@@ -251,7 +251,7 @@ async function gatewayUnits(dirs: string[]): Promise<string[]> {
 
       return Promise.all(
         names
-          .filter(name => name.startsWith('hermes-gateway') && name.endsWith('.service'))
+          .filter(name => name.startsWith('sana-gateway') && name.endsWith('.service'))
           .map(name => fs.promises.readFile(path.join(dir, name), 'utf8').catch(() => ''))
       )
     })

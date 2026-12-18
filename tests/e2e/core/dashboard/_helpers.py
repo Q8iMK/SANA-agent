@@ -1,7 +1,7 @@
-"""Lane-private harness for the dashboard (``hermes dashboard``) E2E suite.
+"""Lane-private harness for the dashboard (``sana dashboard``) E2E suite.
 
 Every scenario drives the REAL web server as a child process: ``python -m hermes_cli.main dashboard
---no-open --skip-build --port 0`` with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes (profiles
+--no-open --skip-build --port 0`` with HOME=<tmp>/home and SANA_HOME=<tmp>/home/.sana (profiles
 resolve under $HOME, never the real install), every credential env var stripped, the LLM vendor
 replaced by ``tests.fakes.fake_llm_provider.FakeLLMServer``. The client side speaks only what the SPA
 speaks: it holds the session token the dashboard was started with (``HERMES_DASHBOARD_SESSION_TOKEN``;
@@ -68,9 +68,9 @@ def free_port() -> int:
 
 
 def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
-    """Child env: fake HOME (profile-root anchor) + HERMES_HOME under it, nothing credential-shaped."""
+    """Child env: fake HOME (profile-root anchor) + SANA_HOME under it, nothing credential-shaped."""
     home = home.resolve()
-    assert home != real_user_home() and not str(home).startswith(str(real_user_home() / ".hermes" / "profiles")), home
+    assert home != real_user_home() and not str(home).startswith(str(real_user_home() / ".sana" / "profiles")), home
     env = {k: v for k, v in os.environ.items()
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES))}
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy",
@@ -79,13 +79,13 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
         env.pop(var, None)
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(home / ".hermes"),
+        SANA_HOME=str(home / ".sana"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         NO_PROXY="127.0.0.1,localhost",
         no_proxy="127.0.0.1,localhost",
-        # The live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
+        # The live-DB guard treats $HOME/.sana/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
         HERMES_STATE_DB_GUARD_BYPASS="1",
         HERMES_DISABLE_LAZY_INSTALLS="1",
@@ -102,7 +102,7 @@ class Profile:
     """One profile home with its own provider and random canaries (a hit is never a coincidence)."""
 
     name: str
-    home: Path  # the profile's HERMES_HOME
+    home: Path  # the profile's SANA_HOME
     tag: str = field(default_factory=lambda: secrets.token_hex(5))
     srv: FakeLLMServer | None = None
 
@@ -141,7 +141,7 @@ class Sandbox:
 
     @property
     def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+        return self.home / ".sana"
 
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         return hermetic_env(self.home, extra)
@@ -174,7 +174,7 @@ class Sandbox:
             if (home / "gateway.pid").exists():
                 with contextlib.suppress(Exception):
                     subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "stop"],
-                                   env=self.env({"HERMES_HOME": str(home)}), cwd=str(self.home),
+                                   env=self.env({"SANA_HOME": str(home)}), cwd=str(self.home),
                                    capture_output=True, timeout=60, check=False)
 
 
@@ -206,9 +206,9 @@ def _select_test_dependencies(sb: Sandbox) -> None:
 
 def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
                  responder: Callable[[Profile], Any] | None = None) -> Sandbox:
-    """Launch profile at HOME/.hermes, the rest under profiles/<name>; each owns a started provider
+    """Launch profile at HOME/.sana, the rest under profiles/<name>; each owns a started provider
     that accepts only its own key, so every recorded request proves WHO sent it."""
-    hermes_home = root / "home" / ".hermes"
+    hermes_home = root / "home" / ".sana"
     profiles: dict[str, Profile] = {}
     _reaper.adopt_orphans()  # before any spawn: every detached descendant stays reapable
     for name in names:
@@ -252,7 +252,7 @@ def kill_group(proc: subprocess.Popen, sig: int | None = None) -> None:
 
 
 class Dashboard:
-    """``hermes dashboard`` bound to 127.0.0.1:<ephemeral>, with a provisioned session token."""
+    """``sana dashboard`` bound to 127.0.0.1:<ephemeral>, with a provisioned session token."""
 
     def __init__(self, sb: Sandbox, log_path: Path, extra_env: dict[str, str] | None = None,
                  argv: tuple[str, ...] = ()) -> None:
@@ -281,8 +281,8 @@ class Dashboard:
                     port_box.append(int(m.group(1)))
         threading.Thread(target=pump, daemon=True, name="dash-stdout").start()
         self.port = poll(lambda: port_box[0] if port_box else (self.proc.poll() is not None and -1), 120,
-                         "hermes dashboard to report its port")
-        assert self.port > 0, f"hermes dashboard exited rc={self.proc.returncode}:\n{self.log_tail()}"
+                         "sana dashboard to report its port")
+        assert self.port > 0, f"sana dashboard exited rc={self.proc.returncode}:\n{self.log_tail()}"
         self.base = f"http://127.0.0.1:{self.port}"
         self.http = httpx.Client(base_url=self.base, timeout=60.0, trust_env=False)
         index = self.http.get("/")
@@ -346,7 +346,7 @@ def db_rows(db: Path, sql: str, args: tuple = ()) -> list[tuple]:
 
 def run_py(sb: Sandbox, code: str, *args: str, hermes_home: Path | None = None,
            timeout: float = 120.0) -> subprocess.CompletedProcess:
-    extra = {"HERMES_HOME": str(hermes_home)} if hermes_home else None
+    extra = {"SANA_HOME": str(hermes_home)} if hermes_home else None
     return subprocess.run([sys.executable, "-c", code, *args], env=sb.env(extra), cwd=str(sb.home),
                           capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL, check=False)
 

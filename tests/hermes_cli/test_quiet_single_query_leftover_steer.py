@@ -1,4 +1,4 @@
-"""``hermes chat -Q`` delivers a /steer the turn handed back unplaced (``result["pending_steer"]``).
+"""``sana chat -Q`` delivers a /steer the turn handed back unplaced (``result["pending_steer"]``).
 
 A quiet one-shot run printed its answer and exited, so a steer the agent returned for "the next
 turn" had no next turn and vanished. It now runs as up to three literal follow-up turns; a steer it

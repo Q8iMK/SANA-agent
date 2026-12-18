@@ -37,7 +37,7 @@ import { hiddenWindowsChildOptions } from './windows-child-options'
 export function resolveInstallationLauncher(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.SANA_HOME ?? ''
 ): string | null {
   return resolveInstallationLauncherIdentity(updateRoot, isWindows, hermesHome).launcher
 }
@@ -52,7 +52,7 @@ export interface InstallationLauncherIdentity {
 export function resolveInstallationLauncherIdentity(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.SANA_HOME ?? ''
 ): InstallationLauncherIdentity {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -85,7 +85,7 @@ export function resolveInstallationLauncherIdentity(
 export async function resolveInstallationLauncherAsync(
   updateRoot: string,
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.SANA_HOME ?? ''
 ): Promise<string | null> {
   const staged: string | null = stagedInstallationLauncher(updateRoot, isWindows)
 
@@ -105,9 +105,9 @@ export async function resolveInstallationLauncherAsync(
 }
 
 function stagedInstallationLauncher(updateRoot: string, isWindows: boolean): string | null {
-  const names: string[] = isWindows ? ['hermes.exe', 'hermes.cmd'] : ['hermes']
+  const names: string[] = isWindows ? ['sana.exe', 'sana.cmd'] : ['hermes']
 
-  return names.map(name => path.join(updateRoot, '.hermes', 'bin', name)).find(stagedFileExists) ?? null
+  return names.map(name => path.join(updateRoot, '.sana', 'bin', name)).find(stagedFileExists) ?? null
 }
 
 // Earlier PM installers published only to user-bin. Trust that historical
@@ -126,7 +126,7 @@ function legacyInstallationLauncher(updateRoot: string, isWindows: boolean): str
     return null
   }
 
-  const legacy: string = path.join(updateRoot, 'venv', isWindows ? 'Scripts' : 'bin', isWindows ? 'hermes.exe' : 'hermes')
+  const legacy: string = path.join(updateRoot, 'venv', isWindows ? 'Scripts' : 'bin', isWindows ? 'sana.exe' : 'hermes')
 
   return stagedFileExists(legacy) ? legacy : null
 }
@@ -145,7 +145,7 @@ const CMD_UNSAFE_PATH: RegExp = /["%&|<>^\r\n]/
 
 /** Published user-bin launchers, at fixed locations: a GUI launch's PATH may omit them. */
 function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: string[] = []): string[] {
-  const names: string[] = isWindows ? ['hermes.exe', 'hermes.cmd'] : ['hermes']
+  const names: string[] = isWindows ? ['sana.exe', 'sana.cmd'] : ['hermes']
   const defaultHome: string = platformDefaultHermesHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
 
   const dirs: string[] = isWindows
@@ -165,7 +165,7 @@ function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: str
  */
 export function userLauncherInstallRoot(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.SANA_HOME ?? ''
 ): { launcher: string; root: string } | null {
   return discoverUserLauncherInstall(isWindows, hermesHome).found
 }
@@ -179,7 +179,7 @@ export interface UserLauncherDiscovery {
 /** userLauncherInstallRoot, keeping "a launcher exists but did not answer in time" visible. */
 export function discoverUserLauncherInstall(
   isWindows: boolean = process.platform === 'win32',
-  hermesHome: string = process.env.HERMES_HOME ?? ''
+  hermesHome: string = process.env.SANA_HOME ?? ''
 ): UserLauncherDiscovery {
   let timedOut: string | null = null
 
@@ -373,7 +373,7 @@ export interface UpdateScriptHandoff {
  * published — which historically lags main by months and strands users on
  * long-fixed bugs (cache resolver #67369, marker self-adopt #74782; the
  * 2026-08-09 incident chain). `scripts/desktop-update/windows.ps1` lives in the repo
- * checkout instead: every `hermes update` refreshes the code that drives the
+ * checkout instead: every `sana update` refreshes the code that drives the
  * NEXT update, and only PowerShell itself is frozen.
  *
  * Returns the spawn recipe when the script exists in the checkout, or null
@@ -417,13 +417,13 @@ export function resolveUpdateScriptHandoff(
  * Repo-owned POSIX update hand-off (the mac/linux twin of the above).
  *
  * Replaces the in-app posix updater: the Desktop spawns the script detached
- * and QUITS, the script waits it out, runs `hermes update`, swaps/relaunches
+ * and QUITS, the script waits it out, runs `sana update`, swaps/relaunches
  * the app, and writes .hermes-update-result.json. With the app gone before
  * the update starts, the HERMES_DESKTOP_CHILD_PID reaper-exclusion dance is
  * unnecessary — there are no live desktop backends to spare.
  *
  * Null when the checkout predates the script (caller surfaces the manual
- * `hermes update` card — old checkouts pull the script on their next update).
+ * `sana update` card — old checkouts pull the script on their next update).
  */
 export function resolvePosixScriptHandoff(
   updateRoot: string,
@@ -618,7 +618,7 @@ function stagedFileMtimeMs(candidate: string): number | null {
 /**
  * Decide which staged installer binary — if any — may be handed an update.
  *
- * The Tauri installer self-copies into HERMES_HOME on *every* platform
+ * The Tauri installer self-copies into SANA_HOME on *every* platform
  * (`hermes-setup.exe` on Windows, `hermes-setup` elsewhere — see
  * apps/bootstrap-installer `paths::installer_dest` and
  * `bootstrap::copy_self_to_hermes_home`), so finding that binary on macOS or
@@ -629,7 +629,7 @@ function stagedFileMtimeMs(candidate: string): number | null {
  * running desktop from rewriting its own bits; macOS and Linux have no such
  * lock and update in place through applyUpdatesPosixInApp(). Off Windows the
  * hand-off therefore buys nothing and costs a great deal: a staged binary older
- * than the hand-off protocol holds the update marker, spawns `hermes update`,
+ * than the hand-off protocol holds the update marker, spawns `sana update`,
  * and that child refuses its own parent — wedging the in-app Update button for
  * good, with no route (update, re-download, reinstall) to a newer binary
  * (#74836). Returning null off Windows is what routes those platforms to the
@@ -665,11 +665,11 @@ export function resolveStagedUpdaterBinary(
  * updater reads its own claim as a foreign live owner and aborts with
  * "Another Hermes update is already running (PID <itself>, started 1s ago)" —
  * the observed infinite "Install didn't finish" loop. Skipping the pre-write
- * for those binaries lets them acquire cleanly and run `hermes update`, which
+ * for those binaries lets them acquire cleanly and run `sana update`, which
  * pulls the permanent fixes. See shouldPrewriteUpdateMarker.
  *
  * We cannot ask the binary its version without executing it, so use its mtime:
- * the installer is written to HERMES_HOME at install/repair time, making mtime
+ * the installer is written to SANA_HOME at install/repair time, making mtime
  * a faithful stamp of which installer generation produced it.
  *
  * Unreadable mtime counts as UNSUPPORTED — the pre-write is a best-effort

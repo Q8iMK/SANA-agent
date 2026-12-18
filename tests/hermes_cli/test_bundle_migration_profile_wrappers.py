@@ -39,8 +39,8 @@ def _wrapper(bin_dir: Path, alias: str, text: str) -> Path:
 
 
 def _bundled_cli(tmp_path: Path) -> Path:
-    # Same layout as the running bundle: <...>/agent-payload/bin/hermes next to the repo root.
-    payload = tmp_path / "Applications" / "Hermes Agent.app" / "Contents" / "Resources" / "agent-payload"
+    # Same layout as the running bundle: <...>/agent-payload/bin/sana next to the repo root.
+    payload = tmp_path / "Applications" / "SANA Agent.app" / "Contents" / "Resources" / "agent-payload"
     root = payload / "hermes-agent" if (payload / "hermes-agent").exists() else _fake_bundle_root(tmp_path)
     command = root.parent / "bin" / "hermes"
     command.parent.mkdir(parents=True, exist_ok=True)
@@ -53,7 +53,7 @@ def _setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, source_name: str 
     fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
     source_root = hermes_home / source_name
     _init_source_repo(source_root)
-    source_exe = source_root / ".hermes" / "bin" / "hermes"
+    source_exe = source_root / ".sana" / "bin" / "hermes"
     source_exe.parent.mkdir(parents=True)
     source_exe.write_text("#!/bin/sh\n", encoding="utf-8")
     source_exe.chmod(0o755)
@@ -96,7 +96,7 @@ def test_accepted_switch_repoints_generated_profile_wrappers_to_stable_cli(
 def test_quoted_source_path_is_parsed_and_repointed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     fake_home, hermes_home, _, _, bin_dir = _setup(tmp_path, monkeypatch)
     spaced_root = tmp_path / "my src" / "hermes-agent"
-    spaced_exe = spaced_root / ".hermes" / "bin" / "hermes"
+    spaced_exe = spaced_root / ".sana" / "bin" / "hermes"
     text = _generated(spaced_exe, "qa100-work")
     assert "'" in text
     wrapper = _wrapper(bin_dir, "qa100-work", text)
@@ -112,7 +112,7 @@ def test_quoted_source_path_is_parsed_and_repointed(tmp_path: Path, monkeypatch:
 
 def test_foreign_edited_and_linked_scripts_are_never_rewritten(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _, hermes_home, source_root, source_exe, bin_dir = _setup(tmp_path, monkeypatch)
-    other_exe = tmp_path / "other-checkout" / ".hermes" / "bin" / "hermes"
+    other_exe = tmp_path / "other-checkout" / ".sana" / "bin" / "hermes"
     cases = {
         "commented": "#!/bin/sh\n# mine\n" + _generated(source_exe, "qa100-work").split("\n", 1)[1],
         "extra-args": f'#!/bin/sh\nexec {source_exe} -p qa100-work --yolo "$@"\n',
@@ -221,7 +221,7 @@ def test_custom_or_foreign_stable_command_keeps_wrappers(tmp_path: Path, monkeyp
     text = _generated(source_exe, "qa100-work")
     stable = bin_dir / "hermes"
     via_shim = _wrapper(bin_dir, "via-shim", _generated(stable, "qa100-work"))
-    other = tmp_path / "other" / ".hermes" / "bin" / "hermes"
+    other = tmp_path / "other" / ".sana" / "bin" / "hermes"
     other.parent.mkdir(parents=True)
     other.write_text("#!/bin/sh\necho other\n", encoding="utf-8")
     other.chmod(0o755)
@@ -262,7 +262,7 @@ def test_existing_bundled_stable_link_is_followed(tmp_path: Path, monkeypatch: p
 
 def test_nested_worktree_and_backup_filenames_are_not_owned(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _, hermes_home, source_root, source_exe, bin_dir = _setup(tmp_path, monkeypatch)
-    nested = source_root / ".worktrees" / "dev" / ".hermes" / "bin" / "hermes"
+    nested = source_root / ".worktrees" / "dev" / ".sana" / "bin" / "hermes"
     cases = {
         "nested": _generated(nested, "qa100-work"),
         "deep": _generated(source_root / "tools" / "bin" / "hermes", "qa100-work"),
@@ -294,7 +294,7 @@ def test_venv_launchers_of_the_source_root_are_owned(tmp_path: Path, monkeypatch
 def test_cli_only_migration_leaves_working_aliases(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, via_shim: bool
 ) -> None:
-    # Source shim ~/.local/bin/hermes -> checkout launcher is removed by the switch; the aliases
+    # Source shim ~/.local/bin/sana -> checkout launcher is removed by the switch; the aliases
     # must still run (via a fresh bundled link) without Desktop provisioning anything.
     import subprocess
 

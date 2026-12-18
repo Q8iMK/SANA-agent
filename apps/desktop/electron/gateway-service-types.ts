@@ -1,4 +1,4 @@
-/** `hermes gateway service-status --json`: whether this machine starts its gateway at login.
+/** `sana gateway service-status --json`: whether this machine starts its gateway at login.
  *  The one contract shared by the main process, the preload bridge and the renderer. */
 export interface GatewayServiceStatus {
   available: boolean

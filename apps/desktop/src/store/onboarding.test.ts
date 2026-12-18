@@ -26,7 +26,7 @@ import {
 markOnboardingDecided()
 
 const NOT_CONNECTED =
-  'Hermes is not connected to any AI provider yet. Run `hermes model` to pick one, or `hermes auth add <provider>`.'
+  'Hermes is not connected to any AI provider yet. Run `sana model` to pick one, or `hermes auth add <provider>`.'
 
 function baseState(overrides: Partial<DesktopOnboardingState> = {}): DesktopOnboardingState {
   return {
@@ -222,7 +222,7 @@ describe('refreshOnboarding', () => {
       if (method === 'setup.runtime_check') {
         return {
           ok: false,
-          error: 'Hermes is not connected to any AI provider yet. Run `hermes model` to pick one.'
+          error: 'Hermes is not connected to any AI provider yet. Run `sana model` to pick one.'
         } as never
       }
 
@@ -257,7 +257,7 @@ describe('refreshOnboarding', () => {
     }
 
     expect(await refreshOnboarding(onboardingContext(unconfigured))).toBe(false)
-    expect($desktopOnboarding.get().reason).not.toContain('hermes model')
+    expect($desktopOnboarding.get().reason).not.toContain('sana model')
   })
 
   it('keeps cached providers when onboarding was not re-requested', async () => {
@@ -748,7 +748,7 @@ describe('OAuth onboarding', () => {
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
       if (path.startsWith('/api/model/options')) {
-        // `hermes model` already saved a named endpoint; its catalog row spells the slug differently.
+        // `sana model` already saved a named endpoint; its catalog row spells the slug differently.
         return {
           model: 'qwen3-coder-plus',
           provider: 'custom:qwen-proxy',
@@ -777,7 +777,7 @@ describe('OAuth onboarding', () => {
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'hermes model',
+      cli_command: 'sana model',
       completion: 'saved_model',
       flow: 'external'
     }
@@ -790,7 +790,7 @@ describe('OAuth onboarding', () => {
     expect(JSON.stringify(checked)).not.toContain('qwen-oauth')
     expect($desktopOnboarding.get().flow).toMatchObject({
       currentModel: 'qwen3-coder-plus',
-      // The title names the provider `hermes model` saved, not the discontinued login's card.
+      // The title names the provider `sana model` saved, not the discontinued login's card.
       label: 'Qwen Proxy',
       providerSlug: 'custom:qwen-proxy',
       status: 'confirming_model'
@@ -982,7 +982,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     expect(onCompleted).toHaveBeenCalledTimes(1)
   })
 
-  it('Begin on a saved_model card writes nothing: `hermes model` already saved the pair (#161244)', async () => {
+  it('Begin on a saved_model card writes nothing: `sana model` already saved the pair (#161244)', async () => {
     const { recheckExternalSignin } = await import('./onboarding')
     const assigned: unknown[] = []
 
@@ -1004,7 +1004,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'hermes -p work model',
+      cli_command: 'sana -p work model',
       completion: 'saved_model',
       flow: 'external'
     }

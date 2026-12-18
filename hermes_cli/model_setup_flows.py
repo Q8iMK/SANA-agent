@@ -1,4 +1,4 @@
-"""Per-provider model-selection wizard flows for ``hermes setup`` / ``hermes model``.
+"""Per-provider model-selection wizard flows for ``sana setup`` / ``sana model``.
 
 main / config / auth / models helpers are imported lazily inside bodies: avoids the main.py import
 cycle and lets tests patch ``hermes_cli.config.load_config`` etc. at call time. The shared skeleton
@@ -589,7 +589,7 @@ def _model_flow_vertex(config, current_model=""):
         _say("  Vertex credentials: Application Default Credentials (ADC)",
              "    Vertex uses OAuth2, not a static API key. Either:",
              "      • run 'gcloud auth application-default login', or",
-             "      • set VERTEX_CREDENTIALS_PATH in ~/.hermes/.env to a service account JSON")
+             "      • set VERTEX_CREDENTIALS_PATH in ~/.sana/.env to a service account JSON")
     print()
 
     vertex_cfg = load_config().get("vertex")
@@ -927,10 +927,10 @@ def _external_process_login_gate(profile, status) -> bool:
     line = render_login_command(list(login), env=login_env) or powershell_command_line(list(login), login_env)
     _say(f"  {status['detail'].split('.')[0]}.", f"  Starting `{line}` (press Ctrl-C to cancel)...", "")
     retry = (f"  Sign-in didn't finish. Run `{line}` in a terminal, then pick "
-             f"{profile.display_name or profile.name} again in `hermes model`.")
+             f"{profile.display_name or profile.name} again in `sana model`.")
     try:
         # An interactive sign-in owns the terminal until the user finishes or presses Ctrl-C (no timeout), and
-        # `hermes model` runs in the profile's own CLI process, so os.environ is that profile's.
+        # `sana model` runs in the profile's own CLI process, so os.environ is that profile's.
         env = (build_subprocess_env(scrub_secrets=False, inherit_profile_home=False, extra=login_env)
                if login_env else None)
         subprocess.run(login, check=False, env=env)  # health: allow HX006, PS-P05 -- interactive login, own profile
@@ -1022,7 +1022,7 @@ _PLUGIN_FLOW_CREDENTIALS = {
 
 
 def _profile_model_setup_flow(provider_id: str):
-    """``flow(config, current_model, args)`` for a registered profile that owns its ``hermes model``
+    """``flow(config, current_model, args)`` for a registered profile that owns its ``sana model``
     step (``ProviderProfile.model_setup_flow``), else None."""
     from providers import get_provider_profile
     profile = get_provider_profile(provider_id)
@@ -1051,7 +1051,7 @@ def _plugin_flow_live_rows(profile, api_key: str, base_url: str) -> tuple[list[s
 
 
 def _model_flow_plugin_provider(config, provider_id, current_model=""):
-    """Generic ``hermes model`` flow for a registered plugin profile: credential step by auth_type,
+    """Generic ``sana model`` flow for a registered plugin profile: credential step by auth_type,
     catalog via ``merge_profile_catalog`` (live ``fetch_models()`` ⊕ ``fallback_models``), persist."""
     from hermes_cli.auth_plugin_providers import plugin_profile
     from hermes_cli.models import merge_profile_catalog

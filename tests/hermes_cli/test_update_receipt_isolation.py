@@ -1,7 +1,7 @@
 """Behavior contracts for PMF-01 (plan C1.8): update receipts vs PM sync receipts.
 
 PM operations (lazy installs, plugin enables, plugin checks, ``pm update``) write
-``latest.json`` only; ``hermes update`` writes ``latest-update.json`` (and updates
+``latest.json`` only; ``sana update`` writes ``latest-update.json`` (and updates
 ``latest.json``) through ``pm/receipt.py`` under the shared ``.pm-write.lock``.
 """
 
@@ -28,7 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 def isolated_home(tmp_path, monkeypatch):
     home = tmp_path / "hermes_home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
     monkeypatch.setattr(
         ur,

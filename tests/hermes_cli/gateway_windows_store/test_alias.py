@@ -40,7 +40,7 @@ def test_the_shared_alias_is_never_used(store):
 
 
 def test_an_ordinary_install_runs_python(store):
-    python = r"C:\Users\Sam\AppData\Local\hermes\hermes-agent\venv\Scripts\python.exe"
+    python = r"C:\Users\Sam\AppData\Local\sana\hermes-agent\venv\Scripts\python.exe"
     assert logon_program(python) == LogonProgram((python, "-m", "hermes_cli.main"))
 
 
@@ -63,4 +63,4 @@ def test_an_unreadable_launcher_name_falls_back_to_the_stable_alias(store, monke
 
     monkeypatch.setattr(environments, "cli_command_name", broken_manifest)
     monkeypatch.setattr(gateway_windows_store, "_alias_name", _READ_ALIAS_NAME)
-    assert gateway_windows_store.own_alias(PYTHON) == rf"{ALIASES}\NousResearchInc.HermesAgent_sznbd6dv1j3v4\hermes.exe"
+    assert gateway_windows_store.own_alias(PYTHON) == rf"{ALIASES}\NousResearchInc.HermesAgent_sznbd6dv1j3v4\sana.exe"

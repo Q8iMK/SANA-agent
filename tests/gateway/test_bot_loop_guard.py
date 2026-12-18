@@ -157,7 +157,7 @@ async def test_routed_bot_traffic_is_metered_by_the_transport_profiles_policy(tm
     for home, block in ((transport, "enabled: false"), (routed, "enabled: true\n    max_events: 1")):
         home.mkdir()
         (home / "config.yaml").write_text(f"gateway:\n  bot_loop_guard:\n    {block}\n")
-    monkeypatch.setenv("HERMES_HOME", str(transport))
+    monkeypatch.setenv("SANA_HOME", str(transport))
     runner._bot_loop_guard = BotLoopGuard(clock=clock.now)
     runner._principal_authorized = lambda *a, **kw: True
     runner._adapter_profile_for_source = lambda source: "transport"

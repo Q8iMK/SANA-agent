@@ -109,8 +109,8 @@ def test_a_hosted_config_yaml_read_never_resolves_its_path_on_this_host(provider
 def test_a_hosted_read_under_a_hermes_directory_is_still_a_secret_file(provider, monkeypatch):
     _serve_file(monkeypatch)
     with c._bind(A):
-        secret = c.call_tool("read_file", {"path": "/workspace/.hermes/config.yaml"}, task_id="t")
-        nested = c.call_tool("read_file", {"path": "/workspace/app/../.hermes/config.yaml"}, task_id="t")
+        secret = c.call_tool("read_file", {"path": "/workspace/.sana/config.yaml"}, task_id="t")
+        nested = c.call_tool("read_file", {"path": "/workspace/app/../.sana/config.yaml"}, task_id="t")
     for result in (secret, nested):
         assert "api_key:" in result["content"] and SECRET not in result["content"], result
 

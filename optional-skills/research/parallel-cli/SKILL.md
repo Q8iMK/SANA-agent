@@ -2,7 +2,7 @@
 name: parallel-cli
 description: Agent-native web search, deep research, and enrichment.
 version: 1.2.0
-author: Hermes Agent
+author: SANA Agent
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
@@ -167,7 +167,7 @@ Useful constraints:
 If you expect follow-up questions, save output:
 
 ```bash
-parallel-cli search "latest React 19 changes" --json -o ~/.hermes/cache/scratch/react-19-search.json
+parallel-cli search "latest React 19 changes" --json -o ~/.sana/cache/scratch/react-19-search.json
 ```
 
 When summarizing results:
@@ -400,7 +400,7 @@ parallel-cli config auto-update-check off
 - Do not cite sources not present in the CLI output.
 - `login` may require PTY/browser interaction.
 - Prefer foreground execution for short tasks; do not overuse background processes.
-- For large result sets, save JSON to `~/.hermes/cache/scratch/*.json` (the Hermes scratch dir) instead of stuffing everything into context.
+- For large result sets, save JSON to `~/.sana/cache/scratch/*.json` (the Hermes scratch dir) instead of stuffing everything into context.
 - Do not silently choose Parallel when Hermes native tools are already sufficient.
 - In a wide study, do not count worker outputs as entities: reconcile with `scripts/cohort_table.py` first, or aliases double-count and failed lookups drop out of the denominator.
 - Remember this is a vendor workflow that usually requires account auth and paid usage beyond the free tier.

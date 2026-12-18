@@ -1,4 +1,4 @@
-"""FileSyncManager keeps the owning profile's HERMES_HOME across thread hops.
+"""FileSyncManager keeps the owning profile's SANA_HOME across thread hops.
 
 Remote backends tear down from the inactive-env reaper thread, which carries no profile scope.
 Without the binding, get_files_fn (``iter_sync_files`` resolves ``get_hermes_home()`` lazily),
@@ -15,7 +15,7 @@ from unittest.mock import MagicMock
 from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 from terminal_backends.file_sync import FileSyncManager, SyncEntry
 
-REMOTE = "/root/.hermes"
+REMOTE = "/root/.sana"
 
 
 def _lazy_skill_files():
@@ -69,8 +69,8 @@ def test_sync_back_from_unscoped_thread_writes_into_owning_profile(tmp_path):
         mgr = FileSyncManager(
             get_files_fn=_lazy_skill_files, upload_fn=MagicMock(), delete_fn=MagicMock(),
             bulk_download_fn=_download_of({
-                "root/.hermes/skills/review/SKILL.md": b"pushed",
-                "root/.hermes/skills/review/references/new.md": b"learned on the remote",
+                "root/.sana/skills/review/SKILL.md": b"pushed",
+                "root/.sana/skills/review/references/new.md": b"learned on the remote",
             }))
         mgr.sync(force=True)
     finally:

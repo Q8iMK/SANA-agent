@@ -66,7 +66,7 @@ const launchEnv = updateWindowEnvironment(
 const app = await _electron.launch({
   executablePath: appBin,
   cwd: path.dirname(appBin),
-  // Inherit the driver env: HERMES_HOME / HOME / updates feed config must
+  // Inherit the driver env: SANA_HOME / HOME / updates feed config must
   // reach the main process exactly as a user's double-click would.
   env: launchEnv,
   timeout: 120_000,

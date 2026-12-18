@@ -146,7 +146,7 @@ class TestCredentialExclusion:
         for rel in [*nested, "skills/s/.config/other/settings.json"]:
             (profile_dir / rel).parent.mkdir(parents=True, exist_ok=True)
             (profile_dir / rel).write_text("fake-credential")
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        monkeypatch.setenv("SANA_HOME", str(profile_dir))
         copies = [
             create_pre_update_backup(hermes_home=profile_dir),
             profile_dir / "state-snapshots" / create_quick_snapshot(hermes_home=profile_dir),
@@ -190,8 +190,8 @@ class TestCredentialExclusion:
         )
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        (tmp_path / ".hermes").mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        (tmp_path / ".sana").mkdir()
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
         copies = ("auth.json.corrupt", ".env.bak-20260928T084018Z", "config.yaml.bak-20260928T084018Z",
                   ".proxy_token.k2v9x1aq.tmp")  # the last: `hermes proxy start`'s staging file
         stores = _seed_stores(tmp_path / "v1") | set(copies)
@@ -322,11 +322,11 @@ class TestExportSecretScrub:
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
-    """Point the home folder and HERMES_HOME into tmp_path, as test_profiles.py does."""
+    """Point the home folder and SANA_HOME into tmp_path, as test_profiles.py does."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     default_home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     return tmp_path
 
 
@@ -336,7 +336,7 @@ def test_clone_all_does_not_share_the_source_webapp_browser_credential(profile_e
     from gateway.webapp_listener import TOKEN_PATH, browser_session_token
     from hermes_cli.profiles import create_profile
 
-    default_home = profile_env / ".hermes"
+    default_home = profile_env / ".sana"
     (default_home / "config.yaml").write_text("model: test", encoding="utf-8")
     source_token = browser_session_token(default_home)
 
@@ -356,7 +356,7 @@ def test_clone_all_leaves_the_source_gateways_webapp_sign_in_state_behind(profil
     from hermes_cli.profiles import create_profile
     from hermes_cli.webapp_sign_in import RECORD_PATH
 
-    default_home = profile_env / ".hermes"
+    default_home = profile_env / ".sana"
     (default_home / "config.yaml").write_text("model: test", encoding="utf-8")
     (default_home / RECORD_PATH).parent.mkdir(parents=True)
     (default_home / RECORD_PATH).write_text('{"' + "d" * 64 + '": 4102444800}\n', encoding="utf-8")
@@ -376,7 +376,7 @@ def test_clone_all_leaves_the_source_proxy_token_behind(profile_env, token_name)
     """``proxy_token`` belongs to the source profile's running proxy; a ``--clone-all`` clone
     must not inherit it, in any spelling a case-insensitive volume reads as the token, nor its
     staging file. Neighbours that only share the name still copy."""
-    default_home = profile_env / ".hermes"
+    default_home = profile_env / ".sana"
     (default_home / "config.yaml").write_text("model: test", encoding="utf-8")
     (default_home / token_name).write_text("source-live-token\n", encoding="utf-8")
     (default_home / "proxy_token_notes.md").write_text("notes\n", encoding="utf-8")

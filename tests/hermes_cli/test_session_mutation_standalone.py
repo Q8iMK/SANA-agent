@@ -21,7 +21,7 @@ AUTH = {'Authorization': 'Bearer standalone-token'}
 def _standalone_app(tmp_path, monkeypatch):
     from hermes_cli import web_server
     monkeypatch.setattr(web_server, '_SESSION_TOKEN', 'standalone-token')
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     app = FastAPI()
     app.include_router(manage_router)
     return app

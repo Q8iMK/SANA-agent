@@ -55,7 +55,7 @@ def home(tmp_path, monkeypatch):
     db.execute("UPDATE sessions SET started_at=? WHERE source='cron'", (now - 30,))
     db.commit()
     db.close()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     return tmp_path
 
 

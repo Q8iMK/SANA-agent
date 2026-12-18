@@ -1,12 +1,12 @@
 ---
 sidebar_position: 7
 title: "Docker"
-description: "在 Docker 中运行 Hermes Agent 以及将 Docker 用作终端后端"
+description: "在 Docker 中运行 SANA Agent 以及将 Docker 用作终端后端"
 ---
 
-# Hermes Agent — Docker
+# SANA Agent — Docker
 
-Docker 与 Hermes Agent 的交集有两种截然不同的方式：
+Docker 与 SANA Agent 的交集有两种截然不同的方式：
 
 1. **在 Docker 中运行 Hermes** — agent 本身在容器内运行（本页的主要内容）
 2. **Docker 作为终端后端** — agent 在宿主机上运行，但将每条命令在单个持久化 Docker 沙箱容器中执行，该容器在工具调用、`/new` 和子 agent 之间保持存活，直至 Hermes 进程结束（参见 [配置 → Docker 后端](./configuration.mdx#docker-后端)）
@@ -28,16 +28,16 @@ Docker 与 Hermes Agent 的交集有两种截然不同的方式：
 
 ## 快速开始
 
-如果这是你第一次运行 Hermes Agent，请在宿主机上创建一个数据目录，并以交互方式启动容器以运行设置向导：
+如果这是你第一次运行 SANA Agent，请在宿主机上创建一个数据目录，并以交互方式启动容器以运行设置向导：
 
 ```sh
-mkdir -p ~/.hermes
+mkdir -p ~/.sana
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent setup
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent setup
 ```
 
-这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.hermes/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
+这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.sana/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
 
 ## 以 gateway 模式运行
 
@@ -47,9 +47,9 @@ docker run -it --rm \
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 端口 8642 暴露 gateway 的 [OpenAI 兼容 API 服务器](./features/api-server.md)和健康检查端点。如果你只使用聊天平台（Telegram、Discord 等），该端口是可选的；但如果你希望 dashboard 或外部工具访问 gateway，则必须开放。
@@ -60,13 +60,13 @@ docker run -d \
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
   -e API_SERVER_KEY="$(openssl rand -hex 32)" \
   -e API_SERVER_CORS_ORIGINS='*' \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 在面向互联网的机器上开放任何端口都存在安全风险。除非你了解相关风险，否则不应这样做。
@@ -79,11 +79,11 @@ docker run -d \
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后自动重启。Dashboard 的 stdout/stderr 会直接转发到 `docker logs <container>`；gateway 的主输出现在写入每个智能体的 s6 日志文件，见下方的每个智能体日志说明。
@@ -129,19 +129,19 @@ Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent
 ```
 
 或者，如果你已通过 Docker Desktop 等方式在运行中的容器内打开了终端，直接运行：
 
 ```sh
-/opt/hermes/.venv/bin/hermes
+/opt/hermes/.venv/bin/sana
 ```
 
 ## 持久化卷
 
-`/opt/data` 卷是所有 Hermes 状态的唯一数据来源。它映射到宿主机的 `~/.hermes/` 目录，包含：
+`/opt/data` 卷是所有 Hermes 状态的唯一数据来源。它映射到宿主机的 `~/.sana/` 目录，包含：
 
 | 路径 | 内容 |
 |------|----------|
@@ -173,28 +173,28 @@ docker run -it --rm \
 
 ## 多智能体支持 [#多-profile-支持]
 
-Hermes 支持[多个智能体](../reference/profile-commands.md)——各自独立的 `~/.hermes/` 子目录，可从单个安装运行（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个智能体当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个智能体**。
+Hermes 支持[多个智能体](../reference/profile-commands.md)——各自独立的 `~/.sana/` 子目录，可从单个安装运行（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个智能体当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个智能体**。
 
-每个通过 `hermes profile create <name>` 创建的智能体都会获得：
+每个通过 `sana profile create <name>` 创建的智能体都会获得：
 
 - 一个专用的 s6 服务槽位 `/run/hermes-service/gateway-<name>/`，运行时动态注册，无需重建镜像。
 - 崩溃后的自动重启，由 `s6-supervise` 管理退避。
-- 每个智能体独立的轮转日志：`${HERMES_HOME}/logs/gateways/<name>/current`。
-- 跨容器重启的状态持久化：启动协调器会读取该智能体的 `gateway_state.json`，仅在记录的运行意图为 `running` 时自动拉起（`desired_state`，由 `hermes gateway start`/`stop` 写入；旧卷上为遗留的 `gateway_state`，启动时会为其拉起的槽位将其记录为 `desired_state`，使启动中途的重启不会抹掉它）。非 standalone 智能体的槽位保持关闭：其意图会拉起复用它的根 gateway。
+- 每个智能体独立的轮转日志：`${SANA_HOME}/logs/gateways/<name>/current`。
+- 跨容器重启的状态持久化：启动协调器会读取该智能体的 `gateway_state.json`，仅在记录的运行意图为 `running` 时自动拉起（`desired_state`，由 `sana gateway start`/`stop` 写入；旧卷上为遗留的 `gateway_state`，启动时会为其拉起的槽位将其记录为 `desired_state`，使启动中途的重启不会抹掉它）。非 standalone 智能体的槽位保持关闭：其意图会拉起复用它的根 gateway。
 
 容器内生命周期命令与宿主机上一致：
 
 ```sh
 # 创建 profile —— 同时注册 gateway-<name> s6 槽位
-docker exec hermes hermes profile create coder
+docker exec hermes sana profile create coder
 
 # 启停/重启 —— 底层分发给 s6-svc
-docker exec hermes hermes -p coder gateway start
-docker exec hermes hermes -p coder gateway stop
-docker exec hermes hermes -p coder gateway restart
+docker exec hermes sana -p coder gateway start
+docker exec hermes sana -p coder gateway stop
+docker exec hermes sana -p coder gateway restart
 
 # 状态 —— 容器内会显示 `Manager: s6 (container supervisor)`
-docker exec hermes hermes -p coder gateway status
+docker exec hermes sana -p coder gateway status
 ```
 
 若第二个智能体也要暴露 OpenAI 兼容 API server，请在**该智能体自己的** `.env` 中设置不同的 `API_SERVER_PORT`，然后重启该智能体的 gateway；不要把端口放进容器级 `environment:`，否则所有智能体都会争抢同一个端口。更底层的监管细节见后文的 [每个智能体的 gateway 监管](#per-profile-gateway-supervision)。
@@ -205,10 +205,10 @@ API 密钥从容器内的 `/opt/data/.env` 读取。你也可以直接传递环�
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
-  nousresearch/hermes-agent
+  Q8iMK/SANA-agent
 ```
 
 直接传入的 `-e` 标志会覆盖 `.env` 中的值。这对于不希望将密钥写入磁盘的 CI/CD 或密钥管理器集成非常有用。
@@ -224,7 +224,7 @@ docker run -it --rm \
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
@@ -232,7 +232,7 @@ services:
       - "8642:8642"   # gateway API
       - "9119:9119"   # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       # 取消注释以直接转发特定环境变量而非使用 .env 文件：
@@ -267,8 +267,8 @@ docker run -d \
   --name hermes \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 ## Dockerfile 说明 [#what-the-dockerfile-does]
@@ -299,7 +299,7 @@ Chromium 由 PM 准备，不使用 `npx playwright install`。
 旧 `lazy-packages` overlay 不再使用。
 
 构建来源记录在 `/etc/hermes/image-provenance.json`，构建戳记位于 `/opt/hermes/install-stamp.json`。
-没有戳记的本地构建报告未知版本，不猜测提交。`hermes update` 不修改镜像所有的代码，应用更新需替换镜像。
+没有戳记的本地构建报告未知版本，不猜测提交。`sana update` 不修改镜像所有的代码，应用更新需替换镜像。
 
 入口点是 `docker/entrypoint-dispatch.sh`。正常 Docker/Podman 中它占有 PID 1，转交给 s6 的 `/init`。
 若平台已有 PID-1 init，则直接运行 stage2 和主包装器；命令仍可运行，但没有 s6 监管的 dashboard 或各智能体 gateway。
@@ -310,37 +310,37 @@ PID-1 路径先准备数据卷和配置，重建各智能体的 gateway 服务�
 
 ### 每个智能体的 gateway 监管 [#per-profile-gateway-supervision]
 
-在容器内，每个通过 `hermes profile create <name>` 创建的智能体都会自动在 `/run/hermes-service/gateway-<name>/` 注册一个受 s6 监管的 gateway 服务。你在宿主机上运行的生命周期命令在此同样适用：
+在容器内，每个通过 `sana profile create <name>` 创建的智能体都会自动在 `/run/hermes-service/gateway-<name>/` 注册一个受 s6 监管的 gateway 服务。你在宿主机上运行的生命周期命令在此同样适用：
 
 ```sh
-hermes profile create coder            # 注册 gateway-coder s6 槽
-hermes -p coder gateway start          # s6-svc -u  → 受监管的 gateway
-hermes -p coder gateway stop           # s6-svc -d  → 服务停止
-hermes -p coder gateway restart        # s6-svc -t  → 向 supervisor 发送 SIGTERM
-hermes profile delete coder            # 拆除 s6 槽
+sana profile create coder            # 注册 gateway-coder s6 槽
+sana -p coder gateway start          # s6-svc -u  → 受监管的 gateway
+sana -p coder gateway stop           # s6-svc -d  → 服务停止
+sana -p coder gateway restart        # s6-svc -t  → 向 supervisor 发送 SIGTERM
+sana profile delete coder            # 拆除 s6 槽
 ```
 
 **相比 pre-s6 镜像的监管优势：**
 
 - Gateway 崩溃后由 `s6-supervise` 在约 1 秒退避后自动重启。
 - Dashboard 崩溃后自动重启（设置 `HERMES_DASHBOARD=1` 以启动）。
-- `docker restart` 保留运行中的 gateway：cont-init 协调器读取 `$HERMES_HOME/profiles/<name>/gateway_state.json`，若记录的运行意图为 `running` 则恢复该槽。已停止的 gateway 保持停止状态。
-- 各智能体的 gateway 日志持久化于 `$HERMES_HOME/logs/gateways/<profile>/current`（由 `s6-log` 轮转），协调器的操作记录在每次启动时追加到 `$HERMES_HOME/logs/container-boot.log`。
+- `docker restart` 保留运行中的 gateway：cont-init 协调器读取 `$SANA_HOME/profiles/<name>/gateway_state.json`，若记录的运行意图为 `running` 则恢复该槽。已停止的 gateway 保持停止状态。
+- 各智能体的 gateway 日志持久化于 `$SANA_HOME/logs/gateways/<profile>/current`（由 `s6-log` 轮转），协调器的操作记录在每次启动时追加到 `$SANA_HOME/logs/container-boot.log`。
 
-在容器内执行 `hermes status` 会显示 `Manager: s6 (container supervisor)`。使用 `/command/s6-svstat /run/hermes-service/gateway-<name>` 查看原始 supervisor 状态（注意 `/command/` 仅在监管树进程的 PATH 中；从 `docker exec` 调用时请传入绝对路径）。
+在容器内执行 `sana status` 会显示 `Manager: s6 (container supervisor)`。使用 `/command/s6-svstat /run/hermes-service/gateway-<name>` 查看原始 supervisor 状态（注意 `/command/` 仅在监管树进程的 PATH 中；从 `docker exec` 调用时请传入绝对路径）。
 
 ## 升级
 
 拉取最新镜像并重建容器。你的数据目录不受影响。
 
 ```sh
-docker pull nousresearch/hermes-agent:latest
+docker pull Q8iMK/SANA-agent:latest
 docker rm -f hermes
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 或使用 Docker Compose：
@@ -352,7 +352,7 @@ docker compose up -d
 
 ## 技能与凭据文件
 
-当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.mdx#docker-后端)），Hermes 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.hermes/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 Hermes 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
+当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.mdx#docker-后端)），Hermes 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.sana/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 Hermes 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
 
 SSH 和 Modal 后端也会进行相同的同步——技能和凭据文件在每次命令执行前通过 rsync 或 Modal mount API 上传。
 
@@ -374,10 +374,10 @@ SSH 和 Modal 后端也会进行相同的同步——技能和凭据文件在每
 
 ### 持久安装——构建派生镜像
 
-当工具必须在每次容器启动时立即可用且无需重新安装延迟时，构建一个继承自 `nousresearch/hermes-agent` 并在层中安装该工具的新镜像：
+当工具必须在每次容器启动时立即可用且无需重新安装延迟时，构建一个继承自 `Q8iMK/SANA-agent` 并在层中安装该工具的新镜像：
 
 ```dockerfile
-FROM nousresearch/hermes-agent:latest
+FROM Q8iMK/SANA-agent:latest
 
 USER root
 RUN apt-get update \
@@ -393,12 +393,12 @@ docker build -t my-hermes:latest .
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
   my-hermes:latest gateway run
 ```
 
-入口点脚本和 `/opt/data` 语义原样继承，本页其余内容仍然适用。拉取更新的上游 `nousresearch/hermes-agent` 时记得重新构建镜像。
+入口点脚本和 `/opt/data` 语义原样继承，本页其余内容仍然适用。拉取更新的上游 `Q8iMK/SANA-agent` 时记得重新构建镜像。
 
 ### 复杂工具或多服务栈——运行 sidecar 容器
 
@@ -407,14 +407,14 @@ docker run -d \
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     networks:
       - hermes-net
 
@@ -434,7 +434,7 @@ networks:
 
 ### 广泛有用的工具——提交 issue 或 pull request
 
-如果某个工具可能对大多数 Hermes Agent 用户有用，考虑将其贡献到上游，而不是在私有派生镜像中维护。在 [hermes-agent 仓库](https://github.com/NousResearch/hermes-agent)提交 issue 或 pull request，描述该工具及其使用场景。被纳入官方镜像的工具惠及所有用户，并避免了维护下游 fork 的开销。
+如果某个工具可能对大多数 SANA Agent 用户有用，考虑将其贡献到上游，而不是在私有派生镜像中维护。在 [hermes-agent 仓库](https://github.com/Q8iMK/SANA-agent)提交 issue 或 pull request，描述该工具及其使用场景。被纳入官方镜像的工具惠及所有用户，并避免了维护下游 fork 的开销。
 
 ## 连接本地推理服务器（vLLM、Ollama 等）
 
@@ -465,14 +465,14 @@ services:
             - capabilities: [gpu]
 
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: Q8iMK/SANA-agent:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.sana:/opt/data
     networks:
       - hermes-net
 
@@ -481,7 +481,7 @@ networks:
     driver: bridge
 ```
 
-然后在 `~/.hermes/config.yaml` 中，使用**容器名称**作为主机名：
+然后在 `~/.sana/config.yaml` 中，使用**容器名称**作为主机名：
 
 ```yaml
 model:
@@ -507,9 +507,9 @@ model:
 ```sh
 docker run -d \
   --name hermes \
-  -v ~/.hermes:/opt/data \
+  -v ~/.sana:/opt/data \
   -p 8642:8642 \
-  nousresearch/hermes-agent gateway run
+  Q8iMK/SANA-agent gateway run
 ```
 
 ```yaml
@@ -527,8 +527,8 @@ model:
 docker run -d \
   --name hermes \
   --network host \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 ```yaml
@@ -579,10 +579,10 @@ model:
 
 ### "Permission denied" 错误
 
-容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `hermes`（UID 10000）。如果宿主机的 `~/.hermes/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
+容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `hermes`（UID 10000）。如果宿主机的 `~/.sana/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
 
 ```sh
-chmod -R 755 ~/.hermes
+chmod -R 755 ~/.sana
 ```
 
 ### 浏览器工具无法使用
@@ -593,8 +593,8 @@ Chromium 需要共享内存。在 Docker run 命令中添加 `--shm-size=1g`：
 docker run -d \
   --name hermes \
   --shm-size=1g \
-  -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  -v ~/.sana:/opt/data \
+  Q8iMK/SANA-agent gateway run
 ```
 
 ### 网络问题后 gateway 无法重连
@@ -609,6 +609,6 @@ docker restart hermes
 
 ```sh
 docker logs --tail 50 hermes          # 最近日志
-docker run -it --rm nousresearch/hermes-agent:latest version     # 验证版本
+docker run -it --rm Q8iMK/SANA-agent:latest version     # 验证版本
 docker stats hermes                    # 资源使用情况
 ```

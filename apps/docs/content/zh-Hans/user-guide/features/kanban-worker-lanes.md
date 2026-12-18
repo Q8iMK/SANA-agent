@@ -7,7 +7,7 @@
 - **运维人员**：选择将哪些通道接入看板（创建哪些智能体，使用哪些 assignee）。
 - **插件/集成作者**：希望添加新的通道形态（封装 Codex / Claude Code / OpenCode 的 CLI worker、容器化审查 worker、通过 API 拉取任务的非 Hermes 服务）。
 
-如果你编写的是 worker 代码本身——即运行在通道*内部*的 agent——kanban 生命周期与参考细节会自动注入到 worker 的系统提示中（[`agent/prompt_builder.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py) 中的 `KANBAN_GUIDANCE` 块）。
+如果你编写的是 worker 代码本身——即运行在通道*内部*的 agent——kanban 生命周期与参考细节会自动注入到 worker 的系统提示中（[`agent/prompt_builder.py`](https://github.com/Q8iMK/SANA-agent/blob/main/agent/prompt_builder.py) 中的 `KANBAN_GUIDANCE` 块）。
 
 ## 层级结构
 
@@ -30,7 +30,7 @@ Hermes Kanban 拥有生命周期的真实状态——`ready` → `running` → `
 
 ### 2. 生成机制
 
-对于 Hermes 智能体通道，调度器的 `_default_spawn` 会在任务固定的工作区内运行 `hermes -p <assignee> chat -q <prompt>`（或当 `hermes` shim 不在 `$PATH` 时使用等效的模块形式），并设置以下环境变量：
+对于 Hermes 智能体通道，调度器的 `_default_spawn` 会在任务固定的工作区内运行 `sana -p <assignee> chat -q <prompt>`（或当 `hermes` shim 不在 `$PATH` 时使用等效的模块形式），并设置以下环境变量：
 
 | 变量 | 携带内容 |
 |---|---|
@@ -83,9 +83,9 @@ kanban 内核强制要求每次运行恰好由其中一项终止。既未调用�
 
 ### Hermes 智能体通道（默认） [#hermes-profile-通道默认]
 
-当前所有 kanban worker 采用的形态：assignee 是智能体名称，调度器生成 `hermes -p <profile>`，worker 会自动获得注入的 `KANBAN_GUIDANCE` 系统提示块，并使用 `kanban_*` 工具终止运行。除定义智能体外无需任何额外配置。
+当前所有 kanban worker 采用的形态：assignee 是智能体名称，调度器生成 `sana -p <profile>`，worker 会自动获得注入的 `KANBAN_GUIDANCE` 系统提示块，并使用 `kanban_*` 工具终止运行。除定义智能体外无需任何额外配置。
 
-为你的 fleet 创建智能体时，选择与你希望 orchestrator 路由到的*角色*相匹配的名称。orchestrator（如果存在）通过 `hermes profile list` 发现你的智能体名称——系统不假设固定的名单（orchestrator 侧的契约也是注入的 `KANBAN_GUIDANCE` 的一部分）。
+为你的 fleet 创建智能体时，选择与你希望 orchestrator 路由到的*角色*相匹配的名称。orchestrator（如果存在）通过 `sana profile list` 发现你的智能体名称——系统不假设固定的名单（orchestrator 侧的契约也是注入的 `KANBAN_GUIDANCE` 的一部分）。
 
 ### Orchestrator 智能体通道 [#orchestrator-profile-通道]
 
@@ -97,7 +97,7 @@ kanban 内核强制要求每次运行恰好由其中一项终止。既未调用�
 
 如果你考虑添加 CLI 通道，请提交一个 issue，描述具体的 CLI 以及你希望实现的工作流。上述契约是任何此类通道必须满足的约束；实现形态（每个 CLI 一个插件，还是通过配置参数化的通用 CLI 运行器插件）尚未确定。
 
-相关历史 issue 为 [#19931](https://github.com/NousResearch/hermes-agent/issues/19931)，以及已关闭未合并的 Codex 专项 PR [#19924](https://github.com/NousResearch/hermes-agent/pull/19924)——这些描述了原始架构提案，但未落地运行器。
+相关历史 issue 为 [#19931](https://github.com/Q8iMK/SANA-agent/issues/19931)，以及已关闭未合并的 Codex 专项 PR [#19924](https://github.com/Q8iMK/SANA-agent/pull/19924)——这些描述了原始架构提案，但未落地运行器。
 
 ## 调度器处理的失败模式
 
@@ -114,4 +114,4 @@ kanban 内核强制要求每次运行恰好由其中一项终止。既未调用�
 
 - [Kanban 概览](./kanban) — 面向用户的介绍。
 - [Kanban 教程](./kanban-tutorial) — 开启仪表板的完整演练。
-- [`KANBAN_GUIDANCE`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py) — 注入到每个 kanban worker 系统提示中的 worker + orchestrator 生命周期。
+- [`KANBAN_GUIDANCE`](https://github.com/Q8iMK/SANA-agent/blob/main/agent/prompt_builder.py) — 注入到每个 kanban worker 系统提示中的 worker + orchestrator 生命周期。

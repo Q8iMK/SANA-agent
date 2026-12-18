@@ -8,8 +8,8 @@ from hermes_cli import gateway_migrate_backends_browser as browser
 from hermes_cli import gateway_migrate_backends_plan as plan_mod
 from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
 
-_LAUNCH = "run `hermes -p default webapp` on this computer"
-_RESTORE = "`hermes -p default gateway migrate --backends --restore` puts the old backend back on its address."
+_LAUNCH = "run `sana -p default webapp` on this computer"
+_RESTORE = "`sana -p default gateway migrate --backends --restore` puts the old backend back on its address."
 
 
 def _text(host) -> str:
@@ -23,7 +23,7 @@ def test_a_loopback_backend_without_sign_in_names_the_webapp_command(home, monke
     text = _text(host)
 
     assert "  sign-in:       not required" in text
-    assert ("127.0.0.1:9119 serves the Webapp (the browser version of Hermes Desktop); the Web Dashboard's "
+    assert ("127.0.0.1:9119 serves the Webapp (the browser version of SANA Desktop); the Web Dashboard's "
             "pages (") in text
     assert "are not served at that address." in text and "no longer" not in text
     assert f"No sign-in is set up on this loopback address, so typing or reloading it does not open the Webapp: {_LAUNCH}" in text
@@ -35,15 +35,15 @@ def test_a_backend_that_asks_for_sign_in_gets_no_webapp_command(home):
     text = _text(FakeHost(home, host="0.0.0.0"))
 
     assert "  sign-in:       required (interactive providers: basic)" in text
-    assert "0.0.0.0:9119 serves the Webapp (the browser version of Hermes Desktop); the Web Dashboard's pages (" in text
+    assert "0.0.0.0:9119 serves the Webapp (the browser version of SANA Desktop); the Web Dashboard's pages (" in text
     assert "    • Each browser signs in once more (new cookies)." in text
-    assert "hermes -p default webapp" not in text and "one-use link" not in text
+    assert "sana -p default webapp" not in text and "one-use link" not in text
     assert "    • Old-protocol WebSocket clients and loopback page-token clients stop working." in text
     assert "To keep the Web Dashboard at this address, do not move it." in text and _RESTORE in text
 
 
 _STOPPED_UNIT = {"UnitFileState": "enabled", "ActiveState": "inactive",
-                 "ExecStart": "{ path=/venv/bin/hermes ; argv[]=/venv/bin/hermes dashboard --host 127.0.0.1 "
+                 "ExecStart": "{ path=/venv/bin/sana ; argv[]=/venv/bin/sana dashboard --host 127.0.0.1 "
                               "--port 9119 ; }"}
 _WEBAPP_AT = "model:\n  default: fake-model\nwebapp:\n  enabled: true\n  host: 127.0.0.1\n  port: {port}\n"
 _UNSET = object()

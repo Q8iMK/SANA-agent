@@ -55,7 +55,7 @@ def test_auxiliary_client_for_local_proxy_oauth_token_matches_the_body_shape(mon
     # The same proxy set only in config.yaml (no explicit URL) is the route too, not api.anthropic.com.
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     for cfg_url, expected in (("http://127.0.0.1:8787/openai/v1", "https://api.anthropic.com"),
                               ("http://127.0.0.1:8787", "http://127.0.0.1:8787")):
         (hermes_home / "config.yaml").write_text(f"model:\n  provider: anthropic\n  base_url: {cfg_url}\n")

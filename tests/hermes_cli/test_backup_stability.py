@@ -21,7 +21,7 @@ from tests.fixtures.storage_holder import store_copy_seam
 
 
 def test_backup_lock_rejects_a_second_operation(tmp_path) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
 
     with _backup_operation_lock(home):
@@ -103,7 +103,7 @@ def test_atomic_output_publishes_nothing_when_sync_fails(tmp_path, monkeypatch) 
 
 
 def test_quick_snapshot_is_published_with_manifest(tmp_path, monkeypatch) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_bytes(b"model: {}\n")
     published: list[tuple[Path, Path]] = []
@@ -143,7 +143,7 @@ def test_quick_snapshot_tree_is_owner_only_under_permissive_umask(tmp_path) -> N
     pairing records, and cron data, so every published file must be 0600 and
     every directory 0700 regardless of the caller's umask or source modes.
     """
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("model: {}\n", encoding="utf-8")
     with sqlite3.connect(home / "state.db") as conn:
@@ -168,7 +168,7 @@ def test_quick_snapshot_tree_is_owner_only_under_permissive_umask(tmp_path) -> N
 
 
 def test_quick_snapshot_listing_ignores_partial_directories(tmp_path) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     partial = home / "state-snapshots" / ".unfinished.1.partial"
     partial.mkdir(parents=True)
     (partial / "manifest.json").write_text('{"id":"unfinished"}', encoding="utf-8")
@@ -177,7 +177,7 @@ def test_quick_snapshot_listing_ignores_partial_directories(tmp_path) -> None:
 
 
 def test_failed_automatic_backup_preserves_previous_archive(tmp_path, monkeypatch) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "state.db").write_bytes(b"not-a-database")
     archive = tmp_path / "automatic.zip"
@@ -194,7 +194,7 @@ def test_failed_automatic_backup_preserves_previous_archive(tmp_path, monkeypatc
 @pytest.mark.platforms("posix")  # directory fsync is a no-op on Windows
 def test_quick_snapshot_files_are_synced_before_publish(tmp_path, monkeypatch) -> None:
     """Update auto-restore trusts a published snapshot: its files must be durable before it appears."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "cron").mkdir(parents=True)
     (home / "config.yaml").write_text("model: {}\n", encoding="utf-8")
     (home / "cron" / "jobs.json").write_text('{"jobs": []}\n', encoding="utf-8")
@@ -228,7 +228,7 @@ def test_quick_snapshot_files_are_synced_before_publish(tmp_path, monkeypatch) -
 
 
 def test_quick_snapshot_is_not_published_when_sync_fails(tmp_path, monkeypatch) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("model: {}\n", encoding="utf-8")
 
@@ -245,7 +245,7 @@ def test_quick_snapshot_is_not_published_when_sync_fails(tmp_path, monkeypatch) 
 
 @pytest.mark.platforms("windows")  # copy2 keeps the read-only attribute; the sync opens O_RDWR
 def test_quick_snapshot_captures_read_only_source_files(tmp_path) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     config = home / "config.yaml"
     config.write_text("model: {}\n", encoding="utf-8")
@@ -263,7 +263,7 @@ def test_quick_snapshot_captures_read_only_source_files(tmp_path) -> None:
 @pytest.mark.platforms("posix")  # directory fsync is skipped on Windows
 def test_quick_snapshot_is_not_published_when_only_a_directory_sync_fails(tmp_path, monkeypatch) -> None:
     """File bytes synced but a staged directory entry not: the snapshot could lose names on a crash."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "cron").mkdir(parents=True)
     (home / "config.yaml").write_text("model: {}\n", encoding="utf-8")
     (home / "cron" / "jobs.json").write_text('{"jobs": []}\n', encoding="utf-8")
@@ -285,7 +285,7 @@ def test_quick_snapshot_is_not_published_when_only_a_directory_sync_fails(tmp_pa
 @pytest.mark.platforms("posix")
 def test_quick_snapshot_publishes_where_directories_cannot_be_fsynced(tmp_path, monkeypatch) -> None:
     """EINVAL from a directory fsync means the filesystem has no such operation, not lost data."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("model: {}\n", encoding="utf-8")
     real_fsync = os.fsync

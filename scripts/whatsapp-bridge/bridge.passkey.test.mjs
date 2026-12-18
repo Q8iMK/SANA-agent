@@ -45,7 +45,7 @@ test('bridge distinguishes interactive pairing failure from a non-retryable gate
     `);
     const argv = args => ['--no-warnings', '--experimental-loader', pathToFileURL(loader).href,
       fileURLToPath(bridge), '--session', path.join(dir, 'session'), '--port', '0', ...args];
-    const env = extraEnv => ({ PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: dir, TMP: dir, HERMES_HOME: dir,
+    const env = extraEnv => ({ PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: dir, TMP: dir, SANA_HOME: dir,
       // A gateway-spawned bridge always gets its session token; without one it refuses to serve (bridge_auth).
       HERMES_WHATSAPP_BRIDGE_TOKEN: 'passkey-test-token', ...extraEnv });
     const run = args => spawnSync(process.execPath, argv(args), { encoding: 'utf8', timeout: 15000, windowsHide: true, env: env() });

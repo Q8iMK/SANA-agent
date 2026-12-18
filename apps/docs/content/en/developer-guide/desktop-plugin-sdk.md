@@ -1,12 +1,12 @@
 ---
 sidebar_label: "Desktop Plugin SDK"
 title: "Desktop Plugin SDK (@hermes/plugin-sdk)"
-description: "Extend the native Hermes Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
+description: "Extend the native SANA Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
 ---
 
 # Desktop Plugin SDK
 
-The native [Hermes Desktop](../user-guide/desktop.md) app is contribution-driven: every
+The native [SANA Desktop](../user-guide/desktop.md) app is contribution-driven: every
 surface in the window — panes, routes, sidebar nav, status-bar items, palette
 entries, keybinds, themes — registers into one central registry. Core registers
 its surfaces exactly the way a plugin does, so the plugin story is the real one,
@@ -17,13 +17,13 @@ It imports one module — `@hermes/plugin-sdk` — and gets everything: the app'
 live state, the gateway JSON-RPC door, a scoped REST/socket backend namespace,
 React Query, and the app's own UI kit so plugin UI looks native by default. No
 repo clone, no `pnpm run build`, no patching app source. Drop the file in
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the app loads it within seconds
+`$SANA_HOME/desktop-plugins/<id>/plugin.js` and the app loads it within seconds
 and hot-reloads every save.
 
 :::warning[This is not the web-dashboard plugin SDK]
 "Plugin" means several unrelated things across Hermes. This page is the **native
 desktop app** (`hermes desktop`) SDK — the `@hermes/plugin-sdk` module and
-`$HERMES_HOME/desktop-plugins/`. The **web dashboard** (`hermes dashboard`) has
+`$SANA_HOME/desktop-plugins/`. The **web dashboard** (`sana dashboard`) has
 its own, unrelated plugin system on `window.__HERMES_PLUGIN_SDK__` with a
 `manifest.json` — documented at
 [Extending the Dashboard](../user-guide/features/extending-the-dashboard.md). Python
@@ -69,8 +69,8 @@ plugin, and fail to resolve in a disk plugin). Capability comes in tiers:
 
 | Mode | Where | Who | Build step |
 |------|-------|-----|------------|
-| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
-| **Unified package** | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
+| **Disk** (recommended) | `$SANA_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
+| **Unified package** | `$SANA_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
 | **Bundled** | `apps/desktop/src/plugins/<id>/plugin.tsx` | in-tree, shipped with the app | the app's own Vite build |
 
 All three take the same `HermesPlugin` contract, appear in **Capabilities → Plugins**,
@@ -130,12 +130,12 @@ contribution cannot claim it.
 
 ## Quick start — your first plugin
 
-Create `$HERMES_HOME/desktop-plugins/hello/plugin.js` (that's `~/.hermes/...`
+Create `$SANA_HOME/desktop-plugins/hello/plugin.js` (that's `~/.sana/...`
 by default). Desktop plugins are app-level — one root for every agent, local
 or remote machine the window connects to. The folder name must equal the plugin `id`.
 
 ```javascript
-// ~/.hermes/desktop-plugins/hello/plugin.js
+// ~/.sana/desktop-plugins/hello/plugin.js
 import { host, haptic, useValue } from '@hermes/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
@@ -2352,7 +2352,7 @@ Where English has a **function** entry (``results: n => `${n} results` ``), a pa
 gives a plain string with POSITIONAL placeholders — `{0}`, `{1}` in argument
 order — and the merge wraps it into the same call shape. The full key set is
 published in `locales/_keys.desktop.json` (regenerate with `pnpm run i18n:keys`
-in `apps/desktop` and commit it; CI pins the file to `en.ts`), which is what `hermes plugins
+in `apps/desktop` and commit it; CI pins the file to `en.ts`), which is what `sana plugins
 validate` checks a pack's `<lang>.desktop.yaml` against.
 
 `host.i18n.registerAppLocale` is the same call for code with no `ctx` in reach;
@@ -2434,12 +2434,12 @@ A feature that needs a desktop UI **and** agent-side code (a Python plugin, its
 backend routes, skills) doesn't have to ship as two co-dependent installs. Put a
 `desktop/plugin.js` inside the agent package. When the package lands in any
 local `plugins/` root (default home or an agent), the Electron main process
-copies that half into `$HERMES_HOME/desktop-plugins/<id>/` beside a
+copies that half into `$SANA_HOME/desktop-plugins/<id>/` beside a
 `.hermes-package.json` marker, and the renderer loads it through the exact same
 pipeline as the standalone disk door (hot reload included):
 
 ```
-~/.hermes/plugins/<id>/           # ONE installable folder
+~/.sana/plugins/<id>/           # ONE installable folder
 ├── plugin.yaml                   # the agent half: tools, hooks, commands
 ├── skills/…
 ├── dashboard/
@@ -2457,7 +2457,7 @@ package folder is copied as the desktop half (without `.git` and
 `__pycache__`). It must hold no symlinks and stay under 64 MB, or nothing is
 copied.
 Installing, sharing, or removing the feature is one folder: the app-root copy
-is refreshed when the source `plugin.js` changes (`hermes plugins update`, or
+is refreshed when the source `plugin.js` changes (`sana plugins update`, or
 **Rescan**) and removed when the package folder disappears. The copy is what
 makes the desktop half **app-level**: it exists once, however many agents
 carry the package, and it never appears or disappears when the user switches
@@ -2479,11 +2479,11 @@ installed package (catalog, Git URL, `file://` path) is refreshed only when any
 file of its desktop half differs from the copy, or its `plugin.yaml` version
 changed, and something asks — **Rescan** in
 **Capabilities → Plugins**, an install/update through the app, or a restart —
-so editing `~/.hermes/plugins/<id>/desktop/plugin.js` in place does nothing
+so editing `~/.sana/plugins/<id>/desktop/plugin.js` in place does nothing
 on screen until then. Develop from a checkout linked into `plugins/` instead:
 
 ```bash
-ln -s ~/src/my-plugin ~/.hermes/plugins/my-plugin
+ln -s ~/src/my-plugin ~/.sana/plugins/my-plugin
 ```
 
 A linked package's copy is marked `"linked": true`. The app watches the
@@ -2492,11 +2492,11 @@ mtime, so `git stash pop` counts) and hot-reloads the plugin. Catalog and Git
 installs compare the whole half the same way whenever a pass runs; only the
 live file watch stays linked-only.
 
-`hermes plugins doctor <path-or-id>` warns when the copy differs from your
+`sana plugins doctor <path-or-id>` warns when the copy differs from your
 source and names the copy it found:
 
 ```text
-WARN: Desktop runs a stale copy of desktop/plugin.js (~/.hermes/desktop-plugins/my-plugin);
+WARN: Desktop runs a stale copy of desktop/plugin.js (~/.sana/desktop-plugins/my-plugin);
 your edits are not loaded. Refresh it with Capabilities → Plugins → Rescan …
 ```
 
@@ -2504,13 +2504,13 @@ Two enable switches still apply, on purpose, and both default to **off**: the
 desktop half ships opt-in — it inventories in **Capabilities → Plugins** but stays
 disabled until the user toggles it — matching the Python half's
 `plugins.enabled` gate in `config.yaml` (the security boundary below). Dropping
-a package into `~/.hermes/plugins` is inert on every surface until the user
+a package into `~/.sana/plugins` is inert on every surface until the user
 says otherwise. The desktop half degrades gracefully when the backend half is
 off — `ctx.rest` returns errors, not crashes.
 
 :::note
 The copy is local to the machine the desktop app runs on. Against a remote
-backend, the remote box's `~/.hermes/plugins` is not reachable as a filesystem —
+backend, the remote box's `~/.sana/plugins` is not reachable as a filesystem —
 only locally installed packages contribute a desktop half this way. For a
 remote backend the install dialog clones the desktop half separately into
 `desktop-plugins/`, the same as a desktop-only repo. A package whose agent half
@@ -2541,7 +2541,7 @@ Desktop plugins reuse the dashboard plugin backend mount. Put the backend in a
 `manifest.json`:
 
 ```
-~/.hermes/plugins/<id>/
+~/.sana/plugins/<id>/
 └── dashboard/
     ├── manifest.json      # { "name": "<id>", "api": "plugin_api.py" }
     └── plugin_api.py      # exports `router = APIRouter()`
@@ -2572,7 +2572,7 @@ for the full backend reference — the mount is identical.
 Enabling a plugin in the desktop **Capabilities → Plugins** panel is a renderer-side
 choice; it does **not** import Python. A user plugin's `plugin_api.py` is
 imported only when the plugin is in the `plugins.enabled` allow-list in
-`config.yaml` (and not in `plugins.disabled`). Project plugins (`./.hermes/`)
+`config.yaml` (and not in `plugins.disabled`). Project plugins (`./.sana/`)
 never auto-import Python. This is a security boundary, not an oversight
 (GHSA-mcfc-hp25-cjv7).
 :::
@@ -2605,7 +2605,7 @@ register(ctx) {
   `PluginClientRequestError(reason="failed")` carrying the message.
 - One call runs your handler in at most one window: a window that returns
   `request.decline()` (or has no handler for the name: the desktop half is off
-  there) passes it to the next. A terminal running `hermes chat` always
+  there) passes it to the next. A terminal running `sana chat` always
   declines. Once every window declined, the Python side gets
   `reason="unanswered"` at once instead of waiting out its deadline. A window
   that disconnects AFTER receiving the request may still be running it, so the
@@ -2657,13 +2657,13 @@ your handler). Where it lands depends on the process the call runs in:
 | the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `hermes serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process |
 | the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn) | relayed over the host pipe to its parent process, then every connected window |
 | the stdio TUI (`hermes` in a terminal) | that terminal's client |
-| `hermes chat`, cron, `hermes plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
+| `sana chat`, cron, `sana plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
 
 Use this instead of importing `tui_gateway.server` internals; for plugin-scoped frames
 with a payload tailored per connection, `ctx.socket('/events')` remains the
 richer door.
 
-Migration (rss-reader): drop the `~/.hermes/rss-reader/commands.jsonl` queue,
+Migration (rss-reader): drop the `~/.sana/rss-reader/commands.jsonl` queue,
 `GET /commands` and the 3 s `ctx.rest('/commands')` poll — the Python side
 calls `broadcast_plugin_event('rss-reader', 'feed.updated', payload)` where it
 used to enqueue, and the desktop side replaces the timer with
@@ -2854,9 +2854,9 @@ human/developer reference; the skill is the working checklist.
 ## Troubleshooting
 
 **My plugin doesn't appear.** Confirm the file is at
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
+`$SANA_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
 export `id`. Run ⌘K → **Reload desktop plugins**. Check the app for an error
-toast naming the failure, and tail `hermes logs gui -f`.
+toast naming the failure, and tail `sana logs gui -f`.
 
 **"unsupported import" on load.** A disk plugin may only import
 `@hermes/plugin-sdk`, `react`, and `react/jsx-runtime`. Remove any other import.
@@ -2865,9 +2865,9 @@ toast naming the failure, and tail `hermes logs gui -f`.
 in a `jsx()` call isn't imported. Add it to the import line.
 
 **`ctx.rest` returns 404.** The backend isn't mounted: confirm
-`~/.hermes/plugins/<id>/dashboard/manifest.json` has `"api": "plugin_api.py"`,
+`~/.sana/plugins/<id>/dashboard/manifest.json` has `"api": "plugin_api.py"`,
 that the plugin is in `plugins.enabled` in `config.yaml`, and restart the gateway
-(backend routes mount at startup). Tail `~/.hermes/logs/errors.log` for
+(backend routes mount at startup). Tail `~/.sana/logs/errors.log` for
 `Failed to load plugin <id> API routes`.
 
 **`ctx.socket` never fires.** On an OAuth remote it's a no-op by design — use your

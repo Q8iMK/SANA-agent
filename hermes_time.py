@@ -1,7 +1,7 @@
 """Timezone-aware clock for Hermes.
 
 ``now()`` returns a tz-aware datetime in the user's configured IANA timezone. Resolution order:
-``HERMES_TIMEZONE`` env var, then ``timezone`` in ``~/.hermes/config.yaml``, else server-local
+``HERMES_TIMEZONE`` env var, then ``timezone`` in ``~/.sana/config.yaml``, else server-local
 time. Invalid timezone values log a warning and fall back — never crash.
 """
 
@@ -21,7 +21,7 @@ from hermes_constants import get_config_path
 logger = logging.getLogger(__name__)
 
 # Cache keyed by timezone *source* identity. This process can multiplex profiles by switching
-# HERMES_HOME, so one unkeyed global would leak the first profile's timezone into later
+# SANA_HOME, so one unkeyed global would leak the first profile's timezone into later
 # profile-scoped work (e.g. the desktop multiplex cron ticker persisting another profile's
 # ``next_run_at``). Entries are published atomically under ``_cache_lock`` as one
 # ``identity -> (name, ZoneInfo | None)`` value, so racing resolvers can never publish a mixed

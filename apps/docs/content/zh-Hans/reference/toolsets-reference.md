@@ -21,9 +21,9 @@ description: "Hermes 核心、复合、平台及动态工具集参考"
 ### 按会话（CLI）
 
 ```bash
-hermes chat --toolsets web,file,terminal
-hermes chat --toolsets debugging        # composite — expands to file + terminal + web
-hermes chat --toolsets all              # everything
+sana chat --toolsets web,file,terminal
+sana chat --toolsets debugging        # composite — expands to file + terminal + web
+sana chat --toolsets all              # everything
 ```
 
 ### 按平台（config.yaml）
@@ -100,9 +100,9 @@ hermes tools                            # curses UI to enable/disable per platfo
 | `hermes-sms` | 与 `hermes-cli` 相同。 |
 | `hermes-bluebubbles` | 与 `hermes-cli` 相同。 |
 | `hermes-webhook` | 与 `hermes-cli` 相同。 |
-| `hermes-gateway` | 内部 gateway 编排器工具集——所有 `hermes-<platform>` 工具集的并集；当 gateway 需要接受任意消息来源时使用。 |
+| `sana-gateway` | 内部 gateway 编排器工具集——所有 `hermes-<platform>` 工具集的并集；当 gateway 需要接受任意消息来源时使用。 |
 
-由插件提供的平台会获得一个隐式的 `hermes-<platform>` 工具集，且不属于 `hermes-gateway`。例如，安装插件目录中的 `homeassistant` / `weixin` 插件后（`weixin` 默认安装），`hermes-homeassistant` / `hermes-weixin` 仍可解析，但它们已不再是内置工具集。
+由插件提供的平台会获得一个隐式的 `hermes-<platform>` 工具集，且不属于 `sana-gateway`。例如，安装插件目录中的 `homeassistant` / `weixin` 插件后（`weixin` 默认安装），`hermes-homeassistant` / `hermes-weixin` 仍可解析，但它们已不再是内置工具集。
 
 ## 动态工具集
 

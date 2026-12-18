@@ -73,7 +73,7 @@ async def _browser_resume(home, descriptor, sid):
 @pytest.mark.platforms("linux")
 def test_adopting_old_chats_lets_the_browser_login_continue_them(tmp_path, model_peer, monkeypatch, capsys):
     with running_owner(tmp_path, model_peer, prepare=_seed, extra_env=_OWNER_ENV) as (home, descriptor, _env):
-        monkeypatch.setenv('HERMES_HOME', str(home))
+        monkeypatch.setenv('SANA_HOME', str(home))
         # The browser login is the machine owner, exactly as native Desktop: it opens an old chat
         # itself, and that first claim is the owner's (the adopt pass no longer offers it).
         first = asyncio.run(_browser_resume(home, descriptor, 'old-desktop'))
@@ -112,7 +112,7 @@ def _seed_long_and_refused(home):
 @pytest.mark.platforms("linux")
 def test_adopt_survives_a_long_history_and_names_what_the_owner_refused(tmp_path, model_peer, monkeypatch, capsys):
     with running_owner(tmp_path, model_peer, prepare=_seed_long_and_refused, extra_env=_OWNER_ENV) as (home, descriptor, _env):
-        monkeypatch.setenv('HERMES_HOME', str(home))
+        monkeypatch.setenv('SANA_HOME', str(home))
         status, out = _adopt(capsys)
         assert status == 0 and 'Adopted 1 chat(s).' in out, out
         assert 'Skipped 1: invalid_params (model: must be a non-empty string).' in out, out
@@ -141,7 +141,7 @@ def _refused_adopt(capsys, monkeypatch, home, *argv):
         raise AssertionError('adopt connected to the gateway')
 
     monkeypatch.setattr(gateway_client, 'connect_gateway', no_gateway)
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     status, captured = _run_adopt(capsys, *argv)
     return status, captured.out, captured.err
 

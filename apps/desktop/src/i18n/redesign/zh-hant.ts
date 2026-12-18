@@ -65,14 +65,14 @@ export const zhHantRedesign: RedesignOverlay = {
       agentsEmpty: '此對話中沒有作用中的子智慧體或背景程序。',
       subagentsHeader: (count: string) => `子智慧體（${count}）：`,
       subagentFallback: '子智慧體',
-      configFooter: '請在「設定」中變更，或在連線的機器上用 `hermes config edit` 編輯 config.yaml。',
+      configFooter: '請在「設定」中變更，或在連線的機器上用 `sana config edit` 編輯 config.yaml。',
       saveLegacyRefused:
         '未儲存：此機器無法匯出遮蔽、指定檔名或非 JSON 的副本。請更新 Hermes，或不帶選項執行 /save，在連線的機器上寫入原始 JSON。',
       savedOnHost: (path: string) => `已儲存到連線的機器：${path}`,
       exportRemote:
-        '/export 會從連線的機器打包智慧體，而連線的機器不是這台電腦。請在該機器上執行 `hermes profile export`。',
+        '/export 會從連線的機器打包智慧體，而連線的機器不是這台電腦。請在該機器上執行 `sana profile export`。',
       importRemote:
-        '/import 會在連線的機器上安裝智慧體，而連線的機器不是這台電腦。請在該機器上執行 `hermes profile import <archive>`。',
+        '/import 會在連線的機器上安裝智慧體，而連線的機器不是這台電腦。請在該機器上執行 `sana profile import <archive>`。',
       historyHermes: '智慧體',
       checkpointsDisabled: '此對話未啟用檢查點（在 config.yaml 中設定 checkpoints.enabled）。',
       backupUsage: '用法：/backup export [agent] | /backup import — /backup snapshot 需在終端機中執行'
@@ -195,7 +195,7 @@ export const zhHantRedesign: RedesignOverlay = {
       unavailableTitle: '機器設定不可用',
       unavailableDesc: '桌面 IPC 橋接器未公開機器設定。',
       webappHostDesc:
-        'Webapp 一律在提供它的機器上執行。下方已儲存的連線是這台機器的清單，與 Hermes Desktop 應用程式共用；其他機器透過這台機器連線。',
+        'Webapp 一律在提供它的機器上執行。下方已儲存的連線是這台機器的清單，與 SANA Desktop 應用程式共用；其他機器透過這台機器連線。',
       webappOauthPaste: {
         description: '如果登入分頁停在無法開啟的位址（此瀏覽器不在連線的機器上），請將該位址貼到這裡。'
       },
@@ -505,7 +505,7 @@ export const zhHantRedesign: RedesignOverlay = {
     exported: '智慧體已匯出',
     failedImport: '匯入智慧體失敗',
     failedExport: '匯出智慧體失敗',
-    exportNeedsHost: name => `瀏覽器無法儲存智慧體封存檔。請在執行 Hermes 的機器上執行：hermes profile export ${name}`,
+    exportNeedsHost: name => `瀏覽器無法儲存智慧體封存檔。請在執行 Hermes 的機器上執行：sana profile export ${name}`,
     allProfiles: '全部智慧體',
     showAllProfiles: '顯示全部智慧體',
     manageProfiles: '管理智慧體…',
@@ -703,7 +703,7 @@ export const zhHantRedesign: RedesignOverlay = {
   },
   install: {
     setupChoiceDesc: '將此應用程式連線至已執行 Hermes 的機器，或在這台電腦上本機安裝 Hermes。',
-    remoteSetupDesc: '輸入機器 URL。Hermes Desktop 會偵測需要權杖還是瀏覽器登入。',
+    remoteSetupDesc: '輸入機器 URL。SANA Desktop 會偵測需要權杖還是瀏覽器登入。',
     remoteUrlTitle: '機器 URL',
     remoteUrlDesc: '使用 Hermes 機器的基礎 URL；遠端位址請包含 https://。',
     probing: '正在偵測機器驗證方式...',
@@ -845,7 +845,7 @@ export const zhHantRedesign: RedesignOverlay = {
       gatewayDisconnected: '機器未連線',
       allowSession: '允許本對話',
       alwaysDescription: pattern =>
-        `這會將「${pattern}」模式加入永久允許清單（~/.hermes/config.yaml）。智慧體對類似指令將不再詢問，包括目前對話和未來對話。`
+        `這會將「${pattern}」模式加入永久允許清單（~/.sana/config.yaml）。智慧體對類似指令將不再詢問，包括目前對話和未來對話。`
     },
     clarify: {
       gatewayDisconnected: '機器未連線',
@@ -896,7 +896,7 @@ export const zhHantRedesign: RedesignOverlay = {
     poolSlotTimeoutBody:
       '同時執行的智慧體過多，已達此電腦的上限。請在「設定」→「進階」中提高上限，或等待其中一個完成後重試。',
     handoff: {
-      timedOut: '等待 Hermes 逾時。`hermes gateway` 是否正在執行？'
+      timedOut: '等待 Hermes 逾時。`sana gateway` 是否正在執行？'
     },
     sessionUnavailable: '對話不可用',
     createSessionFailed: '無法建立新對話',
@@ -945,7 +945,7 @@ export const zhHantRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        '此機器上的 Hermes 需要更新才能進行無對話設定。請在該機器上執行 hermes update，重新啟動 Hermes，然後重試。你的對話保持不變。',
+        '此機器上的 Hermes 需要更新才能進行無對話設定。請在該機器上執行 sana update，重新啟動 Hermes，然後重試。你的對話保持不變。',
       intro: '完成幾項可選的偏好設定後，即可開始正常對話。設定過程不會建立對話。'
     },
     intro: {

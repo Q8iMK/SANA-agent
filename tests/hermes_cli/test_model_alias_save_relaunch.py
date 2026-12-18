@@ -53,7 +53,7 @@ def _accept_every_model(monkeypatch):
 def _relaunch(home: Path) -> tuple[str, str]:
     """``(base_url, api_key)`` a brand-new process resolves from *home*'s saved config."""
     env = {k: v for k, v in os.environ.items() if k not in {"THETA_API_KEY", "RIVAL_KEY"}}
-    env.update(HERMES_HOME=str(home), PYTHONPATH=os.pathsep.join(filter(None, [str(REPO_ROOT), env.get("PYTHONPATH")])))
+    env.update(SANA_HOME=str(home), PYTHONPATH=os.pathsep.join(filter(None, [str(REPO_ROOT), env.get("PYTHONPATH")])))
     out = subprocess.run([sys.executable, "-c", RELAUNCH], cwd=REPO_ROOT, env=env, capture_output=True, text=True,
                          timeout=120, check=True)
     rt = json.loads(out.stdout.strip().splitlines()[-1])

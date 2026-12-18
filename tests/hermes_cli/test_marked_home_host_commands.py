@@ -35,13 +35,13 @@ PLUGIN = "sandbox-plugin"
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     """A Hermes root with the named profile ``ops`` as this process's home (not marked yet)."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     ops = root / "profiles" / "ops"
     ops.mkdir(parents=True)
     (root / "config.yaml").write_text("{}\n", encoding="utf-8")
     (ops / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(ops))
+    monkeypatch.setenv("SANA_HOME", str(ops))
     monkeypatch.delenv("HERMES_ACCEPT_HOOKS", raising=False)
     shell_hooks.reset_for_tests()
     yield root
@@ -198,7 +198,7 @@ def test_a_marked_profiles_cron_script_and_inline_skill_shell_do_not_start(home,
 
 
 def test_a_marked_profiles_browser_executable_is_not_started(home, tmp_path):
-    """``browser.executable_path`` names the Chromium a local browser session starts, and ``hermes doctor
+    """``browser.executable_path`` names the Chromium a local browser session starts, and ``sana doctor
     --live`` launches it without building an agent."""
     from browser import launcher as browser_launcher
 

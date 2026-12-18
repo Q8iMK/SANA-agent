@@ -20,9 +20,9 @@ from hermes_cli import write_approval_commands as commands
 @pytest.fixture
 def hermes_home(monkeypatch):
     d = tempfile.mkdtemp(prefix="hermes_wa_test_")
-    home = os.path.join(d, ".hermes")
+    home = os.path.join(d, ".sana")
     os.makedirs(home)
-    monkeypatch.setenv("HERMES_HOME", home)
+    monkeypatch.setenv("SANA_HOME", home)
     yield home
     shutil.rmtree(d, ignore_errors=True)
 
@@ -343,7 +343,7 @@ def test_memory_inline_deny_blocks(hermes_home, approval_callback_cleanup):
 def test_headless_memory_write_stages_without_inline_prompt(
     hermes_home, approval_callback_cleanup, monkeypatch, context
 ):
-    """`hermes chat -q`, cron and unattended platforms can register the CLI callback but have no human to answer
+    """`sana chat -q`, cron and unattended platforms can register the CLI callback but have no human to answer
     it: the write stages at once instead of waiting the approval timeout."""
     from tools.memory_tool import memory_tool, MemoryStore
     from tools.terminal_tool import set_approval_callback

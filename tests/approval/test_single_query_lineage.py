@@ -1,4 +1,4 @@
-"""A `hermes chat -q` that a Hermes turn ran is that turn's request, not a person's (#163453 follow-up).
+"""A `sana chat -q` that a Hermes turn ran is that turn's request, not a person's (#163453 follow-up).
 
 The terminal tool stamps every command it runs; the `-q` CLI it starts tells the gateway so
 (``hermes_launched``), and the admitted turn then refuses a remote repository write under

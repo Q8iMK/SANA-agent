@@ -2,7 +2,7 @@
 ``custom``-keyed catalog paths (titling's fast model, the ``custom`` catalog, the picker's bare
 custom row) must probe it with the entry's own key, never the ambient ``OPENAI_API_KEY``.
 
-Real config.yaml under a temp ``HERMES_HOME``, real runtime resolution, a loopback ``/v1/models``
+Real config.yaml under a temp ``SANA_HOME``, real runtime resolution, a loopback ``/v1/models``
 server recording ``Authorization``.
 """
 
@@ -52,7 +52,7 @@ def catalog_server():
 def issue_config(tmp_path, monkeypatch, catalog_server):
     """The issue's config: ``model.provider: litellm`` on the entry's own URL, key in ``key_env``."""
     url, seen = catalog_server
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
         "model": {"default": "my-combo", "provider": "litellm", "base_url": url, "key_env": "HERMES_LITELLM_KEY"},
@@ -60,7 +60,7 @@ def issue_config(tmp_path, monkeypatch, catalog_server):
                                   "models": {"my-combo": {"context_length": 500000}}}},
         "auxiliary": {"title_generation": {"prefer_fast_model": True}},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_LITELLM_KEY", ROUTE_KEY)
     monkeypatch.setenv("OPENAI_API_KEY", OPENAI_KEY)
     for var in ("OPENAI_BASE_URL", "CUSTOM_API_KEY", "OPENROUTER_API_KEY"):
@@ -98,14 +98,14 @@ def test_titling_reads_the_owning_entry_by_its_own_name(
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     url, seen = catalog_server
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
         "model": {"default": "my-combo", "provider": provider, "base_url": url},
         "providers": {name: {"name": f"my {name}", "base_url": url, "key_env": "HERMES_ROUTE_KEY"}},
         "auxiliary": {"title_generation": {"prefer_fast_model": True}},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_ROUTE_KEY", ROUTE_KEY)
     monkeypatch.setenv("DEEPSEEK_API_KEY", "deepseek-registry-key")
     runtime = resolve_runtime_provider()
@@ -176,11 +176,11 @@ def test_custom_probe_with_no_declared_entry_gates_the_openai_key_on_its_host(
     keys only, so the ambient OpenAI key reaches api.openai.com and nothing else."""
     from hermes_cli.auth_declared_providers import custom_catalog_probe_api_key
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
         "model": {"default": "m", "provider": "custom", "base_url": base_url}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("OPENAI_API_KEY", OPENAI_KEY)
     for var in ("OPENAI_BASE_URL", "CUSTOM_API_KEY", "OPENROUTER_API_KEY"):
         monkeypatch.delenv(var, raising=False)
@@ -199,13 +199,13 @@ def test_picker_bare_row_runs_a_key_cmd_helper_only_when_it_probes(tmp_path, mon
     runs = tmp_path / "runs.txt"
     helper = tmp_path / "mint.py"
     helper.write_text(f"open({str(runs)!r}, 'a').write('x')\nprint('cmd-token')\n", encoding="utf-8")
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
         "model": {"default": "my-combo", "provider": "litellm", "base_url": url},
         "providers": {"litellm": {"name": "my litellm", "base_url": url, "key_cmd": f'"{sys.executable}" "{helper}"'}},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     def build(**kw):
         list_authenticated_providers(current_provider="custom", current_base_url=url, for_picker=True,
@@ -227,13 +227,13 @@ def test_custom_catalog_mints_a_key_cmd_entrys_token_before_probing(tmp_path, mo
     url, seen = catalog_server
     helper = tmp_path / "mint.py"
     helper.write_text("print('cmd-token')\n", encoding="utf-8")
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(yaml.safe_dump({
         "model": {"default": "my-combo", "provider": "custom", "base_url": url},
         "providers": {"litellm": {"name": "my litellm", "base_url": url, "key_cmd": f'"{sys.executable}" "{helper}"'}},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     assert models_mod.provider_model_ids("custom", force_refresh=True) == ["proxy-small-mini"]
     assert seen == ["Bearer cmd-token"]

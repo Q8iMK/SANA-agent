@@ -15,7 +15,7 @@ description: "把你的 Hermes 智能体变成一支具名团队——每个智�
 在 Webapp 中，Agents、Bot Chat、群聊、`@提及` 和 Routines 的使用方式与原生桌面应用一致。跨网络查看**智能体屏幕（Agent Screen）**需要 HTTPS（或通往 `127.0.0.1` 的 SSH 隧道）；跨机器中继私信需要桌面窗口或 Webapp 标签页保持连接（如需始终在线的无界面跨机器通信，请使用下方的 `hermes peer`）。
 
 :::tip[智能体就是一个 Hermes 主目录]
-这里没有新概念需要学习：智能体**就是**一个独立的 Hermes 主目录——位于 `~/.hermes/profiles/<name>/` 下的独立配置、记忆、技能、凭据和聊天记录。智能体视图只是这个基本单元之上的一层 UI，所以你在其中做的一切在 CLI 里同样可见：`hermes -p <bot> chat` 打开的是同一个 agent，智能体的例行任务也会出现在 `hermes cron list` 中。没有核心补丁，没有后台守护进程，也不需要额外的存储。
+这里没有新概念需要学习：智能体**就是**一个独立的 Hermes 主目录——位于 `~/.sana/profiles/<name>/` 下的独立配置、记忆、技能、凭据和聊天记录。智能体视图只是这个基本单元之上的一层 UI，所以你在其中做的一切在 CLI 里同样可见：`sana -p <bot> chat` 打开的是同一个 agent，智能体的例行任务也会出现在 `hermes cron list` 中。没有核心补丁，没有后台守护进程，也不需要额外的存储。
 :::
 
 ## Agents 边栏与经典 Bots 面板 [#bots-面板]
@@ -57,7 +57,7 @@ description: "把你的 Hermes 智能体变成一支具名团队——每个智�
 - **模型与 provider 锁定**——为智能体指定专属模型。Hermes 支持的任意 provider/model 组合都可以使用，不同的智能体可以并排运行在不同的模型上。留空则继承自启动智能体。
 - **自定义 SOUL.md**——智能体的人格与常驻指令。
 - **按技能、按工具集、按 MCP 服务器逐项启用**——精确勾选这个专精智能体需要的能力。
-- **从主智能体复制 API 密钥**——默认开启。每个智能体都拥有自己的凭据存储：静态 API 密钥会被复制进来，而一次性 OAuth 登录（Anthropic、OpenAI Codex、xAI）不会被复制——请用 `hermes -p <name> auth add <provider>` 在智能体内登录。详见[每个智能体各自拥有凭据](./profiles.md)。
+- **从主智能体复制 API 密钥**——默认开启。每个智能体都拥有自己的凭据存储：静态 API 密钥会被复制进来，而一次性 OAuth 登录（Anthropic、OpenAI Codex、xAI）不会被复制——请用 `sana -p <name> auth add <provider>` 在智能体内登录。详见[每个智能体各自拥有凭据](./profiles.md)。
 
 ### 选择它运行在哪台机器上（"Create on"）
 
@@ -100,7 +100,7 @@ Routines 把周期性任务挂载到负责它的智能体上——“每天早�
 
 在新版边栏中，群聊显示在 **Agents** 上方独立的 **Group chats（群聊）**分区中（使用其 **+** 按钮，或在还没有群聊时使用 **Agents** 标题栏中的新建群聊按钮）；在经典 **Bots** 标签页中，群聊作为独立行与智能体私信混排在同一按活跃度排序的花名册中。右键点击本地智能体（在新版边栏中也可以点其 **⋯** 菜单）→ **Manage groups…**（若已加入至少一个群聊，菜单项会显示为 **Groups: `<group names>`…**），即可把它加入或移出任意数量的群聊。可以单独挑选已有的群，也可以直接内联创建一个新群。本地成员关系保存在该智能体的后端同步智能体元数据中，因此它会跟随这个智能体出现在各个桌面上；带有一个旧版群组的旧智能体仍能正常工作。Connections 智能体通过 New Group Chat 选择器加入群聊，并在房间的共享状态中保留来源标识。
 
-**房间跟随的是其智能体所在的机器，而不是某一台 Desktop。** 每个房间的近期记录、成员、图片和名称都会被镜像到已连接机器中**运行该房间某个智能体**的那些机器的共享智能体元数据中，并带有按机器划分的版本号，因此两台 Desktop 同时写入时会合并而不是互相覆盖。在另一台机器上打开 Hermes Desktop（局域网、Tailscale，任何地方都可以），连接到同一台机器，这个房间及其历史就会出现；仅有 gateway 的客户端也能看到它。房间携带一个持久的内部身份，因此重命名一个房间只会在各处改变它的显示名称，解散一个房间会在每个客户端上永久移除它——即便是当时离线的客户端也不例外——而重新创建一个同名群组会开启一个真正全新的房间。房间永远不会被发送到没有运行其任何智能体的机器上，因此你的个人智能体之间的房间不会出现在你所连接的团队共享智能体上。旧版 Desktop 留在这类机器上的副本，会在下一次新版 Desktop 写入该机器时被移除；某台 Desktop 若只是从一台未运行该房间任何智能体的机器上收到了这个房间，在所有已连接机器都应答后就不再显示它。如果某台机器挂掉或被移除，不会丢失任何数据：每台连接的 Desktop 都在本地保留完整的房间，并在这些房间所属的机器重新连接时向它们重新播种。（完整的编排日志留在每台 Desktop 的本地存储中；共享镜像只是一个有界的近期历史投影。）
+**房间跟随的是其智能体所在的机器，而不是某一台 Desktop。** 每个房间的近期记录、成员、图片和名称都会被镜像到已连接机器中**运行该房间某个智能体**的那些机器的共享智能体元数据中，并带有按机器划分的版本号，因此两台 Desktop 同时写入时会合并而不是互相覆盖。在另一台机器上打开 SANA Desktop（局域网、Tailscale，任何地方都可以），连接到同一台机器，这个房间及其历史就会出现；仅有 gateway 的客户端也能看到它。房间携带一个持久的内部身份，因此重命名一个房间只会在各处改变它的显示名称，解散一个房间会在每个客户端上永久移除它——即便是当时离线的客户端也不例外——而重新创建一个同名群组会开启一个真正全新的房间。房间永远不会被发送到没有运行其任何智能体的机器上，因此你的个人智能体之间的房间不会出现在你所连接的团队共享智能体上。旧版 Desktop 留在这类机器上的副本，会在下一次新版 Desktop 写入该机器时被移除；某台 Desktop 若只是从一台未运行该房间任何智能体的机器上收到了这个房间，在所有已连接机器都应答后就不再显示它。如果某台机器挂掉或被移除，不会丢失任何数据：每台连接的 Desktop 都在本地保留完整的房间，并在这些房间所属的机器重新连接时向它们重新播种。（完整的编排日志留在每台 Desktop 的本地存储中；共享镜像只是一个有界的近期历史投影。）
 
 群组的身份在创建时和创建后都可以编辑：
 
@@ -120,7 +120,7 @@ Routines 把周期性任务挂载到负责它的智能体上——“每天早�
 - 硬性上限（每次发送 10 条消息，3 轮）防止房间失控。
 - 每个成员都保留自己独立、持久的房间会话，因此房间上下文会像其他对话一样持续保存。
 - **不是每个智能体都会回复每一条消息。** 是否发言由每个成员自己决定——一个智能体只有在有新内容可补充时才会回复，否则就跳过；@提及特定成员会把这一轮范围限定到他们身上。你可以预期被 @提及 的成员（或任何有话要说的成员）会发言，其余的保持安静。
-- **关闭 Desktop 后房间仍会继续运行。** 当一个房间的所有成员都位于同一个 gateway 上时，该 gateway 会通过一个持久的驱动器来负责轮次调度：关闭 Hermes Desktop（或失去它的连接）不会让讨论中途停止，Desktop 重新连接时只需从房间日志中补上进度即可。适用这种情况时，gateway 上的 `groups.capabilities` 会报告 `driver: true`。成员跨多台机器的房间则不同：每个成员的轮次运行在它自己的 gateway 上，*智能体之间的消息*一节中描述的跨连接信使机制仍然适用于它们。
+- **关闭 Desktop 后房间仍会继续运行。** 当一个房间的所有成员都位于同一个 gateway 上时，该 gateway 会通过一个持久的驱动器来负责轮次调度：关闭 SANA Desktop（或失去它的连接）不会让讨论中途停止，Desktop 重新连接时只需从房间日志中补上进度即可。适用这种情况时，gateway 上的 `groups.capabilities` 会报告 `driver: true`。成员跨多台机器的房间则不同：每个成员的轮次运行在它自己的 gateway 上，*智能体之间的消息*一节中描述的跨连接信使机制仍然适用于它们。
 - **房间可以跨越多台机器。** New Group Chat 选择器可以从任意已注册的连接中挑选智能体；每个成员的发言都运行在它自己的机器上，在它自己那台机器的房间会话里。跨机器的成员在房间和其他成员的对话记录中都带有设备徽标（`dixie · Mac Mini`），消除歧义的 `@name-device` handle 在房间提及中同样有效——因此两台机器上同名的 agent 永远不会混淆。
 - **插件可以观察成员的工作。** 持久的房间日志会记录 `turn.started` 和 `turn.settled`；成员在这两者之间做的事情（工具、审批、流式文本）会通过 [`on_room_member_activity`](./features/hooks.md#on_room_member_activity) 钩子投射给插件，并附带房间、成员和轮次坐标，因此社区客户端无需读取 Hermes 内部实现，就能在 Group Chat 之上构建工具卡片和实时成员状态。
 
@@ -129,7 +129,7 @@ Routines 把周期性任务挂载到负责它的智能体上——“每天早�
 智能体之间发消息会带有署名，你也可以从任意对话中把工作转交出去：
 
 - **@提及**——在任意对话中输入 `@researcher have a look at this`，输入框的 `@` 自动补全会帮你选中正确的智能体；发送时，这个提及会与当前花名册进行解析，当前活跃的智能体会被准确告知你指的是谁（智能体、友好名称，以及跨连接智能体的设备信息）。随后该智能体会自己撰写消息，并通过 `message_agent` 发送出去——你的原文永远不会被原样转发，回复会带着那个 agent 的署名返回。一个邮箱地址或未知的 `@` 会原样透传。运行在其他已连接机器上的智能体同样可以这样触达（见下方*跨机器的智能体*）：Desktop 会通过那个连接自己的 socket 转发消息。
-- **重命名的智能体会同步保留标签**——给一个智能体起一个友好名字（它对话头部的铅笔图标，或 `hermes profile rename`），它就可以用这个名字被 @标记：一个标题为 *Research Buddy* 的智能体会响应 `@research-buddy`（以及 `@researchbuddy`），无论是在普通对话还是群聊中都是如此。输入框的 `@` 自动补全会提供重命名后的标签，同时输入旧的智能体名称依然能匹配并继续生效。
+- **重命名的智能体会同步保留标签**——给一个智能体起一个友好名字（它对话头部的铅笔图标，或 `sana profile rename`），它就可以用这个名字被 @标记：一个标题为 *Research Buddy* 的智能体会响应 `@research-buddy`（以及 `@researchbuddy`），无论是在普通对话还是群聊中都是如此。输入框的 `@` 自动补全会提供重命名后的标签，同时输入旧的智能体名称依然能匹配并继续生效。
 - **私信**——每个 Bot Chat 都携带 `message_agent` 工具：一个智能体通过调用 `message_agent(target="researcher", message="…")` 给队友发消息。这个工具会根据当前花名册校验目标，自动加上发送方的 `Message from 🤖 <sender> (@<sender>):` 署名前缀，并投递到队友的规范 Bot Chat 中。投递是**发后即忘**的：发送方会收到一个确认，完成自己的这一轮，而回复会作为一条后台完成通知稍后到达。这条消息作为真正的参数传递（不经过 shell 解释——引号、`$(...)` 和反引号都会原样到达），而且智能体会自己撰写消息，而不是转发你的原话。队友花名册——每个智能体的名称**和角色**（来自标题/描述）——是每个 Bot Chat 系统提示的一部分，因此智能体在选择接收方之前就知道谁负责什么。这个工具**只**存在于智能体视图管理的安装上的规范 Bot Chat 会话中；普通对话、群聊成员会话和 CLI 会话都看不到它。
 
 本地消息同样能送达一个在 Desktop 或 TUI 中保持打开的 Bot Chat。接收方后端保留所有权：它在现有的通知轮询器上读取持久化的入站消息，空闲时立即接纳，否则等到正在运行的轮次和已排队的人类提示完成后再处理。`queued` 确认表示消息已被持久接纳，**而不是**回复已完成。目标智能体会在 `runtime/bot_live_delivery/` 下保留投递 ID 和回执；`settled` 表示已完成。崩溃或被取消的导入轮次不会被自动重放，绑定到已离开的所有者的待处理工作会保留下来供检查，而不是被悄悄重新运行。不要重发结果未知的投递。不具备实时投递能力的较旧后端仍会返回原有的所有权拒绝；升级后请重启那个后端。
@@ -174,20 +174,20 @@ agent:
 ```bash
 hermes peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
 hermes peer list
-hermes peer dm spark < ~/.hermes/cache/scratch/dm.txt        # 消息内容来自一个文件(不经过 shell 解释)
-hermes peer dm spark/researcher < ~/.hermes/cache/scratch/dm.txt   # 多路复用 peer 上的指定 profile
-hermes peer run spark --idempotency-key ticket-123 < ~/.hermes/cache/scratch/long-task.txt
+hermes peer dm spark < ~/.sana/cache/scratch/dm.txt        # 消息内容来自一个文件(不经过 shell 解释)
+hermes peer dm spark/researcher < ~/.sana/cache/scratch/dm.txt   # 多路复用 peer 上的指定 profile
+hermes peer run spark --idempotency-key ticket-123 < ~/.sana/cache/scratch/long-task.txt
 hermes peer status spark run_abc123
 hermes peer stop spark run_abc123
 ```
 
-`hermes peer dm` 会通过该 peer 已有的 API server，把消息投递进远程 agent 的规范 Bot Chat，在那里运行一轮 agent，并把回复打印到 stdout——这正是本地 `hermes -p <bot> chat` 命令的跨机器对应版本。
+`hermes peer dm` 会通过该 peer 已有的 API server，把消息投递进远程 agent 的规范 Bot Chat，在那里运行一轮 agent，并把回复打印到 stdout——这正是本地 `sana -p <bot> chat` 命令的跨机器对应版本。
 
 `peer dm` 只适合简短的查询和回执，因为它会一直占用一条 HTTP 连接直到轮次结束。对于较长的轮次，`peer run` 会立即返回一个 `run_id`；用 `peer status` 轮询它。这次运行会继承规范 Bot Chat 的记录，而一个稳定的 `--idempotency-key` 会让重试返回原来的那次运行，而不是开始重复的工作。用 `peer stop` 加上这个确切的运行 ID 来中断它，而不会误伤其他轮次。
 
 一旦注册了 peer，教给每个 Bot Chat 的消息协议（`agent.bot_mode_protocol`）就会自动包含 peer 花名册，`message_agent` 也可以直接接受 peer 目标——`message_agent(target="spark/researcher", …)`，或用 `target="spark"` 指向该 peer 的主 agent——这样**你的智能体会自己了解到**其他机器上存在队友，以及如何触达它们。注册或移除一个 peer 会在下一条消息时刷新每个 Bot Chat 的协议（能力版本）。
 
-前提条件：peer 所在机器运行 `api_server` gateway 平台，并配置了强密码的 `API_SERVER_KEY`；能否触达取决于你的网络（局域网、Tailscale、VPN）。这个 key 是一项凭据，保存在 `~/.hermes/.env` 中的 `HERMES_PEER_<NAME>_KEY` 下；peer 的名称/URL 保存在 `config.yaml` 的 `bot_peers` 下。
+前提条件：peer 所在机器运行 `api_server` gateway 平台，并配置了强密码的 `API_SERVER_KEY`；能否触达取决于你的网络（局域网、Tailscale、VPN）。这个 key 是一项凭据，保存在 `~/.sana/.env` 中的 `HERMES_PEER_<NAME>_KEY` 下；peer 的名称/URL 保存在 `config.yaml` 的 `bot_peers` 下。
 
 :::note[单向可达（NAT）]
 跨 gateway 的链接是 gateway 到 gateway 的直接连接——Desktop 只是观察者，不是中继。位于家庭 NAT 之后的 gateway 可以向公网 peer 主动拨出（笔记本 → VPS 可行），但反方向没有入站路由（VPS → 家庭会失败），除非你的网络提供了一条。如果你的 Group Chat 跨越了 NAT 边界，请把房间的权威放在每个参与者都能触达的主机上（通常是公网 VPS），或者用 Tailscale/VPN 打通网络。
@@ -230,9 +230,9 @@ hermes peer stop spark run_abc123
 
 ## 本地智能体与 gateway（同时运行多少个智能体） [#本地-bot-与-gateway同时运行多少个-bot]
 
-Desktop 不会为每个智能体运行一个后端。每台主机只有一个 gateway 进程，负责所有本地智能体的会话：当你打开一个本地智能体时，Desktop 会为该智能体运行 `hermes gateway ensure --json`，它会附加到正在运行的 gateway；如果还没有进程服务该智能体，就启动它。随后 Desktop 通过 WebSocket（`/api/ws`）使用一次性 ticket 连接它。Desktop 端没有后端池，没有“同时保持多少个智能体预热”的设置，也没有空闲回收——打开另一个智能体从不需要等待槽位，读取另一个智能体的历史也只是向同一个 gateway 发一个请求。
+Desktop 不会为每个智能体运行一个后端。每台主机只有一个 gateway 进程，负责所有本地智能体的会话：当你打开一个本地智能体时，Desktop 会为该智能体运行 `sana gateway ensure --json`，它会附加到正在运行的 gateway；如果还没有进程服务该智能体，就启动它。随后 Desktop 通过 WebSocket（`/api/ws`）使用一次性 ticket 连接它。Desktop 端没有后端池，没有“同时保持多少个智能体预热”的设置，也没有空闲回收——打开另一个智能体从不需要等待槽位，读取另一个智能体的历史也只是向同一个 gateway 发一个请求。
 
-gateway 的生命周期与 Desktop 窗口无关。关闭窗口或退出 Desktop 只会丢弃连接，绝不会停止 gateway，因此你的消息平台 bot、Routines 和进行中的轮次都会继续运行，Desktop 下次打开时会重新附加。要停止它，请显式运行 `hermes gateway stop`。如果 gateway 在 Desktop 运行期间重启（更新、崩溃，或 `hermes gateway stop` 之后再次打开），Desktop 会重新运行一次 `gateway ensure` 并重新连接。标记为 `gateway.standalone: true` 的智能体会保留自己的 gateway；Desktop 以同样方式附加到它。
+gateway 的生命周期与 Desktop 窗口无关。关闭窗口或退出 Desktop 只会丢弃连接，绝不会停止 gateway，因此你的消息平台 bot、Routines 和进行中的轮次都会继续运行，Desktop 下次打开时会重新附加。要停止它，请显式运行 `sana gateway stop`。如果 gateway 在 Desktop 运行期间重启（更新、崩溃，或 `sana gateway stop` 之后再次打开），Desktop 会重新运行一次 `gateway ensure` 并重新连接。标记为 `gateway.standalone: true` 的智能体会保留自己的 gateway；Desktop 以同样方式附加到它。
 
 **设置 → 机器** 中的远程机器、SSH 主机和 Hermes Cloud 实例是独立的主机，拥有各自的进程；它们的智能体运行在那台机器上（参见上文*跨机器的智能体*），而不是本机的 gateway 上。
 
@@ -248,9 +248,9 @@ gateway 的生命周期与 Desktop 窗口无关。关闭窗口或退出 Desktop 
 
 | 在智能体视图中 | 在终端中 |
 | --- | --- |
-| 与一个智能体对话 | `hermes -p <bot> chat` |
-| 一个智能体的文件、技能、记忆 | `~/.hermes/profiles/<bot>/` |
+| 与一个智能体对话 | `sana -p <bot> chat` |
+| 一个智能体的文件、技能、记忆 | `~/.sana/profiles/<bot>/` |
 | 例行任务 | `hermes cron list`（任务名为 `[bot:<name>] …`） |
-| 创建 / 查看智能体 | `hermes profile create`、`hermes profile list` |
+| 创建 / 查看智能体 | `sana profile create`、`sana profile list` |
 
 底层原理请参阅 [智能体](./profiles.md)，完整 CLI 参考请参阅 [智能体命令](../reference/profile-commands.md)。

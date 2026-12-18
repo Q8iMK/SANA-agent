@@ -1,8 +1,8 @@
 """Gateway control socket — the gateway-owned local coordination surface: a local-only socket answering
 versioned JSON verbs (``identify``, ``status``, ``resolve-profile``, ``session-ticket``, ...). A connectable socket with a well-formed ``identify``
 answer IS liveness — no PID-reuse heuristics. Never a TCP port: filesystem/pipe ACLs are the auth
-boundary. POSIX: ``$HERMES_HOME/gateway.sock`` (or a temp-dir socket + ``gateway.sock.path`` pointer
-file when the home path exceeds ``sun_path`` or its filesystem refuses sockets); Windows: named pipe ``\\\\.\\pipe\\hermes-gateway-<hash>``.
+boundary. POSIX: ``$SANA_HOME/gateway.sock`` (or a temp-dir socket + ``gateway.sock.path`` pointer
+file when the home path exceeds ``sun_path`` or its filesystem refuses sockets); Windows: named pipe ``\\\\.\\pipe\\sana-gateway-<hash>``.
 Wire contract: ONE request per connection — one JSON line in, one out, then the server closes.
 Consumers PREFER the socket and fall back to the state-file/scan layer when it doesn't answer.
 """
@@ -51,8 +51,8 @@ def _home_hash(home: Path) -> str:
 
 
 def windows_pipe_name(home: Path) -> str:
-    """Per-HERMES_HOME named pipe path (Windows transport)."""
-    return rf"\\.\pipe\hermes-gateway-{_home_hash(home)}"
+    """Per-SANA_HOME named pipe path (Windows transport)."""
+    return rf"\\.\pipe\sana-gateway-{_home_hash(home)}"
 
 
 def _fits_sun_path(path: Path) -> bool:
@@ -239,7 +239,7 @@ class GatewayControlServer:
             from gateway.status import _get_process_hermes_home
             home = _get_process_hermes_home()
         # The real directory, as clients canonicalize it: the peer check below refuses any
-        # symlinked component, so an unresolved symlinked ~/.hermes would never mint tickets.
+        # symlinked component, so an unresolved symlinked ~/.sana would never mint tickets.
         self._home = Path(home).resolve()
         self.ticket_store = None
         # ``resolve-profile`` (gateway.control_resolve); None keeps the unknown-verb answer.

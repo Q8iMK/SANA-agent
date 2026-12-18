@@ -4,12 +4,12 @@
 listener to ``webapp.host``/``webapp.port`` (a stable port, so the browser's URL survives restarts) and
 its dashboard mount serves the Webapp bundle. ``webapp.host`` is ``127.0.0.1``, ``::1`` or ``localhost``
 (the binds the sign-in gate leaves local-only), a wildcard (``0.0.0.0``/``::``) or one literal IP address
-of this machine (a LAN or Tailscale address, as ``hermes dashboard --host`` took it). A wildcard or a
+of this machine (a LAN or Tailscale address, as ``sana dashboard --host`` took it). A wildcard or a
 specific address is gated by dashboard sign-in like any non-loopback listener. A specific address also
 gets a loopback socket on the same port, behind the same sign-in, so native clients keep a loopback
 origin (:func:`loopback_companion`).
 ``webapp.public_url`` is the address a reverse proxy or tunnel serves the Webapp at: it engages the same
-sign-in on a loopback bind, and ``dashboard.public_url`` (``hermes dashboard``'s) never applies here.
+sign-in on a loopback bind, and ``dashboard.public_url`` (``sana dashboard``'s) never applies here.
 Native clients (Desktop, the CLI, Ink) dial the loopback address this module derives from the bind.
 
 The browser's credential is the dashboard session token. With the Webapp on, the gateway keeps that
@@ -415,8 +415,8 @@ def _one_use_links_work(platform: str = sys.platform) -> bool:
 
 #: How every missing-bundle reason starts; ``hermes webapp --status`` asks for no restart after it.
 NOT_BUILT = "The Webapp is not built"
-#: Why a bundle ``hermes update`` could not rebuild is not served (``hermes_cli.webapp.mark_webapp_stale``).
-NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: hermes update could not rebuild it. "
+#: Why a bundle ``sana update`` could not rebuild is not served (``hermes_cli.webapp.mark_webapp_stale``).
+NOT_REBUILT = (f"{NOT_BUILT} for this version of Hermes: sana update could not rebuild it. "
                "Run hermes webapp to rebuild it.")
 
 
@@ -427,7 +427,7 @@ def bundle_stale_reason(dist) -> str | None:
 
 
 def bundle_missing_reason(dist) -> str | None:
-    """Why the Webapp cannot be served from *dist* (no bundle, or one ``hermes update`` could not
+    """Why the Webapp cannot be served from *dist* (no bundle, or one ``sana update`` could not
     rebuild), or None once it is built. The listener serves a bundle the moment it appears or is
     rebuilt, so building it needs no gateway restart."""
     if (Path(dist) / "index.html").is_file():

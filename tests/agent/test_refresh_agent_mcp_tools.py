@@ -409,7 +409,7 @@ def test_resume_on_another_surface_restores_the_pinned_tool_bytes(monkeypatch, t
     bytes for the SAME tools (tool_search's per-surface deferred catalog, per-surface dynamic
     PARAMETERS like delegate_task's, the one-shot footprint pruning skill_manage). tools[] heads
     every request, so a pin written by the same code hands back exactly what the session sent;
-    one written by other code (``hermes update``) takes the current definitions instead."""
+    one written by other code (``sana update``) takes the current definitions instead."""
     from tests.fixtures.storage_holder import raw_holder
     from tests.fixtures.storage_read import session_row
     from tests.fixtures.storage_seed import seed_session
@@ -423,7 +423,7 @@ def test_resume_on_another_surface_restores_the_pinned_tool_bytes(monkeypatch, t
 
     sent = _agent([])
     sent.tools = [_tool("read_file"), _described("delegate_task", "delegate", group={"type": "string"}),
-                  _described("skill_manage", "lands in /home/u/.hermes/skills"),
+                  _described("skill_manage", "lands in /home/u/.sana/skills"),
                   _described("tool_search", "Search 6 additional tools.")]
     static = {"skill_manage": _described("skill_manage", "lands in the profile's skills dir")["function"]}
     monkeypatch.setattr(registry_mod.registry, "get_all_entries",
@@ -529,7 +529,7 @@ class _BotModePersistence:
 
 @pytest.fixture
 def managed_bot_home(tmp_path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     profile = home / "profiles" / "researcher"
     profile.mkdir(parents=True)
     (profile / "profile.yaml").write_text(

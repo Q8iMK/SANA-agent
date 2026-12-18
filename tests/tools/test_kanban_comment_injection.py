@@ -38,7 +38,7 @@ class FakeAgent:
 def worker_home(tmp_path, monkeypatch):
     home = tmp_path / "hermes_home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     for var in ("HERMES_KANBAN_DB", "HERMES_KANBAN_WORKSPACES_ROOT", "HERMES_KANBAN_HOME", "HERMES_KANBAN_BOARD"):
         monkeypatch.delenv(var, raising=False)
@@ -163,7 +163,7 @@ def test_delegated_child_in_worker_process_neither_receives_nor_consumes_notes(w
 def test_skips_own_authored_comments_without_env_profile(worker_home, monkeypatch):
     """Own comments are skipped even when ``HERMES_PROFILE`` is absent: the
     injection filter resolves the worker's identity the same way the persisted
-    write side does (env → ``HERMES_HOME``-derived active profile), so a worker's
+    write side does (env → ``SANA_HOME``-derived active profile), so a worker's
     own notes can never steer its live turn as fake operator messages."""
     conn = kbc.connect()
     try:
@@ -180,7 +180,7 @@ def test_skips_own_authored_comments_without_env_profile(worker_home, monkeypatc
     kt.inject_new_comments_from_env(agent)  # seed
 
     identity = kt._persisted_identity()
-    assert identity != "worker"  # resolved from HERMES_HOME, not the generic label
+    assert identity != "worker"  # resolved from SANA_HOME, not the generic label
 
     conn = kbc.connect()
     try:

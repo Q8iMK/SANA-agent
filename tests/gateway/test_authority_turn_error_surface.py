@@ -247,7 +247,7 @@ def test_signed_out_oauth_resolution_failure_marks_oauth_sign_in_surface(
     home.mkdir()
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     for var in ('NOUS_API_KEY', 'OPENAI_API_KEY', 'XAI_API_KEY', 'MINIMAX_API_KEY'):
         monkeypatch.delenv(var, raising=False)
     policy = _stub_policy(provider, model)
@@ -276,7 +276,7 @@ def test_missing_api_key_resolution_failure_keeps_api_key_action_and_env(tmp_pat
     home.mkdir()
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     monkeypatch.setenv('HOME', str(tmp_path))
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     for var in ('ANTHROPIC_API_KEY', 'ANTHROPIC_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN'):
         monkeypatch.delenv(var, raising=False)
     policy = _stub_policy('anthropic', 'claude-sonnet-4-6')

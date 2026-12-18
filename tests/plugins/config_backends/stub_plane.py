@@ -70,7 +70,7 @@ class StubPlane:
         self.requests: list[dict[str, Any]] = []
         self.token_requests = 0
         self.nous_refreshes = 0
-        self.home: Optional[Path] = None  # the test's HERMES_HOME, set by the fixture
+        self.home: Optional[Path] = None  # the test's SANA_HOME, set by the fixture
         self.lock = threading.Lock()
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.url = f"http://127.0.0.1:{self._server.server_address[1]}"

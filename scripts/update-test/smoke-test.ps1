@@ -30,7 +30,7 @@ $RealUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
 
 function Find-RealPython {
   $cands = @(
-    (Join-Path $env:USERPROFILE '.hermes\hermes-agent\venv\Scripts\python.exe')
+    (Join-Path $env:USERPROFILE '.sana\hermes-agent\venv\Scripts\python.exe')
   )
   if ($Checkout) {
     $cands += (Join-Path $Checkout '.venv\Scripts\python.exe')
@@ -99,11 +99,11 @@ $env:USERPROFILE = Join-Path $Root 'home'
 New-Item -ItemType Directory -Force -Path $env:USERPROFILE | Out-Null
 $env:GIT_CONFIG_GLOBAL = Join-Path $Root 'gitconfig-test'
 Set-Content -LiteralPath $env:GIT_CONFIG_GLOBAL -Value @()
-$env:HERMES_HOME = Join-Path $env:USERPROFILE '.hermes'
+$env:SANA_HOME = Join-Path $env:USERPROFILE '.sana'
 $env:HERMES_DESKTOP_USER_DATA_DIR = Join-Path $Root 'electron-user-data'
 Remove-Item Env:\HERMES_DATA_DIR_SUFFIX -ErrorAction SilentlyContinue
 
-$H = $env:HERMES_HOME
+$H = $env:SANA_HOME
 $Install = Join-Path $H 'hermes-agent'
 $Backups = Join-Path $Root 'backups'
 Write-Host "fixture under $Root"
@@ -194,9 +194,9 @@ con.close()
   Set-Content -LiteralPath (Join-Path $Install 'module_name.py') -Value 'print(1)'
   & git -C $Install add -A | Out-Null
   & git -C $Install -c commit.gpgsign=false commit -qm initial | Out-Null
-  & git -C $Install remote add origin https://github.com/NousResearch/hermes-agent.git
-  New-Item -ItemType Directory -Force -Path (Join-Path $Install '.hermes\bin'), (Join-Path $Install '.hermes-runtime\python') | Out-Null
-  Set-Content -LiteralPath (Join-Path $Install '.hermes\bin\hermes.cmd') -Value "@echo off`r`necho hermes 0.0.0"
+  & git -C $Install remote add origin https://github.com/Q8iMK/SANA-agent.git
+  New-Item -ItemType Directory -Force -Path (Join-Path $Install '.sana\bin'), (Join-Path $Install '.hermes-runtime\python') | Out-Null
+  Set-Content -LiteralPath (Join-Path $Install '.sana\bin\sana.cmd') -Value "@echo off`r`necho hermes 0.0.0"
   Set-Content -LiteralPath (Join-Path $Install '.hermes-runtime\python\interpreter.bin') -Value 'big'
   New-Item -ItemType Directory -Force -Path (Join-Path $H 'bin') | Out-Null
   # A fake launcher that understands `backup -o <zip>`: pre calls it for the data backup.
@@ -207,7 +207,7 @@ if /i "%~1"=="backup" if /i "%~2"=="-o" (
   exit /b 0
 )
 echo hermes
-'@ | Set-Content -LiteralPath (Join-Path $H 'bin\hermes.cmd') -Encoding ASCII
+'@ | Set-Content -LiteralPath (Join-Path $H 'bin\sana.cmd') -Encoding ASCII
 
   New-Item -ItemType Directory -Force -Path (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Local Storage\leveldb'), (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Cache') | Out-Null
   Set-Content -LiteralPath (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Preferences') -Value '{"window":{}}'
@@ -272,7 +272,7 @@ try {
   Set-Content -LiteralPath (Join-Path $H 'photon\sidecar\node_modules\newdep\index.js') -Value 'x'
   Set-Content -LiteralPath (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'Preferences') -Value '{"window":{"changed":true}}'
   Set-Content -LiteralPath (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'new-after-update.json') -Value '{}'
-  Check 'the simulated update changed HERMES_HOME' ((Get-TreeListing $H) -ne $homeBefore)
+  Check 'the simulated update changed SANA_HOME' ((Get-TreeListing $H) -ne $homeBefore)
 
   Write-Host "`n--- post ---"
   $r = Invoke-Rehearsal -Arguments @('post', '-BackupRoot', $Backups, '-Yes')
@@ -285,20 +285,20 @@ try {
   Check 'PM store restored' (Test-Path -LiteralPath (Join-Path $Install '.hermes-runtime\python\interpreter.bin'))
   Check 'checkout restored' (Test-Path -LiteralPath (Join-Path $Install '.git'))
   Check 'checkout HEAD restored' (((& git -C $Install rev-parse HEAD | Out-String).Trim()) -eq $HeadSha)
-  Check 'origin remote restored' (((& git -C $Install config --get remote.origin.url | Out-String).Trim()) -eq 'https://github.com/NousResearch/hermes-agent.git')
+  Check 'origin remote restored' (((& git -C $Install config --get remote.origin.url | Out-String).Trim()) -eq 'https://github.com/Q8iMK/SANA-agent.git')
   Check 'userData connection.json restored' (Test-Path -LiteralPath (Join-Path $env:HERMES_DESKTOP_USER_DATA_DIR 'connection.json'))
   $cfg2 = (& git -C $Install config --local --get-regexp 'insteadOf' 2>$null | Out-String)
   if (-not $cfg2) { $cfg2 = '' }
   Check 'no stale insteadOf left in the checkout' ((([regex]::Matches($cfg2, 'insteadOf', 'IgnoreCase')).Count) -eq 0)
   Check 'upstream-prompt marker removed' (-not (Test-Path -LiteralPath (Join-Path $H '.skip_upstream_prompt')))
   Check 'origin resolves officially again' (((& git -C $Install remote get-url origin | Out-String).Trim()) -match 'NousResearch')
-  Check 'bin shim restored' (Test-Path -LiteralPath (Join-Path $H 'bin\hermes.cmd'))
+  Check 'bin shim restored' (Test-Path -LiteralPath (Join-Path $H 'bin\sana.cmd'))
   Check 'post deleted the snapshot' (-not (Get-CimInstance Win32_ShadowCopy | Where-Object { $ShadowIds -contains $_.ID }))
   Check 'post removed its mount link' (-not (Test-Path -LiteralPath (Join-Path $Snap 'vss-C')))
   Check 'post put the shadow storage cap back exactly' ((Get-ShadowCapC) -eq $CapBefore)
   Write-Host "`n--- the acceptance criterion: every file identical before/after ---"
   $homeAfter = Get-TreeListing $H
-  Check 'HERMES_HOME identical to before pre' ($homeAfter -eq $homeBefore)
+  Check 'SANA_HOME identical to before pre' ($homeAfter -eq $homeBefore)
   if ($homeAfter -ne $homeBefore) {
     Compare-Object ($homeBefore -split "`n") ($homeAfter -split "`n") |
       ForEach-Object { Write-Host "    $($_.SideIndicator) $($_.InputObject)" }

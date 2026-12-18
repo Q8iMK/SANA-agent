@@ -305,7 +305,7 @@ def test_restore_keeps_a_withheld_bare_custom_row_off_the_same_url_sibling_entry
     home = tmp_path / "hh"
     home.mkdir()
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     requested: list[str] = []
 
     def _resolve(**kwargs):

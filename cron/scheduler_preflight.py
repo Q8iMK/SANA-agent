@@ -123,7 +123,7 @@ def _preflight_check_provider_key(job: dict, cfg: dict) -> Optional[str]:
             return None
         return (
             f"provider credential missing: {exc} {_credential_store_scope_label()}. "
-            "Set the provider API key in .env (or `hermes setup`) for that home, or pin a "
+            "Set the provider API key in .env (or `sana setup`) for that home, or pin a "
             "working provider via `hermes cron edit "
             f"{job.get('id')} --provider <p>`."
         )
@@ -133,16 +133,16 @@ def _preflight_check_provider_key(job: dict, cfg: dict) -> Optional[str]:
 
 
 def _credential_store_scope_label() -> str:
-    """``[profile '<name>', HERMES_HOME <path>]`` for the home this preflight read credentials from.
+    """``[profile '<name>', SANA_HOME <path>]`` for the home this preflight read credentials from.
 
     The verdict must name the store it judged: a scheduler process whose home differs from the
-    shell where "the same credential works" (Docker HOME vs HERMES_HOME, a multiplexed satellite
+    shell where "the same credential works" (Docker HOME vs SANA_HOME, a multiplexed satellite
     profile, a gateway launched without the shell's env) otherwise reports a bare "No credentials
     stored" that cannot be told apart from a real login gap (#116213).
     """
     from hermes_cli.profiles import get_active_profile_name
     from hermes_constants import get_hermes_home
-    return f"[profile '{get_active_profile_name() or 'default'}', HERMES_HOME {get_hermes_home()}]"
+    return f"[profile '{get_active_profile_name() or 'default'}', SANA_HOME {get_hermes_home()}]"
 
 
 class _RoutePass:
@@ -579,7 +579,7 @@ def _preflight_check_delivery(job: dict) -> Optional[str]:
             return (
                 f"delivery platform '{platform_name}' has no gateway "
                 "credentials configured (not connected). Configure it via "
-                "`hermes setup` or change the job's `deliver` target."
+                "`sana setup` or change the job's `deliver` target."
             )
     return None
 
@@ -682,7 +682,7 @@ def prepare_no_agent_delivery(job: dict, job_id: str) -> None:
     per-run dotenv reload never runs for no_agent jobs; existing values win), then dry-runs the
     destination resolver the way agent preflight does. That dry run discovers plugins and loads the
     target-resolution code now, on the tree this process booted on: left for after the script, a
-    run spanning an in-place ``hermes update`` imported it from the new tree and the finished run
+    run spanning an in-place ``sana update`` imported it from the new tree and the finished run
     was recorded as ``delivery_failed`` with an ImportError. Its verdict is ignored: no_agent jobs
     are not gated by preflight.
     """

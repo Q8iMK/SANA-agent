@@ -100,7 +100,7 @@ def _due_watch(monkeypatch, home: Path, witness: Path) -> None:
 
     from cron import jobs as cron_jobs
     _write(home, "scripts/probe.sh", f"printf 'fired\\n' >> '{witness}'\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with cron_jobs.use_cron_store(home):
         cron_jobs.create_job("Watch.", "every 1h", name="Watch", no_agent=True, script="probe.sh")
         rows = cron_jobs.load_jobs()
@@ -112,7 +112,7 @@ def _due_watch(monkeypatch, home: Path, witness: Path) -> None:
 def _tick(monkeypatch, home: Path) -> None:
     """The tick a system crontab runs (``hermes cron tick``): no gateway."""
     from cron.scheduler import tick
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     tick(verbose=False, headless=True)
 
 

@@ -1,7 +1,7 @@
 """Remote model catalog fetcher.
 
 ``get_catalog()`` returns the parsed manifest: in-process cache (TTL) → disk cache at
-``~/.hermes/cache/model_catalog.json`` → master URL fetch. A stale copy is served at once and
+``~/.sana/cache/model_catalog.json`` → master URL fetch. A stale copy is served at once and
 revalidated off-thread with ``If-None-Match`` (the ETag is bound to the cached body by hash);
 any fetch failure keeps the stale copy (or ``{}``), and the URL is not retried for
 ``FETCH_RETRY_DELAY_SECONDS``. ``get_curated_openrouter_models()`` / ``get_curated_nous_models()`` are thin accessors
@@ -36,8 +36,8 @@ DEFAULT_CATALOG_URL = "https://hermes-assets.nousresearch.com/api/model-catalog.
 # scripts/build_model_catalog.py keeps the two byte-identical.
 DEFAULT_CATALOG_FALLBACK_URLS: tuple[str, ...] = (
     "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json",
-    "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/apps/docs/public/api/model-catalog.json",
-    "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/static/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Q8iMK/SANA-agent/main/apps/docs/public/api/model-catalog.json",
+    "https://raw.githubusercontent.com/Q8iMK/SANA-agent/main/website/static/api/model-catalog.json",
 )
 DEFAULT_TTL_MINUTES = 20
 # Legacy key, honoured only when the user set it explicitly; ``ttl_minutes`` is the shipped default.
@@ -345,7 +345,7 @@ def _spawn_catalog_swr_refresh(url: str) -> threading.Thread | None:
 
         from agent.memory_provider import spawn_context_thread
 
-        # The picker may be serving a profile scoped by the HERMES_HOME ContextVar (tui_gateway
+        # The picker may be serving a profile scoped by the SANA_HOME ContextVar (tui_gateway
         # ``_profile_scoped``), so the worker must write THAT profile's cache file.
         thread = spawn_context_thread(_refresh, name="model-catalog-swr")
         _catalog_swr_inflight[inflight_key] = thread
@@ -418,7 +418,7 @@ def refresh_interval_seconds() -> float:
 
 
 def refresh_catalogs() -> bool:
-    """The explicit refresh behind ``/model --refresh``, ``hermes model --refresh`` and ``model.options
+    """The explicit refresh behind ``/model --refresh``, ``sana model --refresh`` and ``model.options
     {refresh: true}``: drop every cached provider list and fetch backoff, then revalidate the manifest
     now (a 304 still counts as fresh). Blocking."""
     from hermes_cli.models import clear_provider_models_cache
@@ -493,7 +493,7 @@ def get_default_model_from_cache(provider: str) -> str | None:
 def seed_cache_from_checkout(project_root: Path | str) -> bool:
     """Overwrite the disk cache with the checkout's model-catalog manifest.
 
-    After ``hermes update`` that file IS the newest catalog, so the picker stays current even
+    After ``sana update`` that file IS the newest catalog, so the picker stays current even
     when the remote fetch is bot-gated. The docs app's copy at
     ``apps/docs/public/api/model-catalog.json`` is preferred; the legacy copy at
     ``website/static/api/model-catalog.json`` (kept for the raw URL released clients fetch)
@@ -519,7 +519,7 @@ def seed_cache_from_checkout(project_root: Path | str) -> bool:
 
 
 def reset_cache() -> None:
-    """Clear the in-process cache and fetch-failure backoff. Used by tests and ``hermes model --refresh``."""
+    """Clear the in-process cache and fetch-failure backoff. Used by tests and ``sana model --refresh``."""
     global _catalog_cache, _catalog_cache_source_mtime, _catalog_cache_source_path
     with _fetch_retry_lock:
         _fetch_retry_after.clear()

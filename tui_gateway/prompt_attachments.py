@@ -120,7 +120,7 @@ def _allowed_image_extensions() -> frozenset[str]:
 
 def _session_home_dir(session: dict, name: str) -> Path:
     """``<session home>/<name>``, anchored on the session's stored ``profile_home``: attach
-    RPCs run BEFORE ``prompt.submit`` installs the profile HERMES_HOME override, while
+    RPCs run BEFORE ``prompt.submit`` installs the profile SANA_HOME override, while
     the sandbox mounts and the vision host-read allowlist resolve the *session profile's*
     dirs at run time — writing anywhere else means the agent can never see the file.
 
@@ -130,7 +130,7 @@ def _session_home_dir(session: dict, name: str) -> Path:
     profile_home = session.get("profile_home")
     if name == "attachments" and _profile_attachments_storage(profile_home) == "workspace":
         if workspace := _session_attachments_workspace(session):
-            return workspace / ".hermes" / "attachments"
+            return workspace / ".sana" / "attachments"
     return (Path(profile_home) if profile_home else _hermes_home) / name
 
 
@@ -174,7 +174,7 @@ def _session_attachments_workspace(session: dict) -> Path | None:
         return None
     with _contextlib.suppress(Exception):
         workspace = Path(_session_cwd(session)).resolve()
-        store = (workspace / ".hermes" / "attachments").resolve()
+        store = (workspace / ".sana" / "attachments").resolve()
         # A checked-out repository can ship either directory as a link out of the workspace.
         if not store.is_relative_to(workspace):
             return None

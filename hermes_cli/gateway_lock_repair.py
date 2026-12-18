@@ -3,7 +3,7 @@ discovery request, taken for the home the request was asked about and held for e
 
 This is its own module because a running gateway can hold ``gateway_service_owner``,
 ``gateway_runtime_discovery``, ``gateway_runtime`` or ``gateway.control_resolve`` from before
-``hermes update`` and import the others afterwards. None of them may then need a name another one
+``sana update`` and import the others afterwards. None of them may then need a name another one
 gained later: they import the decision from here, a module no older process has cached, and this
 module uses from them only names that existed before it (``gateway_service_owner._operation`` and
 ``foreign_service_home_account``). A reload of any of them leaves the held decision in place.

@@ -179,10 +179,10 @@ def test_interrupts_are_not_writer_failures(store, monkeypatch, interrupt):
 
 
 def test_unbound_store_is_pinned_to_the_ambient_home_at_open(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     store = resolve_secret_store("local").open()
     assert store.get_auth("other") is None
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "another"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "another"))
     with pytest.raises(SecretPinRefused):
         store.get_auth("other")
 

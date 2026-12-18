@@ -84,13 +84,13 @@ def _parent_live_home(parent_agent: Any) -> Optional[Path]:
         logger.debug(
             "delegate_task: parent persistence.scope.profile_dir is %r (not a str/Path); "
             "live-transcript home pinning skipped, falling back to ambient "
-            "HERMES_HOME resolve (transcripts may land in a different profile, #91996)",
+            "SANA_HOME resolve (transcripts may land in a different profile, #91996)",
             parent_home,
         )
         return None
     logger.warning(
         "delegate_task: parent agent exposes no persistence handle; live-transcript "
-        "home pinning skipped, falling back to ambient HERMES_HOME resolve "
+        "home pinning skipped, falling back to ambient SANA_HOME resolve "
         "(transcripts may land in a different profile, #91996)"
     )
     return None
@@ -711,8 +711,8 @@ def delegate_task(
     # The transcripts' profile home is resolved from stable parent-owned
     # state (the parent's per-profile storage handle), NOT ambient
     # get_hermes_dir(): this thread may have crossed a raw threading.Thread
-    # boundary that dropped the session's _HERMES_HOME_OVERRIDE ContextVar,
-    # and process-wide HERMES_HOME is unstable under concurrent
+    # boundary that dropped the session's _SANA_HOME_OVERRIDE ContextVar,
+    # and process-wide SANA_HOME is unstable under concurrent
     # multi-profile workers — either way transcripts could land in the
     # wrong profile (#91996). The handle's profile directory IS the
     # home; None falls back to today's ambient resolve

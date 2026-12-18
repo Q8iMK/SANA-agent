@@ -26,7 +26,7 @@ from terminal_backends.local import LocalEnvironment
 
 @pytest.fixture(autouse=True)
 def _isolate_hermes_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "logs").mkdir(exist_ok=True)
 
 

@@ -290,7 +290,7 @@ def test_cli_ledger_path_prefers_flag_over_env(sources_mod, tmp_path: Path, monk
 
 def test_cli_ledger_path_defaults_under_hermes_home(sources_mod, tmp_path: Path, monkeypatch) -> None:
     monkeypatch.delenv("HERMES_CITATION_LEDGER", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     path = sources_mod.resolve_ledger_path(None)
     assert path.parts[-3:] == ("cache", "citations", "ledger.json")
     assert str(tmp_path) in str(path)
@@ -836,13 +836,13 @@ def test_report_ledgers_and_worker_fragments_stay_isolated(sources_mod, tmp_path
     """Concurrent reports never share ids, a profile reset cannot reach them,
     and merged worker drafts resolve to the report's own ids."""
     a, b, c = (str(tmp_path / n) for n in ("a", "b", "c"))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile-a"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profile-a"))
     _cli(sources_mod, capsys, "--report", a, "add", "https://shared.example/s")
     _cli(sources_mod, capsys, "--report", a, "add", "https://a.example/only")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile-b"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profile-b"))
     _cli(sources_mod, capsys, "--report", b, "add", "https://b.example/only")
     _cli(sources_mod, capsys, "--report", b, "add", "https://shared.example/s")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile-a"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profile-a"))
     _cli(sources_mod, capsys, "add", "https://third.example")
     _cli(sources_mod, capsys, "reset")
     for report, ids in ((a, ("https://shared.example/s", "https://a.example/only")),

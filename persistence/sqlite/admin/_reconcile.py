@@ -121,12 +121,12 @@ def canonical_home(home: Path) -> Path:
 
 
 def _canonical_hermes_home(path: Path | str) -> Path:
-    """Stable absolute HERMES_HOME path for persisted identity data."""
+    """Stable absolute SANA_HOME path for persisted identity data."""
     return Path(path).expanduser().resolve(strict=False)
 
 
 def _same_hermes_home(left: Path | str, right: Path | str) -> bool:
-    """Compare HERMES_HOME paths with the host platform's case semantics."""
+    """Compare SANA_HOME paths with the host platform's case semantics."""
     left_c = os.path.normcase(str(_canonical_hermes_home(left)))
     return left_c == os.path.normcase(str(_canonical_hermes_home(right)))
 
@@ -180,20 +180,20 @@ def _repair_command(home: Path) -> str:
     if label == 'default':
         return 'hermes sessions repair'
     if label:
-        return f'hermes -p {label} sessions repair'
-    return f'HERMES_HOME={home} hermes sessions repair'
+        return f'sana -p {label} sessions repair'
+    return f'SANA_HOME={home} hermes sessions repair'
 
 
 def _owner_remedy(home: Path) -> tuple[str, str]:
     label = _profile_label_for_home(home)
     if label and label != 'default':
-        return label, f'hermes -p {label} gateway restart'
-    return label or str(home), 'hermes gateway restart'
+        return label, f'sana -p {label} gateway restart'
+    return label or str(home), 'sana gateway restart'
 
 
 def _owning_gateway_restart(home: Path) -> str:
     """Restart command for the gateway that holds *home*'s lock. A multiplexer launched from another
-    home (usually the default) records that home in ``hermes_home``; `hermes -p <named> gateway
+    home (usually the default) records that home in ``hermes_home``; `sana -p <named> gateway
     restart` is refused there ("Manage the host gateway instead"), so name the owner's own command."""
     record = _read_json_file(canonical_home(home) / 'gateway.lock', bare_pid_ok=True) or {}
     owner_home = record.get('hermes_home')
@@ -299,7 +299,7 @@ _BROWSE_SIBLING_POLL_S = 0.1
 
 class _LaggingStoreDamaged(CorruptStoreError):
     """The lagging store is also damaged: browsing must not write DDL into it. Worded like sqlite's
-    own malformed-image error so every caller maps it to the corrupt-store status (``hermes doctor``)."""
+    own malformed-image error so every caller maps it to the corrupt-store status (``sana doctor``)."""
 
     def __init__(self, detail: str):
         super().__init__(f'database disk image is malformed (integrity_check: {detail})')
@@ -450,7 +450,7 @@ def reconcile_drift_for_browse(path: Path) -> bool:
     label, _ = _owner_remedy(home)
 
     def owned(drift, holder=None):
-        restart = 'hermes gateway restart' if holder else _owning_gateway_restart(home)
+        restart = 'sana gateway restart' if holder else _owning_gateway_restart(home)
         who = f' ({holder})' if holder else ''
         return DeclarativeDrift(
             f"Session store for profile '{label}' is behind this Hermes version ({drift}), and a "

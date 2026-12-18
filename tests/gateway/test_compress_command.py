@@ -541,7 +541,7 @@ def test_rotated_compress_keeps_atomically_published_foreign_tail(tmp_path, monk
     root = tmp_path / "hermes"
     (root / "profiles" / "fitness").mkdir(parents=True)
     (root / "profiles" / "fitness" / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     store = SessionStore(sessions_dir=root / "sessions", config=GatewayConfig(multiplex_profiles=True))
     parent, child = "parent", "child"
     entry = SessionEntry(
@@ -590,7 +590,7 @@ def test_compaction_commit_after_a_resume_leaves_the_resumed_route_and_usage(tmp
     from gateway.session import AsyncSessionStore, SessionStore
     from tests.fixtures.storage_seed import seed_session
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     sessions_dir = tmp_path / "hermes" / "sessions"
     store = SessionStore(sessions_dir=sessions_dir, config=GatewayConfig())
     key = "agent:main:telegram:dm:1:17585"

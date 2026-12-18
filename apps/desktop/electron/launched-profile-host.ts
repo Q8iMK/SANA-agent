@@ -69,7 +69,7 @@ export function createLaunchedProfileHost<Backend>(deps: LaunchedProfileHostDeps
   // list that computer's profiles.
   const runsHere = (profile: string) => !isMarked(profile) && !profileHasRemoteConnection(deps.readConfig(), profile)
 
-  // Local profile names (folders under <HERMES_HOME>/profiles), default first.
+  // Local profile names (folders under <SANA_HOME>/profiles), default first.
   const localProfileNames = (): string[] => {
     try {
       const names = fs
@@ -106,7 +106,7 @@ export function createLaunchedProfileHost<Backend>(deps: LaunchedProfileHostDeps
   const rosterBackend = (kind: unknown, dial: () => Promise<Backend>): Promise<Backend> =>
     kind === 'local' && isLaunched(deps.primaryProfile()) ? ensureHostBackend() : dial()
 
-  // The sticky CLI profile (`hermes profile use`), as /api/profiles/active reports it.
+  // The sticky CLI profile (`sana profile use`), as /api/profiles/active reports it.
   const stickyActiveProfile = (): string => {
     try {
       return fs.readFileSync(path.join(deps.hermesHome, 'active_profile'), 'utf8').trim() || 'default'

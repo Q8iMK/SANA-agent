@@ -151,7 +151,7 @@ class TestReasoningChoicePicker:
         default_home.mkdir(parents=True)
         named_home.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(default_home))
+        monkeypatch.setenv("SANA_HOME", str(default_home))
         default_cfg = {"marker": "default"}
         named_cfg = {"marker": "named"}
         (default_home / "config.yaml").write_text(

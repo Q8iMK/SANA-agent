@@ -2,7 +2,7 @@
 
 Runs commands in Vercel cloud sandboxes through the shared ``BaseEnvironment``
 shell contract. With persistence enabled, task-scoped snapshot ids are stored
-under ``HERMES_HOME`` and new sandboxes are restored from them on task reuse.
+under ``SANA_HOME`` and new sandboxes are restored from them on task reuse.
 """
 
 from __future__ import annotations
@@ -211,7 +211,7 @@ def _routed_credentials() -> dict[str, str]:
 
 def multiplexed_gateway_credentials(home: Path) -> dict[str, str]:
     """``_routed_credentials()`` for profile *home* as the default profile's multi-profile gateway runs it, for a
-    process that is not that gateway (``hermes doctor``, ``hermes status``). Raises ``RoutedCredentialsMissing``.
+    process that is not that gateway (``sana doctor``, ``sana status``). Raises ``RoutedCredentialsMissing``.
 
     That gateway binds ``owner_secret_scope`` as seen from ITS process: the default profile's ``.env`` and
     secret sources over the gateway's launch env (this process's env stands in for it), and any other
@@ -279,7 +279,7 @@ class VercelSandboxEnvironment(BaseEnvironment):
         return self._sandbox
 
     def _remote_hermes_dir(self) -> str:
-        return f"{self._remote_home.rstrip('/')}/.hermes"
+        return f"{self._remote_home.rstrip('/')}/.sana"
 
     def _create_sandbox(self) -> Sandbox:
         _ensure_vercel_sdk()

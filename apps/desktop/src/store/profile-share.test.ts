@@ -201,7 +201,7 @@ describe('runExportProfileFlow', () => {
         expect(clickSpy).not.toHaveBeenCalled()
         expect(exportProfileArchive).not.toHaveBeenCalled()
         expect($notifications.get().at(-1)?.kind).toBe('error')
-        expect($notifications.get().at(-1)?.message).toContain('hermes profile export glam')
+        expect($notifications.get().at(-1)?.message).toContain('sana profile export glam')
       }
     )
   })
@@ -222,7 +222,7 @@ describe('runExportProfileFlow', () => {
         expect(clickSpy).not.toHaveBeenCalled()
         expect($notifications.get().at(-1)?.kind).toBe('error')
         expect($notifications.get().at(-1)?.message).toContain("Profile 'ghost' does not exist.")
-        expect($notifications.get().at(-1)?.message).not.toContain('hermes profile export')
+        expect($notifications.get().at(-1)?.message).not.toContain('sana profile export')
       }
     )
   })
@@ -236,7 +236,7 @@ describe('runExportProfileFlow', () => {
     try {
       await expect(runExportProfileFlow('glam')).resolves.toBeNull()
       expect($notifications.get().at(-1)?.kind).toBe('error')
-      expect($notifications.get().at(-1)?.message).toContain('hermes profile export glam')
+      expect($notifications.get().at(-1)?.message).toContain('sana profile export glam')
     } finally {
       Reflect.deleteProperty(window, 'hermesDesktop')
       $notifications.set([])

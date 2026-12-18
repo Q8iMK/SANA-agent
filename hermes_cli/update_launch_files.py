@@ -1,4 +1,4 @@
-"""Rewrite the launch files Hermes owns before ``hermes update`` starts any gateway.
+"""Rewrite the launch files Hermes owns before ``sana update`` starts any gateway.
 
 A service manager starts a gateway from the definition it holds, so a unit, plist or task script
 left from the previous release starts the new code under the old command line and environment.
@@ -12,7 +12,7 @@ live unit at the worktree), is left alone with a notice.
 
 Each file is independent: a failure is reported as the ``launch_files`` follow-up and the rest
 are still rewritten. A failure never keeps the source-update tail pending: every
-``hermes gateway start``/``restart`` and every gateway boot regenerates its own file again.
+``sana gateway start``/``restart`` and every gateway boot regenerates its own file again.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import os
 import sys
 
 FOLLOWUP_STEP = "launch_files"
-_RETRY = "the next `hermes update` or `hermes gateway restart` rewrites it"
+_RETRY = "the next `sana update` or `sana gateway restart` rewrites it"
 
 
 def refresh_launch_files() -> None:
@@ -73,20 +73,20 @@ def _owned_by_this_checkout(kind: str) -> bool:
 
 
 def _refresh_systemd_system_unit() -> None:
-    """The invoking home's system unit; the refresh adopts the unit's ``HERMES_HOME`` into the
+    """The invoking home's system unit; the refresh adopts the unit's ``SANA_HOME`` into the
     environment, which the rest of the update must not inherit."""
     from hermes_cli.gateway import refresh_systemd_unit_if_needed
 
     if not _owned_by_this_checkout("systemd system unit"):
         return
-    launch_home = os.environ.get("HERMES_HOME")
+    launch_home = os.environ.get("SANA_HOME")
     try:
         refresh_systemd_unit_if_needed(system=True)
     finally:
         if launch_home is None:
-            os.environ.pop("HERMES_HOME", None)
+            os.environ.pop("SANA_HOME", None)
         else:
-            os.environ["HERMES_HOME"] = launch_home
+            os.environ["SANA_HOME"] = launch_home
 
 
 def _refreshers():

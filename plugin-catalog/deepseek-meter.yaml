@@ -7,7 +7,7 @@ description: >-
   token/cost totals for today, the last 7 days, the last 30 days and all time,
   plus per-chat and per-model splits in a click-through panel with currency
   settings (main CNY/USD/RUB and an optional reference currency). Days and
-  windows come from the "API call" lines Hermes writes to $HERMES_HOME/logs/
+  windows come from the "API call" lines Hermes writes to $SANA_HOME/logs/
   agent.log*, rolled up per local calendar day into a small ledger; costs use
   DeepSeek's own yuan price list, doubled inside its peak windows (01:00-04:00
   and 06:00-10:00 UTC, Mon-Fri) and with Chinese public holidays kept off-peak.
@@ -17,9 +17,9 @@ description: >-
   two outbound HTTPS calls: api.deepseek.com/user/balance with the key from
   Hermes' secret route (agent.secret_scope, never returned to the renderer or
   written anywhere) and a daily keyless USD/CNY rate from open.er-api.com used
-  only to convert display values. It also reads $HERMES_HOME/state.db read-only
+  only to convert display values. It also reads $SANA_HOME/state.db read-only
   (session_model_usage totals per model, no message text, titles or prompts) and
-  the API-call lines of $HERMES_HOME/logs/agent.log* (timestamp, session id,
+  the API-call lines of $SANA_HOME/logs/agent.log* (timestamp, session id,
   model, token and cache-hit counts — never prompts or tool output). No
   telemetry, no self-updater, no tools, hooks or middleware, and no core
   patching: two GET routes and a status-bar chip.

@@ -38,7 +38,7 @@ def test_background_platform_labels_are_machine_paced():
 def test_unconfigured_agent_resolves_tier_from_its_platform(tmp_path, monkeypatch, platform, side_agent, expected):
     """A real AIAgent on a config.yaml with no ``prompt_caching`` section at all. A side agent
     (CLI/TUI ``/background``, ``/btw``) runs one finite task under its parent's transport label."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in ("HERMES_SESSION_SOURCE", "HERMES_SESSION_SOURCE_EXPLICIT", "HERMES_SINGLE_QUERY_SESSION"):
         monkeypatch.delenv(var, raising=False)
     (tmp_path / "config.yaml").write_text("model:\n  default: anthropic/claude-sonnet-4.6\n", encoding="utf-8")

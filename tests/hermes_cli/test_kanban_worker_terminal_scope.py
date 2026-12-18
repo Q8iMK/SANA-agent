@@ -23,14 +23,14 @@ class _StopSpawn(Exception):
 @pytest.fixture
 def profile_b(tmp_path, monkeypatch):
     """A fake HOME so ``profiles/`` never resolves to the live install (see hermes-agent-dev)."""
-    launch = tmp_path / "fakehome" / ".hermes"
+    launch = tmp_path / "fakehome" / ".sana"
     served = launch / "profiles" / "b"
     served.mkdir(parents=True)
     (served / "config.yaml").write_text(
         "terminal:\n  backend: docker\n  docker_image: b-image\n  home_mode: profile\n",
         encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_ENV", "local")  # ambient launch-profile policy
     monkeypatch.setenv("TERMINAL_DOCKER_IMAGE", "launch-image")
     return served
@@ -80,10 +80,10 @@ def test_worker_for_another_profile_never_inherits_the_dispatchers_credentials(
 
 def test_launch_profiles_own_worker_keeps_its_credentials(tmp_path, monkeypatch):
     """Control: a worker for the LAUNCH profile is not acting for another tenant."""
-    launch = tmp_path / "fakehome" / ".hermes"
+    launch = tmp_path / "fakehome" / ".sana"
     (launch / "profiles").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("OPENAI_API_KEY", "dispatcher-launch-key")
 
     from hermes_cli.kanban_db import Task
@@ -126,7 +126,7 @@ def test_worker_for_another_profile_keeps_the_instance_config_deployment(profile
     stand-in backend names one here, through the real dispatch path."""
     from hermes_cli import config_backend
 
-    launch = Path(os.environ["HERMES_HOME"])
+    launch = Path(os.environ["SANA_HOME"])
     (launch / ".env").write_text("FIXTURE_CONFIG_PLANE=plane-1\nFIXTURE_PLANE_TOKEN=secret\n", encoding="utf-8")
     monkeypatch.setenv("FIXTURE_CONFIG_PLANE", "plane-1")
     monkeypatch.setenv("FIXTURE_PLANE_TOKEN", "secret")
@@ -150,7 +150,7 @@ def test_worker_profile_scope_reports_the_assigned_profiles_home_mode(profile_b)
 
 
 def test_served_child_env_for_another_profile_drops_the_launch_home_mode(profile_b, monkeypatch):
-    """A child acting for B (``hermes -p b`` workers, ``key_cmd`` helpers, browser drivers) must not
+    """A child acting for B (``sana -p b`` workers, ``key_cmd`` helpers, browser drivers) must not
     inherit the LAUNCH profile's bridged ``TERMINAL_HOME_MODE``: B's child bridges its own
     ``terminal.home_mode``, and an inherited one wins wherever B's config leaves it unset (#146103)."""
     from terminal_backends.local import served_profile_child_env

@@ -143,7 +143,7 @@ export const zhHantChat = {
       '/refine': '立即檢查此對話，並將心得儲存至記憶或技能',
       '/review': '產生獨立子代理，審查剛才討論的工作（PR、程式碼、文件）',
       '/loop': '在此工作階段以固定間隔重新執行提示詞',
-      '/plan': '將 Markdown 實作計畫寫入 .hermes/plans/，不執行任何操作',
+      '/plan': '將 Markdown 實作計畫寫入 .sana/plans/，不執行任何操作',
       '/moa': '使用預設的 Mixture of Agents 組合執行提示詞，完成後還原模型',
       '/status': '顯示目前工作階段狀態',
       '/context': '顯示詳細的上下文視窗，包括用量、分類明細、壓縮統計與吞吐量',
@@ -170,7 +170,7 @@ export const zhHantChat = {
       '/palette': '開啟模糊搜尋指令面板（也可使用 Ctrl+P）',
       '/usage': '顯示 Token 用量與速率限制；`reset` 可兌換保留的 Codex 限額重設',
       '/platform': '暫停、恢復或列出故障的閘道平台',
-      '/version': '顯示 Hermes Agent 版本',
+      '/version': '顯示 SANA Agent 版本',
       '/debug': '除錯報告（版本、設定鍵名、錯誤計數；不含日誌文字）：先顯示隱私聲明；/debug upload 分享連結',
       '/model': '切換此工作階段的模型'
     },
@@ -541,8 +541,8 @@ export const zhHantChat = {
     sessionExportFailed: '無法匯出工作階段',
     imageSaved: '圖片已儲存',
     downloadStarted: '下載已開始',
-    restartToUseSaveImage: '重新啟動 Hermes Desktop 後可使用儲存圖片。',
-    restartToSaveImages: '重新啟動 Hermes Desktop 以儲存圖片',
+    restartToUseSaveImage: '重新啟動 SANA Desktop 後可使用儲存圖片。',
+    restartToSaveImages: '重新啟動 SANA Desktop 以儲存圖片',
     imageDownloadFailed: '圖片下載失敗',
     openImage: '開啟圖片',
     downloadImage: '下載圖片',
@@ -570,7 +570,7 @@ export const zhHantChat = {
       success: platform => `已移交到 ${platform}。隨時可在此處恢復。`,
       systemNote: platform => `↻ 已移交到 ${platform} — 隨時可在此處恢復。`,
       failed: error => `移交失敗：${error}`,
-      timedOut: '等待閘道逾時。`hermes gateway` 是否正在執行？'
+      timedOut: '等待閘道逾時。`sana gateway` 是否正在執行？'
     }
   },
 

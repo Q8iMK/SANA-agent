@@ -12,7 +12,7 @@ catalog plugin by name, at the exact commit a maintainer read. This page holds
 the complete guidelines for getting a plugin in and keeping it there.
 
 The canonical copy of the admission rules is
-[`plugin-catalog/README.md`](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/README.md)
+[`plugin-catalog/README.md`](https://github.com/Q8iMK/SANA-agent/blob/main/plugin-catalog/README.md)
 in the repository. The [rules section](#admission-rules) below mirrors it word
 for word, and a test fails the build if the two drift apart.
 
@@ -35,7 +35,7 @@ for word, and a test fails the build if the two drift apart.
   checkout at the commit you are about to pin:
 
   ```bash
-  hermes plugins validate /path/to/your-plugin --install-deps
+  sana plugins validate /path/to/your-plugin --install-deps
   ```
 
   It checks the manifest and `requires_hermes`, that the plugin loads, that the
@@ -48,16 +48,16 @@ for word, and a test fails the build if the two drift apart.
 ## Opening the PR
 
 1. Add **one** file, `plugin-catalog/<name>.yaml`, to
-   [`NousResearch/hermes-agent`](https://github.com/NousResearch/hermes-agent).
+   [`Q8iMK/SANA-agent`](https://github.com/Q8iMK/SANA-agent).
    The fields are documented in the README's
-   [entry schema](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/README.md#entry-schema)
+   [entry schema](https://github.com/Q8iMK/SANA-agent/blob/main/plugin-catalog/README.md#entry-schema)
    and in [What's in an entry](../../user-guide/features/plugin-catalog.md#whats-in-an-entry).
    Pin `sha` to a full 40-character commit, and quote `version`.
 2. In the PR description, say what the plugin does, which Hermes surfaces it
    uses, and everything rule 13 asks you to disclose. Add screenshots for
    anything with a UI.
 3. Wait for the catalog CI job to go green. It clones your repo at the pinned
-   commit and runs `hermes plugins validate`.
+   commit and runs `sana plugins validate`.
 4. A maintainer reviews the pinned tree and merges, asks for changes, or
    declines. Rule 3 and rule 9 problems are declines rather than bug-fix
    requests: the plugin has to change its design before it can be listed.
@@ -80,7 +80,7 @@ the same file. The README at the pinned commit renders there by default, and
    remote `plugin.js` loaders). The exact SHA pin *is* the trust model; a
    self-updater lets an installed copy move to a commit nobody reviewed.
    Updates reach users only through a SHA-bump PR here plus
-   `hermes plugins update <name>`. Keep the updater in the standalone
+   `sana plugins update <name>`. Keep the updater in the standalone
    distribution if you want one; strip it from the catalog build. Downloading
    a separate third-party tool pinned by checksum is not a self-updater; a
    maintainer allows such a file by repo, pinned sha and file hash in
@@ -101,7 +101,7 @@ the same file. The README at the pinned commit renders there by default, and
    (tools, hooks, middleware, env vars) must match what the plugin actually
    registers at the pinned commit. Validation fails the entry otherwise —
    undeclared capability creep is treated as a security issue.
-7. **The install scanner runs at admission.** `hermes plugins validate` includes
+7. **The install scanner runs at admission.** `sana plugins validate` includes
    the `security scan` check: `dangerous` fails the entry; `caution` findings
    appear as warnings in the CI log and the reviewer reads them before merging.
    In exchange, installs at the pinned SHA accept `caution` without a prompt
@@ -137,7 +137,7 @@ the same file. The README at the pinned commit renders there by default, and
    injection, no reaching into the app's internal stores or its own markup
    (querying `data-slot` / `data-tour` / `data-sidebar` / `data-testid`
    elements from `document`, or a `document.body` MutationObserver, to restyle,
-   hide, click or rewrite core UI). `hermes plugins validate` refuses these at
+   hide, click or rewrite core UI). `sana plugins validate` refuses these at
    admission (`desktop surface` check) and warns, for the reviewer, on raw
    `window.hermesDesktop` bridge calls and on the app's markup selected any
    other way (`[data-slot]`, `[data-tree-*]` in CSS text or `closest()`); a
@@ -150,7 +150,7 @@ the same file. The README at the pinned commit renders there by default, and
    private dicts in place (`AIAgent.<method> = ...`, `setattr(server, ...)`,
    `sys.modules[...]`, writes into a core module's tables). Two plugins
    patching the same seam silently break each other, and every core release
-   can break both. `hermes plugins validate` refuses these at admission (`no
+   can break both. `sana plugins validate` refuses these at admission (`no
    core override` check), and warns (without failing) on each import of an
    undocumented core module and each call to a private method of a core
    object it is handed (`db._execute_write(...)`), by file and line. If the hook you need does not
@@ -201,7 +201,7 @@ the same file. The README at the pinned commit renders there by default, and
 14. **Compatibility metadata is truthful.** `requires_hermes` is a SemVer floor
    (`">=0.21.5"`), never a CalVer date, and never newer than the current release.
    The entry's `requires_hermes` is enforced: an install by catalog name refuses
-   on a Hermes it rejects, and `hermes plugins update` keeps an installed plugin
+   on a Hermes it rejects, and `sana plugins update` keeps an installed plugin
    at its current pin until Hermes is updated. Declare the same floor in
    `plugin.yaml` as well, because older Hermes versions enforce only that one
    (the loader skips the plugin when it does not match). A portable package
@@ -209,7 +209,7 @@ the same file. The README at the pinned commit renders there by default, and
    `requires_hermes` is its only floor: set one when the package needs a recent
    Hermes (a server declaration key an older release ignores). `version` matches the
    pinned code, and Python dependencies resolve under Hermes's core constraints
-   (`hermes plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
+   (`sana plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
    for an entry whose `requires_hermes` excludes that Hermes, such as a cap below it,
    only the capability probe that imports the plugin may fail there, and every other
    check still has to pass).
@@ -278,8 +278,8 @@ the same PR so the label users see matches the code, and re-pin any `image` /
 `screenshots` URLs that embed the old sha.
 
 Installed plugins compare their recorded sha against the live pin:
-`hermes plugins list --json` reports `update_available`, the Desktop Plugins tab
-shows an **Update to 1.4.0** button, and `hermes plugins update <name>` checks
+`sana plugins list --json` reports `update_available`, the Desktop Plugins tab
+shows an **Update to 1.4.0** button, and `sana plugins update <name>` checks
 out exactly the new pin.
 
 If a maintainer swept your plugin into the catalog and you want the entry
@@ -299,7 +299,7 @@ changed or removed, open a PR on its file. Owners keep control of their entries.
   installed. Keep the pinned commit reachable; to come back, resubmit with a
   live repository and pin.
 - **Removal** adds the plugin to
-  [`removed.yaml`](https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog/README.md#removedyaml--the-blocklist),
+  [`removed.yaml`](https://github.com/Q8iMK/SANA-agent/blob/main/plugin-catalog/README.md#removedyaml--the-blocklist),
   which is reserved for security and policy incidents. Installers refuse
   anything on that list, and installed copies stop updating and cannot be
   enabled.
@@ -307,7 +307,7 @@ changed or removed, open a PR on its file. Owners keep control of their entries.
 ## Asking for a hook
 
 If your plugin needs something the plugin surface doesn't offer, open an issue
-on [hermes-agent](https://github.com/NousResearch/hermes-agent/issues)
+on [hermes-agent](https://github.com/Q8iMK/SANA-agent/issues)
 describing what you need and why. We would much rather add a proper seam than
 list a patch, and a plugin that will use the hook is exactly the concrete
 consumer a new hook needs.

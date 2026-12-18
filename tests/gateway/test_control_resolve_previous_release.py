@@ -1,7 +1,7 @@
 """``resolve-profile`` keeps answering when a running gateway holds the previous release's modules.
 
 A gateway imports ``gateway.control_resolve`` at startup and the discovery helpers lazily; after
-``hermes update`` a module it already holds stays the previous release's while the next lazy import
+``sana update`` a module it already holds stays the previous release's while the next lazy import
 reads the new tree. Each pairing puts the previous release's module in ``sys.modules`` (its names as
 on 0eede3c076; for discovery also its signatures and its always-narrowing lock check), drives the real
 control-socket dispatcher, and expects the answer and the lock mode a current gateway gives.
@@ -87,7 +87,7 @@ PAIRINGS = {
 def test_resolve_profile_with_previous_release_modules_cached(tmp_path, monkeypatch, pairing, judged, shape):
     """*shape*: the profile asked about is an overlay linking to another profile's upgraded (0644) lock,
     or holds its own upgraded lock with no gateway serving it."""
-    root = (tmp_path / "r" / ".hermes").resolve()
+    root = (tmp_path / "r" / ".sana").resolve()
     child = root / "profiles" / "work"
     child.mkdir(parents=True, mode=0o700)
     (root / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
@@ -128,7 +128,7 @@ def test_a_reloaded_discovery_module_keeps_the_held_decision(tmp_path):
     with owner.service_operation():
         operation = owner._operation.get()
         assert operation is not None
-        operation.unit_homes["/srv/account/.hermes"] = ("svc", "/srv/account/.hermes")
+        operation.unit_homes["/srv/account/.sana"] = ("svc", "/srv/account/.sana")
         with gateway_lock_repair.lock_decision(tmp_path) as repair:
             operation.unit_homes.clear()  # recomputed now, any home would repair: only the held decision denies
             importlib.reload(discovery)
@@ -137,7 +137,7 @@ def test_a_reloaded_discovery_module_keeps_the_held_decision(tmp_path):
         assert gateway_lock_repair.decided(tmp_path / "elsewhere", None)  # released with the request
 
 
-@pytest.mark.parametrize("adopted", [{}, {"/srv/account/.hermes": "svc"}], ids=["nothing-adopted", "adopted-foreign"])
+@pytest.mark.parametrize("adopted", [{}, {"/srv/account/.sana": "svc"}], ids=["nothing-adopted", "adopted-foreign"])
 def test_an_operation_opened_by_the_previous_release_still_decides(tmp_path, monkeypatch, adopted):
     """A command running the previous release's ``gateway_service_owner`` records adopted homes'
     accounts in ``foreign_homes`` (resolved home -> account): one there still means no repair, and

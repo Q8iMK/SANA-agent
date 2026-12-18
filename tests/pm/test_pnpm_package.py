@@ -46,7 +46,7 @@ class _LocalArchives:
 def test_every_target_with_a_pinned_node_can_install_the_js_workspaces():
     """The dashboard, TUI and desktop source builds all install through pnpm on PM's node, so a
     target with a node pin but no pnpm pin cannot build them (Termux: "unavailable on
-    linux-arm64-bionic" from `hermes dashboard`)."""
+    linux-arm64-bionic" from `sana dashboard`)."""
     package = get_package("pnpm")
     lock = Lockfile(paths.lockfile_path())
     version = lock.version("pnpm")
@@ -83,7 +83,7 @@ def test_drift_skips_the_build_only_pnpm_on_a_sealed_install(tmp_path, monkeypat
     assert registry.tool_roots(["pnpm"]) == ["pnpm"]
 
     # Sealed install (docker/desktop): build-only packages are absent by design, so neither the
-    # startup check nor the tool publish before a venv sync (`hermes pm install --extra`) owes it.
+    # startup check nor the tool publish before a venv sync (`sana pm install --extra`) owes it.
     monkeypatch.setattr(install, "sealed", lambda: True)
     assert install.drift() == {}
     assert registry.tool_roots(["pnpm"]) == []

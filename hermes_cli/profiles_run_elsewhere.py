@@ -14,7 +14,7 @@ whether or not the plugin's own process is running:
   ``hermes serve``/``dashboard`` exit 78 before they start, and the gateway process exits 78;
 - ``profiles_to_serve()`` leaves it out, so the host gateway (platforms, cron, Kanban watchers,
   ``/p/<profile>/`` routes), the Desktop cron ticker and the Kanban dispatcher skip it;
-- ``hermes gateway ensure`` refuses it (``profile_runs_elsewhere``), the dashboard's cron,
+- ``sana gateway ensure`` refuses it (``profile_runs_elsewhere``), the dashboard's cron,
   session, file and Webapp requests for it answer 409, and a dashboard session's deferred agent
   build refuses before the profile's MCP servers are started.
 
@@ -38,7 +38,7 @@ probe behind ``hermes mcp test`` / ``mcp add`` refuses before it starts or calls
 the TUI / dashboard backend ask :func:`run_elsewhere_refusal` before they start one, because a
 process that was already running when the profile was marked still answers slash commands, and a
 backend on another profile's home takes the profile with the request.
-``config.yaml`` itself is still read (``hermes status`` and ``hermes config`` show it).
+``config.yaml`` itself is still read (``sana status`` and ``sana config`` show it).
 
 Nor does a host process maintain the home. The maintenance a start runs once per installed
 revision (``hermes_cli.boot_bootstrap``: the config migration, which first copies ``config.yaml``
@@ -55,7 +55,7 @@ Every refusal above asks by home (:func:`run_elsewhere_for_home`, or :func:`home
 where it is asked at every value read), and a marker covers the directory its profile's home is,
 whatever path or name leads there: a link to the home from anywhere, a second name among the
 profiles that is a link to it, and the directory's own name when the marked name is itself the
-link. A marker does not follow a home that a profile command renames or copies (``hermes profile
+link. A marker does not follow a home that a profile command renames or copies (``sana profile
 rename``, ``create --clone-from``), nor a link that leads out of the Hermes root to a directory a
 process is then started in by hand: that process's root is the directory itself.
 
@@ -116,7 +116,7 @@ class RunElsewhere:
                 "on this host again; do not delete it while the plugin still runs the profile.")
 
     def keys_note(self) -> str:
-        """One line for the commands that list keys (``hermes status``, ``hermes config``): values
+        """One line for the commands that list keys (``sana status``, ``sana config``): values
         in this home's ``.env`` are not read on this host, so they show as not set."""
         if self.folder_error is not None:
             return (f"Hermes cannot read {self.path.parent}, so it reads no profile's .env keys on this "
@@ -126,7 +126,7 @@ class RunElsewhere:
                 "its .env keys on this host, so they show as not set here.")
 
     def backend_note(self) -> str:
-        """One line for the lists of ``hermes serve`` / ``hermes dashboard`` backends (the backend
+        """One line for the lists of ``hermes serve`` / ``sana dashboard`` backends (the backend
         migration's report, the dashboard's rows): a backend of this home is not one to move."""
         if self.folder_error is not None:
             return (f"Hermes cannot read {self.path.parent}, so it cannot tell whether a plugin runs "

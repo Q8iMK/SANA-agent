@@ -26,7 +26,7 @@ def homes(tmp_path, monkeypatch):
     (bee / ".env").write_text(f"HERMES_PORTAL_BASE_URL={BEE_PORTAL}\n")
     for home in (launch, bee):
         (home / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", LAUNCH_PORTAL)  # the launch process loaded its own .env
     monkeypatch.setenv("LAUNCH_ENV_ONLY_KEY", "from-process-env")  # systemd / Docker / ``op run`` only
     monkeypatch.setattr(server, "_hermes_home", launch)

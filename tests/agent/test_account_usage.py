@@ -358,7 +358,7 @@ def test_redeem_clears_only_the_redeeming_credential_pool_cooldown(tmp_path, mon
     """Regression for #138121: a reset restores one account, not every pool account."""
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     reset_at = time.time() + 6 * 24 * 3600
     frozen = {
         "auth_type": "oauth",
@@ -482,7 +482,7 @@ def _seed_anthropic_pool(tmp_path, monkeypatch, **entry):
 
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path))
     for var in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(var, raising=False)

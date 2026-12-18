@@ -1,8 +1,8 @@
-"""After ``hermes update``: a notice when this home still runs an old ``hermes dashboard`` / ``hermes serve``
+"""After ``sana update``: a notice when this home still runs an old ``sana dashboard`` / ``hermes serve``
 backend, unless a backend migration retired it.
 
 The notice looks only when the update's own inventory or restart phase saw such a backend, and then reuses
-the ``hermes gateway migrate --backends`` report, so a real old backend is started in a temp home and the
+the ``sana gateway migrate --backends`` report, so a real old backend is started in a temp home and the
 notice is read from a child process of that home. It changes nothing, and a failing detection never fails
 the update. (An update that saw no such backend: ``test_update_verify_without_old_backend.py``.)
 """
@@ -51,7 +51,7 @@ def _home(tmp_path):
     config = {"model": {"provider": "custom", "default": "no-inference", "base_url": "http://127.0.0.1:1/v1"}}
     (home / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(REPO_ROOT),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=str(REPO_ROOT),
                PYTHONUNBUFFERED="1", HERMES_DISABLE_LAZY_INSTALLS="1",
                PYTHONDONTWRITEBYTECODE="1")  # the write audit below must see only what Hermes writes
     return home, env
@@ -98,8 +98,8 @@ def test_an_old_backend_of_this_home_gets_one_paragraph_with_the_plan_command_an
     assert out.startswith("\nFound an old Hermes backend for this profile: `hermes serve` ("), out
     assert f"PID {backend.pid}" in out and f"port {port}" in out
     assert "already run in the gateway: this old backend only passes them through" in out  # the relay default
-    # HERMES_HOME is a root of its own (not HOME's default), so the command pins it.
-    assert out.endswith(f"would do (this changes nothing): HERMES_HOME={shlex.quote(str(home))} hermes -p default "
+    # SANA_HOME is a root of its own (not HOME's default), so the command pins it.
+    assert out.endswith(f"would do (this changes nothing): SANA_HOME={shlex.quote(str(home))} sana -p default "
                         f"{PLAN}\n"), out
     assert len([line for line in out.splitlines() if line.strip()]) == 1  # one paragraph
     assert _audit(result, "WRITE") == []  # no file written, moved, removed or created
@@ -122,7 +122,7 @@ def test_a_plan_that_saw_a_backend_of_another_home_prints_nothing(tmp_path):
     (UpdatePlan(runtimes=[RuntimeRecord("serve", "work", 7, "manual-serve")]), [], True),
     (UpdatePlan(runtimes=[RuntimeRecord("serve", "default", 7, "desktop")]), [], False),
     (UpdatePlan(runtimes=[RuntimeRecord("serve", "default", 7, "desktop-ssh")]), [], False),
-    (UpdatePlan(runtimes=[RuntimeRecord("gateway", "default", 7, "systemd")]), ["hermes-gateway"], False),
+    (UpdatePlan(runtimes=[RuntimeRecord("gateway", "default", 7, "systemd")]), ["sana-gateway"], False),
     (None, ["hermes-dashboard.service"], True),
     (None, ["user/hermes-serve-work"], True),  # no inventory: "work" is not known to be another profile
     (None, [], False),
@@ -169,19 +169,19 @@ def _notice_for(home, monkeypatch) -> str:
 
 
 def _standard_root(tmp_path, monkeypatch):
-    """Point HOME (and LOCALAPPDATA) at *tmp_path* and HERMES_HOME at its platform default root."""
+    """Point HOME (and LOCALAPPDATA) at *tmp_path* and SANA_HOME at its platform default root."""
     from hermes_constants import _get_platform_default_hermes_home
     for name in ("HOME", "USERPROFILE", "LOCALAPPDATA"):
         monkeypatch.setenv(name, str(tmp_path))
     root = _get_platform_default_hermes_home()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return root
 
 
-@pytest.mark.parametrize("profile,command", [("default", "hermes -p default"), ("work", "hermes -p work")])
+@pytest.mark.parametrize("profile,command", [("default", "sana -p default"), ("work", "sana -p work")])
 def test_the_plan_command_names_the_profile_the_way_the_migration_prints_its_steps(
         profile, command, tmp_path, monkeypatch):
-    """A bare `hermes` would follow a sticky `hermes profile use` choice, not the profile that was updated."""
+    """A bare `hermes` would follow a sticky `sana profile use` choice, not the profile that was updated."""
     root = _standard_root(tmp_path, monkeypatch)
     home = root if profile == "default" else root / "profiles" / profile
     assert _notice_for(home, monkeypatch) == f"{command} {PLAN}"
@@ -191,21 +191,21 @@ def test_the_plan_command_names_the_profile_the_way_the_migration_prints_its_ste
 @pytest.mark.parametrize("profile", ["default", "work"])
 def test_a_root_other_than_the_default_is_pinned_and_the_printed_line_runs_as_one_command(
         profile, tmp_path, monkeypatch):
-    """`hermes -p NAME` resolves against the shell's own HERMES_HOME (the platform default when unset): a home
-    under another root (HERMES_HOME=/srv/team-hermes) is named with that root, quoted for the shell."""
+    """`sana -p NAME` resolves against the shell's own SANA_HOME (the platform default when unset): a home
+    under another root (SANA_HOME=/srv/team-hermes) is named with that root, quoted for the shell."""
     _standard_root(tmp_path / "account", monkeypatch)
     root = tmp_path / "srv" / "team hermes's root"
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     (root / "config.yaml").parent.mkdir(parents=True)
     (root / "config.yaml").write_text("{}", encoding="utf-8")
     line = _notice_for(root if profile == "default" else root / "profiles" / profile, monkeypatch)
-    assert line.startswith("HERMES_HOME=") and line.endswith(f" hermes -p {profile} {PLAN}"), line
+    assert line.startswith("SANA_HOME=") and line.endswith(f" sana -p {profile} {PLAN}"), line
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     fake = bin_dir / "hermes"  # records what the shell hands `hermes`
-    fake.write_text('#!/bin/sh\nprintf "%s\\n" "$HERMES_HOME" "$@"\n', encoding="utf-8")
+    fake.write_text('#!/bin/sh\nprintf "%s\\n" "$SANA_HOME" "$@"\n', encoding="utf-8")
     fake.chmod(0o755)
-    env = {"PATH": f"{bin_dir}:/usr/bin:/bin"}  # the shell that types it has no HERMES_HOME of its own
+    env = {"PATH": f"{bin_dir}:/usr/bin:/bin"}  # the shell that types it has no SANA_HOME of its own
     ran = subprocess.run(["/bin/sh", "-c", line], env=env, capture_output=True, text=True, timeout=30, check=True)
     assert ran.stdout.splitlines() == [str(root), "-p", profile, *PLAN.split()]
 
@@ -214,12 +214,12 @@ def test_a_root_other_than_the_default_is_pinned_and_the_printed_line_runs_as_on
 def test_a_root_other_than_the_default_is_pinned_for_powershell(tmp_path, monkeypatch):
     _standard_root(tmp_path / "account", monkeypatch)
     root = tmp_path / "team hermes's root"
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     root.mkdir()
     (root / "config.yaml").write_text("{}", encoding="utf-8")
     line = _notice_for(root, monkeypatch)
-    assert line.startswith("$env:HERMES_HOME='") and line.endswith(f"'; hermes -p default {PLAN}"), line
-    script = "function hermes { [Console]::Out.WriteLine($env:HERMES_HOME); $args | ForEach-Object { " \
+    assert line.startswith("$env:SANA_HOME='") and line.endswith(f"'; sana -p default {PLAN}"), line
+    script = "function hermes { [Console]::Out.WriteLine($env:SANA_HOME); $args | ForEach-Object { " \
              "[Console]::Out.WriteLine($_) } }; " + line
     ran = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
                          capture_output=True, text=True, timeout=60, check=True)
@@ -247,7 +247,7 @@ def test_a_stopped_unit_a_migration_retired_is_not_named_but_a_running_backend_a
                           argv=["hermes", "dashboard"], this_home=True)
     running = BackendItem("manual", True, pid=7, argv=["hermes", "serve", "--port", "9119"], this_home=True)
     monkeypatch.setattr(backends_host.SystemHost, "unit_environment",
-                        lambda self, unit, scope: ({"HERMES_HOME": str(tmp_path)}, None))
+                        lambda self, unit, scope: ({"SANA_HOME": str(tmp_path)}, None))
     monkeypatch.setattr(backends_host.SystemHost, "unit_props", lambda self, unit, scope: {})  # its ExecStart
     monkeypatch.setattr(backends, "collect_backends", lambda: [stopped])
     assert (old_backend_notice(tmp_path) is not None) is stopped_unit_named
@@ -266,7 +266,7 @@ def test_a_profile_a_plugin_runs_elsewhere_gets_no_notice_about_a_backend_of_its
     from hermes_cli.update_backend_notice import old_backend_notice
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     if marked:
         pre.mark_profile_run_elsewhere("default", "sandbox-plugin", root=home)
     monkeypatch.setattr(backends, "collect_backends", lambda: [
@@ -289,7 +289,7 @@ def test_an_update_with_no_serve_or_dashboard_candidate_resolves_nothing_else(mo
     monkeypatch.setattr(profiles, "get_active_profile_name", unexpected)
     plan = UpdatePlan(profiles=["default", "work"], runtimes=[RuntimeRecord("gateway", "default", 7, "systemd"),
                                                              RuntimeRecord("serve", "default", 8, "desktop")])
-    assert update_saw_old_backend(plan, _restart(["hermes-gateway", "user/hermes-gateway-work"])) is False
+    assert update_saw_old_backend(plan, _restart(["sana-gateway", "user/sana-gateway-work"])) is False
 
 
 def _restart(units):
@@ -327,7 +327,7 @@ def test_a_notice_that_raises_never_fails_the_update(broken, monkeypatch, capsys
     with update_receipt.update_receipt_scope():
         update_receipt.begin_update_receipt()
         fleet_verify._verify_fleet_after_update(
-            _restart(["hermes-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
+            _restart(["sana-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
     out = capsys.readouterr().out
     assert "default (pid 1234)" in out and "old Hermes backend" not in out
     assert cleared == [True]
@@ -336,7 +336,7 @@ def test_a_notice_that_raises_never_fails_the_update(broken, monkeypatch, capsys
 @pytest.mark.platforms("posix")  # the fake systemd reads POSIX unit paths
 def test_stopped_sibling_user_unit_is_not_named_while_this_homes_unit_is(tmp_path, monkeypatch):
     """Stopped user units use the planner's ownership check: `-p/--profile` in ExecStart and a later
-    `EnvironmentFile=` overriding `HERMES_HOME` exclude sibling units just as the dry run does."""
+    `EnvironmentFile=` overriding `SANA_HOME` exclude sibling units just as the dry run does."""
     import hermes_cli.gateway_migrate_backends as backends
     import hermes_cli.gateway_migrate_backends_host as backends_host
     from hermes_cli.gateway_migrate_backends import BackendItem
@@ -345,23 +345,23 @@ def test_stopped_sibling_user_unit_is_not_named_while_this_homes_unit_is(tmp_pat
     root = _standard_root(tmp_path, monkeypatch)
     work_home = root / "profiles" / "work"
     sibling_env = tmp_path / "work.env"
-    sibling_env.write_text(f"HERMES_HOME={work_home}\n", encoding="utf-8")
+    sibling_env.write_text(f"SANA_HOME={work_home}\n", encoding="utf-8")
 
     units = {
         "hermes-dashboard-work.service": (
             "Environment=\n"
             "EnvironmentFiles=\n"
-            "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes -p work dashboard --port 9119 ; }\n"
+            "ExecStart={ path=/usr/bin/sana ; argv[]=sana -p work dashboard --port 9119 ; }\n"
         ),
         "hermes-dashboard-envfile.service": (
-            f"Environment=HERMES_HOME={root}\n"
+            f"Environment=SANA_HOME={root}\n"
             f"EnvironmentFiles={sibling_env} (ignore_errors=no)\n"
-            "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes dashboard --port 9120 ; }\n"
+            "ExecStart={ path=/usr/bin/sana ; argv[]=sana dashboard --port 9120 ; }\n"
         ),
         "hermes-dashboard.service": (
-            f"Environment=HERMES_HOME={root}\n"
+            f"Environment=SANA_HOME={root}\n"
             "EnvironmentFiles=\n"
-            "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes dashboard --port 9119 ; }\n"
+            "ExecStart={ path=/usr/bin/sana ; argv[]=sana dashboard --port 9119 ; }\n"
         ),
     }
 
@@ -407,13 +407,13 @@ def test_a_stopped_system_unit_is_judged_by_the_planner_too(tmp_path, monkeypatc
 
     root = _standard_root(tmp_path, monkeypatch)
     sibling_env = tmp_path / "work.env"
-    sibling_env.write_text(f"HERMES_HOME={root / 'profiles' / 'work'}\n", encoding="utf-8")
+    sibling_env.write_text(f"SANA_HOME={root / 'profiles' / 'work'}\n", encoding="utf-8")
     unit = BackendItem("systemd", False, unit="hermes-dashboard.service", scope="system", state="enabled",
                        hermes_home=str(root), this_home=True)
     monkeypatch.setattr(backends, "collect_backends", lambda: [unit])
     for env_files, named in (("", True), (f"{sibling_env} (ignore_errors=no)", False)):
-        show = (f"User={getpass.getuser()}\nEnvironment=HERMES_HOME={root}\nEnvironmentFiles={env_files}\n"
-                "ExecStart={ path=/usr/bin/hermes ; argv[]=hermes dashboard --port 9119 ; }\n")
+        show = (f"User={getpass.getuser()}\nEnvironment=SANA_HOME={root}\nEnvironmentFiles={env_files}\n"
+                "ExecStart={ path=/usr/bin/sana ; argv[]=sana dashboard --port 9119 ; }\n")
         monkeypatch.setattr(backends_host, "_systemctl", lambda scope, args, show=show, **kwargs: (
             subprocess.CompletedProcess(args, 0, stdout="" if args[:1] == ["show-environment"] else show, stderr="")))
         assert (old_backend_notice(root) is not None) is named
@@ -480,12 +480,12 @@ def _system_units_notice(tmp_path, monkeypatch, unit_body: str):
 
 @pytest.mark.platforms("linux")
 def test_a_stopped_system_unit_whose_env_launcher_picks_another_home_is_not_named(tmp_path, monkeypatch):
-    """A stopped system unit that runs as this account but starts `env HERMES_HOME=<another home> hermes`
-    serves that home: it sets no `Environment=HERMES_HOME`, so it is not named for this one."""
+    """A stopped system unit that runs as this account but starts `env SANA_HOME=<another home> hermes`
+    serves that home: it sets no `Environment=SANA_HOME`, so it is not named for this one."""
     import getpass
     _, notice = _system_units_notice(tmp_path, monkeypatch, (
         f"User={getpass.getuser()}\n"
-        "ExecStart=/usr/bin/env HERMES_HOME=/srv/other /opt/hermes/bin/hermes dashboard\n"))
+        "ExecStart=/usr/bin/env SANA_HOME=/srv/other /opt/hermes/bin/sana dashboard\n"))
     assert notice is None
 
 
@@ -493,15 +493,15 @@ def test_a_stopped_system_unit_whose_env_launcher_picks_another_home_is_not_name
 @pytest.mark.parametrize("sibling_file,named", [(False, True), (True, False)])
 def test_a_stopped_system_unit_is_named_only_for_its_own_inline_home_that_no_file_overrides(
         sibling_file, named, tmp_path, monkeypatch):
-    """A stopped system unit running as this account with `Environment=HERMES_HOME=<this home>` is named;
+    """A stopped system unit running as this account with `Environment=SANA_HOME=<this home>` is named;
     the same unit with a later `EnvironmentFile=` that picks a sibling profile's home is not."""
     import getpass
     root = _standard_root(tmp_path, monkeypatch)
     sibling_env = tmp_path / "work.env"
-    sibling_env.write_text(f"HERMES_HOME={root / 'profiles' / 'work'}\n", encoding="utf-8")
+    sibling_env.write_text(f"SANA_HOME={root / 'profiles' / 'work'}\n", encoding="utf-8")
     _, notice = _system_units_notice(tmp_path, monkeypatch, (
-        f"User={getpass.getuser()}\nEnvironment=HERMES_HOME={root}\n"
-        "ExecStart=/opt/hermes/bin/hermes dashboard --port 9119\n"
+        f"User={getpass.getuser()}\nEnvironment=SANA_HOME={root}\n"
+        "ExecStart=/opt/hermes/bin/sana dashboard --port 9119\n"
         + (f"EnvironmentFile={sibling_env}\n" if sibling_file else "")))
     if named:
         assert notice is not None and "systemd system unit hermes-dashboard.service" in notice
@@ -560,7 +560,7 @@ def test_a_unit_whose_ownership_probe_fails_does_not_hide_a_running_backend(tmp_
 
 def test_stopped_system_launchd_daemon_without_hermes_home_is_not_named(tmp_path, monkeypatch):
     """Only stopped systemd units use the planner's `_for_this_home`; a stopped system-scope
-    launchd daemon with no HERMES_HOME must not be attributed to this user's default home."""
+    launchd daemon with no SANA_HOME must not be attributed to this user's default home."""
     import types
     import hermes_cli.gateway_migrate_backends as backends
     from hermes_cli.gateway_migrate_backends import BackendItem
@@ -612,14 +612,14 @@ def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart
     with update_receipt.update_receipt_scope():
         update_receipt.begin_update_receipt()
         fleet_verify._verify_fleet_after_update(
-            _restart(["hermes-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
+            _restart(["sana-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
     out = capsys.readouterr().out
     assert order == ["clear", "migrate", "notice"]
     assert "Found an old Hermes backend for this profile: stub." in out
 
     order.clear()
     incomplete = _GatewayRestartOutcome(
-        incomplete=True, phase_errors=[], pre_restart_gateway_pids=[1234], restarted_services=["hermes-gateway"],
+        incomplete=True, phase_errors=[], pre_restart_gateway_pids=[1234], restarted_services=["sana-gateway"],
         failed_or_stale_units=["hermes-dashboard"], relaunched_profiles=[], externally_supervised_profiles=[],
         killed_pids=set())
     monkeypatch.setattr(fleet_verify, "_record_owed_gateway_inventory", lambda *args, **kwargs: None)
@@ -667,12 +667,12 @@ def test_keyboard_interrupt_in_notice_leaves_every_required_step_done(monkeypatc
         with update_receipt.update_receipt_scope():
             update_receipt.begin_update_receipt()
             fleet_verify._verify_fleet_after_update(
-                _restart(["hermes-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
+                _restart(["sana-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
     assert steps == ["receipt", "clear", "migrate", "notice"]
 
     steps.clear()
     incomplete = _GatewayRestartOutcome(
-        incomplete=True, phase_errors=[], pre_restart_gateway_pids=[1234], restarted_services=["hermes-gateway"],
+        incomplete=True, phase_errors=[], pre_restart_gateway_pids=[1234], restarted_services=["sana-gateway"],
         failed_or_stale_units=["hermes-dashboard"], relaunched_profiles=[], externally_supervised_profiles=[],
         killed_pids=set())
     monkeypatch.setattr(fleet_verify, "_record_owed_gateway_inventory", lambda *args, **kwargs: steps.append("owed"))
@@ -719,7 +719,7 @@ def test_the_notice_says_the_moved_address_serves_the_webapp_and_points_at_the_d
     running = BackendItem("manual", True, pid=7, argv=["hermes", "dashboard", "--port", "9119"], this_home=True)
     monkeypatch.setattr(backends, "collect_backends", lambda: [running])
     notice = old_backend_notice(tmp_path)
-    assert ("Moving it to the gateway makes its address serve the Webapp (the browser version of Hermes Desktop); "
+    assert ("Moving it to the gateway makes its address serve the Webapp (the browser version of SANA Desktop); "
             "the Web Dashboard's pages are not served at that address. The dry run lists what changes. "
             "To see what moving it") in notice
     assert "no longer" not in notice and "put it back" not in notice
@@ -744,14 +744,14 @@ def _notice_of_home_with_config(tmp_path, monkeypatch, config_text) -> str:
     home.mkdir()
     opposite = "gateway" if config_text and "legacy" in config_text else "legacy"
     (active / "config.yaml").write_text(f"dashboard:\n  sessions: {opposite}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(active))
+    monkeypatch.setenv("SANA_HOME", str(active))
     if config_text is not None:
         (home / "config.yaml").write_text(config_text, encoding="utf-8")
     monkeypatch.setattr(backends, "collect_backends", lambda: [
         BackendItem("manual", True, pid=7, argv=["hermes", "dashboard", "--port", "9119"], this_home=True)])
     notice = old_backend_notice(home)
     assert notice is not None
-    assert notice.startswith("Found an old Hermes backend for this profile: `hermes dashboard` (") and PLAN in notice
+    assert notice.startswith("Found an old Hermes backend for this profile: `sana dashboard` (") and PLAN in notice
     return notice
 
 

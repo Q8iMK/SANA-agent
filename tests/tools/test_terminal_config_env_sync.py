@@ -1,6 +1,6 @@
 """Regression tests for the unified terminal config -> env bridge.
 
-All entrypoints (CLI, TUI, gateway, dashboard, ``terminal_tool``, ``hermes config set``,
+All entrypoints (CLI, TUI, gateway, dashboard, ``terminal_tool``, ``sana config set``,
 and ``terminal_scope``) must share the single canonical ``TERMINAL_CONFIG_ENV_MAP`` and
 ``resolve_terminal_env`` / ``apply_terminal_env`` in ``hermes_cli/terminal_env.py`` — no
 surface may drift on keys or precedence.
@@ -73,7 +73,7 @@ def test_cli_gateway_scope_and_config_set_share_canonical_terminal_map():
         scope_map[key] = written[0]
     assert scope_map == canonical
 
-    # 4. `hermes config set terminal.<key>` lookup
+    # 4. `sana config set terminal.<key>` lookup
     for key, expected_var in canonical.items():
         assert terminal_env.terminal_config_env_var_for_key(f"terminal.{key}") == expected_var
     assert terminal_env.terminal_config_env_var_for_key("terminal.env_type") is None

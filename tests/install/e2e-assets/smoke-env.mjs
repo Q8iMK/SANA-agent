@@ -22,7 +22,7 @@ export function within(root, candidate) {
  * @param {NodeJS.ProcessEnv} inherited
  * @param {string} home
  * @param {string} userData
- * @returns {Record<string, string> & {HOME: string, USERPROFILE: string, HERMES_HOME: string,
+ * @returns {Record<string, string> & {HOME: string, USERPROFILE: string, SANA_HOME: string,
  *   HERMES_DESKTOP_USER_DATA_DIR: string, XDG_CONFIG_HOME: string, XDG_DATA_HOME: string, XDG_CACHE_HOME: string}}
  */
 export function smokeEnvironment(inherited, home, userData) {
@@ -46,7 +46,7 @@ export function smokeEnvironment(inherited, home, userData) {
     XDG_CONFIG_HOME: path.join(home, '.desktop-smoke-home', '.config'),
     XDG_DATA_HOME: path.join(home, '.desktop-smoke-home', '.local', 'share'),
     XDG_CACHE_HOME: path.join(home, '.desktop-smoke-home', '.cache'),
-    HERMES_HOME: home, HERMES_DESKTOP_USER_DATA_DIR: userData,
+    SANA_HOME: home, HERMES_DESKTOP_USER_DATA_DIR: userData,
     // Chromium puts ProcessSingleton's Unix socket below TMPDIR. Deep CI
     // workspaces exceed sockaddr_un.sun_path before Electron reaches ready.
     TEMP: electronTemp, TMP: electronTemp, TMPDIR: electronTemp,
@@ -64,7 +64,7 @@ const UPDATE_WINDOW_STATE = ['connection.json', 'connections.json'];
  * Give the independently driven update window its own Electron instance route.
  * Copy only Hermes-owned connection contracts. Cloning Chromium's profile
  * carries browser locks and process state from the prior app into a supposedly
- * isolated launch. HERMES_HOME remains shared so the app updates the actual
+ * isolated launch. SANA_HOME remains shared so the app updates the actual
  * installed runtime.
  *
  * @template {Record<string, string>} T
@@ -115,9 +115,9 @@ export function isolatedElectronArgs(args, userData, platform = process.platform
 // it while removing driver activation, credentials and remote/backend overrides.
 /** @param {NodeJS.ProcessEnv} inherited @param {string} root @param {'source'|'bundled'} origin */
 export function updateWindowEnvironment(inherited, root, origin) {
-  const home = inherited.HERMES_HOME;
+  const home = inherited.SANA_HOME;
   const userData = inherited.HERMES_DESKTOP_USER_DATA_DIR;
-  if (!home || !userData) throw new Error('Update chat requires isolated HERMES_HOME and HERMES_DESKTOP_USER_DATA_DIR');
+  if (!home || !userData) throw new Error('Update chat requires isolated SANA_HOME and HERMES_DESKTOP_USER_DATA_DIR');
   const env = smokeEnvironment(inherited, home, userData);
   // The detached source updater builds NEW in this environment too.
   for (const key of ['GITHUB_SHA', 'GITHUB_REF', 'GITHUB_REF_NAME', 'GITHUB_HEAD_REF', 'GITHUB_BASE_REF']) {

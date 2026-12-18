@@ -12,9 +12,9 @@ import terminal_backends.process_registry as pr
 
 @pytest.fixture
 def sleeper(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     # A login profile can print a banner before sleep, resetting the silence counter.
     monkeypatch.setattr(pr.process_registry, "_scope_argv",
                         lambda *a, **kw: [sys.executable, "-c", "import time; time.sleep(30)"])
@@ -77,7 +77,7 @@ def test_opt_out_keeps_plain_polling(sleeper, tmp_path, monkeypatch):
 def test_caller_that_does_not_own_the_completion_keeps_plain_polling(tmp_path, monkeypatch):
     """A caller acting through the owning task but bound to session B must not be told to stop:
     the completion is routed to session A. (Session B alone cannot reach A's process at all, #108413.)"""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     session = pr.process_registry.spawn_local("sleep 30", cwd=str(tmp_path), task_id="owner-a", session_key="owner-a")
     session.notify_on_complete = False
     monkeypatch.setenv("HERMES_SESSION_KEY", "caller-b")
@@ -120,7 +120,7 @@ def test_a_finite_turn_its_stop_gate_does_not_serve_is_never_promised_a_later_tu
     from terminal_backends.conformance import hosted_scope_for
     import tools.process_registry_wait_policy as policy
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     with finite_turn_scope(True):
         assert policy._can_deliver_completion(), "the finite stop gate delivers it"
         with bind_state(hosted_scope_for("agent-finite")):

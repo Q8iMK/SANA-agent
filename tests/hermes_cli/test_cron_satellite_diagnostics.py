@@ -13,7 +13,7 @@ def served_root(tmp_path, monkeypatch):
     root = tmp_path / "home"
     home = root / "profiles" / "probe"
     home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_PROFILE", "probe")
     # Never read the real host rendezvous record of the developer's live gateway.
     (tmp_path / "locks").mkdir()
@@ -29,7 +29,7 @@ def served_root(tmp_path, monkeypatch):
         "gateway.status.is_gateway_runtime_lock_active",
         lambda lock_path=None: lock_path == root / "gateway.lock",
     )
-    monkeypatch.setattr("gateway.status._read_process_cmdline", lambda pid: "hermes gateway run")
+    monkeypatch.setattr("gateway.status._read_process_cmdline", lambda pid: "sana gateway run")
     root.joinpath("gateway.pid").write_text(json.dumps({"pid": os.getpid()}))
     root.joinpath("config.yaml").write_text("gateway:\n  multiplex_profiles: true\n")
     return root
@@ -63,22 +63,22 @@ def test_status_preserves_profile_health_contract(served_root, capsys, monkeypat
         mode in {"missing", "fresh", "stale"})
     assert ("will fire automatically" in output) == (mode in {"fresh", "local"})
     if mode in {"missing", "stale"}:
-        assert "hermes --profile default gateway restart" in output
+        assert "sana --profile default gateway restart" in output
     if mode == "missing":
         assert "has not reported a heartbeat" in output
     if mode == "stale":
         assert "STALLED" in output
     if mode in {"disabled", "excluded", "unrelated_pid"}:
         assert "No scheduler is serving profile" in output
-        assert "hermes --profile default gateway install" in output
-        assert "sudo hermes --profile default gateway install --system" in output
-        assert "hermes --profile default gateway run" in output
+        assert "sana --profile default gateway install" in output
+        assert "sudo sana --profile default gateway install --system" in output
+        assert "sana --profile default gateway run" in output
         # Multiplex-only: a per-profile service is not offered at all any more, not even as a
         # "legacy" fallback -- the one host gateway is the only topology, and an old per-profile
         # install is something to FOLD IN, not something to reinstall.
         assert "gateway migrate --multiplex" in output
         assert "LEGACY" not in output
-        assert "hermes gateway install   # starts a SECOND gateway" not in output
+        assert "sana gateway install   # starts a SECOND gateway" not in output
     if mode == "external":
         assert "managed scheduler" in output
         assert "STALLED" not in output
@@ -89,7 +89,7 @@ def test_host_record_rung_names_the_roster_and_a_runnable_restart(served_root, c
 
     Both rungs print a "Scheduler host: the host gateway…" line, so they are only distinguishable
     by their full text — and the remediation they print must actually run for THIS audience:
-    `hermes gateway restart` exits 78 for a served named profile.
+    `sana gateway restart` exits 78 for a served named profile.
     """
     import os
 
@@ -106,8 +106,8 @@ def test_host_record_rung_names_the_roster_and_a_runnable_restart(served_root, c
 
     assert f"Scheduler host: the host gateway (PID {os.getpid()}) serving profiles default, probe" in output
     assert "Scheduler host: the host gateway (multiplexing this profile)" not in output
-    assert "hermes --profile default gateway restart" in output
-    assert "\n  If heartbeat never appears, restart: hermes gateway restart" not in output
+    assert "sana --profile default gateway restart" in output
+    assert "\n  If heartbeat never appears, restart: sana gateway restart" not in output
 
 
 @pytest.mark.parametrize("heartbeat", ["missing", "fresh", "stale"])
@@ -143,12 +143,12 @@ def test_standalone_guidance_matches_profile_membership(served_root, monkeypatch
     homes = {"default": served_root, "custom": served_root.parent / "custom", "named": served_root / "profiles/probe"}
     home = homes[home_kind]
     home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_PROFILE")
     monkeypatch.setattr("gateway.status.is_gateway_runtime_lock_active", lambda lock_path=None: False)
     cron_status()
     output = capsys.readouterr().out
-    assert "hermes --profile default gateway install" in output
+    assert "sana --profile default gateway install" in output
     # A named profile is told the host gateway serves it and how to fold an older per-profile
     # install in; it is never offered a second host process, legacy or otherwise.
     assert ("gateway migrate --multiplex" in output) == (home_kind == "named")
@@ -163,7 +163,7 @@ def test_desktop_serve_ticker_is_not_reported_as_no_gateway(tmp_path, monkeypatc
     home = tmp_path / "home"
     home.mkdir()
     (tmp_path / "locks").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.delenv("HERMES_PROFILE", raising=False)
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
@@ -206,7 +206,7 @@ def test_in_process_ticker_heartbeat_counts_only_while_its_writer_lives(tmp_path
 
     home = tmp_path / "home"
     (home / "cron").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(jobs, "CRON_DIR", home / "cron")
     monkeypatch.setattr("hermes_cli.gateway.find_gateway_pids", list)
     monkeypatch.setattr("gateway.status.is_gateway_runtime_lock_active", lambda lock_path=None: False)
@@ -224,7 +224,7 @@ def test_in_process_ticker_heartbeat_counts_only_while_its_writer_lives(tmp_path
 
 
 def test_named_profile_output_names_the_profile_and_trusts_its_own_ticker(served_root, capsys, monkeypatch):
-    """`hermes -p probe cron list/status` names the inspected profile on every verdict (#99579) and
+    """`sana -p probe cron list/status` names the inspected profile on every verdict (#99579) and
     answers "is a scheduler ticking THIS home": a fresh heartbeat written into probe's store counts
     even when the default multiplexer's record does not list probe — the serve/Desktop backend ticks
     every local profile without any gateway record (#121881, #99631)."""

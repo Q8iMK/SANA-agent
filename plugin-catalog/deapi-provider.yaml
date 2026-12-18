@@ -8,7 +8,7 @@ description: >-
   K3, GLM 5.3, Seed 2.x, GPT-6 Luna, Hunyuan 3) on deAPI's OpenAI-compatible API, each with its
   context window, tool support, reasoning and image input declared, reasoning effort sent as the
   top-level reasoning_effort clamped to each model's levels, and the cost Hermes records taken from
-  the amount deAPI charged (usage.cost). Pick deAPI in `hermes model` or use `--provider deapi`.
+  the amount deAPI charged (usage.cost). Pick deAPI in `sana model` or use `--provider deapi`.
   Disclosure — registers one model provider at import and nothing else (no tools, hooks,
   middleware, commands, background work or file access); chat requests (prompts, tool schemas and
   results, attached images) and the model list go to https://oai.deapi.ai/v1 (or

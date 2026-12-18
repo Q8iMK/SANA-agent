@@ -172,7 +172,7 @@ it('keeps this host as the list source when a launched profile becomes active', 
 
 it('brings a source unfinished-delete notices back with its cached list, without a refetch', async () => {
   const list = [profile('default')]
-  const unfinished = [{ message: 'finish it with `hermes profile delete gone`', name: 'gone', path: '/p/gone' }]
+  const unfinished = [{ message: 'finish it with `sana profile delete gone`', name: 'gone', path: '/p/gone' }]
   const api = vi.fn(async () => ({ profiles: list, unfinished_deletes: unfinished }))
   vi.stubGlobal('window', { hermesDesktop: { api } })
   activate('source-a')

@@ -40,7 +40,7 @@ def test_an_enabled_webapp_binds_its_configured_address(tmp_path):
 
 def test_an_enabled_webapp_binds_its_environment_expanded_port(tmp_path, monkeypatch):
     home = _home(tmp_path, "webapp:\n  enabled: true\n  port: ${WEBAPP_PORT}\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("WEBAPP_PORT", "9555")
     assert webapp.webapp_settings(home).bind == ("127.0.0.1", 9555)
 
@@ -51,7 +51,7 @@ def test_an_enabled_webapp_expands_port_from_dotenv_end_to_end(tmp_path, monkeyp
 
     home = _home(tmp_path, f"webapp:\n  enabled: true\n  port: {template}\n")
     (home / ".env").write_text("WEBAPP_PORT=9555\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("WEBAPP_PORT", "")
     os.environ.pop("WEBAPP_PORT", None)
     load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
@@ -61,7 +61,7 @@ def test_an_enabled_webapp_expands_port_from_dotenv_end_to_end(tmp_path, monkeyp
 
 def test_an_unexpanded_port_env_var_keeps_the_webapp_off(tmp_path, monkeypatch):
     home = _home(tmp_path, "webapp:\n  enabled: true\n  port: ${WEBAPP_PORT}\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("WEBAPP_PORT", raising=False)
     settings = webapp.webapp_settings(home)
     assert (settings.enabled, settings.bind) == (False, ("127.0.0.1", 0))
@@ -190,7 +190,7 @@ def _start_runtime_api(monkeypatch, tmp_path, config, *, busy=False, refuse=None
     (a list) records what each Webapp verb answers while the Webapp's listener starts."""
     from gateway import run_api, run_runtime_listener
     home = _home(tmp_path, config)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     calls = []
 
     async def start(runner, *, host="127.0.0.1", port=0, webapp=None):
@@ -240,7 +240,7 @@ def test_the_gateway_registers_the_webapp_verbs_before_its_control_socket_answer
     from that moment too (``starting`` until the listener settles), not only once the listener is up."""
     from gateway import control_socket, run_bootstrap
     home = _home(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     seen = {}
 
     async def start(server):

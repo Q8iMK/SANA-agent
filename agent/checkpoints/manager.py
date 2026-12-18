@@ -13,7 +13,7 @@ controlled by the ``checkpoints`` config flag or ``--checkpoints`` CLI flag.
 Storage layout (single shared store, git objects deduplicated across projects)
 -----------------------------------------------------------------------------
 
-    ~/.hermes/checkpoints/
+    ~/.sana/checkpoints/
         store/                          — single bare-ish git repo
             HEAD, config, objects/      — standard git internals (shared)
             refs/hermes/<hash16>        — per-project branch tip
@@ -254,7 +254,7 @@ def _store_pathspecs(base: Path, working_dir) -> list[str]:
 def _stage_all_args(base: Path, working_dir) -> list[str]:
     """``git add -A`` that never stages the checkpoint base itself.
 
-    With HERMES_HOME (or a profile home) as the working directory the store sits inside
+    With SANA_HOME (or a profile home) as the working directory the store sits inside
     the snapshotted tree: every snapshot then staged the previous one's packfiles and
     index, the store grew by about its own size per checkpoint, and the eventual
     ``add -A`` timeout left ``indexes/<hash>.lock`` behind. Exclude the base and its

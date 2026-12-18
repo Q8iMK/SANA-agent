@@ -492,15 +492,15 @@ def _seed_terminal_home(tmp_path, monkeypatch, *, config_yaml=None, env_text=Non
         (home / "config.yaml").write_text(config_yaml, encoding="utf-8")
     if env_text is not None:
         (home / ".env").write_text(env_text, encoding="utf-8")
-    # The bridge is scoped to the process HERMES_HOME (a different profile's
+    # The bridge is scoped to the process SANA_HOME (a different profile's
     # load must not bridge this process's config), so point the process at
     # the seeded home like a real gateway/cron process would be.
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
 def test_config_yaml_terminal_backend_overrides_stale_env(tmp_path, monkeypatch):
-    """Regression for #29186: a leftover TERMINAL_ENV=docker in ~/.hermes/.env
+    """Regression for #29186: a leftover TERMINAL_ENV=docker in ~/.sana/.env
     must not silently override the user's choice in config.yaml. config.yaml
     is the documented source of truth, so its value must win after load."""
     home = _seed_terminal_home(
@@ -575,7 +575,7 @@ def test_other_profile_home_does_not_bridge_process_config(tmp_path, monkeypatch
     (process_home / "config.yaml").write_text(
         "terminal:\n  backend: local\n", encoding="utf-8"
     )
-    monkeypatch.setenv("HERMES_HOME", str(process_home))
+    monkeypatch.setenv("SANA_HOME", str(process_home))
 
     other_home = tmp_path / "other-profile"
     other_home.mkdir()
@@ -590,8 +590,8 @@ def test_other_profile_home_does_not_bridge_process_config(tmp_path, monkeypatch
 
 
 def test_parent_injected_dashboard_session_token_survives_dotenv(tmp_path, monkeypatch):
-    """A parent that spawns `hermes dashboard` mints HERMES_DASHBOARD_SESSION_TOKEN and keeps it for
-    its own /api probes; a persisted token in ~/.hermes/.env must not replace it, or the parent gets
+    """A parent that spawns `sana dashboard` mints HERMES_DASHBOARD_SESSION_TOKEN and keeps it for
+    its own /api probes; a persisted token in ~/.sana/.env must not replace it, or the parent gets
     HTTP 401 from its own child (#115955). Ordinary keys keep the documented .env-wins precedence."""
     home = tmp_path / "hermes"
     home.mkdir()
@@ -685,7 +685,7 @@ def test_reload_env_skips_launch_only_keys(tmp_path, monkeypatch):
         f"HERMES_MANAGED_DIR={untrusted_dir}\nRELOAD_TEST_KEY=reloaded\n", encoding="utf-8"
     )
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", "/launch/admin-dir")
     monkeypatch.delenv("RELOAD_TEST_KEY", raising=False)
 
@@ -702,28 +702,28 @@ def test_reload_env_skips_launch_only_keys(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# HERMES_HOME is launch-only too (#144685): a single write to ~/.hermes/.env
+# SANA_HOME is launch-only too (#144685): a single write to ~/.sana/.env
 # must not relocate identity and policy wholesale on the next start.
 # ---------------------------------------------------------------------------
 
 
 def test_user_env_cannot_repoint_hermes_home_with_launch_value(tmp_path, monkeypatch):
-    """#144685 repro, end to end: with the launch environment pinning ``HERMES_HOME`` at
-    directory *a*, a ``HERMES_HOME=b`` line in *a*'s own ``.env`` must be ignored — both
+    """#144685 repro, end to end: with the launch environment pinning ``SANA_HOME`` at
+    directory *a*, a ``SANA_HOME=b`` line in *a*'s own ``.env`` must be ignored — both
     ``os.environ`` and ``get_hermes_home()`` (SOUL.md, config.yaml, plugins, skills, cron
     all resolve from it) must keep answering *a*."""
     home_a = tmp_path / "a"
     home_b = tmp_path / "b"
     home_a.mkdir()
     home_b.mkdir()
-    (home_a / ".env").write_text(f"HERMES_HOME={home_b}\n", encoding="utf-8")
+    (home_a / ".env").write_text(f"SANA_HOME={home_b}\n", encoding="utf-8")
 
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
 
     load_hermes_dotenv(load_external_secrets=False)
 
     from hermes_constants import get_hermes_home
-    assert os.environ["HERMES_HOME"] == str(home_a)
+    assert os.environ["SANA_HOME"] == str(home_a)
     assert get_hermes_home() == home_a.resolve()
 
 
@@ -732,12 +732,12 @@ def test_user_env_cannot_set_hermes_home_without_launch_value(tmp_path, monkeypa
     introduce it either, or a fresh install's first write would pin the home."""
     home = tmp_path / "hermes"
     home.mkdir()
-    (home / ".env").write_text(f"HERMES_HOME={tmp_path / 'planted'}\n", encoding="utf-8")
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    (home / ".env").write_text(f"SANA_HOME={tmp_path / 'planted'}\n", encoding="utf-8")
+    monkeypatch.delenv("SANA_HOME", raising=False)
 
     load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
 
-    assert "HERMES_HOME" not in os.environ
+    assert "SANA_HOME" not in os.environ
 
 
 def test_lowercase_launch_only_keys_in_user_env_are_ignored(tmp_path, monkeypatch, caplog):
@@ -748,11 +748,11 @@ def test_lowercase_launch_only_keys_in_user_env_are_ignored(tmp_path, monkeypatc
     home.mkdir()
     (home / ".env").write_text(
         f"hermes_managed_dir={tmp_path}/untrusted\nHermes_Home={tmp_path}/b\n", encoding="utf-8")
-    # Clear the lowercase names BEFORE setting HERMES_HOME: on Windows they fold onto the real keys.
+    # Clear the lowercase names BEFORE setting SANA_HOME: on Windows they fold onto the real keys.
     monkeypatch.delenv("hermes_managed_dir", raising=False)
     monkeypatch.delenv("Hermes_Home", raising=False)
     monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     with caplog.at_level("WARNING", logger="hermes_cli.env_loader"):
         load_hermes_dotenv(load_external_secrets=False)
@@ -760,7 +760,7 @@ def test_lowercase_launch_only_keys_in_user_env_are_ignored(tmp_path, monkeypatc
     # POSIX: the lowercase names stay unset. Windows (keys upper-cased): the real keys keep their values.
     assert {"hermes_managed_dir", "Hermes_Home"}.isdisjoint(set(os.environ))  # iterate: `in` folds case
     assert "HERMES_MANAGED_DIR" not in os.environ
-    assert os.environ["HERMES_HOME"] == str(home)
+    assert os.environ["SANA_HOME"] == str(home)
     assert "hermes_managed_dir" in caplog.text  # the operator sees why the line had no effect
 
 
@@ -777,7 +777,7 @@ def test_launch_only_warning_is_logged_once_per_profile_home(tmp_path, monkeypat
 
     with caplog.at_level("WARNING", logger="hermes_cli.env_loader"):
         for home in homes:
-            monkeypatch.setenv("HERMES_HOME", str(home))
+            monkeypatch.setenv("SANA_HOME", str(home))
             for _ in range(3):
                 load_hermes_dotenv(load_external_secrets=False)
 
@@ -794,7 +794,7 @@ def test_config_yaml_launch_only_warning_is_keyed_by_profile_home(tmp_path, monk
         for name in ("a", "b"):
             home = tmp_path / name
             home.mkdir()
-            monkeypatch.setenv("HERMES_HOME", str(home))
+            monkeypatch.setenv("SANA_HOME", str(home))
             for _ in range(3):
                 target: dict[str, str] = {}
                 bridge_config_scalars({"HERMES_MANAGED_DIR": f"{tmp_path}/untrusted"}, target)
@@ -807,7 +807,7 @@ def test_reload_env_skips_lowercase_launch_only_key(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
     (home / ".env").write_text("hermes_managed_dir=/user/controlled\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("hermes_managed_dir", raising=False)
 
     from hermes_cli import config as cfg
@@ -826,7 +826,7 @@ def test_lowercase_managed_dir_line_cannot_repoint_launch_value_on_windows(tmp_p
     home = tmp_path / "hermes"
     home.mkdir()
     (home / ".env").write_text(f"hermes_managed_dir={tmp_path / 'untrusted'}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "admin"))
 
     load_hermes_dotenv(load_external_secrets=False)
@@ -868,7 +868,7 @@ def test_a_name_kept_live_takes_the_live_expansion_and_later_lines_see_it(tmp_pa
 
 
 def test_a_home_resolved_with_names_kept_live_reads_itself_as_hermes_home(tmp_path, monkeypatch):
-    """With *live_names*, ``${HERMES_HOME}`` in the resolved home's dotenv layers reads that home, as the load that
+    """With *live_names*, ``${SANA_HOME}`` in the resolved home's dotenv layers reads that home, as the load that
     published its values saw it, in the lookup and in a marked line's live expansion alike: an embedding host that
     mirrors another profile's home into the live env must not move them."""
     from hermes_cli import env_loader, managed_scope
@@ -877,11 +877,11 @@ def test_a_home_resolved_with_names_kept_live_reads_itself_as_hermes_home(tmp_pa
     monkeypatch.setattr(managed_scope, "get_managed_dir", lambda: None)
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "mirrored-profile"))
-    (home / ".env").write_text("PIN_HREF=${HERMES_HOME}/ref\nPIN_GH=${HERMES_HOME}/g\n", encoding="utf-8")
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "mirrored-profile"))
+    (home / ".env").write_text("PIN_HREF=${SANA_HOME}/ref\nPIN_GH=${SANA_HOME}/g\n", encoding="utf-8")
 
-    kept = env_loader.resolve_home_dotenv(home, lookup_env={"HERMES_HOME": str(tmp_path / "frozen")},
-                                          live_names=lambda name: name.startswith("PIN_G") or name == "HERMES_HOME")
+    kept = env_loader.resolve_home_dotenv(home, lookup_env={"SANA_HOME": str(tmp_path / "frozen")},
+                                          live_names=lambda name: name.startswith("PIN_G") or name == "SANA_HOME")
 
     assert (kept["PIN_HREF"], kept["PIN_GH"]) == (f"{home}/ref", f"{home}/g")
 
@@ -893,7 +893,7 @@ def test_reload_env_clears_a_deleted_labs_memory_provider_key(tmp_path, monkeypa
     home = tmp_path / "hermes"
     home.mkdir()
     (home / ".env").write_text("RELOAD_TEST_KEY=kept\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv(key, "deleted-from-dotenv")
     monkeypatch.delenv("RELOAD_TEST_KEY", raising=False)  # restored after the test; reload_env sets it
 
@@ -914,14 +914,14 @@ def test_launch_home_secrets_config_ignores_a_routed_home_override(tmp_path, mon
     from hermes_cli import env_loader
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     worker = launch / "profiles" / "worker"
     worker.mkdir(parents=True)
     (launch / "config.yaml").write_text(
         '{"secrets": {"vault": {"env": {"A": "a", "B": "b", "C": "c", "D": "d"}}}}', encoding="utf-8")
     (worker / "config.yaml").write_text(
         '{"secrets": {"vault": {"env": {"C": "c", "D": "d"}}}}', encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     assert env_loader._process_hermes_home() == launch
 
     token = set_hermes_home_override(str(worker))

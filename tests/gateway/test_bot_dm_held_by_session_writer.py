@@ -28,7 +28,7 @@ async def held(tmp_path, monkeypatch):
     from hermes_cli.gateway_client import rpc_error
     from bots import live_delivery as bot_live_delivery, dm_delivery as bot_mode_dm
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence

@@ -1,7 +1,7 @@
 """Shared harness for the security-boundary E2E suite.
 
 Every scenario runs real Hermes processes (``hermes`` CLI, ``hermes serve``, the gateway,
-``tui_gateway``) with HOME=<tmp>/home and HERMES_HOME=<tmp>/home/.hermes, every credential env var
+``tui_gateway``) with HOME=<tmp>/home and SANA_HOME=<tmp>/home/.sana, every credential env var
 stripped, and the model served by ``tests/fakes/fake_llm_provider.FakeLLMServer``. Assertions read
 the boundary's observable outcome: files on disk, state.db rows, logs, and the next wire request.
 
@@ -53,7 +53,7 @@ def real_user_home() -> Path:
 
 
 def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, str]:
-    """Child env: fake HOME (profile-root anchor) + HERMES_HOME under it, nothing credential-shaped,
+    """Child env: fake HOME (profile-root anchor) + SANA_HOME under it, nothing credential-shaped,
     no yolo/approval env inherited from the invoking agent."""
     home = home.resolve()
     assert home != real_user_home(), f"refusing to run a probe against the real HOME: {home}"
@@ -61,14 +61,14 @@ def hermetic_env(home: Path, extra: dict[str, str] | None = None) -> dict[str, s
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES)) and k not in _DROP}
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(home / ".hermes"),
+        SANA_HOME=str(home / ".sana"),
         XDG_STATE_HOME=str(home / ".local" / "state"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         TERM="dumb",
         NO_PROXY="127.0.0.1,localhost",
         no_proxy="127.0.0.1,localhost",
-        # the live-DB guard treats $HOME/.hermes/state.db of a pytest descendant as production;
+        # the live-DB guard treats $HOME/.sana/state.db of a pytest descendant as production;
         # this HOME is the test's own tmp dir (asserted above).
         HERMES_STATE_DB_GUARD_BYPASS="1",
         HERMES_ACCEPT_HOOKS="1",

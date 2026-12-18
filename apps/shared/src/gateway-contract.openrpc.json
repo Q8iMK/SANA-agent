@@ -3158,7 +3158,7 @@
     },
     {
       "name": "reload.env",
-      "summary": "Re-read ~/.hermes/.env (CLI /reload parity); built agents keep their pool until /new.",
+      "summary": "Re-read ~/.sana/.env (CLI /reload parity); built agents keep their pool until /new.",
       "params": [
         {
           "name": "params",
@@ -3716,7 +3716,7 @@
     },
     {
       "name": "session.save",
-      "summary": "Export the transcript to ~/.hermes/sessions/saved (classic /save).",
+      "summary": "Export the transcript to ~/.sana/sessions/saved (classic /save).",
       "params": [
         {
           "name": "params",
@@ -12007,7 +12007,7 @@
             "default": null
           },
           "desktop_protocol": {
-            "const": "hermes-gateway-v1",
+            "const": "sana-gateway-v1",
             "title": "Desktop Protocol",
             "type": "string"
           },
@@ -33240,7 +33240,7 @@
       },
       "ProfileCreateReceipt": {
         "additionalProperties": false,
-        "description": "What ``hermes profile create`` prints about a new profile, read on the machine (and in the\nprofile scope) that made it: built after a local create, or sent by the gateway that made it\n(``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a\nlocal create never loads pydantic. A client treats a receipt missing a field, or with a wrong type,\nas an unknown outcome.",
+        "description": "What ``sana profile create`` prints about a new profile, read on the machine (and in the\nprofile scope) that made it: built after a local create, or sent by the gateway that made it\n(``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a\nlocal create never loads pydantic. A client treats a receipt missing a field, or with a wrong type,\nas an unknown outcome.",
         "properties": {
           "path": {
             "title": "Path",
@@ -46766,7 +46766,7 @@
       },
       "SharedMetricsUpdateRunParams": {
         "additionalProperties": false,
-        "description": "One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout\nhand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the\nbackend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``\ndownload|prepare|verify|apply|restart (``prepare`` = checks before the installer ran), ``mechanism`` the updater strategy kind, ``duration_ms`` wall\ntime, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.",
+        "description": "One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout\nhand-offs run ``sana update`` and are counted from its receipt, never here. Raw words; the\nbackend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``\ndownload|prepare|verify|apply|restart (``prepare`` = checks before the installer ran), ``mechanism`` the updater strategy kind, ``duration_ms`` wall\ntime, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.",
         "properties": {
           "profile": {
             "anyOf": [
@@ -52040,7 +52040,7 @@
       },
       "UserDeviceDescriptor": {
         "additionalProperties": false,
-        "description": "The user's own computer, declared by the Hermes Desktop app (Electron only, never the Webapp) when\nits \"Execution on this computer\" setting is on and the connection reaches a backend on ANOTHER\nmachine. The backend offers ``device=\"user\"`` on its device-capable tools and describes this computer\nin the system prompt; every action then crosses the ``device.*`` server requests to this connection\nonly. Electron is the authority: it refuses ``device.exec`` without a grant it minted itself.",
+        "description": "The user's own computer, declared by the SANA Desktop app (Electron only, never the Webapp) when\nits \"Execution on this computer\" setting is on and the connection reaches a backend on ANOTHER\nmachine. The backend offers ``device=\"user\"`` on its device-capable tools and describes this computer\nin the system prompt; every action then crosses the ``device.*`` server requests to this connection\nonly. Electron is the authority: it refuses ``device.exec`` without a grant it minted itself.",
         "properties": {
           "device_id": {
             "maxLength": 64,

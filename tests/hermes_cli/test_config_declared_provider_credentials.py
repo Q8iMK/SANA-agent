@@ -27,9 +27,9 @@ PROVIDER = "my-proxy"
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     return home
 
@@ -100,7 +100,7 @@ def test_key_cmd_runs_once_per_token_not_per_probe(hermes_home, monkeypatch, tmp
     other = tmp_path / "other-profile"
     other.mkdir()
     _write_provider(other, entry)
-    monkeypatch.setenv("HERMES_HOME", str(other))
+    monkeypatch.setenv("SANA_HOME", str(other))
     assert resolve_api_key_provider_credentials(PROVIDER)["api_key"] == "tok"
 
     assert runs.read_text() == "xx"

@@ -18,9 +18,9 @@ import pytest
 def _installed_vbs(home, configured, *, extra_env="", extra_line=""):
     script = home / "gateway.vbs"
     script.write_text("\n".join([
-        "' Hermes Agent Gateway", "Option Explicit", "Dim sh, env, existing_pp",
+        "' SANA Agent Gateway", "Option Explicit", "Dim sh, env, existing_pp",
         'Set sh = CreateObject("WScript.Shell")', 'Set env = sh.Environment("PROCESS")',
-        f'env.Item("HERMES_HOME") = "{configured}"',
+        f'env.Item("SANA_HOME") = "{configured}"',
         'env.Item("HERMES_SUPERVISED_CHILD") = "1"',
         *([f'env.Item("{extra_env}") = "1"'] if extra_env else []),
         *([extra_line] if extra_line else []),
@@ -88,7 +88,7 @@ def test_a_task_that_breaks_a_rule_names_the_rule(case, needles, tmp_path, monke
         tmp_path, monkeypatch,
         run_level="HighestAvailable" if case == "elevated" else "",
         launcher_env="PYTHONSTARTUP" if case == "launcher_env" else "",
-        launcher_home=tmp_path / "elsewhere" / ".hermes" if case == "foreign_home" else None,
+        launcher_home=tmp_path / "elsewhere" / ".sana" if case == "foreign_home" else None,
     )
     assert refused.reason == "service_identity_unverified"
     assert all(needle in refused.detail for needle in needles), refused.detail
@@ -149,15 +149,15 @@ def test_ensure_reports_which_unit_check_failed(case, needles, tmp_path, monkeyp
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "custom root"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    unit = tmp_path / ".config/systemd/user" / f"hermes-gateway-{service_suffix(home)}.service"
+    monkeypatch.setenv("SANA_HOME", str(home))
+    unit = tmp_path / ".config/systemd/user" / f"sana-gateway-{service_suffix(home)}.service"
     unit.parent.mkdir(parents=True)
     unit.write_text("[Service]\n", encoding="utf-8")
     command = "/bin/echo hermes_cli.main gateway run" if case == "wrong_command" else (
         f"{sys.executable} -m hermes_cli.main gateway run")
     props = dict(LoadState="loaded", ActiveState="inactive", SubState="dead", UnitFileState="enabled",
                  User=str(os.getuid()), DynamicUser="yes" if case == "dynamic_user" else "no",
-                 Environment=f'"HERMES_HOME={home}" "HERMES_SUPERVISED_CHILD=1"',
+                 Environment=f'"SANA_HOME={home}" "HERMES_SUPERVISED_CHILD=1"',
                  EnvironmentFiles="", PassEnvironment="", UnsetEnvironment="", PAMName="",
                  RootDirectory="", RootImage="", ExecStartPre="", ExecCondition="", DropInPaths="",
                  ExecStart=f"{{ path={command.split()[0]} ; argv[]={command} ; ignore_errors=no ; }}")

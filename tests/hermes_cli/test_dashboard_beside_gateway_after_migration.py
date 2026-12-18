@@ -1,6 +1,6 @@
 """After a backend migration, the old command never starts beside the gateway on the gateway's port.
 
-macOS lets ``hermes dashboard --port P`` bind ``127.0.0.1:P`` while the gateway listens on ``*:P`` (the more
+macOS lets ``sana dashboard --port P`` bind ``127.0.0.1:P`` while the gateway listens on ``*:P`` (the more
 specific address wins for loopback clients), so the bind probe alone let the retired backend come back as a
 second session owner. Another address of the same port shows the same thing on Linux: the gateway's Webapp
 on ``127.0.0.1:P`` and the old command asked for ``127.0.0.2:P``. With the migration's manifest saying the
@@ -56,7 +56,7 @@ def test_without_a_retired_backend_the_bind_probe_alone_decides(gateway, state, 
     from hermes_cli.web_server_lifecycle import _port_bind_conflict
     _manifest(gateway, state)
     try:
-        monkeypatch.setenv("HERMES_HOME", str(gateway.home))
+        monkeypatch.setenv("SANA_HOME", str(gateway.home))
         assert _port_bind_conflict("127.0.0.2", gateway.port) is False
     finally:
         _manifest(gateway, None)
@@ -66,7 +66,7 @@ def test_with_a_retired_backend_the_gateway_on_that_port_is_named(gateway, monke
     from hermes_cli.web_server_port_holder import gateway_port_after_migration
     _manifest(gateway, "done")
     try:
-        monkeypatch.setenv("HERMES_HOME", str(gateway.home))
+        monkeypatch.setenv("SANA_HOME", str(gateway.home))
         holder = gateway_port_after_migration(gateway.port, gateway.home)
         assert holder is not None and holder.control_home == gateway.home
         assert gateway_port_after_migration(gateway.port + 1, gateway.home) is None

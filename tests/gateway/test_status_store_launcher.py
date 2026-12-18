@@ -40,15 +40,15 @@ def launcher_names(monkeypatch):
 
 @pytest.mark.parametrize("command", _shapes("hermes"))
 def test_a_stable_store_gateway_is_recognized(launcher_names, command):
-    launcher_names("hermes", "hermes.exe")
+    launcher_names("hermes", "sana.exe")
     assert gateway_status.looks_like_gateway_command_line(command)
 
 
 @pytest.mark.parametrize("command", _shapes("hermes-canary"))
 def test_a_channel_store_gateway_is_recognized_by_this_install(launcher_names, command):
-    launcher_names("hermes", "hermes.exe", "hermes-canary", "hermes-canary.exe")
+    launcher_names("hermes", "sana.exe", "hermes-canary", "hermes-canary.exe")
     assert gateway_status.looks_like_gateway_command_line(command)
-    launcher_names("hermes", "hermes.exe")  # another install's name is not ours
+    launcher_names("hermes", "sana.exe")  # another install's name is not ours
     assert not gateway_status.looks_like_gateway_command_line(command)
 
 
@@ -59,7 +59,7 @@ def test_a_channel_store_gateway_is_recognized_by_this_install(launcher_names, c
     r'wscript.exe //B //Nologo "C:\Users\Sam\AppData\Local\hermes\gateway-service\Hermes_Gateway.vbs"',
 ])
 def test_other_commands_are_not_a_gateway(launcher_names, command):
-    launcher_names("hermes", "hermes.exe", "hermes-canary", "hermes-canary.exe")
+    launcher_names("hermes", "sana.exe", "hermes-canary", "hermes-canary.exe")
     assert not gateway_status.looks_like_gateway_command_line(command)
 
 
@@ -67,7 +67,7 @@ def test_the_launcher_names_come_from_the_payload(monkeypatch):
     monkeypatch.setattr(environments, "cli_command_name", lambda _root: "hermes-canary")
     environments.cli_launcher_names.cache_clear()
     try:
-        assert environments.cli_launcher_names() == {"hermes", "hermes.exe", "hermes-canary", "hermes-canary.exe"}
+        assert environments.cli_launcher_names() == {"hermes", "sana.exe", "hermes-canary", "hermes-canary.exe"}
     finally:
         environments.cli_launcher_names.cache_clear()
 
@@ -82,8 +82,8 @@ def test_an_unreadable_manifest_keeps_the_stable_names(monkeypatch, error):
     environments.cli_launcher_names.cache_clear()
     gateway_status._gateway_command_subcommand.cache_clear()
     try:
-        assert environments.cli_launcher_names() == {"hermes", "hermes.exe"}
-        assert gateway_status.looks_like_gateway_command_line("hermes gateway run")
+        assert environments.cli_launcher_names() == {"hermes", "sana.exe"}
+        assert gateway_status.looks_like_gateway_command_line("sana gateway run")
     finally:
         environments.cli_launcher_names.cache_clear()
         gateway_status._gateway_command_subcommand.cache_clear()

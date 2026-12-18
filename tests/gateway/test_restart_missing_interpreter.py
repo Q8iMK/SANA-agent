@@ -147,7 +147,7 @@ async def test_restart_command_aborts_before_markers_when_no_launcher_can_be_pla
 
 def _plan_for(tmp_path: Path):
     return restart_launch.DetachedRestart(
-        command=("hermes.exe",),
+        command=("sana.exe",),
         watcher_python=str(tmp_path / "python.exe"),
         project_root=str(tmp_path),
     )
@@ -172,7 +172,7 @@ def test_spawn_windows_restart_watcher_returns_false_after_both_spawns_fail(monk
 
     _patched_spawn(monkeypatch, tmp_path, failing_popen)
 
-    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["hermes.exe"], 7, 1.0) is False
+    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["sana.exe"], 7, 1.0) is False
     assert len(calls) == 2  # the run-job spawn and the no-breakaway retry
 
 
@@ -187,7 +187,7 @@ def test_spawn_windows_restart_watcher_returns_true_when_the_retry_succeeds(monk
 
     _patched_spawn(monkeypatch, tmp_path, flaky_popen)
 
-    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["hermes.exe"], 7, 1.0) is True
+    assert GatewayShutdownMixin._spawn_windows_restart_watcher(["sana.exe"], 7, 1.0) is True
     assert len(calls) == 2
 
 

@@ -198,7 +198,7 @@ def _external_process_cli_command(provider_id: str, default: str) -> str:
         if not pconfig or pconfig.auth_type != "external_process":
             return default
         if default.split(" ", 1)[0] == "hermes":
-            # The plugin's declared CLI login, else `hermes model` when `auth add` would exit with
+            # The plugin's declared CLI login, else `sana model` when `auth add` would exit with
             # "ships no auth_handler"; a handler with no declared login keeps `hermes auth add`.
             from agent.turn_failure_copy import external_cli_relogin_command
             return external_cli_relogin_command(provider_id) or default
@@ -239,9 +239,9 @@ _OAUTH_PROVIDER_CATALOG: tuple[dict[str, Any], ...] = (
      "cli_command": "hermes auth add openai-codex", "docs_url": "https://platform.openai.com/docs",
      "status_fn": None},
     {"id": "qwen-oauth", "name": "Qwen (legacy Qwen CLI login, discontinued)", "flow": "external",
-     # The login is discontinued: the fix is an API-key Qwen provider picked in `hermes model`, which
+     # The login is discontinued: the fix is an API-key Qwen provider picked in `sana model`, which
      # saves that choice itself, so the re-check confirms the saved model (#161244).
-     "cli_command": "hermes model", "docs_url": "https://github.com/QwenLM/qwen-code",
+     "cli_command": "sana model", "docs_url": "https://github.com/QwenLM/qwen-code",
      "status_fn": None, "completion": "saved_model"},
     # Structurally device-code (verification URI + user code + token polling) with a PKCE
     # code-binding extension that doesn't change the operator UX.

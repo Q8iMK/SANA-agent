@@ -26,14 +26,14 @@ from pathlib import Path
 
 from tests.e2e.core.upgrade import _helpers as H
 
-OFFICIAL_HTTPS = "https://github.com/NousResearch/hermes-agent.git"
-OFFICIAL_SSH = "git@github.com:NousResearch/hermes-agent.git"
+OFFICIAL_HTTPS = "https://github.com/Q8iMK/SANA-agent.git"
+OFFICIAL_SSH = "git@github.com:Q8iMK/SANA-agent.git"
 TRACEBACK = "Traceback (most recent call last)"
 FAKE_KEY = "sk-fake-e2e-install-update"
 
 
 def real_uv() -> str | None:
-    cand = shutil.which("uv") or str(H.REAL_HOME / ".hermes" / "bin" / "uv")
+    cand = shutil.which("uv") or str(H.REAL_HOME / ".sana" / "bin" / "uv")
     return cand if cand and Path(cand).exists() else None
 
 
@@ -178,7 +178,7 @@ class Sandbox:
 
     @property
     def hermes_home(self) -> Path:
-        return Path(self.env["HERMES_HOME"])
+        return Path(self.env["SANA_HOME"])
 
     @property
     def checkout(self) -> Path:
@@ -211,12 +211,12 @@ class Sandbox:
 
 
 def new_sandbox(root: Path, origin: Path | None = None, *, pythonpath: Path | None = None) -> Sandbox:
-    """Empty fake HOME: no ``~/.hermes`` at all, only what a fresh machine with uv/git/node has."""
+    """Empty fake HOME: no ``~/.sana`` at all, only what a fresh machine with uv/git/node has."""
     root.mkdir(parents=True, exist_ok=True)
     wrap = root / "wrap"
     env = H.isolated_env(root, extra_path=[wrap], pythonpath=pythonpath)
     home = Path(env["HOME"])
-    shutil.rmtree(home / ".hermes")
+    shutil.rmtree(home / ".sana")
     (root / "tmp").mkdir(exist_ok=True)
     env["TMPDIR"] = str(root / "tmp")
     env["SHELL"] = "/bin/bash"
@@ -260,7 +260,7 @@ def fresh_install_env(sb: Sandbox) -> dict[str, str]:
 
 
 def pin_main_channel(sb: Sandbox) -> None:
-    """Follow every commit on main, as `hermes update --set-channel main` records it.
+    """Follow every commit on main, as `sana update --set-channel main` records it.
 
     An official-origin source checkout defaults to the stable channel (the latest published GitHub
     release). These sandboxes publish commits on main and no releases, and their subject is moving

@@ -16,7 +16,7 @@ from hermes_constants import apply_secure_dir_policy
 
 
 def _isolate_policy_env(monkeypatch):
-    monkeypatch.delenv("HERMES_HOME_MODE", raising=False)
+    monkeypatch.delenv("SANA_HOME_MODE", raising=False)
     monkeypatch.delenv("HERMES_UID", raising=False)
     monkeypatch.delenv("HERMES_GID", raising=False)
     monkeypatch.setattr("hermes_constants.get_managed_system", lambda home=None: None)
@@ -56,7 +56,7 @@ def test_wrong_mode_dir_still_runs_full_policy(tmp_path, monkeypatch):
 @pytest.mark.platforms("posix")  # POSIX file modes
 @pytest.mark.parametrize(("start_mode", "env", "expected"), [
     (0o1700, {}, 0o700),  # owner bits match but a special bit is set: the chmod still clears it
-    (0o700, {"HERMES_HOME_MODE": "0750"}, 0o750),  # an explicit mode wins over an owner-only dir
+    (0o700, {"SANA_HOME_MODE": "0750"}, 0o750),  # an explicit mode wins over an owner-only dir
 ], ids=["special-bit", "explicit-mode"])
 def test_special_bits_or_explicit_mode_still_run_full_policy(tmp_path, monkeypatch, start_mode, env, expected):
     _isolate_policy_env(monkeypatch)

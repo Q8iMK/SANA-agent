@@ -77,7 +77,7 @@ def _run_owners(tmp_path, roles):
     script.write_text(_OWNER, encoding="utf-8")
     # The owner starts a real interactive PTY. zsh on a new HOME can stop at
     # its first-run configuration prompt instead of executing the marker command.
-    env = dict(os.environ, SHELL="/bin/bash", HOME=str(tmp_path), HERMES_HOME=str(tmp_path / "home"),
+    env = dict(os.environ, SHELL="/bin/bash", HOME=str(tmp_path), SANA_HOME=str(tmp_path / "home"),
                PYTHONPATH=str(Path(__file__).resolve().parents[2]))
     env.pop("_HERMES_GATEWAY", None)
     log = (tmp_path / "owners.log").open("w", encoding="utf-8")

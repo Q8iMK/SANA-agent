@@ -1,6 +1,6 @@
 """``platforms.relay.enabled: false`` beats a deployment-injected relay URL.
 
-Real profile files under a temp HERMES_HOME, the production startup hook and the
+Real profile files under a temp SANA_HOME, the production startup hook and the
 standalone predicate. Only the connector HTTP calls are replaced.
 """
 from unittest.mock import Mock
@@ -31,7 +31,7 @@ SPELLINGS = {
 
 @pytest.fixture
 def profile(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for key in list(os.environ):
         if key.startswith("GATEWAY_RELAY_"):
             monkeypatch.delenv(key)

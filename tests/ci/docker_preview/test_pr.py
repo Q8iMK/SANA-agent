@@ -11,9 +11,9 @@ from scripts.ci.docker_preview import github, pr
 from tests.ci.docker_preview.fakes import Canned, read_outputs
 
 HEAD = "1a2b3c4" + "d" * 33
-PATH = ("GET", "/repos/NousResearch/hermes-agent/pulls/1234")
+PATH = ("GET", "/repos/Q8iMK/SANA-agent/pulls/1234")
 PULL = {"number": 1234, "state": "open", "merged": False, "title": "TITLE-MUST-NOT-LEAK", "body": "BODY-MUST-NOT-LEAK",
-        "base": {"repo": {"full_name": "NousResearch/hermes-agent"}, "ref": "main"},
+        "base": {"repo": {"full_name": "Q8iMK/SANA-agent"}, "ref": "main"},
         "head": {"sha": HEAD, "ref": "branch-MUST-NOT-LEAK", "repo": {"full_name": "someone/hermes-agent"}}}
 
 
@@ -59,9 +59,9 @@ def test_an_open_fork_pr_resolves_to_its_head(tmp_path, api, capsys):
 
 
 def test_a_same_repository_pr_resolves_too():
-    resolved = pr.resolve_pr(Canned({PATH: (200, pull(head__repo={"full_name": "NousResearch/hermes-agent"}))}), 1234)
+    resolved = pr.resolve_pr(Canned({PATH: (200, pull(head__repo={"full_name": "Q8iMK/SANA-agent"}))}), 1234)
 
-    assert resolved == pr.Resolved(head_sha=HEAD, head_repo="NousResearch/hermes-agent")
+    assert resolved == pr.Resolved(head_sha=HEAD, head_repo="Q8iMK/SANA-agent")
 
 
 REFUSALS = {

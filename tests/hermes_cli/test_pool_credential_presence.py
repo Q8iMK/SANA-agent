@@ -1,7 +1,7 @@
 """A credential that lives only in the auth.json pool reads as set on every diagnostic surface.
 
 ``hermes auth add`` and OAuth logins store keys in the credential pool, which runtime resolution
-reads; ``hermes status``, ``hermes debug`` and ``hermes auth status openrouter`` used to answer from
+reads; ``sana status``, ``hermes debug`` and ``hermes auth status openrouter`` used to answer from
 the env var alone and call a working provider "not set" / "logged out" (#20675, #60106, #95878).
 """
 
@@ -25,7 +25,7 @@ _POOL = {
 
 @pytest.fixture
 def pool_only_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in ("OPENROUTER_API_KEY", "DEEPSEEK_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY",
                 "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)

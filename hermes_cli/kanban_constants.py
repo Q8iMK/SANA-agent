@@ -1,7 +1,7 @@
 """Pure data constants shared by ``kanban_parser`` and the Kanban DB stack.
 
 Kept stdlib-only so building the ``hermes kanban`` CLI parser (including
-``hermes --help``) never imports ``kanban_db``, SQLite, ``hermes_cli.config``,
+``sana --help``) never imports ``kanban_db``, SQLite, ``hermes_cli.config``,
 or ``tools.toolsets``.
 """
 

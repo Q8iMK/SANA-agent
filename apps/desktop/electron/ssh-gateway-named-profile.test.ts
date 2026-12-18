@@ -10,13 +10,13 @@ import { managedSshConfig, resolveSharedSshProfileBackend } from './ssh-shared-p
 
 // A host whose gateway serves `default` and `work`; `solo` sets `gateway.standalone: true`, so
 // only its own gateway (started by `--profile solo gateway attach --start`) serves it.
-const HOME = '/home/me/.hermes'
+const HOME = '/home/me/.sana'
 const HOMES: Record<string, string> = { default: HOME, work: `${HOME}/profiles/work`, solo: `${HOME}/profiles/solo` }
 const ROSTER = { profiles: [{ name: 'default' }, { name: 'work' }, { name: 'solo' }] }
 
 function endpointFor(profile: string) {
   return {
-    // `hermes --profile work gateway attach` names the profile's own home (a served secondary).
+    // `sana --profile work gateway attach` names the profile's own home (a served secondary).
     profile_id: HOMES[profile],
     instance_id: profile === 'solo' ? 'gw-solo' : 'gw-main',
     authority_epoch: 1,

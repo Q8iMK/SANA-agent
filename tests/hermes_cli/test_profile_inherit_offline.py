@@ -21,10 +21,10 @@ from tui_gateway.launch_profile_policy import profile_config_scope
 
 @pytest.fixture
 def launch(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("SEED_PROVIDER", "custom:lab")
     monkeypatch.setenv("SEED_MODEL", "private-model")
     monkeypatch.setenv("SEED_URL", "http://127.0.0.1:18080/v1")

@@ -22,7 +22,7 @@ async function bundledPayloadFixture() {
   await fs.mkdir(path.join(root, 'tools', 'python', 'bin'), { recursive: true })
   await fs.mkdir(path.join(root, 'venv', 'site-packages'), { recursive: true })
   await fs.symlink(repo, path.join(root, 'app'))
-  // The CLI shim: like hermes.exe, it is not an interpreter and refuses interpreter flags.
+  // The CLI shim: like sana.exe, it is not an interpreter and refuses interpreter flags.
   await fs.writeFile(path.join(root, 'bin', 'hermes'), '#!/bin/sh\necho "hermes: unrecognized arguments: $1" >&2\nexit 2\n', { mode: 0o755 })
   const { execFileSync } = await import('node:child_process')
   const realPython = execFileSync(python, ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).trim()
@@ -68,7 +68,7 @@ async function bundledPayloadFixture() {
 }
 
 // #138906 (RT-21): the Store/MSIX bundled backend is `kind: 'python'` but its command is the
-// payload's CLI shim (bin/hermes.exe), which rejects the ticket helper's `-P -u -c`. This runs
+// payload's CLI shim (bin/sana.exe), which rejects the ticket helper's `-P -u -c`. This runs
 // the real resolver and helper process against a payload laid out the way the builder stamps it.
 test.skipIf(process.platform === 'win32')('a bundled payload mints tickets with its interpreter, not the CLI shim', async () => {
   const { mint, close } = await bundledPayloadFixture()

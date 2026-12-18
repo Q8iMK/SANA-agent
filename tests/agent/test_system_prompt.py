@@ -423,18 +423,18 @@ class TestNamedProfileHintIntegration:
     ``_resolve_active_profile_name`` returns a named profile *only* when the
     active home is already ``<root>/profiles/<name>``, which is exactly why
     appending that suffix again doubled it. Drive it with a real
-    ``HERMES_HOME`` and no resolver mocks.
+    ``SANA_HOME`` and no resolver mocks.
     """
 
     def test_real_hermes_home_under_profiles_renders_correct_paths(
         self, tmp_path, monkeypatch
     ):
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".sana"
         profile_home = root / "profiles" / "coder"
         profile_home.mkdir(parents=True)
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(profile_home))
+        monkeypatch.setenv("SANA_HOME", str(profile_home))
         monkeypatch.delenv("TERMINAL_CWD", raising=False)
 
         # Sanity-check the real chain before asserting on the prompt.
@@ -458,12 +458,12 @@ class TestNamedProfileHintIntegration:
         assert f"{profile_home}/skills/" not in prompt
 
     def test_real_default_home_renders_default_branch(self, tmp_path, monkeypatch):
-        """HERMES_HOME at the root resolves to the default profile, unchanged."""
-        root = tmp_path / ".hermes"
+        """SANA_HOME at the root resolves to the default profile, unchanged."""
+        root = tmp_path / ".sana"
         root.mkdir(parents=True)
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         monkeypatch.delenv("TERMINAL_CWD", raising=False)
 
         from agent.file_safety import _resolve_active_profile_name
@@ -484,10 +484,10 @@ def test_stable_tier_is_identical_across_homes(tmp_path, monkeypatch):
     monkeypatch.delenv("TERMINAL_CWD", raising=False)
     tiers = []
     for name in ("a", "b"):
-        root = tmp_path / name / ".hermes"
+        root = tmp_path / name / ".sana"
         root.mkdir(parents=True)
         monkeypatch.setattr(Path, "home", lambda root=root: root.parent)
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         with patch("agent.coding_context._coding_mode", return_value="off"):
             parts = _prompt_parts(_make_agent(valid_tool_names=["read_file"]))
         assert f"under {root}/profiles/<name>/." in parts["volatile"]
@@ -637,7 +637,7 @@ class TestTelegramRichMessagesHint:
 
     def test_gateway_rich_messages_integration_via_real_config(self, tmp_path, monkeypatch):
         """End-to-end through the real config-resolution chain: a config.yaml
-        under HERMES_HOME with ``gateway.platforms.telegram.extra.rich_messages``
+        under SANA_HOME with ``gateway.platforms.telegram.extra.rich_messages``
         must activate the rich hint. ``load_config_readonly`` is NOT mocked here,
         so this guards against the exact path-mismatch bug this PR fixes.
         """
@@ -652,7 +652,7 @@ class TestTelegramRichMessagesHint:
         home.mkdir()
         (home / "config.yaml").write_text(config_yaml)
 
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         # Point config resolution at the temp file without mocking the loader:
         # mirror the pattern used in test_config_env_expansion.py.
         from hermes_cli import config as _cfgmod

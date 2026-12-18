@@ -582,7 +582,7 @@ def _init_prompt_cache_config(agent):
         logger.warning(
             "Agent configuration for prompt_caching.cache_ttl could not be loaded (%s); "
             "using default prompt caching settings. Check the active Hermes Python "
-            "environment and dependencies; run 'hermes config check' after "
+            "environment and dependencies; run 'sana config check' after "
             "configuration imports work again.",
             type(exc).__name__,
         )
@@ -969,7 +969,7 @@ def _load_tools(agent, enabled_toolsets, disabled_toolsets):
     # are in this snapshot; outcomes wait for a turn someone sees (deliver_kept_startup_notices), maybe not ours.
     from hermes_cli.left_core_migration import recover_at_startup
     recover_at_startup()
-    # A multiplexed gateway may have switched HERMES_HOME since tools.schemas was imported;
+    # A multiplexed gateway may have switched SANA_HOME since tools.schemas was imported;
     # make sure this profile's plugins are discovered before the tool snapshot.
     try:
         from hermes_cli.plugins import discover_plugins
@@ -1039,7 +1039,7 @@ def _init_session_state(agent, session_id, session_db, parent_session_id, reason
     agent.session_id = session_id or new_session_id(agent.session_start)
     _publish_session_id(agent.session_id)
 
-    # ~/.hermes/sessions/ — kept unconditionally for request_dump_*.json debug breadcrumbs.
+    # ~/.sana/sessions/ — kept unconditionally for request_dump_*.json debug breadcrumbs.
     agent.logs_dir = get_hermes_home() / "sessions"
     agent.logs_dir.mkdir(parents=True, exist_ok=True)
     _set_defaults(agent, _SESSION_STATE)
@@ -1059,7 +1059,7 @@ def _init_session_state(agent, session_id, session_db, parent_session_id, reason
         "reasoning_config": reasoning_config,
         "max_tokens": max_tokens,
     }
-    # Process-scoped --yolo is persisted so `hermes --resume` restores the bypass
+    # Process-scoped --yolo is persisted so `sana --resume` restores the bypass
     # (SessionDB.session_yolo_enabled); session-scoped /yolo toggles persist separately.
     with suppress(Exception):
         from approval.gate import _YOLO_MODE_FROZEN
@@ -1878,7 +1878,7 @@ def _enforce_minimum_context(agent):
         raise ValueError(
             f"Model {agent.model} has a context window of {_ctx:,} tokens, "
             f"which is below the minimum {MINIMUM_CONTEXT_LENGTH:,} required "
-            f"by Hermes Agent.  {remedy}"
+            f"by SANA Agent.  {remedy}"
         )
 
 
@@ -2124,7 +2124,7 @@ def init_agent(
         logger.warning(
             "Agent configuration could not be loaded (%s); using defaults for "
             "memory, skills, compression and related settings. Check the active "
-            "Hermes Python environment and dependencies; run 'hermes config check' "
+            "Hermes Python environment and dependencies; run 'sana config check' "
             "after configuration imports work again.",
             type(exc).__name__,
         )

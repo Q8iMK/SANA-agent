@@ -4,7 +4,7 @@ Tests cover:
 - Script field in job creation / storage / update
 - Script execution and output injection into prompts
 - Error handling (missing script, timeout, non-zero exit)
-- Path resolution (absolute, relative to HERMES_HOME/scripts/)
+- Path resolution (absolute, relative to SANA_HOME/scripts/)
 """
 
 import json
@@ -26,13 +26,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 @pytest.fixture
 def cron_env(tmp_path, monkeypatch):
-    """Isolated cron environment with temp HERMES_HOME."""
-    hermes_home = tmp_path / ".hermes"
+    """Isolated cron environment with temp SANA_HOME."""
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     (hermes_home / "cron").mkdir()
     (hermes_home / "cron" / "output").mkdir()
     (hermes_home / "scripts").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     # Clear cached module-level paths
     import cron.jobs as jobs_mod
@@ -481,7 +481,7 @@ class TestBuildJobPromptWithScript:
         with caplog.at_level(logging.WARNING, logger="cron.scheduler"):
             prompt = _build_job_prompt({"id": "ab12cd34", "prompt": "Report status.", "script": "crash.py"})
         assert "## Script Error" in prompt and "Script exited with code 1" in prompt, prompt
-        assert "secret-token" not in prompt and "`hermes logs errors`" in prompt, prompt
+        assert "secret-token" not in prompt and "`sana logs errors`" in prompt, prompt
         # The captured output reached the log; assert a plain marker, not the credential, which
         # a future redaction rule may mask there too.
         assert "Command ['curl'" in caplog.text and "Command ['curl'" not in prompt
@@ -550,7 +550,7 @@ class TestScriptPathContainment:
     """
 
     def test_absolute_path_outside_scripts_dir_blocked(self, cron_env):
-        """Absolute paths outside ~/.hermes/scripts/ must be rejected."""
+        """Absolute paths outside ~/.sana/scripts/ must be rejected."""
         from cron.scheduler_script import _run_job_script
 
         # Create a script outside the scripts dir

@@ -1,4 +1,4 @@
-"""Tests for the legacy-desktop-checkout report in hermes doctor."""
+"""Tests for the legacy-desktop-checkout report in sana doctor."""
 
 import json
 import subprocess
@@ -32,7 +32,7 @@ def embedded_context(tmp_path, monkeypatch):
 
     monkeypatch.setattr(hermes_main, "PROJECT_ROOT", bundle)
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     checkout = home / "hermes-agent"
     checkout.mkdir(parents=True)
     _git(checkout, "init", "-b", "main")
@@ -41,7 +41,7 @@ def embedded_context(tmp_path, monkeypatch):
     (checkout / "f.txt").write_text("x\n")
     _git(checkout, "add", ".")
     _git(checkout, "commit", "-m", "initial")
-    monkeypatch.setattr(doctor, "HERMES_HOME", home)
+    monkeypatch.setattr(doctor, "SANA_HOME", home)
     return checkout
 
 

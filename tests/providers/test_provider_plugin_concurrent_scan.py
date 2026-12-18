@@ -43,7 +43,7 @@ def _reset_providers():
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _reset_providers()
     plugin = tmp_path / "plugins" / "demo-slow"
     plugin.mkdir(parents=True)
@@ -123,7 +123,7 @@ def test_a_plugin_import_waiting_on_a_scanning_threads_module_import_does_not_de
     from providers import get_provider_profile, plugin_reload
 
     home = tmp_path / "home"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(plugin_reload, "_IMPORT_WAIT_SECONDS", 0.5)
     _reset_providers()
     tag = tmp_path.name.replace("-", "_")
@@ -183,7 +183,7 @@ def test_a_provider_installed_after_overlapping_scans_reaches_the_auth_registry(
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
     home_a, home_b = tmp_path / "a", tmp_path / "b"
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     _reset_providers()
     providers.list_providers()  # process-wide discovery first: only the home scans below overlap
     providers._HOME_LAYERS.clear()

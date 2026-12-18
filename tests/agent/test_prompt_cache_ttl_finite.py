@@ -139,7 +139,7 @@ def test_malformed_prompt_caching_yaml_builds_an_agent_and_sends(tmp_path, monke
     """``prompt_caching:`` as a YAML list (a real hand-edit typo) is treated as absent on init and send."""
     from agent.prompt_caching import effective_cache_ttl
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for key in ("HERMES_SESSION_SOURCE", "HERMES_SESSION_SOURCE_EXPLICIT", "HERMES_SINGLE_QUERY_SESSION"):
         monkeypatch.delenv(key, raising=False)
     (tmp_path / "config.yaml").write_text("prompt_caching:\n  - malformed\n", encoding="utf-8")

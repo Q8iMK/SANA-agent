@@ -10,7 +10,7 @@
  * The root also names the run's backends (`HERMES_E2E_RUN_TMP` in their
  * environment): the exit hook stops them before removing it, and the next
  * runner stops the ones a killed run left (./run-tmp-reaper). Canonical, so a
- * backend's resolved HERMES_HOME still lies under it behind a symlinked tmpdir.
+ * backend's resolved SANA_HOME still lies under it behind a symlinked tmpdir.
  *
  * Config modules load in the runner and again in each worker; only the first
  * (runner) load creates the root.

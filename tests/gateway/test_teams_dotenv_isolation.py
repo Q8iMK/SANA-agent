@@ -234,7 +234,7 @@ class TestLoadGatewayConfigApiServerExplicitDisable:
     def test_load_gateway_config_honors_explicit_api_server_disable(
         self, tmp_path, monkeypatch
     ):
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "platforms:\n"
@@ -242,7 +242,7 @@ class TestLoadGatewayConfigApiServerExplicitDisable:
             "    enabled: false\n",
             encoding="utf-8",
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.setenv("API_SERVER_ENABLED", "true")
         # Must satisfy _has_usable_api_server_key (min_length=16) — a weaker
         # key never enters the env-override branch on current main, which

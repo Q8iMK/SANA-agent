@@ -41,7 +41,7 @@ def teardown_function():
 def _prepare(monkeypatch, **modes):
     for name in _CLEARED:
         monkeypatch.delenv(name, raising=False)
-    # hermes chat -q exports this so sudo prompts work; nobody answers approvals.
+    # sana chat -q exports this so sudo prompts work; nobody answers approvals.
     monkeypatch.setenv("HERMES_INTERACTIVE", "1")
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")

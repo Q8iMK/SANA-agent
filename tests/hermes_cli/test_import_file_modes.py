@@ -19,9 +19,9 @@ pytestmark = pytest.mark.platforms("posix")  # POSIX permission bits
 ])
 def test_new_file_keeps_archive_exec_bits_but_never_setuid(tmp_path, monkeypatch, umask, expected):
     """A fresh home gets +x from the archive (scripts run), never setuid/setgid/sticky."""
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     zip_path = tmp_path / "backup.zip"

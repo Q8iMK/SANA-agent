@@ -7,7 +7,7 @@
  *  - the gateway registers and emits redirect_uri = <serving origin>/api/mcp/oauth/callback/<name>
  *    (never a backend 127.0.0.1 loopback listener);
  *  - Chromium opens the provider tab synchronously, follows the redirect back to the gateway's
- *    public callback route, completes the PKCE token exchange, persists OAuth tokens in HERMES_HOME,
+ *    public callback route, completes the PKCE token exchange, persists OAuth tokens in SANA_HOME,
  *    and polls GET /api/mcp/oauth/flows/{id} to approved with discovered tools.
  *
  * Linux (127.0.0.0/8 alias); needs the Webapp renderer (`pnpm run build:webapp`) and Chromium.
@@ -386,7 +386,7 @@ test('Webapp MCP OAuth completes through the serving gateway public callback on 
     expect(mcp.registeredRedirects).toContain(expectedCallback)
     expect(mcp.authorizedRedirects).toEqual([expectedCallback])
 
-    // Verify OAuth token state was persisted in the sandbox HERMES_HOME and the Connections sheet updates to Connected.
+    // Verify OAuth token state was persisted in the sandbox SANA_HOME and the Connections sheet updates to Connected.
     const oauthDir = path.join(sandbox.hermesHome, 'mcp-tokens')
 
     expect(fs.existsSync(oauthDir) && fs.readdirSync(oauthDir).length > 0).toBe(true)

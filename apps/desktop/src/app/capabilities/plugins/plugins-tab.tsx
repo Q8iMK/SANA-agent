@@ -457,7 +457,7 @@ function PackageRow({
   const agentToggleable = Boolean(agent?.key)
   const agentRemovable = agent ? removableAgentPlugin(agent) : false
   const unavailableServers = agent?.servers?.filter(server => server.state !== 'connected') ?? []
-  // A STANDALONE desktop plugin (a folder in <HERMES_HOME>/desktop-plugins with
+  // A STANDALONE desktop plugin (a folder in <SANA_HOME>/desktop-plugins with
   // no agent package behind it) is deleted by Electron. A unified package's
   // desktop half is not offered here: uninstalling the agent half prunes it.
   const desktopRemovable = desktop?.kind === 'disk' && !desktop.packageName && !agent

@@ -13,12 +13,12 @@ If it says "Webhook platform is not enabled", set it up:
 
 ### Option 1: Setup wizard
 ```bash
-hermes gateway setup
+sana gateway setup
 ```
 Follow the prompts to enable webhooks, set the port, and set a global HMAC secret.
 
 ### Option 2: Manual config
-Add to `~/.hermes/config.yaml`:
+Add to `~/.sana/config.yaml`:
 ```yaml
 platforms:
   webhook:
@@ -32,7 +32,7 @@ Omitting `host` uses the dual-stack default and listens on both IPv4 and IPv6.
 Set a specific address only when you intentionally want to restrict the bind.
 
 ### Option 3: Environment variables
-Add to `${HERMES_HOME:-~/.hermes}/.env`:
+Add to `${SANA_HOME:-~/.sana}/.env`:
 ```bash
 WEBHOOK_ENABLED=true
 WEBHOOK_PORT=8644
@@ -41,9 +41,9 @@ WEBHOOK_SECRET=your-webhook-secret-here
 
 After configuration, start (or restart) the gateway:
 ```bash
-hermes gateway run
+sana gateway run
 # Or if using systemd:
-systemctl --user restart hermes-gateway
+systemctl --user restart sana-gateway
 ```
 
 Verify it's running:
@@ -77,7 +77,7 @@ Returns the webhook URL and a masked HMAC secret (the full value is in `webhook_
 Two mechanisms narrow broad event streams (e.g. Todoist/GitHub fire on every update) so only relevant payloads wake the agent:
 
 - **Declarative `filters`** (config.yaml routes only): list of conditions on payload fields, event type, or headers — operators `equals`, `not_equals`, `contains`, `exists`, `missing`, `in`, `in_file`, `regex`, with `all`/`any`/`not` grouping. Non-matching events are ignored with HTTP 200.
-- **Route scripts** (`--script` on subscribe, or `script:` on a config route): a script under `~/.hermes/scripts/` receives the payload as JSON on stdin. JSON stdout replaces the payload before prompt templating; empty stdout, `[SILENT]`, or a nonzero exit ignores the webhook. `.sh`/`.bash` run with bash, everything else with Python. Scripts cannot live outside `~/.hermes/scripts/` (path traversal is blocked).
+- **Route scripts** (`--script` on subscribe, or `script:` on a config route): a script under `~/.sana/scripts/` receives the payload as JSON on stdin. JSON stdout replaces the payload before prompt templating; empty stdout, `[SILENT]`, or a nonzero exit ignores the webhook. `.sh`/`.bash` run with bash, everything else with Python. Scripts cannot live outside `~/.sana/scripts/` (path traversal is blocked).
 
 ```bash
 hermes webhook subscribe todoist-hermes \
@@ -130,7 +130,7 @@ hermes webhook subscribe github-issues \
 Then in GitHub repo Settings → Webhooks → Add webhook:
 - Payload URL: the returned webhook_url
 - Content type: application/json
-- Secret: the route's `secret` from `~/.hermes/webhook_subscriptions.json` (subscribe prints it masked), or the value you passed with `--secret`
+- Secret: the route's `secret` from `~/.sana/webhook_subscriptions.json` (subscribe prints it masked), or the value you passed with `--secret`
 - Events: "Issues"
 
 ### GitHub: PR reviews
@@ -201,11 +201,11 @@ Each event runs in its own session, so by default the agent in the target chat h
 - Each subscription gets an auto-generated HMAC-SHA256 secret (or provide your own with `--secret`)
 - The webhook adapter validates signatures on every incoming POST
 - Static routes from config.yaml cannot be overwritten by dynamic subscriptions
-- Subscriptions persist to `~/.hermes/webhook_subscriptions.json`
+- Subscriptions persist to `~/.sana/webhook_subscriptions.json`
 
 ## How It Works
 
-1. `hermes webhook subscribe` writes to `~/.hermes/webhook_subscriptions.json`
+1. `hermes webhook subscribe` writes to `~/.sana/webhook_subscriptions.json`
 2. The webhook adapter hot-reloads this file on each incoming request (mtime-gated, negligible overhead)
 3. When a POST arrives matching a route, the adapter formats the prompt and triggers an agent run
 4. The agent's response is delivered to the configured target (Telegram, Discord, GitHub comment, etc.)
@@ -214,9 +214,9 @@ Each event runs in its own session, so by default the agent in the target chat h
 
 If webhooks aren't working:
 
-1. **Is the gateway running?** Check with `systemctl --user status hermes-gateway` or `ps aux | grep gateway`
+1. **Is the gateway running?** Check with `systemctl --user status sana-gateway` or `ps aux | grep gateway`
 2. **Is the webhook server listening?** `curl http://localhost:8644/health` should return `{"status": "ok"}`
-3. **Check gateway logs:** `search_files` for `webhook` in `~/.hermes/logs/gateway.log` (oldest first, 50 at a time: for the newest, repeat with `offset` 50, 100, … until a call returns fewer than 50), or `read_file` its last page
+3. **Check gateway logs:** `search_files` for `webhook` in `~/.sana/logs/gateway.log` (oldest first, 50 at a time: for the newest, repeat with `offset` 50, 100, … until a call returns fewer than 50), or `read_file` its last page
 4. **Signature mismatch?** Verify the secret in your service matches the route's `secret` in `webhook_subscriptions.json` (or the value passed with `--secret`). GitHub sends `X-Hub-Signature-256`, GitLab sends `X-Gitlab-Token`. A route pinned with `--signature` rejects every other scheme: re-run `subscribe` with the `--signature` matching the sender.
 5. **Firewall/NAT?** The webhook URL must be reachable from the service. For local development, use a tunnel (ngrok, cloudflared).
 6. **Wrong event type?** Check `--events` filter matches what the service sends. Use `hermes webhook test <name>` to verify the route works.

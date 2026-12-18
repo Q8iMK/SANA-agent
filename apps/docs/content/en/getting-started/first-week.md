@@ -35,7 +35,7 @@ If I left the brackets in place, ask me for the preference instead of saving it.
 
 **Check the save:** If Hermes asks for approval, read the entry first. If the write is pending, type `/memory pending` and use `/memory approve <id>` with the ID of the entry you want.
 
-If you use the default profile on a standard install, open `~/.hermes/memories/USER.md` in a text editor. Look for your preference before asking Hermes to save it again. If you use a different profile or can't find the entry, see [Memory in Plain English](./memory-explained.md).
+If you use the default profile on a standard install, open `~/.sana/memories/USER.md` in a text editor. Look for your preference before asking Hermes to save it again. If you use a different profile or can't find the entry, see [Memory in Plain English](./memory-explained.md).
 
 ## 3. Tell friends about a change of plan
 

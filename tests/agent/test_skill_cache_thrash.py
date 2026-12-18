@@ -149,8 +149,8 @@ def test_cache_keys_project_as_third_dimension(tmp_path):
     repo_b = tmp_path / "repo-b"
     for repo in (repo_a, repo_b):
         (repo / ".git").mkdir(parents=True)
-    _make_skill((repo_a / ".hermes" / "skills"), "proj-a-skill")
-    _make_skill((repo_b / ".hermes" / "skills"), "proj-b-skill")
+    _make_skill((repo_a / ".sana" / "skills"), "proj-a-skill")
+    _make_skill((repo_b / ".sana" / "skills"), "proj-b-skill")
     # A shared, otherwise-empty home: only the project dimension differs.
     home = tmp_path / "shared-home"
     home.mkdir()
@@ -162,7 +162,7 @@ def test_cache_keys_project_as_third_dimension(tmp_path):
         return state["root"]
 
     def fake_project_dirs():
-        d = state["root"] / ".hermes" / "skills"
+        d = state["root"] / ".sana" / "skills"
         return [d] if d.is_dir() else []
 
     scan_count = 0
@@ -316,11 +316,11 @@ def test_profile_global_skills_reused_across_workspaces_with_project_override(tm
     repo_b_override = tmp_path / "repo-b-override"
     for repo in (repo_a, repo_b_empty, repo_b_override):
         (repo / ".git").mkdir(parents=True)
-    _make_skill(repo_b_override / ".hermes" / "skills", "global-a")
-    (repo_b_override / ".hermes" / "skills" / "global-a" / "SKILL.md").write_text(
+    _make_skill(repo_b_override / ".sana" / "skills", "global-a")
+    (repo_b_override / ".sana" / "skills" / "global-a" / "SKILL.md").write_text(
         "---\nname: global-a\ndescription: Project B override.\n---\n# override\n", encoding="utf-8"
     )
-    _make_skill(repo_b_override / ".hermes" / "skills", "proj-only")
+    _make_skill(repo_b_override / ".sana" / "skills", "proj-only")
     (home / "config.yaml").write_text(
         f"skills:\n  trusted_project_dirs:\n    - {repo_b_override}\n", encoding="utf-8"
     )

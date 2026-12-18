@@ -139,7 +139,7 @@ _TAIL = ["dashboard", "--no-open", "--host", "0.0.0.0", "--port", "9119"]
 
 
 @pytest.mark.parametrize("argv", [["python3", "hermes_cli/main.py", *_TAIL],   # a relative script after python
-                                  ["./venv/bin/hermes", *_TAIL],              # a relative launcher
+                                  ["./venv/bin/sana", *_TAIL],              # a relative launcher
                                   ["/venv/bin/python", "-u", "-m", "hermes_cli.main", *_TAIL]])
 def test_a_launch_that_needs_its_working_directory_is_refused_when_it_cannot_be_read(home, capsys, argv):
     """Started again without its working directory, a relative launcher or script (or `python -m`) would
@@ -157,9 +157,9 @@ def test_a_launch_that_needs_its_working_directory_is_refused_when_it_cannot_be_
 
 
 def test_a_hermes_model_flag_is_not_python_module_mode(home):
-    """`hermes -m <model> dashboard` from an absolute entry point runs anywhere: not refused."""
+    """`sana -m <model> dashboard` from an absolute entry point runs anywhere: not refused."""
     host = FakeHost(home, supervisor="manual")
-    host.argv = ["/opt/hermes/bin/hermes", "-m", "local-model", *_TAIL]
+    host.argv = ["/opt/hermes/bin/sana", "-m", "local-model", *_TAIL]
     host.process_cwd = lambda pid: None
 
     assert engine.cmd_apply(host, _args()) == engine.EXIT_OK
@@ -215,7 +215,7 @@ class _RestartsDuringPrompt(FakeHost):
         return 1 if self.new_pid is not None and pid == self.new_pid else 0
 
     def unit_environment(self, unit, scope):
-        return {"HERMES_HOME": str(self.home)}, None  # a stopped unit is judged by its own environment
+        return {"SANA_HOME": str(self.home)}, None  # a stopped unit is judged by its own environment
 
     def install_gateway(self):
         super().install_gateway()

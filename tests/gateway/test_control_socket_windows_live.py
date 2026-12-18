@@ -6,7 +6,7 @@ proactor event loop with the DEFAULT verb handlers, then drives the real
 sync client and the real fleet consumers against it — no mocks anywhere.
 
 Proves, on windows-latest:
-  1. `GatewayControlServer` binds ``\\\\.\\pipe\\hermes-gateway-<hash>`` via
+  1. `GatewayControlServer` binds ``\\\\.\\pipe\\sana-gateway-<hash>`` via
      ``loop.start_serving_pipe`` and answers ``identify``/``status``.
   2. The sync client's pipe transport (open/write/read/busy-retry) works
      against a live server and returns the child's true pid + code identity.
@@ -70,7 +70,7 @@ def _argv_visible(pid: int, marker: str) -> bool:
 _CHILD_CODE = r"""
 import asyncio, os, sys
 sys.path.insert(0, sys.argv[1])
-os.environ["HERMES_HOME"] = sys.argv[2]
+os.environ["SANA_HOME"] = sys.argv[2]
 from gateway.control_socket import GatewayControlServer
 
 async def main():
@@ -91,7 +91,7 @@ asyncio.run(main())
 
 @pytest.fixture()
 def live_server(tmp_path: Path):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     proc = subprocess.Popen(
         [sys.executable, "-c", _CHILD_CODE, str(PROJECT_ROOT), str(home)],
@@ -137,7 +137,7 @@ def test_named_pipe_identify_status_and_fleet_consumer(live_server, monkeypatch)
     # Windows trampoline makes the spawner's view wrong (see _CHILD_CODE).
     assert ident["pid"] == server_pid
     assert ident["protocol"] == 1
-    assert ident["kind"] == "hermes-gateway"
+    assert ident["kind"] == "sana-gateway"
     assert ident["supervisor"] in {"systemd", "launchd", "desktop", "external", "manual"}
 
     status = query_gateway_control(home, "status", timeout=5.0)
@@ -194,7 +194,7 @@ def test_pipe_gone_after_kill_falls_back(live_server, monkeypatch):
             json.dumps(
                 {
                     "pid": pid, "gateway_state": "running",
-                    "code_sha": "OLD", "kind": "hermes-gateway",
+                    "code_sha": "OLD", "kind": "sana-gateway",
                 }
             ),
             encoding="utf-8",

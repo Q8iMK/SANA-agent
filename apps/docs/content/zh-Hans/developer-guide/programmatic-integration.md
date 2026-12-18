@@ -35,7 +35,7 @@ hermes acp --bootstrap      # 打印适用于支持 ACP 的 IDE 的安装代码�
 
 ## TUI Gateway JSON-RPC
 
-`tui_gateway/server.py` 是 Ink TUI（`hermes --tui`）和嵌入式仪表板 PTY 桥接所使用的协议。任何外部宿主均可通过 stdio（或经由 `tui_gateway/ws.py` 的 WebSocket）使用相同协议。
+`tui_gateway/server.py` 是 Ink TUI（`sana --tui`）和嵌入式仪表板 PTY 桥接所使用的协议。任何外部宿主均可通过 stdio（或经由 `tui_gateway/ws.py` 的 WebSocket）使用相同协议。
 
 ### 方法目录（精选）
 
@@ -58,7 +58,7 @@ terminal.resize         clipboard.paste         image.attach
 
 ### Pi 风格 RPC 映射
 
-Pi-mono RPC 规范（[issue #360](https://github.com/NousResearch/hermes-agent/issues/360)）中的每条命令均有对应的 TUI gateway 等价项：
+Pi-mono RPC 规范（[issue #360](https://github.com/Q8iMK/SANA-agent/issues/360)）中的每条命令均有对应的 TUI gateway 等价项：
 
 | Pi 命令 | Hermes 等价项 |
 |------------|-------------------|

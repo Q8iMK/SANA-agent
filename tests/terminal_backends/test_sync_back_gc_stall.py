@@ -37,7 +37,7 @@ def make_ssh_env(monkeypatch):
         env = ssh_mod.SSHEnvironment(host="h", user="u", probe_only=True)
         env._sync_manager = FileSyncManager(get_files_fn=list, upload_fn=env._run_ssh,
                                             delete_fn=env._run_ssh, bulk_download_fn=download)
-        env._sync_manager._pushed_hashes = {"/home/u/.hermes/skills/x.md": "0"}  # a prior push
+        env._sync_manager._pushed_hashes = {"/home/u/.sana/skills/x.md": "0"}  # a prior push
         return env
 
     yield make
@@ -57,7 +57,7 @@ def _write_empty_tar(dest) -> None:
 def test_collecting_an_ssh_env_on_the_event_loop_does_not_run_its_sync_back_there(make_ssh_env):
     release, finished, ran_on = threading.Event(), threading.Event(), []
 
-    def slow_download(dest):  # the SSH tar download of the remote .hermes
+    def slow_download(dest):  # the SSH tar download of the remote .sana
         ran_on.append(threading.current_thread())
         release.wait(5)
         _write_empty_tar(dest)

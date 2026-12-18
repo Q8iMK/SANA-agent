@@ -1,7 +1,7 @@
 """A finished cron run is recorded even when the tree moved under the process.
 
 Why: the completion tail (bookkeeping, ledger, incident, failure copy) runs minutes after a job
-began. A restart-safe worker or gateway that spans an in-place ``hermes update`` resolves a
+began. A restart-safe worker or gateway that spans an in-place ``sana update`` resolves a
 first-time import there against the NEW file on disk while its cached siblings are OLD ->
 ``ImportError: cannot import name ...``; the job's output is written but never recorded or
 delivered. ``import cron`` loads the tail's modules so the whole path stays on one generation.
@@ -23,7 +23,7 @@ _REPO = Path(__file__).resolve().parents[2]
 _RUN = r"""
 import importlib.machinery, json, os, sys
 repo, home, fail, deliver = sys.argv[1], sys.argv[2], sys.argv[3] == "fail", sys.argv[4]
-os.environ["HERMES_HOME"] = home
+os.environ["SANA_HOME"] = home
 os.makedirs(os.path.join(home, "scripts"), exist_ok=True)
 with open(os.path.join(home, "scripts", "job.py"), "w") as f:
     f.write("print('report body')\n" + ("raise SystemExit(3)\n" if fail else ""))

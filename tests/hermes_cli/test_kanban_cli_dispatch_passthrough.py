@@ -18,10 +18,10 @@ import pytest
 
 @pytest.fixture()
 def isolated_kanban_home(monkeypatch):
-    """Spin up a fresh HERMES_HOME with a clean kanban DB."""
+    """Spin up a fresh SANA_HOME with a clean kanban DB."""
     test_home = tempfile.mkdtemp(prefix="kanban_cli_passthrough_")
     os.makedirs(os.path.join(test_home, "profiles", "default"), exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", test_home)
+    monkeypatch.setenv("SANA_HOME", test_home)
     yield test_home
 
 

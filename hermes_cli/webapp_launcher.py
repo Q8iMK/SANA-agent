@@ -28,7 +28,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-RESTART_COMMAND = "hermes gateway restart"
+RESTART_COMMAND = "sana gateway restart"
 # The gateway reads the Webapp's settings and sign-in providers only when it starts.
 RETRY_AFTER_FIX = f"The gateway reads these settings when it starts: after fixing them, run {RESTART_COMMAND}."
 STARTED_BEFORE_ON = f"The gateway started before the Webapp was turned on. Restart it to serve the Webapp: {RESTART_COMMAND}"
@@ -61,7 +61,7 @@ def _gateway_home(home: Path) -> Path:
 
 def _deleted_profile_refusal(home: Path) -> str | None:
     """What ``-p <name>`` says when *home* is a named profile that was deleted or never created, else
-    None. ``HERMES_HOME`` set to such a home skips that check, and its gateway would be the default
+    None. ``SANA_HOME`` set to such a home skips that check, and its gateway would be the default
     one, so the command refuses it the same way rather than act on the default profile."""
     from hermes_cli.profiles import _missing_profile_error
     from hermes_constants import named_profile_home, named_profile_is_live
@@ -129,7 +129,7 @@ def _open_privately(target: Path, url: str) -> bool:
     from hermes_constants import is_wsl
     if os.name == "nt" or is_wsl():
         return False
-    folder = Path(target).absolute() / TOKEN_PATH.parent  # HERMES_HOME may be relative; a file: URI is not
+    folder = Path(target).absolute() / TOKEN_PATH.parent  # SANA_HOME may be relative; a file: URI is not
     try:
         folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         _close_to_other_users(folder)
@@ -368,7 +368,7 @@ def _explain_refused_launch(target: Path, response: dict) -> int:
 
 def _managed_refusal(changes: dict) -> str | None:
     """Why *changes* cannot take effect, else None: the administrator's managed scope pins one of their
-    keys, and it wins over config.yaml at load (``hermes config set`` refuses such a key too)."""
+    keys, and it wins over config.yaml at load (``sana config set`` refuses such a key too)."""
     from hermes_cli import managed_scope
     managed = [key for key in changes if managed_scope.is_key_managed(key)]
     if not managed:
@@ -587,10 +587,10 @@ def _launch(target: Path, home: Path, *, moved: bool, asked: bool = False) -> di
 
 def _restart_hint(target: Path) -> str:
     """The restart command for *target*'s gateway, naming its profile as the automatic restart does: a bare
-    one follows the sticky profile, or an exported ``HERMES_HOME``, to another gateway."""
+    one follows the sticky profile, or an exported ``SANA_HOME``, to another gateway."""
     from hermes_constants import profile_name_for_home
     name = profile_name_for_home(target)
-    return f"hermes -p {name} gateway restart" if name else RESTART_COMMAND
+    return f"sana -p {name} gateway restart" if name else RESTART_COMMAND
 
 
 def _gated_note(host: str) -> str | None:

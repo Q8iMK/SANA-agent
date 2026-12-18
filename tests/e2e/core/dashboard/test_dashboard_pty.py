@@ -1,7 +1,7 @@
-"""Dashboard embedded chat: the ``/api/pty`` WebSocket drives a REAL ``hermes --tui`` end to end.
+"""Dashboard embedded chat: the ``/api/pty`` WebSocket drives a REAL ``sana --tui`` end to end.
 
 Issue class: the dashboard Chat tab talking to the wrong profile, or losing the conversation on a
-reconnect. Every cell runs the real ``hermes dashboard``, which
+reconnect. Every cell runs the real ``sana dashboard``, which
 spawns the real Ink TUI (``ui-tui/dist/entry.js``) and its ``tui_gateway`` under a real PTY; the
 client is what the browser's xterm does (raw PTY bytes, the ``\\x1b[RESIZE:c;r]`` control frame, the
 SPA's ``?attach=`` keep-alive token, ``?profile=`` and a per-(profile) ``?channel=``). Each profile
@@ -9,7 +9,7 @@ has its own fake provider that only accepts that profile's key and echoes the pr
 every recorded request proves which profile's TUI sent it, and state.db proves where it landed.
 
 Contract under test (``hermes_cli/web_routers/chat_ws.py::pty_ws`` + ``hermes_cli/pty_session.py``):
-  * ``?profile=<name>`` scopes the whole chat to that profile (HERMES_HOME=<profile dir>);
+  * ``?profile=<name>`` scopes the whole chat to that profile (SANA_HOME=<profile dir>);
   * with ``?attach=T`` the PTY outlives the socket; reconnecting with the same T + profile replays
     the buffer and forces a redraw of the SAME TUI/session;
   * the registry key includes the profile, so the same T under another profile gets a fresh TUI.

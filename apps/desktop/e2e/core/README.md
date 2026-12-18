@@ -45,7 +45,7 @@ A small, deterministic Electron suite that guards three issue classes end to end
 - **C5 boot / process lifecycle** — `boot-lifecycle.spec.ts`: interactive
   composer + first turn, exactly one backend; `kill -9` backend → exactly one
   supervised respawn and a working turn; quit mid-turn with a running tool
-  child → zero sandbox processes (/proc census on the sandbox `HERMES_HOME`,
+  child → zero sandbox processes (/proc census on the sandbox `SANA_HOME`,
   so orphans reparented to init are counted); relaunch the same home 3× → one
   backend per boot, zero after each quit, transcript cold-hydrates once.
 
@@ -53,8 +53,8 @@ A small, deterministic Electron suite that guards three issue classes end to end
   titled (#121062) and is its own sidebar row; switching branch ↔ parent (3
   round trips + reload) never renders the other session's turn or a duplicate
   part (in-page sampler). `lineage-rotation.spec.ts`: REAL rotated
-  compression rows (`hermes chat -q` with `compression.in_place: false` on the
-  same `HERMES_HOME`, compacting against the fake provider), then the Desktop
+  compression rows (`sana chat -q` with `compression.in_place: false` on the
+  same `SANA_HOME`, compacting against the fake provider), then the Desktop
   shows one row per lineage live, after rotations, after reload and after a
   cold relaunch (#121148). `lineage-compaction-prompt.spec.ts`: a redirect
   prompt acknowledged mid-turn whose turn then compacts; the refresh passes
@@ -97,7 +97,7 @@ synchronisation (every wait is on a frame, pid, DOM state or persisted row
 with a deadline; the only timed waits are bounded observation windows for a
 symptom sampler), no shared mock state between scenarios (replies are keyed
 by the turn's own marker), no visual baselines, `retries: 0`, one worker,
-sandboxed `HOME`/`HERMES_HOME`/user-data per test, all `HERMES_*` and
+sandboxed `HOME`/`SANA_HOME`/user-data per test, all `HERMES_*` and
 credential env stripped from the spawned app.
 
 Run locally (Linux, after `pnpm run build` in `apps/desktop`):

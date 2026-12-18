@@ -1,10 +1,10 @@
 """Shared harness for the OpenAI-dialect provider wire-conformance suite.
 
-Every test drives REAL Hermes processes (``hermes -z`` oneshot, ``--resume``, the
+Every test drives REAL Hermes processes (``sana -z`` oneshot, ``--resume``, the
 ``tui_gateway`` stdio server) against a loopback fake of the vendor HTTP API
 (``tests/fakes/providers``) and asserts on the next wire request Hermes sends, the
 user-visible answer, and persisted ``state.db`` rows. Homes are hermetic: a fake HOME
-whose ``.hermes`` is the HERMES_HOME, an allowlisted env with no credentials.
+whose ``.sana`` is the SANA_HOME, an allowlisted env with no credentials.
 """
 
 from __future__ import annotations
@@ -107,7 +107,7 @@ class Home:
 
     @property
     def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+        return self.home / ".sana"
 
     @property
     def project(self) -> Path:
@@ -122,13 +122,13 @@ class Home:
         credential env would silently reroute the child."""
         import pwd  # the suite is Linux-gated
 
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()  # windows-footgun: ok — every file here is skipif(not linux)
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".sana").resolve()  # windows-footgun: ok — every file here is skipif(not linux)
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", "fixture is a live home"
         env = {k: v for k, v in os.environ.items()
                if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)}
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
+            "HOME": str(self.home), "SANA_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb",
             # The child's state.db lives under tmp_path; the live-DB guard's documented child escape hatch.
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
@@ -209,7 +209,7 @@ def hermes_argv(*args: str) -> list[str]:
 
 def oneshot(h: Home, prompt: str, *args: str, resume: str | None = None, timeout: float = TURN_TIMEOUT,
             env: dict[str, str] | None = None) -> Run:
-    """One real ``hermes -z`` turn; the usage file names the session for ``--resume``."""
+    """One real ``sana -z`` turn; the usage file names the session for ``--resume``."""
     usage_file = h.root / f"usage-{time.monotonic_ns()}.json"
     argv = ["-z", prompt, "--usage-file", str(usage_file), *args]
     if resume:

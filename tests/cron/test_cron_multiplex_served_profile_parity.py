@@ -3,7 +3,7 @@
 A profile served by the default multiplexer runs its ticks inside the default profile's process:
 ``os.environ`` holds the DEFAULT profile's ``.env`` and the served profile's values exist only
 in its secret scope / home override. Every knob cron reads from ``.env`` and every child env it
-builds must resolve exactly as it would under a standalone ``hermes -p <name> gateway run``.
+builds must resolve exactly as it would under a standalone ``sana -p <name> gateway run``.
 """
 
 from pathlib import Path
@@ -27,7 +27,7 @@ def two_homes(tmp_path, monkeypatch):
         "TERMINAL_DOCKER_IMAGE=default-only-image\nHERMES_LANGUAGE=en\n")
     (alpha / ".env").write_text("HERMES_CRON_TIMEOUT=222\nHERMES_LANGUAGE=zh\n")
     # The launch (default) profile's .env is what the multiplexer process loaded into os.environ.
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     for key, val in (("HERMES_CRON_TIMEOUT", "111"), ("HERMES_MODEL", "default-model"),
                      ("TERMINAL_ENV", "docker"), ("TERMINAL_DOCKER_IMAGE", "default-only-image"),
                      ("HERMES_LANGUAGE", "en")):
@@ -90,7 +90,7 @@ def test_child_env_for_served_profile_drops_launch_profile_settings(two_homes):
         reset_secret_scope(token)
     for key in ("HERMES_MODEL", "TERMINAL_ENV", "TERMINAL_DOCKER_IMAGE", "HERMES_LANGUAGE", "HERMES_CRON_TIMEOUT"):
         assert key not in env, key
-    assert env["HERMES_HOME"] == str(alpha)
+    assert env["SANA_HOME"] == str(alpha)
     assert "PATH" in env
 
     # No-op when the scope IS the launch profile (standalone / default profile's own children).

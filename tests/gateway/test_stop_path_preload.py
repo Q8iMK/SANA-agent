@@ -146,7 +146,7 @@ def test_a_stop_imports_no_repo_module_boot_did_not_load(tmp_path, stop):
     (home / "config.yaml").write_text("terminal:\n  backend: local\n", encoding="utf-8")
     (tmp_path / "managed").mkdir()
     env = {key: value for key, value in os.environ.items() if key != "PYTEST_CURRENT_TEST"}
-    env.update(HERMES_HOME=str(home), HERMES_MANAGED_DIR=str(tmp_path / "managed"),
+    env.update(SANA_HOME=str(home), HERMES_MANAGED_DIR=str(tmp_path / "managed"),
                HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"))
     child = tmp_path / "child.py"
     child.write_text(_CHILD, encoding="utf-8")

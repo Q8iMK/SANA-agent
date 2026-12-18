@@ -35,7 +35,7 @@ def _profile(home: Path, portal: str) -> Path:
 @pytest.fixture
 def launch_home(tmp_path, monkeypatch):
     home = _profile(tmp_path / "hermes", STAGING)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.delenv("HERMES_PORTAL_BASE_URL", raising=False)
     monkeypatch.delenv("NOUS_PORTAL_BASE_URL", raising=False)
@@ -176,7 +176,7 @@ def test_launch_profile_keeps_its_env_only_override_frozen_at_activation(tmp_pat
     own: it survives later live-env mutation because the launch scope reads the frozen env."""
     home = _profile(tmp_path / "hermes", STAGING)
     (home / ".env").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", STAGING)
     from tui_gateway.launch_profile_policy import activate_multi_profile_hosting

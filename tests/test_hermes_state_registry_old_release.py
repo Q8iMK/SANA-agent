@@ -1,4 +1,4 @@
-"""A process that loaded an older release's ``hermes_state`` before ``hermes update`` still gets a store from the
+"""A process that loaded an older release's ``hermes_state`` before ``sana update`` still gets a store from the
 registry module it imports lazily afterwards."""
 
 import importlib

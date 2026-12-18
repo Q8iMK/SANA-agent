@@ -25,7 +25,7 @@ async def _messaging(tmp_path, monkeypatch, *, detached=False, terminal=None, ga
     home.mkdir()
     workspace = tmp_path / 'workspace'
     workspace.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     monkeypatch.setenv('TERMINAL_CWD', str(gateway_cwd or workspace))
     terminal = {'cwd': str(workspace)} if terminal is None else terminal
     (home / 'config.yaml').write_text(json.dumps({'terminal': terminal} if terminal else {}))
@@ -360,11 +360,11 @@ async def test_an_empty_workspace_is_refused(tmp_path, monkeypatch):
 async def test_a_confined_profiles_upload_is_staged_where_its_turn_may_read(tmp_path, monkeypatch, picked):
     """A secondary profile of a multiplexed gateway reads only its own home at the turn. With
     ``attachments.storage: workspace`` and the account home as its workspace, the workspace store
-    is ``~/.hermes/attachments``, the root profile's home, which that turn refuses: the copy goes
+    is ``~/.sana/attachments``, the root profile's home, which that turn refuses: the copy goes
     to the owner's ``attachments/`` instead."""
     from gateway.session_identity import RoutingIdentity
     account = tmp_path / 'account'
-    root = account / '.hermes'
+    root = account / '.sana'
     root.mkdir(parents=True)
     monkeypatch.setattr(Path, 'home', classmethod(lambda cls: account))
     monkeypatch.setenv('HOME', str(account))
@@ -376,7 +376,7 @@ async def test_a_confined_profiles_upload_is_staged_where_its_turn_may_read(tmp_
         conn = env.connect()
         await env.resume(conn)
         # The gateway was launched for the root profile and serves this one beside it.
-        monkeypatch.setenv('HERMES_HOME', str(root))
+        monkeypatch.setenv('SANA_HOME', str(root))
         env.authority.sessions['conversation'].source._identity = RoutingIdentity('default', 'alpha', root, env.home)
         extra = {'path': str(outside), 'data_url': ''} if picked else {
             'name': 'notes.txt', 'data_url': 'data:text/plain;base64,' + base64.b64encode(b'the attached file').decode()}
@@ -388,7 +388,7 @@ async def test_a_confined_profiles_upload_is_staged_where_its_turn_may_read(tmp_
         (env.home / 'config.yaml').write_text(json.dumps({
             'terminal': {'cwd': str(env.workspace)}, 'attachments': {'storage': 'workspace'}}))
         reply = await env.attach(conn, **extra)
-        assert Path(reply['result']['path']).parent == env.workspace / '.hermes' / 'attachments', reply
+        assert Path(reply['result']['path']).parent == env.workspace / '.sana' / 'attachments', reply
         assert 'the attached file' in await env.turn_text(reply['result']['ref_text'])
 
 

@@ -7,7 +7,7 @@ description: 'Bring your own sandbox: a terminal backend driven by a short progr
   per session, so Docker, Kubernetes, Apple containers, E2B or a VM pool become a Hermes backend with no
   Hermes code (Docker and Kubernetes examples included). Idle sessions pause their sandbox and the next
   command resumes it; skills, registered credential files and the cache sync into the sandbox over the same
-  exec job (`hermes config set terminal.backend dispatch`). A Hermes Labs plugin: built by Nous Research, not
+  exec job (`sana config set terminal.backend dispatch`). A Hermes Labs plugin: built by Nous Research, not
   supported. Disclosure — no Python dependencies and no network calls of its own: every command, and the copy
   of your skills and registered credential files into the sandbox, goes through the program you configure,
   which runs on this machine with your user''s rights, inherits Hermes'' process environment (API keys loaded

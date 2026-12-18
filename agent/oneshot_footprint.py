@@ -1,6 +1,6 @@
-"""What a finite one-shot session (``hermes chat -q`` / ``--oneshot``, ``hermes -z``) does NOT do.
+"""What a finite one-shot session (``sana chat -q`` / ``--oneshot``, ``sana -z``) does NOT do.
 
-A one-shot run has no later session in its HERMES_HOME to learn for: the process answers one query and
+A one-shot run has no later session in its SANA_HOME to learn for: the process answers one query and
 exits. The interactive self-improvement loop is pure overhead there, and a measured one — across 21
 one-shot benchmark trajectories the agent authored 7 new skills and patched a bundled one mid-task, 37 of
 ~215 tool calls were ``skill_view``/``skill_manage``, and skill text was 34% of every tool-result byte fed

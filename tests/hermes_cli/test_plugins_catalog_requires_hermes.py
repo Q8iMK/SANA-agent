@@ -2,7 +2,7 @@
 refuses on a Hermes the spec rejects (CLI, dashboard/Desktop, TUI RPC and the left-core auto-install all
 go through one seam), and ``update`` keeps the installed pin rather than moving to one that needs a newer
 Hermes. The running version comes from the same source the plugin.yaml gate reads. Real git, file://
-repos, a seeded catalog, temp HERMES_HOME."""
+repos, a seeded catalog, temp SANA_HOME."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def _rpc(params: dict) -> dict:
 def test_install_by_catalog_name_refused_on_every_surface_when_hermes_is_too_old(gated):
     gated["state"]["requires"] = ">=0.31"
 
-    with pytest.raises(SystemExit):  # `hermes plugins install <name>` (and `hermes setup`'s importer step)
+    with pytest.raises(SystemExit):  # `sana plugins install <name>` (and `sana setup`'s importer step)
         pc.cmd_install("cat-plugin", enable=False)
     assert any(REFUSAL in line and "and install again" in line for line in gated["printed"])
 
@@ -94,13 +94,13 @@ def test_update_keeps_the_installed_pin_when_the_new_pin_needs_a_newer_hermes(ga
     target = gated["plugins_dir"] / "cat-plugin"
     gated["state"].update(pin=gated["sha2"], requires=">=0.31")
 
-    with pytest.raises(SystemExit):  # `hermes plugins update cat-plugin`
+    with pytest.raises(SystemExit):  # `sana plugins update cat-plugin`
         pc.cmd_update("cat-plugin", interactive=False)
     assert any(REFUSAL in line and "after you update Hermes" in line for line in gated["printed"])
     dashboard = pc.dashboard_update_user_plugin("cat-plugin")
     assert dashboard["ok"] is False and REFUSAL in dashboard["error"]
     assert REFUSAL in _rpc({"action": "update", "name": "cat-plugin"})["error"]["message"]
-    # `hermes plugins update` (all) lists it as held, not as an update it will apply.
+    # `sana plugins update` (all) lists it as held, not as an update it will apply.
     plan = plan_update_all(run_checks(gated["plugins_dir"], include_pip=False))
     assert not plan.movable
     assert [(row.name, "after updating Hermes" in why) for row, why in plan.skipped] == [("cat-plugin", True)]

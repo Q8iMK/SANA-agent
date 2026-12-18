@@ -25,7 +25,7 @@ _HOLD_SECONDS = 12.0
 def test_scheduled_run_waits_out_a_held_ledger_lock(phase, tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "scripts").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name, value in (("HERMES_DIR", home), ("CRON_DIR", home / "cron"),
                         ("JOBS_FILE", home / "cron" / "jobs.json"),
                         ("OUTPUT_DIR", home / "cron" / "output")):

@@ -10,7 +10,7 @@ sidebar_position: 6
 本页的 Python 依赖命令使用 [PM 准备的源码环境](../../reference/package-management.md#developer-workflow)。
 依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
-Hermes Agent 内置两个可供模型调用的网页工具，由多个提供商支持：
+SANA Agent 内置两个可供模型调用的网页工具，由多个提供商支持：
 
 - **`web_search`** — 搜索网页并返回排序结果
 - **`web_extract`** — 从一个或多个 URL 获取并提取可读内容
@@ -35,7 +35,7 @@ Brave Search、DDGS 和 xAI 均为**仅搜索**——如果同时需要 `web_ext
 **按能力拆分：** 搜索和提取可分别使用不同的提供商——例如搜索使用 SearXNG（免费），提取使用 Firecrawl。详见下方[按能力配置](#per-capability-configuration)。
 
 :::tip[Nous 订阅用户]
-如果您拥有付费 [Nous Portal](https://portal.nousresearch.com) 订阅，网页搜索和提取可通过 **[Tool Gateway](tool-gateway.md)** 使用托管网页搜索——无需 API 密钥。新安装可运行 `hermes setup --portal` 登录并一次性开启所有 gateway 工具；现有安装可通过 `hermes tools` 单独开启网页功能。
+如果您拥有付费 [Nous Portal](https://portal.nousresearch.com) 订阅，网页搜索和提取可通过 **[Tool Gateway](tool-gateway.md)** 使用托管网页搜索——无需 API 密钥。新安装可运行 `sana setup --portal` 登录并一次性开启所有 gateway 工具；现有安装可通过 `hermes tools` 单独开启网页功能。
 :::
 
 ---
@@ -75,7 +75,7 @@ hermes tools
 功能完整的搜索和提取。推荐大多数用户使用。
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 FIRECRAWL_API_KEY=fc-your-key-here
 ```
 
@@ -84,7 +84,7 @@ FIRECRAWL_API_KEY=fc-your-key-here
 **自托管 Firecrawl：** 指向您自己的实例而非云端 API：
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 FIRECRAWL_API_URL=http://localhost:3002
 ```
 
@@ -173,11 +173,11 @@ curl -s "http://localhost:8888/search?q=test&format=json" | python3 -c \
 **7. 配置 Hermes：**
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 SEARXNG_URL=http://localhost:8888
 ```
 
-然后在 `~/.hermes/config.yaml` 中选择 SearXNG 作为搜索后端：
+然后在 `~/.sana/config.yaml` 中选择 SearXNG 作为搜索后端：
 
 ```yaml
 web:
@@ -193,7 +193,7 @@ web:
 公共 SearXNG 实例列表见 [searx.space](https://searx.space/)。筛选**已启用 JSON 格式**的实例（表格中有显示）。
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 SEARXNG_URL=https://searx.example.com
 ```
 
@@ -208,7 +208,7 @@ SEARXNG_URL=https://searx.example.com
 SearXNG 负责搜索；`web_extract` 需要单独的提供商。使用按能力配置的键：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 web:
   search_backend: "searxng"
   extract_backend: "firecrawl"   # 或 tavily、exa、parallel
@@ -223,7 +223,7 @@ web:
 针对 AI 优化的搜索和提取，免费层级慷慨。
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 TAVILY_API_KEY=tvly-your-key-here
 ```
 
@@ -236,7 +236,7 @@ TAVILY_API_KEY=tvly-your-key-here
 具有语义理解的神经搜索。适合研究和查找概念相关内容。
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 EXA_API_KEY=your-exa-key-here
 ```
 
@@ -249,7 +249,7 @@ EXA_API_KEY=your-exa-key-here
 具备深度研究能力的 AI 原生搜索和提取。
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 PARALLEL_API_KEY=your-parallel-key-here
 ```
 
@@ -264,7 +264,7 @@ PARALLEL_API_KEY=your-parallel-key-here
 支持两种凭证路径——无需新的环境变量，无需新的设置向导：
 
 ```bash
-# ~/.hermes/.env（环境变量路径）
+# ~/.sana/.env（环境变量路径）
 XAI_API_KEY=sk-xai-your-key-here
 ```
 
@@ -277,7 +277,7 @@ hermes auth login xai-oauth
 然后选择 xAI 作为搜索后端：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 web:
   backend: "xai"
 ```
@@ -311,7 +311,7 @@ web:
 为所有网页功能设置一个提供商：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 web:
   backend: "searxng"   # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
 ```
@@ -321,7 +321,7 @@ web:
 搜索和提取使用不同的提供商。这允许您将免费搜索（SearXNG）与付费提取提供商组合使用，反之亦然：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 web:
   search_backend: "searxng"     # 由 web_search 使用
   extract_backend: "firecrawl"  # 由 web_extract 使用
@@ -352,7 +352,7 @@ xAI Web Search **不在**自动检测链中——设置了 `XAI_API_KEY`（或�
 
 ## 验证设置
 
-运行 `hermes setup` 查看检测到的网页后端：
+运行 `sana setup` 查看检测到的网页后端：
 
 ```
 ✅ Web Search & Extract (searxng)

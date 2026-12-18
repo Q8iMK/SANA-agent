@@ -5,7 +5,7 @@ import { profileCollectionRoute, profileRouteSuffix } from './profile-routes'
 import { mountFreeEnv } from './relaunch-target'
 import { hiddenWindowsChildOptions, windowsShellCommand } from './windows-child-options'
 
-// `hermes gateway ensure` answers with a protocol verdict (ready, or `starting: deadline`) within
+// `sana gateway ensure` answers with a protocol verdict (ready, or `starting: deadline`) within
 // its own startup deadline: `--timeout` defaults to 60 s (hermes_cli/gateway_runtime.py
 // DEFAULT_ENSURE_TIMEOUT). The client is killed only after that deadline plus interpreter start
 // and verdict output, so a slow-but-valid cold start is never reported as "produced no result".
@@ -15,12 +15,12 @@ const GATEWAY_ENSURE_CLIENT_GRACE_MS = 15_000
 /** Run one bounded `hermes ... gateway <verb>` client (`ensure` by default; `restart` for a stale owner). */
 export function runGatewayEnsure(
   backend, cwd: string, home: string, parentEnv: NodeJS.ProcessEnv = process.env,
-  { timeoutMs = GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS + GATEWAY_ENSURE_CLIENT_GRACE_MS, label = 'hermes gateway ensure', execPath = process.execPath }: { timeoutMs?: number; label?: string; execPath?: string } = {}
+  { timeoutMs = GATEWAY_ENSURE_PROTOCOL_DEADLINE_MS + GATEWAY_ENSURE_CLIENT_GRACE_MS, label = 'sana gateway ensure', execPath = process.execPath }: { timeoutMs?: number; label?: string; execPath?: string } = {}
 ): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
     // The gateway this starts outlives a dev session and Desktop reaches it without an Origin
     // (main-process HTTP, Origin-stripped socket dials): it never trusts the dev renderer.
-    const { HERMES_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv({ ...parentEnv, HERMES_HOME: home, ...backend.env }, backend.command, execPath)
+    const { HERMES_DESKTOP_DEV_SERVER: _devServer, ...env } = mountFreeEnv({ ...parentEnv, SANA_HOME: home, ...backend.env }, backend.command, execPath)
     // shell: true hands cmd.exe one command line it cuts at the first unquoted space,
     // so an install under `C:\Users\John Doe\...` must arrive quoted (#74064).
     const child = spawn(windowsShellCommand(backend.command, Boolean(backend.shell)), backend.args, hiddenWindowsChildOptions({ cwd, env, shell: backend.shell, stdio: ['ignore', 'pipe', 'pipe'] }))
@@ -85,7 +85,7 @@ export function assertLocalGatewayAction(endpoint: GatewayEndpoint, action: stri
  *  drain, and a turn parked on approval/clarify there waits for an answer only this window can give. */
 export type StaleGatewayRestart = (endpoint: GatewayEndpoint, stale: { gateway: string; client: string }) => Promise<null | { done: Promise<void> }>
 
-/** The profile whose `hermes --profile P gateway restart` replaces the process behind `endpoint`:
+/** The profile whose `sana --profile P gateway restart` replaces the process behind `endpoint`:
  *  the multiplexer root (`default`) for a served secondary, else the endpoint's own profile home. */
 export function gatewayOwnerProfile(endpoint: GatewayEndpoint): string {
   assertLocalGatewayAction(endpoint, 'a local gateway owner restart')
@@ -94,7 +94,7 @@ export function gatewayOwnerProfile(endpoint: GatewayEndpoint): string {
   return path.basename(path.dirname(home)) === 'profiles' ? path.basename(home) : 'default'
 }
 
-/** `hermes --profile P gateway restart --detach`: without a service, the CLI would otherwise run the
+/** `sana --profile P gateway restart --detach`: without a service, the CLI would otherwise run the
  *  replacement as this bounded client, a child its timeout kills. A runtime older than `--detach`
  *  names the flag argparse rejects (exit 2); it gets its old restart, which still works wherever a
  *  service owns the gateway, instead of no restart at all. */
@@ -156,7 +156,7 @@ export function createStaleGatewayRestarter(
   }
 }
 
-/** The single-line JSON `hermes gateway ensure --json` prints, or a diagnosis of why there is none.
+/** The single-line JSON `sana gateway ensure --json` prints, or a diagnosis of why there is none.
  *
  * Every protocol outcome (ready/starting/incompatible/...) is JSON on stdout. Empty or
  * non-JSON stdout means the command never reached the protocol boundary: an older `hermes`
@@ -172,11 +172,11 @@ export function parseGatewayEnsureOutput(result: { code: number; stdout: string;
 
   const reason = String(result.stderr ?? '').trim().split(/\r?\n/).filter(Boolean).pop()
 
-  throw new Error(`hermes gateway ensure produced no result (exit ${result.code})${reason ? `: ${reason}` : ''}. Update Hermes or check the profile, then retry.`)
+  throw new Error(`sana gateway ensure produced no result (exit ${result.code})${reason ? `: ${reason}` : ''}. Update Hermes or check the profile, then retry.`)
 }
 
 /** `{ gateway, client }` commits when a ready owner provably runs other code than the ensure
- *  client (a gateway that outlived `hermes update` answers model calls 503 "Restart required");
+ *  client (a gateway that outlived `sana update` answers model calls 503 "Restart required");
  *  null when they match or either side cannot name its code. */
 export function staleGatewayCode(payload: Record<string, any>): { gateway: string; client: string } | null {
   const gateway = payload?.endpoint?.code_sha
@@ -264,7 +264,7 @@ export async function ensureLocalGateway(
     const detail = typeof payload.detail === 'string' && payload.detail.trim() ? ` ${payload.detail.trim().split(/\r?\n/)[0]}.` : ''
     const recovery = payload.reason_code === 'update_paused' ? 'restart' : 'status'
 
-    throw new Error(`Gateway ${payload.state || 'inaccessible'} (${payload.reason_code || 'ensure_failed'}).${detail} Use hermes gateway ${recovery} for recovery.`)
+    throw new Error(`Gateway ${payload.state || 'inaccessible'} (${payload.reason_code || 'ensure_failed'}).${detail} Use sana gateway ${recovery} for recovery.`)
   }
 
   const endpoint: GatewayEndpoint = payload.endpoint
@@ -410,7 +410,7 @@ export function createLocalGatewayDials() {
       const headers = { ...details.requestHeaders }
 
       for (const key of Object.keys(headers)) {
-        if (['origin', 'x-hermes-gateway-ticket'].includes(key.toLowerCase())) {delete headers[key]}
+        if (['origin', 'x-sana-gateway-ticket'].includes(key.toLowerCase())) {delete headers[key]}
       }
 
       return grant.header ? { ...headers, 'X-Hermes-Gateway-Ticket': grant.ticket } : headers
@@ -418,7 +418,7 @@ export function createLocalGatewayDials() {
   }
 }
 
-// A profile home keeps the operator's mode (Python `home_mode_unsafe`: HERMES_HOME_MODE 0750/0701,
+// A profile home keeps the operator's mode (Python `home_mode_unsafe`: SANA_HOME_MODE 0750/0701,
 // a 0755 home): read/search bits grant nothing against the 0600 socket; only write by another user
 // could swap it. Group-write is safe only for a proven-private group without an ACL, which Node
 // cannot establish (no xattrs/NSS): a group-writable home returns true so the caller hands the
@@ -437,7 +437,7 @@ async function privateNode(file: string, kind: 'directory' | 'socket' | 'file' |
     // The socket, pointer and fallback directory are the gateway's to recreate; a home is not.
     throw new Error(kind === 'home'
       ? `Unsafe gateway control path: profile home ${quoted} is ${found}, not a directory: move it aside and recreate the profile`
-      : `Unsafe gateway control path: ${quoted} should be a ${kind} but is ${found}: remove it, then run hermes gateway restart`)
+      : `Unsafe gateway control path: ${quoted} should be a ${kind} but is ${found}: remove it, then run sana gateway restart`)
   }
 
   if (node.uid !== uid) {
@@ -496,7 +496,7 @@ export function routedGatewayEndpoint(endpoint: GatewayEndpoint, urlOrProfile: s
   if (profile === ownName) {return endpoint}
 
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(profile)) {throw new Error('Invalid profile route')}
-  // The root home is the endpoint's own profile_id (Python resolved it); the raw launch HERMES_HOME
+  // The root home is the endpoint's own profile_id (Python resolved it); the raw launch SANA_HOME
   // may be a symlink, and a ticket for an unresolved sibling home fails 'Noncanonical' (B2-17).
   const root = path.basename(path.dirname(endpoint.profile_id)) === 'profiles' ? path.dirname(path.dirname(endpoint.profile_id)) : endpoint.profile_id
   const home = profile === 'default' ? root : path.join(root, 'profiles', profile)
@@ -556,7 +556,7 @@ export function nativeGrantRoute(url: string, body?: unknown, method?: string): 
   return typeof profile === 'string' && profile.trim() ? profile : url
 }
 
-/** Mints the tickets of a gateway another host runs, over that host's `hermes gateway tickets
+/** Mints the tickets of a gateway another host runs, over that host's `sana gateway tickets
  *  --serve` (ssh-gateway-attach.ts). `profile` is a profile NAME on that host; null: its own. */
 export interface RemoteGatewayTickets {
   mint(purpose: GatewayTicketPurpose, profile?: null | string): Promise<string>

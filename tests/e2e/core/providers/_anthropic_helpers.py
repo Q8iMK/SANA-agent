@@ -5,7 +5,7 @@ exact production route to ``https://api.anthropic.com`` (native thinking-signatu
 policy, native headers). The child reaches the scripted fake through an
 ``HTTPS_PROXY`` that terminates TLS for ``api.anthropic.com`` with a leaf signed
 by a throwaway CA trusted via ``SSL_CERT_FILE``; only the vendor HTTP boundary
-is faked. Every child runs with an allowlisted env, ``HOME``/``HERMES_HOME``
+is faked. Every child runs with an allowlisted env, ``HOME``/``SANA_HOME``
 under ``tmp_path`` and a unique tag so cleanup signals only its own tree.
 """
 
@@ -53,19 +53,19 @@ class Rig:
     def env(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         import pwd  # POSIX-only; the suite is Linux-gated
 
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".sana").resolve()
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", (
-            f"fixture HERMES_HOME {fixture} is the real install's live home")
+            f"fixture SANA_HOME {fixture} is the real install's live home")
         env = {k: v for k, v in os.environ.items()
                if (k in _PASSTHROUGH_ENV or k.startswith("LC_")) and not k.endswith(_SECRET_ENV_SUFFIXES)}
         loopback = "127.0.0.1,localhost"
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
+            "HOME": str(self.home), "SANA_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1", "NO_COLOR": "1", "TERM": "dumb", TAG_VAR: self.tag,
             "HTTPS_PROXY": self.proxy.url, "https_proxy": self.proxy.url,
             "NO_PROXY": loopback, "no_proxy": loopback, "SSL_CERT_FILE": str(self.ca_pem),
-            # The child's ~/.hermes/state.db IS the tmp home's db (see parity/_helpers.py).
+            # The child's ~/.sana/state.db IS the tmp home's db (see parity/_helpers.py).
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
         })
         env.update(extra or {})
@@ -139,7 +139,7 @@ def start_rig(root: Path, script: list[Response] | Responder, *, config: dict[st
     ca = make_test_ca(root / "ca", [VENDOR_HOST])
     proxy = TLSInterceptProxy(srv, ca, [VENDOR_HOST]).start()  # type: ignore[arg-type]
     home = root / "home"
-    rig = Rig(root=root, home=home, hermes_home=home / ".hermes", project=root / "project", srv=srv,
+    rig = Rig(root=root, home=home, hermes_home=home / ".sana", project=root / "project", srv=srv,
               proxy=proxy, ca_pem=ca.ca_pem)
     rig.hermes_home.mkdir(parents=True)
     rig.project.mkdir()

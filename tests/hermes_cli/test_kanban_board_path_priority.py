@@ -134,9 +134,9 @@ def test_cli_board_flag_trumps_worker_env_pin_end_to_end(monkeypatch, tmp_path):
 
     from hermes_cli import kanban as kc
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
     kb.create_board("worker-own-board")
@@ -250,9 +250,9 @@ def test_notifier_seam_connect_lands_on_pinned_db(monkeypatch, tmp_path):
     connect() (no board) live there."""
     from hermes_cli import kanban_db_connect as kbc
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     pinned = tmp_path / "board.db"
     monkeypatch.setenv("HERMES_KANBAN_DB", str(pinned))

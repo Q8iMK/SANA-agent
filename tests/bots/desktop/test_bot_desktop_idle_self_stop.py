@@ -42,7 +42,7 @@ runtime._X_LOCK_DIR = Path({scratch!r})
 runtime._ALLOC_LOCK = runtime._X_LOCK_DIR / "alloc.lock"
 runtime.missing_binaries = list
 # The idle check runs on this interpreter, not a launcher bound to whatever tool store the host's
-# HOME holds (that launcher, under this temporary HERMES_HOME, has no dependencies to select).
+# HOME holds (that launcher, under this temporary SANA_HOME, has no dependencies to select).
 from hermes_cli import _launchers
 _launchers.resolve_store_python = lambda root, **_: None
 {prelude}
@@ -69,7 +69,7 @@ def abandoned_screen(tmp_path):
         (stubs / name).chmod(0o755)
     home = tmp_path / "home"
     home.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(home), "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
+    env = {**os.environ, "SANA_HOME": str(home), "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}"}
     env.pop("PYTHONPATH", None)
     groups: list[int] = []
 
@@ -99,13 +99,13 @@ def test_an_abandoned_screen_stops_itself_after_the_idle_window(abandoned_screen
 
 
 def test_a_screen_started_before_an_update_still_stops_itself(abandoned_screen, tmp_path):
-    """The screen outlives ``hermes update``, which can drop the starter's interpreter and collect the dependency
+    """The screen outlives ``sana update``, which can drop the starter's interpreter and collect the dependency
     generation its PYTHONPATH named: a check pinned to either failed with ModuleNotFoundError and was retried in
     300 s, forever. The launcher runs the install's stable command (on a store install the ``hermes
     --run-module`` launcher, which loads the current generation at every run) with its own pid appended."""
     install = tmp_path / "an install's root"  # quoting: the command crosses the env as a shell-quoted string
     used = tmp_path / "launcher-used"
-    hermes = install / ".hermes" / "bin" / "hermes"
+    hermes = install / ".sana" / "bin" / "hermes"
     hermes.parent.mkdir(parents=True)
     hermes.write_text(
         "#!/bin/sh\n"

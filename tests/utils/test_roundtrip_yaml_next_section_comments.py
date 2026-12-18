@@ -1,4 +1,4 @@
-"""`hermes config set <key> []` / `{}` must not delete the comment block that introduces the *next* key.
+"""`sana config set <key> []` / `{}` must not delete the comment block that introduces the *next* key.
 
 ruamel stores the comment lines that follow a collection's last entry (blank line, a section banner,
 the next key's own description) on that last entry. Emptying or truncating the collection drops the

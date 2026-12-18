@@ -51,18 +51,18 @@ def registered():
 def test_foreground_child_env_strips_plugin_declared_keys(child_env, registered):  # health: allow F811 -- pytest resolves the fixture by its parameter name
     """The real child process observes the declared keys gone and other vars intact."""
     source = {key: "value-" + key for key in (*STRIP_KEYS, KEPT_KEY)}
-    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "HERMES_HOME"])
-    # HERMES_HOME also proves the child ran under the fixture's isolated home, not the operator's.
+    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "SANA_HOME"])
+    # SANA_HOME also proves the child ran under the fixture's isolated home, not the operator's.
     assert observed == {**dict.fromkeys(STRIP_KEYS), KEPT_KEY: "value-" + KEPT_KEY,
-                        "HERMES_HOME": str(child_env / "hermes")}
+                        "SANA_HOME": str(child_env / "hermes")}
 
 
 def test_foreground_child_env_keeps_operator_vars_without_a_provider(child_env):  # health: allow F811 -- pytest resolves the fixture by its parameter name
     """No registered provider: nothing plugin-declared is stripped, so the keys survive."""
     source = {key: "value-" + key for key in (*STRIP_KEYS, KEPT_KEY)}
-    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "HERMES_HOME"])
+    observed = observe_child(local._make_run_env(source), [*STRIP_KEYS, KEPT_KEY, "SANA_HOME"])
     assert observed == {**{key: "value-" + key for key in (*STRIP_KEYS, KEPT_KEY)},
-                        "HERMES_HOME": str(child_env / "hermes")}
+                        "SANA_HOME": str(child_env / "hermes")}
 
 
 def test_a_terminal_opened_before_registration_drops_the_key_it_captured(child_env):  # health: allow F811 -- pytest resolves the fixture by its parameter name

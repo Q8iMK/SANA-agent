@@ -42,7 +42,7 @@ MANIFEST = (
 def isolated_home(_isolated_child_env, monkeypatch):  # health: allow F811 -- pytest fixture name doubles as the test parameter, the shape every file in tests/tools uses
     home = _isolated_child_env / "hermes"
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in PLUGIN_SECRETS:
         monkeypatch.setenv(name, VALUE)
     for name in KEPT:
@@ -133,7 +133,7 @@ def test_plugin_editor_and_discovery_secret_names(isolated_home, monkeypatch):
     home = isolated_home / "hermes"
     _install_plugin(home, "plugin.yml")
     (home / "plugins" / "example-plugin" / "plugin.json").write_text(
-        '{"name":"example-plugin","extensions":{"com.nousresearch.hermes":{"config_schema":'
+        '{"name":"example-plugin","extensions":{"com.q8imk.sana":{"config_schema":'
         '{"token":{"type":"secret","env":"EDITOR_TOKEN"}}}}}', encoding="utf-8",
     )
     monkeypatch.setenv("EDITOR_TOKEN", VALUE)

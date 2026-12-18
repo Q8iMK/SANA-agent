@@ -1,7 +1,7 @@
 """Regression tests for #106336: Desktop-saved registry-provider credentials.
 
 The Desktop settings UI persists a registry provider's API key as a credential
-pointer — ``model.key_env`` in config.yaml → the env var in ``$HERMES_HOME/.env``
+pointer — ``model.key_env`` in config.yaml → the env var in ``$SANA_HOME/.env``
 (e.g. ``HERMES_CUSTOM_LMSTUDIO_API_KEY``) — while keeping ``model.provider`` on
 the registry id. Before the fix, ``_resolve_api_key_provider_secret`` consulted
 only ``PROVIDER_REGISTRY[...].api_key_env_vars``, silently ignored the UI-saved
@@ -16,10 +16,10 @@ import pytest
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("LM_API_KEY", raising=False)
     monkeypatch.delenv("HERMES_CUSTOM_LMSTUDIO_API_KEY", raising=False)
     return home

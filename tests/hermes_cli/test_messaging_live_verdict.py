@@ -12,7 +12,7 @@ def _verdict(tmp_path, monkeypatch, dotenv):
     home.mkdir()
     (home / "config.yaml").write_text("platforms:\n  telegram:\n    enabled: true\n", encoding="utf-8")
     (home / ".env").write_text(dotenv, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
     answer = {"applied": True, "changed": True, "started": ["telegram"], "restarted": [], "stopped": [],
               "platforms": {"telegram": "unavailable"}, "reasons": {}}

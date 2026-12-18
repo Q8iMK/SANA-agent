@@ -1,4 +1,4 @@
-"""Runtime-backed validation behind ``hermes plugins doctor``: every manifest/import/registration
+"""Runtime-backed validation behind ``sana plugins doctor``: every manifest/import/registration
 check routes through the real runtime contracts instead of a parallel scanner."""
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ def _stage_copy(source: Path, staged: Path) -> None:
 def _refuse_to_run(plugin_path: Path) -> None:
     """Refuse before any plugin code runs when Doctor cannot keep it in this process and its temporary
     home: under ``plugins.isolation: host`` (decided on the caller's config) third-party code never runs
-    here, and a context-bound profile home outranks the temporary ``HERMES_HOME``."""
+    here, and a context-bound profile home outranks the temporary ``SANA_HOME``."""
     if get_hermes_home_override() is not None:
         raise _DoctorLoadError(
             "Plugin Doctor cannot run while a profile home is bound to this context: the plugin would "
@@ -76,7 +76,7 @@ def _refuse_to_run(plugin_path: Path) -> None:
         raise _DoctorLoadError(
             f"{what} runs only in-process, and plugins.isolation is 'host' (third-party plugin code never "
             "runs inside the Hermes process); run it from a separate development profile that sets "
-            "plugins.isolation: in_process (hermes -p <dev-profile> plugins doctor <path>) instead of "
+            "plugins.isolation: in_process (sana -p <dev-profile> plugins doctor <path>) instead of "
             "changing this profile's setting")
 
 
@@ -85,7 +85,7 @@ def _doctor_runtime(plugin_path: Path):
     """Load one plugin through the real runtime and restore global state afterwards.
 
     Private Doctor machinery, not a plugin test framework. Registration code runs under a temporary
-    HERMES_HOME with outbound socket connects blocked.
+    SANA_HOME with outbound socket connects blocked.
     """
     _refuse_to_run(plugin_path)
     stack = ExitStack()
@@ -112,7 +112,7 @@ def _doctor_runtime(plugin_path: Path):
             staged = staging_root / members[0].name
             _stage_copy(members[0], staged)
         stack.enter_context(patch.dict(os.environ, {
-            "HERMES_HOME": str(home),
+            "SANA_HOME": str(home),
             "HERMES_BUNDLED_PLUGINS": str(bundled),
             "HERMES_ENABLE_PROJECT_PLUGINS": "0",
         }, clear=False))
@@ -156,7 +156,7 @@ def _doctor_runtime(plugin_path: Path):
             registered_hooks=tuple(loaded.hooks_registered), registered_providers=())
     finally:
         # Dispose the plugin's own registrations FIRST, while the temporary
-        # HERMES_HOME still exists. This runs the host-owned ctx.on_unload(...)
+        # SANA_HOME still exists. This runs the host-owned ctx.on_unload(...)
         # callbacks — e.g. closing a SQLite handle a context-engine plugin
         # opened under that home. Without it the DB stays open and stack.close()
         # below (TemporaryDirectory removal) fails with WinError 32 on Windows
@@ -299,7 +299,7 @@ def _category_plugins(path: Path) -> list[Path]:
     """The plugin subdirectories of a manifest-less *path* when it is a category, else ``[]``.
 
     A category is a directory whose candidate subdirectories (:func:`_candidate_dirs`) all hold
-    a manifest. A plugin checkout next to other directories (``$HOME`` beside ``.hermes``, a repo
+    a manifest. A plugin checkout next to other directories (``$HOME`` beside ``.sana``, a repo
     root beside ``tests/``) is not a category."""
     children = _candidate_dirs(path)
     return children if children and all(_has_manifest(child) for child in children) else []
@@ -338,7 +338,7 @@ def resolve_plugin_path(target: str | os.PathLike[str] | None = None) -> Path:
             candidates += [bundled / raw, bundled / "platforms" / raw, bundled / "model-providers" / raw]
         except Exception:
             pass
-        candidates.append(Path.cwd() / ".hermes" / "plugins" / raw)
+        candidates.append(Path.cwd() / ".sana" / "plugins" / raw)
     for candidate in candidates:
         if _holds_plugin(candidate):
             return candidate.resolve()
@@ -407,8 +407,8 @@ def _check_manifest_v2(report: DoctorReport, manifest: Any) -> None:
         if missing := unsatisfied_python_requirements(declaration.install_requirements):
             report.error(
                 "Unsatisfied Python requirements in this runtime: " + ", ".join(missing)
-                + " — install and enable the plugin with hermes plugins. "
-                "For an enabled plugin, run hermes pm repair, then restart Hermes.")
+                + " — install and enable the plugin with sana plugins. "
+                "For an enabled plugin, run sana pm repair, then restart Hermes.")
 
     schema = getattr(manifest, "config_schema", {}) or {}
     if schema:
@@ -517,7 +517,7 @@ def doctor_plugin(target: str | os.PathLike[str] | None = None) -> DoctorReport:
         report.error(str(exc))
     except Exception as exc:
         report.error(f"unexpected validation failure: {type(exc).__name__}: {exc}")
-    # Outside the runtime sandbox: it swaps HERMES_HOME for a temp dir, and the copy lives in the real one.
+    # Outside the runtime sandbox: it swaps SANA_HOME for a temp dir, and the copy lives in the real one.
     _check_desktop_half_copy(report, path)
     return report
 

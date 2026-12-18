@@ -1,5 +1,5 @@
 /**
- * The System page's "move to a single Hermes" card: `/api/gateway/migrate/backends/*` (hermes gateway
+ * The System page's "move to a single Hermes" card: `/api/gateway/migrate/backends/*` (sana gateway
  * migrate --backends). The backend owns every fact; this module turns its JSON into plain words for a
  * non-technical reader and reads one status poll into one of the card's phases.
  *
@@ -35,14 +35,14 @@ export interface BackendMigrationStatus {
   reason?: string | null;
   log_tail?: string[];
   served_by?: string;
-  /** The profile the answer is about (the name `hermes -p` takes), when the home is a profile's. */
+  /** The profile the answer is about (the name `sana -p` takes), when the home is a profile's. */
   profile?: string | null;
   /** The engine's own spelling of the commands the card shows (with its root pin). */
   commands?: MigrateCommands;
 }
 
 /** `hermes [-p NAME] gateway migrate --backends --status|--restore` and `hermes [-p NAME] webapp`, as the
- *  server spells them for this home: a profile outside the standard root needs `HERMES_HOME=ROOT` pinned,
+ *  server spells them for this home: a profile outside the standard root needs `SANA_HOME=ROOT` pinned,
  *  which only the engine knows. */
 export interface MigrateCommands {
   status: string;
@@ -150,8 +150,8 @@ export function qualifyCommands(text: string, profile: string | null | undefined
   return text.replace(/(^|[^\w./-])hermes (?!-p |--profile)/g, `$1hermes -p ${profile} `);
 }
 
-/** `hermes -p <profile> gateway migrate --backends <flag>`. `-p` is given whenever the profile is known:
- *  without it a sticky `hermes profile use` choice would pick another home. */
+/** `sana -p <profile> gateway migrate --backends <flag>`. `-p` is given whenever the profile is known:
+ *  without it a sticky `sana profile use` choice would pick another home. */
 export function migrateCommand(
   profile: string | null | undefined,
   flag: "--restore" | "--status",
@@ -175,9 +175,9 @@ export const DASHBOARD_PAGES = "Sessions, Analytics, Logs, Cron, Skills, Plugins
 const PAGES = `this dashboard's pages (${DASHBOARD_PAGES} and its other pages)`;
 
 /** The server's own spelling of `hermes webapp` (a profile outside the standard root keeps its
- *  `HERMES_HOME` pin). A server from before it sent one, such as an old backend not restarted since the
+ *  `SANA_HOME` pin). A server from before it sent one, such as an old backend not restarted since the
  *  update, sends only the migrate commands: its spelling cannot change any more, so the same prefix is read
- *  off its restore command. With no commands at all: `hermes -p <profile> webapp`. */
+ *  off its restore command. With no commands at all: `sana -p <profile> webapp`. */
 export function webappCommand(profile: string | null | undefined, commands?: MigrateCommands | null): string {
   if (commands?.webapp) return commands.webapp;
   const tail = " gateway migrate --backends --restore";
@@ -223,7 +223,7 @@ export function impactLines(
     same
       ? `Hermes itself takes over the same address (${plan.old_address}); nothing becomes reachable from anywhere new.`
       : `Hermes itself takes over${at}.`,
-    `${plan.new_address ?? plan.old_address ?? "This address"} then serves the Hermes web app (the browser version of Hermes Desktop), `
+    `${plan.new_address ?? plan.old_address ?? "This address"} then serves the Hermes web app (the browser version of SANA Desktop), `
       + `not this dashboard: ${PAGES} are not served there.`,
   );
   if (accessAfterMove(plan) === "launch") {
@@ -331,7 +331,7 @@ export function isFileNote(step: string): boolean {
 
 /** An engine step to read, not to run: the planners' prose lines (they start with `#`), the rollback's
  *  per-file notes, and its "start the old backend again the way you started it before …". Every other
- *  step the engine emits starts with the program to run (or the HERMES_HOME pin in front of `hermes`). */
+ *  step the engine emits starts with the program to run (or the SANA_HOME pin in front of `hermes`). */
 export function isProseStep(step: string): boolean {
   return step.startsWith("#") || isFileNote(step)
     || step.startsWith("start the old backend again the way you started it before");

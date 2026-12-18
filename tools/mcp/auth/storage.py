@@ -174,7 +174,7 @@ def _sdk_class(name: str) -> Any:
     return _SDK_CLASSES.get(name)
 
 def _get_token_dir(hermes_home: str | Path | None = None) -> Path:
-    """``HERMES_HOME/mcp-tokens/`` — per-profile token directory."""
+    """``SANA_HOME/mcp-tokens/`` — per-profile token directory."""
     from hermes_constants import get_hermes_home
 
     return Path(hermes_home if hermes_home is not None else get_hermes_home()) / "mcp-tokens"
@@ -275,7 +275,7 @@ def _model_json(model: Any) -> dict:
 
 
 class HermesTokenStorage:
-    """Persist OAuth state as ``HERMES_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
+    """Persist OAuth state as ``SANA_HOME/mcp-tokens/<server_name>`` + ``.json`` (tokens),
     ``.client.json`` (client info), ``.meta.json`` (server metadata), ``.cimd-off`` (CIMD refused),
     ``.client-binding.json`` (the authorization server a configured ``oauth.client_id`` is bound to).
     With *server_url*, tokens are stamped with it and tokens stamped with another URL read as absent."""

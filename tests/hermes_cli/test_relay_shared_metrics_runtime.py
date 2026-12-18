@@ -229,7 +229,7 @@ def _join_export_workers() -> None:
 @pytest.fixture
 def direct_runtime(tmp_path, monkeypatch):
     fake = _Relay()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes-home"))
     monkeypatch.setattr(relay_runtime, "_load_nemo_relay", lambda: fake)
     monkeypatch.setattr(
         "hermes_cli.config.read_raw_config_readonly",
@@ -252,7 +252,7 @@ def real_binding_runtime(tmp_path, monkeypatch):
     relay = pytest.importorskip("nemo_relay")
     if getattr(relay, "_native", None) is None:
         pytest.skip("NeMo Relay native binding is unavailable on this platform")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes-home"))
     monkeypatch.setattr(
         "hermes_cli.config.read_raw_config_readonly",
         lambda: {"telemetry": {"shared_metrics": {"enabled": True}}},
@@ -1268,7 +1268,7 @@ def test_disabling_shared_metrics_stops_collection_and_shutdown_export(
     fake = _Relay()
     profile = tmp_path / "profile"
     policy = {"enabled": True}
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     monkeypatch.setattr(relay_runtime, "_load_nemo_relay", lambda: fake)
     monkeypatch.setattr(
         "hermes_cli.config.read_raw_config_readonly",
@@ -2938,7 +2938,7 @@ def test_milestone_install_age_is_the_subscriber_profile_not_the_relay_thread(tm
     with _sqlite3.connect(other / "state.db") as con:
         con.execute("CREATE TABLE sessions (id TEXT, started_at REAL)")
         con.execute("INSERT INTO sessions VALUES ('s1', ?)", (time.time() - 120 * 86400,))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     token = set_hermes_home_override(str(other))
     try:
         subscriber = SharedMetricsSubscriber(SharedMetricsStore(), "1.0")
@@ -3004,7 +3004,7 @@ def _cli_turn(session_id: str, parent_session_id: str = "") -> None:
 
 
 def test_finite_cli_runs_report_their_own_entrypoint(direct_runtime, tmp_path, monkeypatch):
-    """`hermes -z` / `chat -q` / `-Q` runs (HERMES_SINGLE_QUERY_SESSION) report `one_shot`, a
+    """`sana -z` / `chat -q` / `-Q` runs (HERMES_SINGLE_QUERY_SESSION) report `one_shot`, a
     dispatcher-spawned one (kanban worker, A2A forward) `background`; the REPL stays `interactive`,
     and a delegated child or a non-CLI surface keeps its own entrypoint inside a finite run."""
     monkeypatch.delenv("HERMES_SINGLE_QUERY_SESSION", raising=False)

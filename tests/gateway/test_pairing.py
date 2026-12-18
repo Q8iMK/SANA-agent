@@ -62,7 +62,7 @@ class TestProfileScopedDiscovery:
         global_dir.mkdir(parents=True)
 
         # A profile's store anchors to the hermes ROOT, not the current
-        # HERMES_HOME — the current home may itself be a profile, and nesting
+        # SANA_HOME — the current home may itself be a profile, and nesting
         # profiles inside profiles is how a `-p work` CLI and its gateway end
         # up reading different files. Patch that seam, not get_hermes_home.
         with patch("gateway.pairing.PAIRING_DIR", global_dir), patch(
@@ -70,7 +70,7 @@ class TestProfileScopedDiscovery:
         ):
             store = PairingStore(profile="alice")
             # Scoped under the mocked root's profile dir, using the same
-            # consolidated layout a standalone `hermes -p alice` resolves —
+            # consolidated layout a standalone `sana -p alice` resolves —
             # and provably distinct from the module-global PAIRING_DIR.
             assert store._dir == home / "profiles" / "alice" / "platforms" / "pairing"
             assert store._dir != global_dir
@@ -379,7 +379,7 @@ class TestApprovalFlow:
             json.dumps("15551234567@s.whatsapp.net"),
             encoding="utf-8",
         )
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
         approved_path = tmp_path / "whatsapp-approved.json"
         approved_path.write_text(
@@ -734,10 +734,10 @@ class TestProfileScopedStorage:
         """Regression test for #93449.
 
         PairingStore() (no profile) must not freeze its directory to
-        whatever HERMES_HOME resolved to the first time this module's
+        whatever SANA_HOME resolved to the first time this module's
         default path was computed. A long-lived process (the gateway,
         started once at container/process boot) can construct a
-        PairingStore before HERMES_HOME/profile context is fully
+        PairingStore before SANA_HOME/profile context is fully
         established; a later store in the same process must still pick up
         the real, current value instead of being stuck with a stale one.
         Deliberately does not patch PAIRING_DIR directly, unlike the sibling
@@ -757,7 +757,7 @@ class TestProfileScopedStorage:
 
     def test_profile_store_uses_profiles_subdir(self, tmp_path, monkeypatch):
         """Explicit profile stores use that profile's normal Hermes layout."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         store = PairingStore(profile="yangyang")
         assert store.profile == "yangyang"
         expected = tmp_path / "profiles" / "yangyang" / "platforms" / "pairing"
@@ -771,23 +771,23 @@ class TestProfileScopedStorage:
         """The profile name becomes a path component, so a traversal name fails closed and creates nothing."""
         root = tmp_path / "root"
         root.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         with pytest.raises(ValueError):
             PairingStore(profile=name)
         assert not (root / "profiles").exists()
         assert not (root / "escape").exists()
 
     def test_profile_store_resolves_a_mixed_case_name_to_the_lowercase_profile(self, tmp_path, monkeypatch):
-        """``hermes -p Work`` and a gateway route naming ``Work`` share the ``work`` profile's store."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        """``sana -p Work`` and a gateway route naming ``Work`` share the ``work`` profile's store."""
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         store = PairingStore(profile="Work")
         assert store._dir == tmp_path / "profiles" / "work" / "platforms" / "pairing"
 
     def test_profile_store_matches_profile_cli_home(self, tmp_path, monkeypatch):
-        """Gateway and ``hermes -p`` must resolve the same pairing store."""
+        """Gateway and ``sana -p`` must resolve the same pairing store."""
         from hermes_constants import get_hermes_dir
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         profile_home = tmp_path / "profiles" / "coder"
         profile_home.mkdir(parents=True)
 
@@ -804,7 +804,7 @@ class TestProfileScopedStorage:
         """Multiplexing must not invent a ``profiles/default`` store."""
         from hermes_constants import get_hermes_dir
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         expected = get_hermes_dir(
             "platforms/pairing",
             "pairing",
@@ -818,7 +818,7 @@ class TestProfileScopedStorage:
         self, tmp_path, monkeypatch
     ):
         """Existing approvals survive either profile directory layout."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         profile_home = tmp_path / "profiles" / "coder"
         legacy_dir = profile_home / "pairing"
         consolidated_dir = profile_home / "platforms" / "pairing"
@@ -841,7 +841,7 @@ class TestProfileScopedStorage:
     def test_profile_approval_does_not_leak_to_global(self, tmp_path, monkeypatch):
         """Approving in a profile-scoped store must not appear in the global
         store — and vice versa. This is the whole point of the fix."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         with patch("gateway.pairing.PAIRING_DIR", tmp_path):
             global_store = PairingStore()
             profile_store = PairingStore(profile="yangyang")
@@ -860,7 +860,7 @@ class TestProfileScopedStorage:
     def test_profile_uses_distinct_rate_limit_file(self, tmp_path, monkeypatch):
         """Rate-limit state is per-profile, not shared globally — otherwise
         one profile's flood would lock out the other profile's users."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         with patch("gateway.pairing.PAIRING_DIR", tmp_path):
             global_store = PairingStore()
             profile_store = PairingStore(profile="yangyang")

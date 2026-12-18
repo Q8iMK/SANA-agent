@@ -14,7 +14,7 @@ description: >-
   screenshots, manage the agent's own tabs and upload files from approved folders;
   chrome_ready checks readiness for cron jobs, and draft-only chrome_mail_* tools work
   in Outlook on the web and never send. No page-JavaScript evaluation tool and no
-  debugger permission. Setup: install by catalog name (hermes plugins install
+  debugger permission. Setup: install by catalog name (sana plugins install
   atlas-sidecar-chrome), which installs this pinned commit; the README's Git-URL command
   is an alternative that installs the repository's current default branch instead.
   Hermes installs only the plugin, which must load inside the Hermes gateway

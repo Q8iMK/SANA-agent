@@ -21,7 +21,7 @@ import zipfile
 def main() -> None:
     repository = Path(__file__).resolve().parents[4]
     temp = Path(sys.argv[1])
-    root = Path(os.environ["HERMES_HOME"]) / "hermes-agent"
+    root = Path(os.environ["SANA_HOME"]) / "hermes-agent"
     root.mkdir(parents=True)
     for name in (
         "hermes_agent", "hermes_cli", "hermes_platform", "pm", "agent", "tools", "gateway", "tui_gateway", "cron",
@@ -81,7 +81,7 @@ def main() -> None:
     client.runtime_command = lambda *args, **kwargs: [str(worker_python), "-I", "-c", worker_code]
     pm.sync_venv(explicit=True, project_root=root)
     selected = selected_venv(root)
-    assert selected and selected.is_relative_to(Path(os.environ["HERMES_HOME"]))
+    assert selected and selected.is_relative_to(Path(os.environ["SANA_HOME"]))
     store = paths.store_root()
     entry = store / "python-fixture"
     python = entry / "bin" / "python3"
@@ -89,13 +89,13 @@ def main() -> None:
     python.symlink_to(getattr(sys, "_base_executable", sys.executable))
     Facts(paths.facts_path()).record("python", "fixture", entry.name, {"PATH": [str(python.parent)]},
                                    store, target=current_target(), digest=tree_digest(entry))
-    launchers = ensure_install_launchers(root, root / ".hermes" / "bin")
+    launchers = ensure_install_launchers(root, root / ".sana" / "bin")
     assert launchers
     (root / "desktop_launch_probe.py").write_text(
         "import desktop_backend_proof, json, sys\n"
         "print(json.dumps({'python': sys.executable, 'module': desktop_backend_proof.__file__, "
         "'value': desktop_backend_proof.VALUE}))\n", encoding="utf-8")
-    print(json.dumps({"root": str(root), "launcher": str(root / ".hermes/bin/hermes"),
+    print(json.dumps({"root": str(root), "launcher": str(root / ".sana/bin/sana"),
                       "python": str(python), "selected": str(selected)}))
 
 

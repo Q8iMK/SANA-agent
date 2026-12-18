@@ -1,7 +1,7 @@
 """Network drop mid-turn on the gateway's session WebSocket: the turn finishes, the client comes back.
 
 Refs #145171 (EP-2). Contract: closing a client removes a viewer; it never stops accepted work.
-A real ``hermes gateway run`` in a hermetic home, a loopback model that holds each turn open until
+A real ``sana gateway run`` in a hermetic home, a loopback model that holds each turn open until
 the test releases it (so "mid-turn" is deterministic), and a client on the gateway's ticketed
 ``/api/ws`` that loses its connection with no WebSocket close frame (a FIN, then an RST).
 ``sessions.orphan_end_grace_s`` is 1 s, so the owner's "last viewer vanished" close fires while the
@@ -95,7 +95,7 @@ class _Viewer:
         grant = _control(home, "session-ticket", {"profile_id": str(home.resolve()),
                                                   "instance_id": desc["instance_id"], "purpose": "interactive"})
         url = desc["api_origin"].replace("http:", "ws:") + "/api/ws"
-        self._ws = connect(url, subprotocols=["hermes-gateway-v1", "hermes-gateway-ticket." + grant["ticket"]],
+        self._ws = connect(url, subprotocols=["sana-gateway-v1", "sana-gateway-ticket." + grant["ticket"]],
                            open_timeout=60, max_size=None, ping_interval=None, close_timeout=2)
         self.frames: list[dict] = []
         self._cond = threading.Condition()

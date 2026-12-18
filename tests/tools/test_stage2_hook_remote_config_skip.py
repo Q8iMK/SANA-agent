@@ -46,7 +46,7 @@ def _run(home: Path, backend_env: str | None) -> str:
         "set -eu\n"
         # The hook's privilege drop, stubbed: the migration is replaced by a marker.
         + 'drop_to_hermes() { case "$*" in *docker_config_migrate.py*) echo MIGRATE_RAN ;; *) "$@" ;; esac; }\n'
-        + f'HERMES_HOME="{home}"\nINSTALL_DIR="{root / "install"}"\n'
+        + f'SANA_HOME="{home}"\nINSTALL_DIR="{root / "install"}"\n'
         + _block()
     )
     proc = subprocess.run(["sh", "-c", script], capture_output=True, text=True, timeout=60,
@@ -74,7 +74,7 @@ def _runtime_selects(home: Path, backend_env: str | None) -> str:
             "env_loader.load_hermes_dotenv(hermes_home=sys.argv[1], load_external_secrets=False)\n"
             "sys.exit('no backend was selected')\n")
     env = _env(home.parent, backend_env)
-    env["HERMES_HOME"] = str(home)
+    env["SANA_HOME"] = str(home)
     proc = subprocess.run([sys.executable, "-c", code, str(home)], capture_output=True, text=True,
                           timeout=60, env=env, cwd=str(home.parent), check=False)
     assert proc.returncode == 0, proc.stderr

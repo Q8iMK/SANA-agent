@@ -53,12 +53,12 @@ class RecordingAdapter(BasePlatformAdapter):
 @pytest.fixture
 def profiles(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     homes = {name: root / "profiles" / name for name in ("a", "b")}
     root.mkdir()
     # Opposite to the routed opt-in profile; ambient reads must not decide delivery.
     (root / "config.yaml").write_text("display: {suppress_warning_notifications: false}\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     for home in homes.values():
         home.mkdir(parents=True)
     return root, homes

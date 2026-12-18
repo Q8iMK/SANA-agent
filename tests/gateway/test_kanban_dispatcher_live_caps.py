@@ -26,9 +26,9 @@ def _write(cfg_path, text):
 
 
 def _home(tmp_path, monkeypatch, text):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     cfg_path = home / "config.yaml"
     cfg_path.write_text(text, encoding="utf-8")
     return cfg_path

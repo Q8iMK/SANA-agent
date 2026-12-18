@@ -12,7 +12,7 @@ description: >-
   Disclosure — fetches public HTTP(S) research pages (blocks private, loopback and
   metadata addresses); connects only to operator-configured SMTP/IMAP servers for
   mail, using Hermes mailbox secrets. Lead data, drafts and user-selected attachment
-  bytes are stored under $HERMES_HOME/plugin-data/hermes-salespilot/. Confirmed
+  bytes are stored under $SANA_HOME/plugin-data/hermes-salespilot/. Confirmed
   email includes its reviewed attachments; the cap is 5 per brand per 24 hours.
   No telemetry.
 maintainer: ranggaoscar

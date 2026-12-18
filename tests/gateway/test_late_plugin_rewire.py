@@ -43,7 +43,7 @@ def _write_plugin(home: Path, name: str = "late_cmd") -> None:
 
 
 def test_on_plugin_loaded_fires_with_activation_summary_after_a_late_load():
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     manager = get_plugin_manager()
     discover_plugins()  # boot: plugin not on disk yet
     events: list = []
@@ -181,7 +181,7 @@ def test_runner_rewires_live_adapters_on_the_loop_when_plugins_load():
     class Runner(GatewayPluginRewireMixin):
         adapters = {Platform.TELEGRAM: MagicMock()}
 
-    _write_plugin(Path(os.environ["HERMES_HOME"]))  # something must actually load for the event to fire
+    _write_plugin(Path(os.environ["SANA_HOME"]))  # something must actually load for the event to fire
     mgr = PluginManager()
 
     async def scenario():
@@ -206,7 +206,7 @@ def test_republish_under_served_profile_scope_keeps_launch_home(tmp_path, monkey
     launch = tmp_path / "home"
     served = launch / "profiles" / "x"
     served.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     assert hr.claim_host_lock(hr.ROLE_GATEWAY)[0] is hr.HostLockOutcome.ACQUIRED
     try:
@@ -235,7 +235,7 @@ def test_on_plugin_loaded_schedules_loop_callbacks_in_clean_context(tmp_path, mo
     launch = tmp_path / "home"
     served = launch / "profiles" / "x"
     served.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     _write_plugin(served, name="served_late_cmd")
 
     seen_reconcile: list[tuple[str | None, str, str | None, Path]] = []
@@ -273,7 +273,7 @@ def test_on_plugin_loaded_schedules_loop_callbacks_in_clean_context(tmp_path, mo
 def test_discovery_between_snapshot_and_wire_does_not_skip_fresh_factory():
     """#166360: a sweep finishing after the factories are read must not pair the old factory with the new
     module in ``_plugin_handlers_wired``; the follow-up rewire installs the fresh generation exactly once."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     _write_state_capture_plugin(home)
     discover_plugins(force=True)
     adapter = TelegramAdapter(PlatformConfig(enabled=True, token="t", extra={}))
@@ -311,7 +311,7 @@ def test_matrix_reload_retires_prior_mautrix_event_handlers():
     plugin callback per event type (the newest module's) beside core's, never stacked generations."""
     from plugins.platforms.matrix.adapter import MatrixAdapter
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     d = home / "plugins" / "matrix_demo"
     d.mkdir(parents=True)
     (d / "plugin.yaml").write_text("name: matrix_demo\nversion: '0.1'\ndescription: t\n")
@@ -373,7 +373,7 @@ def test_reloaded_directory_plugin_rewires_factory_into_fresh_module_state():
     must invoke the re-imported factory once against the live native client so captured state survives."""
     from tools.registry import registry as tool_registry
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     _write_state_capture_plugin(home)
     discover_plugins(force=True)
     mod_v1 = sys.modules["hermes_plugins.capture_demo"]
@@ -400,7 +400,7 @@ def test_reloaded_directory_plugin_rewires_factory_into_fresh_module_state():
 def test_reload_plugins_verb_rewires_existing_directory_plugin_without_new_plugins():
     """#166360: ``reload-plugins`` with no brand-new plugin still re-imports directory plugins, so it
     must re-wire live adapters even though ``on_plugin_loaded`` only fires for newcomers."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     _write_state_capture_plugin(home)
     discover_plugins(force=True)
     mod_v1 = sys.modules["hermes_plugins.capture_demo"]
@@ -431,7 +431,7 @@ def test_reload_plugins_verb_rewires_existing_directory_plugin_without_new_plugi
 def test_reloaded_directory_plugin_replaces_prior_native_handler_without_duplicates():
     """#166360: reloading a directory plugin must retire its prior native handler before installing the
     new generation's handler, keeping one handler ahead of core catch-alls and dispatching to the new module."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     _write_state_capture_plugin(home)
     discover_plugins(force=True)
     mod_v1 = sys.modules["hermes_plugins.capture_demo"]
@@ -460,7 +460,7 @@ def test_load_and_go_live_rewires_live_adapter_without_new_plugins():
     keeping ``on_plugin_loaded`` strictly newcomer-only."""
     from hermes_cli.plugins_activation import load_and_go_live
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     _write_state_capture_plugin(home)
     discover_plugins(force=True)
     mod_v1 = sys.modules["hermes_plugins.capture_demo"]

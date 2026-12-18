@@ -1,6 +1,6 @@
 """ACP session manager — maps ACP sessions to Hermes AIAgent instances.
 
-Sessions are persisted to the shared session store (``~/.hermes/state.db``) so they
+Sessions are persisted to the shared session store (``~/.sana/state.db``) so they
 survive process restarts and appear in ``session_search``; ``load_session`` /
 ``resume_session`` after an editor reconnect restore the full history from there.
 """
@@ -217,7 +217,7 @@ class SessionManager:
 
     def __init__(self, agent_factory=None, db=None):
         """``agent_factory``: AIAgent-like factory (tests); default builds a real AIAgent from
-        the runtime provider config. ``db``: the session store; default lazily opens ``~/.hermes/state.db``."""
+        the runtime provider config. ``db``: the session store; default lazily opens ``~/.sana/state.db``."""
         self._sessions: dict[str, SessionState] = {}
         self._lock = threading.Lock()
         # Serializes DB restores: session construction runs off the event loop, so two
@@ -391,7 +391,7 @@ class SessionManager:
 
     def _get_db(self):
         """Lazily open the process-shared session store; ``None`` if unavailable (e.g. import
-        error in a minimal test env). ``HERMES_HOME`` is resolved here, not at import time, so
+        error in a minimal test env). ``SANA_HOME`` is resolved here, not at import time, so
         test fixtures that change the env var later are honoured. The store is the one in-process
         tools (delegation, session_search, goals) also open, so the ACP server holds ONE writer on
         state.db instead of two (#100896); it is its own storage interface handle."""
@@ -689,7 +689,7 @@ class SessionManager:
         try:
             agent = AIAgent(**kwargs)
         except Exception as exc:
-            # The bare-AIAgent fallback dies with "No LLM provider configured. Run `hermes setup`" on a
+            # The bare-AIAgent fallback dies with "No LLM provider configured. Run `sana setup`" on a
             # machine that is configured and was working a call earlier; the swallowed resolution
             # failure (revoked OAuth, disabled provider, ...) is the actionable error (#91090).
             if resolve_error is not None:

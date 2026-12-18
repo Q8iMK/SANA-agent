@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
 from pm.environments import owning_home_root, payload_command_dir, store_root
 
-# ``sys`` attribute a launcher sets before ``import hermes_bootstrap``: pin HERMES_HOME to the
+# ``sys`` attribute a launcher sets before ``import hermes_bootstrap``: pin SANA_HOME to the
 # install's default root once the launch-time repair ran (``hermes_bootstrap._pin_launcher_home``).
 PIN_DEFAULT_HOME_FLAG = "_hermes_pin_default_home"
 
@@ -54,11 +54,11 @@ def runtime_command(repo_root: Path, args=(), *, module: str = "hermes_cli.main"
     # checkout, so it is pinned only after ``hermes_bootstrap``'s launch-time repair (see
     # ``_launcher_script``), here again for a bootstrap that predates that hook.
     if home is not None:
-        pin, settle = (f"os.environ['HERMES_HOME'] = os.environ.get('HERMES_HOME') or "
+        pin, settle = (f"os.environ['SANA_HOME'] = os.environ.get('SANA_HOME') or "
                        f"{_inline_string_literal(str(home))}; "), ""
     else:
         pin = f"sys.{PIN_DEFAULT_HOME_FLAG} = True; "
-        settle = ("os.environ.get('HERMES_HOME') or os.environ.__setitem__('HERMES_HOME', "
+        settle = ("os.environ.get('SANA_HOME') or os.environ.__setitem__('SANA_HOME', "
                   "str(__import__('hermes_constants').get_default_hermes_root())); ")
     bootstrap = (
         "import os, sys, runpy; "
@@ -99,7 +99,7 @@ def installation_command(repo_root: Path, args=(), *, module: str = "hermes_cli.
         return [str(sealed), *prefix, *args]
     if resolve_store_python(root) is None:
         return runtime_command(root, args, module=module, python=python, home=home)
-    return [str(root / ".hermes" / "bin" / "hermes"), *prefix, *args]
+    return [str(root / ".sana" / "bin" / "hermes"), *prefix, *args]
 
 
 def sealed_service_launcher(repo_root: Path) -> Path | None:
@@ -259,9 +259,9 @@ def _store_script_maker(python_exe: Path):
 
     A launch activates only the dependency environment, which carries no
     distlib and drops the store's site-packages, so the update that repins
-    Python could only publish a .cmd and retire hermes.exe -- which Desktop's
+    Python could only publish a .cmd and retire sana.exe -- which Desktop's
     backend sweep, shortcuts and terminal profiles name. python-build-standalone
-    ships pip (the installer mints the first hermes.exe through it), and its
+    ships pip (the installer mints the first sana.exe through it), and its
     vendored distlib is self-contained. It loads under a private name so the
     store's pip never answers an ``import pip`` in this process."""
     package = Path(python_exe).parent / "Lib" / "site-packages" / "pip" / "_vendor" / "distlib"
@@ -297,7 +297,7 @@ def exe_is_venv_bound(exe: Path, venv_dir: Path | None) -> bool:
         return False
     needles = set()
     for interpreter in (
-        venv_dir / "Scripts" / "hermes.exe",
+        venv_dir / "Scripts" / "sana.exe",
         venv_dir / "Scripts" / "hermes-acp.exe",
         venv_dir / "Scripts" / "python.exe",
         venv_dir / "bin" / "python3",
@@ -336,7 +336,7 @@ def _is_compatible_locked_exe(
 ) -> bool:
     """Whether a sharing-locked ``.exe`` already boots this exact checkout and Python.
 
-    Pre-fix Windows updaters leave their own ``hermes.exe`` zipapp on ``sys.path``;
+    Pre-fix Windows updaters leave their own ``sana.exe`` zipapp on ``sys.path``;
     ``importlib.metadata.FastPath`` then caches an open ``ZipFile`` handle on it
     without ``FILE_SHARE_DELETE``, so NTFS refuses both delete and rename
     (``WinError 32``) until the parent updater exits. When the locked ``.exe``
@@ -404,7 +404,7 @@ def _has_deferred_windows_launcher(root: Path, directory: Path) -> bool:
     if store_python is None:
         return False
     dirs = [directory]
-    local = root / ".hermes" / "bin"
+    local = root / ".sana" / "bin"
     if local != directory:
         dirs.append(local)
     for out_dir in dirs:
@@ -642,13 +642,13 @@ def _hermes_closure_repair():
             from hermes_cli import _early_recovery
             restored = _early_recovery.restore_interrupted_pull(root)
     except Exception as exc:
-        said.write('hermes: the checkout cannot start after an interrupted `hermes update`, and it was not '
+        said.write('hermes: the checkout cannot start after an interrupted `sana update`, and it was not '
                    'repaired: %s\\n' % (exc,))
     if restored:
-        sys.stderr.write('hermes: the checkout could not start after an interrupted `hermes update`; '
+        sys.stderr.write('hermes: the checkout could not start after an interrupted `sana update`; '
                          'repaired it with the recovery code saved before the update.\\n' + said.getvalue())
         _early_recovery.relaunch_after_restore()
-    sys.stderr.write(said.getvalue() or 'hermes: the checkout cannot start after an interrupted `hermes update`; '
+    sys.stderr.write(said.getvalue() or 'hermes: the checkout cannot start after an interrupted `sana update`; '
                      'launch again once the update that owns it finishes.\\n')
     raise SystemExit(1)
 """
@@ -702,7 +702,7 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         f"    if _early_recovery is not None and _early_recovery.restore_interrupted_pull(Path({root!r})):\n"
         "        _early_recovery.relaunch_after_restore()\n"
         "    from hermes_constants import get_default_hermes_root\n"
-        "    os.environ['HERMES_HOME'] = os.environ.get('HERMES_HOME') or str(get_default_hermes_root())\n"
+        "    os.environ['SANA_HOME'] = os.environ.get('SANA_HOME') or str(get_default_hermes_root())\n"
         "    from hermes_cli._launchers import print_runtime_command\n"
         f"    print_runtime_command(Path({root!r}), sys.argv[2:])\n"
         "    sys.exit(0)\n"
@@ -712,9 +712,9 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         "except Exception:\n"
         "    _hermes_closure_repair()\n"
         "    raise\n"
-        "if not os.environ.get('HERMES_HOME'):\n"
+        "if not os.environ.get('SANA_HOME'):\n"
         "    from hermes_constants import get_default_hermes_root\n"
-        "    os.environ['HERMES_HOME'] = str(get_default_hermes_root())\n"
+        "    os.environ['SANA_HOME'] = str(get_default_hermes_root())\n"
         "if sys.argv[1:2] == ['--run-module']:\n"
         "    import runpy\n"
         "    if len(sys.argv) < 3: sys.exit('hermes: --run-module needs a module')\n"
@@ -758,8 +758,8 @@ def _owns_launcher(target: Path, root: Path) -> bool:
         return False
     paths = {str(root / p) for p in (
         "hermes", "run_agent.py", "venv/bin/python", "venv/bin/python3",
-        "venv/bin/hermes",
-        ".hermes/bin/hermes", ".hermes/bin/hermes-acp",
+        "venv/bin/sana",
+        ".sana/bin/sana", ".sana/bin/hermes-acp",
     )}
     # Current store launchers pass this Python bootstrap as one shell argument.
     bootstrap = f"sys.path.insert(0, {str(root)!r})"
@@ -786,8 +786,8 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
         if (not create or target.exists() or target.is_symlink()) and not _owns_launcher(target, root):
             continue
         before = target.lstat().st_mtime_ns if target.exists() or target.is_symlink() else None
-        command = ([str(root / ".hermes/bin/hermes"), "--run-module", "run_agent"]
-                   if name == "hermes-agent" else [str(root / ".hermes/bin" / name)])
+        command = ([str(root / ".sana/bin/sana"), "--run-module", "run_agent"]
+                   if name == "hermes-agent" else [str(root / ".sana/bin" / name)])
         if _write_shell(target, command) is None:
             raise OSError(f"could not publish launcher {target}")
         published[target] = before != target.lstat().st_mtime_ns
@@ -854,7 +854,7 @@ def _retire_exe(exe: Path) -> bool:
 
     Windows refuses to delete a mapped image but allows renaming it, and the
     launcher a Python repin has to retire is usually the one running
-    ``hermes update`` (or the launch retrying its owed launcher step), so a
+    ``sana update`` (or the launch retrying its owed launcher step), so a
     plain unlink left every repinned update owing launchers -- and the install
     stamp -- forever. The aside copy goes on the next publication once its
     process has exited."""
@@ -1019,7 +1019,7 @@ def _is_home_checkout(root: Path, store: Path) -> bool:
 def _kept_shared_launcher(name: str, local: Path, store: Path, own: Path | None) -> Path | None:
     """Existing checkout launcher already bound outside this root's store.
 
-    Checkout launchers are shared by every HERMES_HOME; a launch under one
+    Checkout launchers are shared by every SANA_HOME; a launch under one
     data root must never repoint them at another root's interpreter (#123238):
     once that root is deleted, every hermes breaks. Keep the file when it
     execs a live interpreter outside *store*. Missing launchers, dead
@@ -1069,7 +1069,7 @@ def _kept_shared_launcher(name: str, local: Path, store: Path, own: Path | None)
 def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
     """Publish exact-install commands; conveniences follow them across Python repins."""
     root = Path(repo_root).resolve()
-    local = root / ".hermes" / "bin"
+    local = root / ".sana" / "bin"
     local.mkdir(parents=True, exist_ok=True)
     store = store_root(root)
     own = resolve_store_python(root)
@@ -1087,7 +1087,7 @@ def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
             continue
         if (path := stage_launcher(name, root, local)) is not None:
             written.append(str(path))
-    if Path(out_dir).resolve() == local.resolve():  # a linked .hermes or bin: the same directory
+    if Path(out_dir).resolve() == local.resolve():  # a linked .sana or bin: the same directory
         return written
     if len(written) != len(WINDOWS_BIN_LAUNCHERS):
         return []
@@ -1114,7 +1114,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
 
     root = Path(project_root or install_root()).resolve()
     if _is_windows():
-        # The installer stages the user-facing commands into $HERMES_HOME\bin
+        # The installer stages the user-facing commands into $SANA_HOME\bin
         # and registers that directory in the User PATH. An update skipped both
         # (this used to answer "windows-installer-owned"), so a machine updated
         # from a release predating that convention kept the old
@@ -1140,7 +1140,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
     if resolve_store_python(root, publication=True) is None:
         return {"ok": True, "skipped": "no-store-python"}
     try:
-        local = root / ".hermes" / "bin"
+        local = root / ".sana" / "bin"
         if len(ensure_install_launchers(root, local)) != len(WINDOWS_BIN_LAUNCHERS):
             return {"ok": False, "error": "source launcher publication failed"}
         dirs = [Path.home() / ".local" / "bin"]
@@ -1168,7 +1168,7 @@ def _new_console_environment() -> dict[str, str] | None:
 
     CreateEnvironmentBlock builds it from the user's stored variables
     (HKCU\\Environment, the profile folders, the system variables) and ignores
-    this process's environment. A sandbox that overrides HERMES_HOME or
+    this process's environment. A sandbox that overrides SANA_HOME or
     LOCALAPPDATA for its own processes does not change the result. Names are
     upper-cased because Windows compares them case-insensitively.
     """
@@ -1231,7 +1231,7 @@ def owns_user_path(root: Path) -> bool:
 
     Every console the user opens reads the User PATH, so only the root that
     new consoles resolve may register there. A custom root qualifies only when
-    HERMES_HOME is stored as a user variable. A process whose own HERMES_HOME,
+    SANA_HOME is stored as a user variable. A process whose own SANA_HOME,
     LOCALAPPDATA or USERPROFILE override selects a different root (a review
     sandbox, a test home, a suffixed data directory) gets False. So does any
     root when Windows cannot report the console environment.
@@ -1300,7 +1300,7 @@ def _broadcast_environment_change() -> None:
 def _expose_windows_user_bin(root: Path, *, create: bool) -> dict:
     """Windows twin of expose_cli's POSIX half.
 
-    Stage the user-facing commands into ``$HERMES_HOME\\bin`` and register that
+    Stage the user-facing commands into ``$SANA_HOME\\bin`` and register that
     directory in the User PATH -- the same two things scripts/install.ps1 does --
     so an update converges a machine installed under the older venv\\Scripts
     convention instead of leaving it there forever. The registration happens

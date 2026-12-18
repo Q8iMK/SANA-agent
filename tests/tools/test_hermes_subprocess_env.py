@@ -163,7 +163,7 @@ except SkipRegistration as skip:
 def test_child_loading_basic_auth_plugin_sees_no_half_configured_login(tmp_path, inherit_credentials):
     """Regression for #156922: the child got the dashboard username without its password, so every
     plugin-loading child warned of a half-configured login the dashboard itself did not have."""
-    parent = {**_SAFE_SAMPLE, "HOME": str(tmp_path), "HERMES_HOME": str(tmp_path / "hermes"),
+    parent = {**_SAFE_SAMPLE, "HOME": str(tmp_path), "SANA_HOME": str(tmp_path / "hermes"),
               **_DASHBOARD_LOGIN}
     with patch.dict(os.environ, parent, clear=True):
         env = hermes_subprocess_env(inherit_credentials=inherit_credentials)
@@ -180,7 +180,7 @@ def test_launch_profile_gateway_restart_keeps_the_dashboard_login_name(tmp_path)
     from terminal_backends.local import gateway_child_env, host_gateway_child_env
     home = tmp_path / "hermes"
     (home / "profiles" / "other").mkdir(parents=True)
-    parent = {**_SAFE_SAMPLE, "HOME": str(tmp_path), "HERMES_HOME": str(home),
+    parent = {**_SAFE_SAMPLE, "HOME": str(tmp_path), "SANA_HOME": str(home),
               "HERMES_DASHBOARD_BASIC_AUTH_USERNAME": "admin"}
     with patch.dict(os.environ, parent, clear=True):
         restart, other = host_gateway_child_env(), gateway_child_env(home / "profiles" / "other")

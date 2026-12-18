@@ -95,8 +95,8 @@ def _gateway(tmp_path, *, isolation=None, beta=False, project=False, model=None)
                'plugins': {'enabled': ['probe-hook'], **({'isolation': isolation} if isolation else {})}}
     if project:
         (work / '.git').mkdir()
-        (work / '.hermes' / 'skills' / 'repo-skill').mkdir(parents=True)
-        (work / '.hermes' / 'skills' / 'repo-skill' / 'SKILL.md').write_text(
+        (work / '.sana' / 'skills' / 'repo-skill').mkdir(parents=True)
+        (work / '.sana' / 'skills' / 'repo-skill' / 'SKILL.md').write_text(
             '---\nname: repo-skill\ndescription: Repo-only skill\n---\nSay REPO_SKILL_BODY.\n')
         profile['skills'] = {'trusted_project_dirs': [str(work)], 'auto_load': ['probe-hook:probe']}
     (home / 'config.yaml').write_text(json.dumps({'gateway': {'multiplex_profiles': beta}, **profile}))
@@ -105,7 +105,7 @@ def _gateway(tmp_path, *, isolation=None, beta=False, project=False, model=None)
         (home / 'profiles' / 'beta' / 'config.yaml').write_text(json.dumps(profile))
         _probe_plugin(home / 'profiles' / 'beta', tmp_path / 'beta.jsonl')
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url, PYTHONUNBUFFERED='1')
     try:
         with daemon(root, home, env, barrier=False) as (proc, desc):
@@ -198,7 +198,7 @@ def test_pre_command_fires_once_in_the_gateway_and_cli_plugins_reads_its_list(tm
         'plugins': {'enabled': ['probe-hook']},
     }))
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=str(root),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url, PYTHONUNBUFFERED='1')
 
     def no_local_plugin(*_a, **_k):
@@ -229,7 +229,7 @@ def test_pre_command_fires_once_in_the_gateway_and_cli_plugins_reads_its_list(tm
 
                 # The classic CLI: a command it forwards fires once, in the gateway; /plugins lists
                 # the gateway's loaded plugins. Both read this profile's home as the CLI process does.
-                monkeypatch.setenv('HERMES_HOME', str(home))
+                monkeypatch.setenv('SANA_HOME', str(home))
                 monkeypatch.setattr('hermes_cli.gateway_side.connection_for', lambda _cli: wire)
                 c = HermesCLI.__new__(HermesCLI)
                 c.config, c.session_id = {}, sent['cli']
@@ -329,7 +329,7 @@ class _ProfileWire(_Wire):
 
         async def _open():
             return await connect(desc['api_origin'].replace('http:', 'ws:') + '/api/ws',
-                                 subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + grant['ticket']])
+                                 subprotocols=['sana-gateway-v1', 'sana-gateway-ticket.' + grant['ticket']])
         self.ws = self._run(_open())
 
 

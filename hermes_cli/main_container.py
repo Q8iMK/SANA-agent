@@ -16,7 +16,7 @@ from hermes_cli.env_loader import environ_before_dotenv_all
 from hermes_platform.host.runtime import is_container_in
 from hermes_constants import PROFILE_ID_RE, _account_home, hermes_root_for_environment
 
-# ``.container-mode`` lives in HERMES_HOME, which the container itself can write. Its values therefore only
+# ``.container-mode`` lives in SANA_HOME, which the container itself can write. Its values therefore only
 # select among runtimes the NixOS module offers (``container.backend``), resolved by bare name on the PATH
 # this process was launched with, and fill argv slots where they cannot be read as options of that runtime.
 # The home's ``.env`` is loaded before routing and sits in the same directory, so neither the lookup nor the
@@ -80,7 +80,7 @@ def parse_container_mode(lines) -> dict:
         "backend": info.get("backend", "docker"),
         "container_name": info.get("container_name", "hermes-agent"),
         "exec_user": info.get("exec_user", "hermes"),
-        "hermes_bin": info.get("hermes_bin", "/data/current-package/bin/hermes")}
+        "hermes_bin": info.get("hermes_bin", "/data/current-package/bin/sana")}
 
 
 def _names(root: Path, scope: str) -> bool:
@@ -120,7 +120,7 @@ def _real_entry(path: str) -> str:
 
 def _reaches(path: str, real_scope: str) -> bool:
     """*path* names the module's entry, itself or through a chain of links, without following that entry:
-    the container can turn ``<stateDir>/.hermes`` into a link naming any other home."""
+    the container can turn ``<stateDir>/.sana`` into a link naming any other home."""
     for _ in range(41):  # the start, then at most 40 links: the kernel's own limit in one lookup
         if _real_entry(path) == real_scope:
             return True
@@ -135,13 +135,13 @@ def _reaches(path: str, real_scope: str) -> bool:
 
 def _launch_home() -> Path | None:
     """The home the launch environment names, expanded from that environment alone: the home's ``.env``,
-    loaded before routing, may set ``HOME``, ``HERMES_DATA_DIR_SUFFIX`` or any variable a launch
-    ``HERMES_HOME`` spells with ``~`` or ``$NAME`` (expanded again on every read), and so move the live home
-    elsewhere (no ``.env`` may set ``HERMES_HOME`` itself). Started without ``HOME`` (``env -i``, a unit
+    loaded before routing, may set ``HOME``, ``SANA_DATA_DIR_SUFFIX`` or any variable a launch
+    ``SANA_HOME`` spells with ``~`` or ``$NAME`` (expanded again on every read), and so move the live home
+    elsewhere (no ``.env`` may set ``SANA_HOME`` itself). Started without ``HOME`` (``env -i``, a unit
     without one), the account's home from the password database stands in, as it does for the live home."""
     launch_env = environ_before_dotenv_all()
     home = launch_env.get("HOME") or str(_account_home())  # what ``~`` stands for
-    raw = launch_env.get("HERMES_HOME", "").strip()
+    raw = launch_env.get("SANA_HOME", "").strip()
     return _expand_in(raw, launch_env, home) if raw else hermes_root_for_environment({**launch_env, "HOME": home})
 
 
@@ -309,7 +309,7 @@ def exec_in_container(container_info: dict, cli_args: list, *, explicit_profile:
 
     if module_profile and explicit_profile is None:
         # The NixOS module mounts its stateDir at /data. Map only the validated ID, not a host path.
-        env_flags.extend(["-e", f"HERMES_HOME=/data/.hermes/profiles/{module_profile}"])
+        env_flags.extend(["-e", f"SANA_HOME=/data/.sana/profiles/{module_profile}"])
     profile_args = ["--profile", explicit_profile] if module_profile is not None and explicit_profile else []
     exec_cmd = (
         cmd_prefix

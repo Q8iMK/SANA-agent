@@ -74,7 +74,7 @@ def test_managed_workers_run_each_sessions_tools_under_its_client_toolchain(tmp_
     bins = {name: _bin(tmp_path, name) for name in ('daemon', 'alpha', 'beta')}
     env = hermes_child_env(('LANG', 'TZ'))
     env.update(PATH=f'{bins["daemon"]}{os.pathsep}{system_path}', HOME=str(user), USERPROFILE=str(user),
-               HERMES_HOME=str(home), PYTHONPATH=str(ROOT), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
+               SANA_HOME=str(home), PYTHONPATH=str(ROOT), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     # Never printed by the probe: if it shows anywhere public, the private client map leaked.
     sentinels = {name: f'--title=client-env-sentinel-{name}' for name in ('alpha', 'beta')}
 

@@ -31,7 +31,7 @@ def armed_by(monkeypatch):
     def arm(profile: str) -> None:
         home = Path(get_profile_dir(profile))
         home.mkdir(parents=True, exist_ok=True)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
     return arm
 
 

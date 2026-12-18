@@ -23,7 +23,7 @@ def _run_logging_git(tmp_path: Path, code: str) -> tuple[dict, list[str]]:
     if real_git is None:
         pytest.skip("git not installed")
     home = tmp_path / "home"
-    # Version resolution falls back to <HERMES_HOME>/hermes-agent when the executing tree has no
+    # Version resolution falls back to <SANA_HOME>/hermes-agent when the executing tree has no
     # .git (sdist/archive test runs); give it a tagged checkout so the release walk always has one.
     repo = home / "hermes-agent"
     repo.mkdir(parents=True)
@@ -49,7 +49,7 @@ def _run_logging_git(tmp_path: Path, code: str) -> tuple[dict, list[str]]:
         **os.environ,
         "PATH": f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}",
         "PYTHONPATH": str(ROOT),
-        "HERMES_HOME": str(home),
+        "SANA_HOME": str(home),
     }
     out = subprocess.run(
         [sys.executable, "-c", code], cwd=str(ROOT), env=env, capture_output=True, text=True,
@@ -92,7 +92,7 @@ def test_provider_headers_run_no_git_until_read_and_stay_a_dict_for_overrides(tm
         "before = open(log, encoding='utf-8-sig').read().splitlines() if os.path.exists(log) else []\n"
         "ua = dict(providers.get_provider_profile('fireworks').default_headers)['User-Agent']\n"
         f"for name, body in {overrides!r}.items():\n"
-        "    plugin = pathlib.Path(os.environ['HERMES_HOME'], 'plugins', 'model-providers', name)\n"
+        "    plugin = pathlib.Path(os.environ['SANA_HOME'], 'plugins', 'model-providers', name)\n"
         "    plugin.mkdir(parents=True)\n"
         "    (plugin / '__init__.py').write_text('import dataclasses\\n'\n"
         "        'from providers import get_provider_profile, register_provider\\n'\n"

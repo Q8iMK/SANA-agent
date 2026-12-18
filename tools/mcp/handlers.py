@@ -62,7 +62,7 @@ declaration.on_change = invalidate_check_fn_cache
 
 _NEEDS_REAUTH_MSG = (
     "MCP server '{s}' requires re-authentication.{detail} Run `hermes mcp login {s}` (or delete the tokens file under "
-    "~/.hermes/mcp-tokens/ and restart). Do NOT retry this tool — ask the user to re-authenticate.")
+    "~/.sana/mcp-tokens/ and restart). Do NOT retry this tool — ask the user to re-authenticate.")
 # A server that served initialize/tools/list anonymously but 401s on tools/call (the MCP auth spec's
 # runtime challenge): no OAuth is configured, so "re-authenticate" would mislead.
 _NEEDS_SIGNIN_MSG = (

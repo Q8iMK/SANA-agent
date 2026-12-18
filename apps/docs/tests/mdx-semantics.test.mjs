@@ -103,13 +103,13 @@ test('the real docker.md fences keep their filename labels', async () => {
 test('fence titles with spaces and quoted paths survive the raw re-parse', async () => {
   const spaced = await render('```python title="watch site.py"\nprint("hi")\n```');
   assert.match(spaced, /<pre[^>]*title="watch site\.py"/);
-  const home = await render('```yaml title="~/.hermes/config.yaml"\nai: sound\n```');
-  assert.match(home, /<pre[^>]*title="~\/\.hermes\/config\.yaml"/);
+  const home = await render('```yaml title="~/.sana/config.yaml"\nai: sound\n```');
+  assert.match(home, /<pre[^>]*title="~\/\.sana\/config\.yaml"/);
 });
 
 test('MDX-formatted documents keep titled fence labels too', async () => {
-  const html = await renderMdx('```yaml title="~/.hermes/config.yaml"\nai: sound\n```');
-  assert.match(html, /<pre[^>]*title="~\/\.hermes\/config\.yaml"/);
+  const html = await renderMdx('```yaml title="~/.sana/config.yaml"\nai: sound\n```');
+  assert.match(html, /<pre[^>]*title="~\/\.sana\/config\.yaml"/);
 });
 
 test('raw HTML, highlighting and fence titles keep coexisting', async () => {

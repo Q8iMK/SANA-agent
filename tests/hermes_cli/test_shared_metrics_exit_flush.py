@@ -71,11 +71,11 @@ def _zero_plugin_runtimes(monkeypatch) -> None:
 
 @pytest.fixture
 def metrics_home(tmp_path, monkeypatch):
-    """Real NeMo Relay runtime over a temp HERMES_HOME; ``policy['on']`` is the opt-in answer."""
+    """Real NeMo Relay runtime over a temp SANA_HOME; ``policy['on']`` is the opt-in answer."""
     _require_native_relay()
     home = tmp_path / "hermes-home"
     policy = {"on": True}
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(
         "hermes_cli.config.read_raw_config_readonly",
         lambda: {"telemetry": {"shared_metrics": {"enabled": policy["on"], "send": False}}},
@@ -144,7 +144,7 @@ def _run_gateway_hard_exit_relay_child(
     )
     env = os.environ.copy()
     env.update({
-        "HERMES_HOME": str(home),
+        "SANA_HOME": str(home),
         RELAY_PLUGINS_CONFIG_ENV: str(plugins),
         "HERMES_TEST_SPAN_FILE": str(span_file),
         "HERMES_TEST_ACTIVE_OPERATION": str(int(active_operation)),
@@ -310,7 +310,7 @@ def test_exit_flush_applies_each_profiles_own_consent(tmp_path, monkeypatch):
     _write_policy(launch, enabled=True, send=True, endpoint="http://127.0.0.1:9/never")
     _write_policy(send_off, enabled=True, send=False)
     _write_policy(revoked, enabled=True, send=False)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     _zero_plugin_runtimes(monkeypatch)
     try:
         for home in (send_off, revoked):  # routed turns, each under its own profile scope
@@ -445,7 +445,7 @@ def test_graceful_exit_drains_the_root_profiles_deferred_host_count(tmp_path, mo
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
     _write_policy(root, enabled=True, send=False)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     resource = {"architecture": "x86_64", "hermes_version": "0.0.0", "install_method": "git", "os_family": "linux"}
     profile_store = SharedMetricsStore(_store(profile), _store(profile).parent / "outbox")
     engagement._root_store(root)  # the store exists; another process now holds its write lock
@@ -480,7 +480,7 @@ def test_exit_flush_drains_deferred_rows_before_a_slow_core_relay_close(tmp_path
     profile = root / "profiles" / "work"
     profile.mkdir(parents=True)
     _write_policy(root, enabled=True, send=False)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     _zero_plugin_runtimes(monkeypatch)
     close_entered, release_close = threading.Event(), threading.Event()
     try:

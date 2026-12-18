@@ -23,7 +23,7 @@ ADMISSION_SQL = (
 
 
 def test_offline_delete_records_hosted_documents_under_the_native_inputs_root(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     document = str(native_inputs_root() / hashlib.sha256(b"doc").hexdigest() / "doc.txt")
     text = f"shared\n[Shared attachment] file: {document}\n"
     with open_persistence(profile_scope(home=tmp_path)) as store:

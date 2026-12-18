@@ -4,7 +4,7 @@ repo: https://github.com/amuxai/hermes-provider-amuxai
 sha: 4606c1d8187b4ce1b9a1a1b02a5bfc7395f6b643
 version: "1.0.0"
 description: >-
-  Amux AI as a Hermes model provider (`--provider amuxai` or Amux AI in `hermes model`):
+  Amux AI as a Hermes model provider (`--provider amuxai` or Amux AI in `sana model`):
   unified OpenAI-compatible Chat Completions gateway at https://gateway.amux.ai/v1 for
   Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, GLM, MiniMax, and Grok models with side-by-side
   provider pricing, automatic failover, and optional per-request routing suffixes

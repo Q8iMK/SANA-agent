@@ -284,7 +284,7 @@ def snapshot_before_write(config_path: Any) -> dict[str, Any] | None:
 
 
 def recording_raw_config_write(config_path: Any, user_config: Any, write) -> None:
-    """``hermes config set/unset`` write the raw file directly (not via ``save_config``): diff the file
+    """``sana config set/unset`` write the raw file directly (not via ``save_config``): diff the file
     they replace against what they write. The write itself runs unguarded, so its errors are the caller's."""
     before = snapshot_before_write(config_path)
     write(config_path, user_config)

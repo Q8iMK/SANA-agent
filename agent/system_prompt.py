@@ -108,7 +108,7 @@ def _ambient_plugin_profile_name() -> str:
 
 def _active_profile_name(agent: Any, ambient) -> str:
     """Profile name from the agent's OWN home, else *ambient()*; "default" on any
-    failure. Ambient resolution misreports on threads that lost the HERMES_HOME
+    failure. Ambient resolution misreports on threads that lost the SANA_HOME
     ContextVar, which is why the agent's home is preferred."""
     try:
         home = _agent_home(agent)
@@ -236,7 +236,7 @@ def _session_start_like(agent: Any, now: Any) -> Any:
 
 def _agent_home(agent: Any) -> Optional[Path]:
     """The agent's OWN profile home, or None to use ambient resolution.
-    A bound HERMES_HOME ContextVar override wins (the gateway multiplexes
+    A bound SANA_HOME ContextVar override wins (the gateway multiplexes
     profiles over one shared session DB and binds the home per turn); else the
     profile home of the agent's store — ground truth on threads that lost the
     ContextVar, where ambient resolution would leak the launch profile.
@@ -422,8 +422,8 @@ def _ambient_file_safety_profile_name() -> str:
 
 
 def _active_profile_line(agent: Any) -> str:
-    """Name the running profile so the agent doesn't conflate ``~/.hermes/skills``
-    (default) with ``~/.hermes/profiles/<active>/skills``.  Resolved from the
+    """Name the running profile so the agent doesn't conflate ``~/.sana/skills``
+    (default) with ``~/.sana/profiles/<active>/skills``.  Resolved from the
     agent's OWN home first (a build thread that lost the ContextVar would
     otherwise print "default" for a bot profile)."""
     _agent_home_path = _agent_home(agent)

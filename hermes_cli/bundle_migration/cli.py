@@ -115,7 +115,7 @@ def _repair_dangling_shims_cli(args, *, explicit_src: Path | None, keep_checkout
 
 
 def cleanup_source_install_cli(args) -> int:
-    """Handler shared by ``hermes uninstall --migrate-from-source`` and ``python -m hermes_cli.bundle_migration``."""
+    """Handler shared by ``sana uninstall --migrate-from-source`` and ``python -m hermes_cli.bundle_migration``."""
     as_json = bool(getattr(args, "json", False))
     running_app = Path(args.running_app_path) if getattr(args, "running_app_path", None) else None
     raw_migrate = getattr(args, "migrate_from_source", None)

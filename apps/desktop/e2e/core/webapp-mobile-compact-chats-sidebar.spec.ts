@@ -63,7 +63,7 @@ from persistence.conversation.sessions import NewSession
 from persistence.core.identity import SessionId
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 repo = os.environ["SEED_REPO"]
 token = set_hermes_home_override(home)
 try:

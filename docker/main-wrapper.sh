@@ -8,7 +8,7 @@
 #
 # Env note: /init scrubs env before invoking CMD, so when this wrapper
 # is launched through the supervised path it must rehydrate via
-# with-contenv before touching HERMES_HOME / PATH. On the non-PID-1
+# with-contenv before touching SANA_HOME / PATH. On the non-PID-1
 # fallback path the Dockerfile env is still intact, so we skip the
 # re-exec and continue directly.
 #
@@ -21,7 +21,7 @@
 set -e
 
 if [ -z "${HERMES_MAIN_WRAPPER_ENV_READY:-}" ] && \
-   [ -z "${HERMES_HOME:-}" ] && \
+   [ -z "${SANA_HOME:-}" ] && \
    [ -x /command/with-contenv ]; then
     export HERMES_MAIN_WRAPPER_ENV_READY=1
     exec /command/with-contenv /bin/sh "$0" "$@"
@@ -95,7 +95,7 @@ _hermes_orig_cwd="${HERMES_ORIG_CWD:-$PWD}"
 cd /opt/data
 
 # Restore the original working directory before handing off to
-# the user's command so `hermes chat` starts in the Docker -w
+# the user's command so `sana chat` starts in the Docker -w
 # directory, not /opt/data.
 cd "$_hermes_orig_cwd"
 

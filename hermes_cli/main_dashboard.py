@@ -38,7 +38,7 @@ def _find_stale_dashboard_pids(*, exclude_pids: set[int] | None = None,
         _scan_dashboard_processes,
     )
     pids = [pid for pid, _cmd in _scan_dashboard_processes(exclude_pids=exclude_pids)]
-    # The scan also selects the caller's own wrapper shell (``bash -c 'hermes dashboard --stop'``);
+    # The scan also selects the caller's own wrapper shell (``bash -c 'sana dashboard --stop'``);
     # killing it takes down the invoking terminal.
     ancestors = _caller_ancestor_pids()
     pids = [pid for pid in pids if not _is_caller_wrapper_shell(pid, ancestors)]
@@ -340,7 +340,7 @@ def _try_restart_systemd_service(svc_name: str, cgroup_path: str | None = None) 
     return False
 
 
-# launchd plist directories that can supervise a ``hermes dashboard`` / ``hermes serve`` backend on
+# launchd plist directories that can supervise a ``sana dashboard`` / ``hermes serve`` backend on
 # macOS, with the launchctl domain their jobs load into (LaunchAgents: ``gui/<uid>`` or ``user/<uid>``,
 # probed per label like the gateway helpers; LaunchDaemons: ``system``). Both LaunchAgents dirs are
 # per-user domains, so they share the ``agent`` kind.
@@ -356,7 +356,7 @@ def _loaded_launchd_backend_jobs(
     plist_dirs: list[tuple[str, Path]] | None = None,
 ) -> list[tuple[str, str, list[str], int | None]]:
     """``(domain, label, program_arguments, live_pid)`` for every LOADED launchd job whose
-    ``ProgramArguments`` is a ``hermes dashboard`` / ``hermes serve`` backend. macOS only (empty
+    ``ProgramArguments`` is a ``sana dashboard`` / ``hermes serve`` backend. macOS only (empty
     elsewhere). Reads the plists (unreadable/malformed ones are skipped) and asks ``launchctl print``
     per candidate label — a job that is not loaded in any domain is not returned, so an operator's
     stale plist never claims a process."""
@@ -474,7 +474,7 @@ _RESPAWN_LIVENESS_GRACE_SECONDS = 1.0
 def _respawnable_command_for_current_install(argv: list[str]) -> list[str]:
     """Rebuild a captured ``[<interpreter>, <hermes launcher>, ...]`` argv on this install's launcher.
 
-    A pre-PM-takeover install left ``~/.local/bin/hermes`` as a symlink to a Python console
+    A pre-PM-takeover install left ``~/.local/bin/sana`` as a symlink to a Python console
     script, so the kernel recorded a manual backend as ``[<old venv python>, <launcher>, dashboard,
     ...]``. The takeover then rewrote that launcher into a POSIX shell shim, and replaying the
     captured argv verbatim asks the old interpreter to parse a shell script (#124778). This
@@ -506,7 +506,7 @@ def _popen_outliving_update(command: list[str], **popen_kwargs) -> subprocess.Po
 
 
 def _respawn_dashboard_processes(commands: list[list[str]]) -> list[list[str]]:
-    """Respawn manually-started dashboards after ``hermes update``, detached, logging to
+    """Respawn manually-started dashboards after ``sana update``, detached, logging to
     ``logs/dashboard-restart.log``; returns the argvs that failed to spawn. Callers pre-filter via
     ``_filter_dashboard_respawn_candidates`` (no Desktop ``--port 0`` backends, capped per profile).
 
@@ -558,7 +558,7 @@ def _respawn_dashboard_processes(commands: list[list[str]]) -> list[list[str]]:
 
 
 class _UpdateOutputStream:
-    """stdout/stderr wrapper for ``hermes update``: mirrors to ``logs/update.log`` and, once the
+    """stdout/stderr wrapper for ``sana update``: mirrors to ``logs/update.log`` and, once the
     terminal vanishes (BrokenPipe/OSError/ValueError), drops screen output instead of the update."""
 
     _BROKEN = (BrokenPipeError, OSError, ValueError)
@@ -635,7 +635,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
         import datetime as _dt
 
         stage = "continued on the pulled code" if os.environ.get("HERMES_UPDATE_POST_SWAP") == "1" else "started"
-        log_file.write(f"\n=== hermes update {stage} {_dt.datetime.now().isoformat(timespec='seconds')} ===\n")
+        log_file.write(f"\n=== sana update {stage} {_dt.datetime.now().isoformat(timespec='seconds')} ===\n")
 
         state["log_file"] = log_file
         sys.stdout = _UpdateOutputStream(state["prev_stdout"], log_file)
@@ -755,12 +755,12 @@ def _report_dashboard_status(status_host: str = "127.0.0.1", status_port: int = 
         gateway_note = next(filter(None, (gateway_webapp_summary(*peer) for peer in asked)), None)
 
     if not live:
-        print("No hermes dashboard or serve processes running.")
+        print("No sana dashboard or serve processes running.")
         if gateway_note:
             print(gateway_note)
         return 0
 
-    print(f"{len(live)} hermes dashboard/serve process(es) running:")
+    print(f"{len(live)} sana dashboard/serve process(es) running:")
     for pid, command, mode in live:
         print(f"    PID {pid} [{mode}]: {command}")
     if gateway_note:
@@ -855,7 +855,7 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
     print()
     print("  How do you want to authenticate the dashboard?")
     print("    [1] Username & password (quickest; for a trusted LAN / VPN)")
-    print("    [2] OAuth via Nous Portal (run `hermes dashboard register`)\n    [3] Cancel\n")
+    print("    [2] OAuth via Nous Portal (run `sana dashboard register`)\n    [3] Cancel\n")
 
     try:
         choice = input("  Choice [1]: ").strip() or "1"
@@ -867,9 +867,9 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
         print(
             "  Run this on the host where the dashboard lives, then start "
             "the dashboard again:\n"
-            "    hermes dashboard register\n"
+            "    sana dashboard register\n"
             "  It provisions a Nous Portal OAuth client and writes "
-            "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env for you.\n"
+            "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.sana/.env for you.\n"
             "  Docs: https://hermes-agent.nousresearch.com/docs/"
             "user-guide/features/web-dashboard#authentication-gated-mode"
         )
@@ -892,7 +892,7 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
     if password != confirm:
         _cancel("  ✗ Passwords don't match — aborting.")
 
-    # The storage `hermes dashboard password` shares. An operator who deliberately disabled the bundled
+    # The storage `sana dashboard password` shares. An operator who deliberately disabled the bundled
     # basic plugin is told it was unblocked (so discover_plugins below registers it).
     from hermes_cli.dashboard_password import DashboardPasswordError, store_basic_auth
     try:
@@ -926,12 +926,12 @@ def _read_ssh_session_token_file(path: str) -> str:
     if not os.path.isabs(path):
         raise SystemExit("--ssh-session-token-file must be absolute")
 
-    # The Desktop client writes the token under the account's $HOME/.hermes/
-    # desktop-ssh, independent of HERMES_HOME and the active profile. Anchor
+    # The Desktop client writes the token under the account's $HOME/.sana/
+    # desktop-ssh, independent of SANA_HOME and the active profile. Anchor
     # validation there, NOT get_hermes_home(): a non-default profile or a Docker
     # /opt/data root re-homes get_hermes_home() and would reject every token.
     # See #69551.
-    token_root = Path.home() / ".hermes" / "desktop-ssh"
+    token_root = Path.home() / ".sana" / "desktop-ssh"
     try:
         relative = Path(path).relative_to(token_root)
     except ValueError as exc:
@@ -1002,7 +1002,7 @@ def _read_ssh_session_token_file(path: str) -> str:
 def _is_electron_packaged_web_dist(path: str) -> bool:
     """True when *path* is an Electron-packaged renderer dist (``app.asar[.unpacked]/dist``).
 
-    A standalone ``hermes dashboard`` inheriting that ``HERMES_WEB_DIST`` would
+    A standalone ``sana dashboard`` inheriting that ``HERMES_WEB_DIST`` would
     serve the desktop frontend in the browser ("Desktop IPC bridge is unavailable").
     """
     if not path:
@@ -1077,13 +1077,13 @@ def _attach_to_host_backend(args, headless_backend: bool) -> None:
 
     * the owner must ANSWER on its recorded port and identify itself (a record alone cannot see a
       graceful-shutdown window or a foreign listener that inherited the port) — a supervisor or
-      `hermes update` relaunch landing in that window would otherwise exit 0 with NOTHING
+      `sana update` relaunch landing in that window would otherwise exit 0 with NOTHING
       listening, reporting success for a dead service;
     * an explicitly typed ``--port``/``--host`` the owner cannot serve is a REFUSAL naming the
       owner, never a silent redirect. It exits 78 (EX_CONFIG), the deliberate-refusal code
       ``RestartPreventExitStatus=78`` parks on: exit 1 under ``Restart=always`` was an infinite
       restart loop with nothing listening on the ingress port (#119824);
-    * a `hermes dashboard` user is never handed a headless backend's URL (no SPA behind it).
+    * a `sana dashboard` user is never handed a headless backend's URL (no SPA behind it).
 
     Returns normally — leaving the caller to BIND — when no owner answers. A profile a plugin runs
     elsewhere (``hermes_cli.profiles_run_elsewhere``) is refused first, with exit 78: this host
@@ -1117,7 +1117,7 @@ def _attach_to_host_backend(args, headless_backend: bool) -> None:
     if not headless_backend and not identity.get("servesSpa"):
         print(f"Refusing to start: this host is already served by {hr.describe(record)}, "
               "which is a headless `hermes serve` backend with no dashboard UI.")
-        print("  Stop it and run `hermes dashboard`, or use --isolated for a dedicated server.")
+        print("  Stop it and run `sana dashboard`, or use --isolated for a dedicated server.")
         sys.exit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
 
     try:
@@ -1164,15 +1164,15 @@ def _open_attached_dashboard(record, origin: str, url: str, profile: str, *, no_
     # Nothing checks who spends this ticket, so it never crosses a browser launcher's argv.
     if not no_open and _open_privately(get_hermes_home(), link):
         print("  Opened it in your browser.")
-        print("  If no browser opened, run `hermes dashboard --no-open` for a link.")
+        print("  If no browser opened, run `sana dashboard --no-open` for a link.")
         return
     out = _terminal_stdout()  # the real stdout when it is an open terminal; logs and pipes never get a link
     with contextlib.suppress(OSError, ValueError):  # optional output never aborts the reattach
         if out is None:
-            print("  Run `hermes dashboard` in a terminal on this computer for a one-use link that opens it.")
+            print("  Run `sana dashboard` in a terminal on this computer for a one-use link that opens it.")
             return
         print(f"  Open it with this one-use link (valid for {WINDOW_TICKET_TTL_SECONDS} seconds; "
-              "run `hermes dashboard` again for a new one):", file=out)
+              "run `sana dashboard` again for a new one):", file=out)
         print(f"  {link}", file=out)
 
 
@@ -1224,19 +1224,19 @@ def _route_named_profile_dashboard(
         if enabled:
             reexec_argv.extend(extra)
     from terminal_backends.local import build_subprocess_env
-    # HERMES_HOME is pinned to the machine root below — the factory must not
+    # SANA_HOME is pinned to the machine root below — the factory must not
     # re-inject a profile home.
     env = build_subprocess_env(scrub_secrets=False, inherit_profile_home=False)
     # Pin the child to the machine ROOT, resolved explicitly rather than by
-    # dropping HERMES_HOME: in the Docker layout the root is /opt/data, and an
-    # unset HERMES_HOME would fall back to $HOME/.hermes = /opt/data/.hermes — an
+    # dropping SANA_HOME: in the Docker layout the root is /opt/data, and an
+    # unset SANA_HOME would fall back to $HOME/.sana = /opt/data/.sana — an
     # empty auto-seeded home with only the default profile and no install stamp.
     # get_default_hermes_root() strips a trailing profiles/<name> for both layouts.
     try:
         from hermes_constants import get_default_hermes_root
-        env["HERMES_HOME"] = str(get_default_hermes_root())
+        env["SANA_HOME"] = str(get_default_hermes_root())
     except Exception:
-        env.pop("HERMES_HOME", None)  # prior behaviour rather than blocking the reroute
+        env.pop("SANA_HOME", None)  # prior behaviour rather than blocking the reroute
     # On Windows os.execvpe() spawns via CreateProcess then exits, which under
     # Python 3.14+ can crash with STATUS_ACCESS_VIOLATION; use Popen + exit.
     if sys.platform == "win32":

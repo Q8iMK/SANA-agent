@@ -26,9 +26,9 @@ def build_webapp_parser(
 ) -> None:
     parser = subparsers.add_parser(
         "webapp",
-        help="Open the Hermes Desktop workspace in a browser",
+        help="Open the SANA Desktop workspace in a browser",
         description=(
-            "Open the Hermes Desktop workspace in a browser. The gateway serves it when "
+            "Open the SANA Desktop workspace in a browser. The gateway serves it when "
             "webapp.enabled is true in config.yaml; this command turns that on when it is off, builds "
             "the bundle when needed, starts the gateway (restarting it once when it runs from before the "
             "change) and opens a one-use sign-in link."
@@ -59,7 +59,7 @@ def build_webapp_parser(
             "Register a Nous Portal OAuth client for the gateway-served Webapp and save its "
             "registration under the gateway home (webapp/sign-in-registration.json). Never overwrites "
             "HERMES_DASHBOARD_OAUTH_CLIENT_ID in .env. Requires being logged into Nous Portal "
-            "(hermes setup or hermes auth add nous)."
+            "(sana setup or hermes auth add nous)."
         ),
     )
     target_group = register_parser.add_mutually_exclusive_group()

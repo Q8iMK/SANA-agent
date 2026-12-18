@@ -89,7 +89,7 @@ class MemoryProvider(ABC):
 
     The manager runs tool calls and lifecycle hooks only from the profile the instance was initialized
     for (refusing callers that name another profile, or none on a multiplexed process), runs its
-    background hooks under that profile's ``HERMES_HOME``, and passes ``hermes_home`` /
+    background hooks under that profile's ``SANA_HOME``, and passes ``hermes_home`` /
     ``agent_identity`` / ``caller_gsk`` to ``handle_tool_call`` when it accepts ``**kwargs``. Those
     keywords name the same profile the instance is bound to; they are not a reason to rebind. Core
     cannot see inside a provider: one that keeps a process-wide binding still breaks this contract.
@@ -115,7 +115,7 @@ class MemoryProvider(ABC):
         """Initialize once at agent startup (connections, resources, threads).
 
         kwargs always include ``hermes_home`` (profile-scoped storage; never hardcode
-        ``~/.hermes``) and ``platform``; may include ``agent_context`` ("primary" |
+        ``~/.sana``) and ``platform``; may include ``agent_context`` ("primary" |
         "subagent" | "cron" | "flush" — skip writes for non-primary contexts),
         ``agent_identity``, ``agent_workspace``, ``parent_session_id``, ``user_id``, ``user_id_alt``.
         Agent builds also pass ``resumed`` (bool: an earlier turn of this session id ran) and
@@ -234,7 +234,7 @@ class MemoryProvider(ABC):
         """
 
     def backup_paths(self) -> list[str]:
-        """Absolute paths of provider state OUTSIDE HERMES_HOME for ``hermes backup``/``import``
+        """Absolute paths of provider state OUTSIDE SANA_HOME for ``hermes backup``/``import``
         (paths outside the home dir are skipped). MUST work without ``initialize()`` or network."""
         return []
 

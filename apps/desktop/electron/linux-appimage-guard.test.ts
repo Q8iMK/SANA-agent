@@ -60,7 +60,7 @@ function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
 
   const deps: LinuxAppImageGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'SANA Agent',
     isPackaged: true,
     installStamp: makeStableStamp('v0.25.0'),
     execPath: `${appDir}/hermes-desktop`,
@@ -162,7 +162,7 @@ describe('guardLinuxAppImageLaunch', () => {
 
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Update installed Hermes Agent from 0.24.0 to 0.25.0?'
+        message: 'Update installed SANA Agent from 0.24.0 to 0.25.0?'
       })
     )
     expect(order).toEqual(['prepare', 'stop', 'replace', 'cli', 'service', 'prune', 'relaunch'])
@@ -283,7 +283,7 @@ describe('guardLinuxAppImageLaunch', () => {
     expect(replaceSpy).not.toHaveBeenCalled()
   })
 
-  it('detects installed Stable bundle from ~/.local/bin/hermes and ignores Canary builds', async () => {
+  it('detects installed Stable bundle from ~/.local/bin/sana and ignores Canary builds', async () => {
     const homeDir = makeTempDir()
     const bundlesRoot = path.join(homeDir, '.local', 'share', 'hermes', 'bundles')
 
@@ -299,7 +299,7 @@ describe('guardLinuxAppImageLaunch', () => {
       JSON.stringify({ key: '0.26.0-canary', version: '0.26.0-canary.20261209T120000Z', channel: 'canary' })
     )
 
-    // Stable build linked by ~/.local/bin/hermes
+    // Stable build linked by ~/.local/bin/sana
     const stableDir = path.join(bundlesRoot, '0.24.0-stable')
     const stableBin = path.join(stableDir, 'agent-payload', 'bin')
     fs.mkdirSync(stableBin, { recursive: true })

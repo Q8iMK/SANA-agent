@@ -51,7 +51,7 @@ def pool(tmp_path, monkeypatch):
     (cli_dir / ".credentials.json").write_text(json.dumps({
         "claudeAiOauth": {"accessToken": CLI, "expiresAt": int((time.time() + 3600) * 1000)},
     }), encoding="utf-8")
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     (home / "auth.json").write_text(json.dumps({
         "credential_pool": {"anthropic": [_entry("first", OTHER, 0).to_dict(), _entry("second", BOUND, 1).to_dict()]},
@@ -218,7 +218,7 @@ def test_bound_claude_code_respects_peer_changes(tmp_path, monkeypatch, no_refre
             "accessToken": token, "refreshToken": refresh, "expiresAt": int((time.time() + expires_in) * 1000),
         }}), encoding="utf-8")
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     login(CLI, "fake-refresh-cli", 3600 if change == "disable" else -1)
@@ -343,7 +343,7 @@ def test_bound_row_does_not_inherit_the_previous_pairs_bench(pool, no_refresh_po
 
 def test_peer_process_rotation_of_the_bound_row_goes_out_on_the_next_request(pool, wire, no_refresh_post):
     """Another process renewed the bound row in auth.json: send its token, not the revoked one."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     store = json.loads((home / "auth.json").read_text(encoding="utf-8-sig"))
     for row in store["credential_pool"]["anthropic"]:
         if row["id"] == "second":
@@ -366,7 +366,7 @@ def test_bound_row_removed_by_another_process_is_not_renewed_or_resurrected(pool
     assert load_pool("anthropic").remove_index(2).id == "second"  # the peer process's `hermes auth remove`
     assert agent._try_refresh_anthropic_client_credentials() is False
     refresh.assert_not_called()
-    store = json.loads((Path(os.environ["HERMES_HOME"]) / "auth.json").read_text(encoding="utf-8-sig"))
+    store = json.loads((Path(os.environ["SANA_HOME"]) / "auth.json").read_text(encoding="utf-8-sig"))
     assert [row["id"] for row in store["credential_pool"]["anthropic"]] == ["first"]
     assert "second" not in [e.id for e in pool.entries()]
     agent._anthropic_client.close()
@@ -392,7 +392,7 @@ def test_bound_renewal_observes_peer_commit_while_waiting(tmp_path, monkeypatch,
             "accessToken": access, "refreshToken": refresh, "expiresAt": expiry,
         }}), encoding="utf-8")
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     (home / "config.yaml").write_text("model:\n  provider: anthropic\n", encoding="utf-8")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
     due = int(time.time() * 1000) - 1
@@ -460,7 +460,7 @@ def test_bound_renewal_observes_peer_commit_while_waiting(tmp_path, monkeypatch,
 @pytest.mark.parametrize("change", [
     "removed", "removed_after", "retained", "benched", "dead", "benched_previous", "benched_other"])
 def test_bound_login_save_respects_concurrent_removal(tmp_path, monkeypatch, borrowed, due, change):
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SANA_HOME"])
     config = "model:\n  provider: anthropic\n"
     (root / "config.yaml").write_text(config, encoding="utf-8")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))

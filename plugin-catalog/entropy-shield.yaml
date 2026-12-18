@@ -13,7 +13,7 @@ description: >-
   results in passive audit mode by default (does not mutate outputs unless
   redact_detected_secrets is opted in, using ctx.redact_text(force=True) and
   [ENTROPY_REDACTED]); stores only aggregate non-sensitive counters (never raw secrets) in
-  <HERMES_HOME>/plugin-data/entropy-shield/stats.json (0600, bounded lock,
+  <SANA_HOME>/plugin-data/entropy-shield/stats.json (0600, bounded lock,
   symlink-refused).
 maintainer: 1nc0gn30
 tier: community

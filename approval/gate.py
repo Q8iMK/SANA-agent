@@ -55,7 +55,7 @@ _YOLO_MODE_FROZEN: bool = is_truthy_value(os.getenv("HERMES_YOLO_MODE", ""))
 _lock = threading.RLock()  # re-entrant: a card settle checks and resolves under one hold
 _session_approved: dict[str | tuple[str, str], set] = {}
 _session_yolo: set[str] = set()
-# Session keys whose launch YOLO (`hermes chat --yolo` session policy) was already seeded by
+# Session keys whose launch YOLO (`sana chat --yolo` session policy) was already seeded by
 # ``approval.yolo.apply_launch_yolo``: once per boundary, so a later `/yolo` off sticks.
 _launch_yolo_applied: set[str] = set()
 _permanent_approved: set = set()
@@ -429,7 +429,7 @@ def _yolo_active() -> bool:
 def _permanent_set() -> set:
     """The permanent allowlist that governs the ACTIVE profile. Unscoped (single-profile process,
     or the multiplexer's own launch profile) → the module-level set tests and the CLI seed. A routed
-    profile (HERMES_HOME override) → its own set, lazily loaded from ITS ``command_allowlist``: the
+    profile (SANA_HOME override) → its own set, lazily loaded from ITS ``command_allowlist``: the
     launch profile's "always" approvals must not pre-approve commands for a secondary, nor may a
     secondary's "always" choice be written back into the launch profile's config. Callers hold ``_lock``.
     """
@@ -805,7 +805,7 @@ _CRON_CTX = _Unattended(
 
 
 def _unattended_contexts() -> list[_Unattended]:
-    """Active unattended contexts. Single-query is first (``hermes chat -q`` exports
+    """Active unattended contexts. Single-query is first (``sana chat -q`` exports
     HERMES_INTERACTIVE=1 but nobody answers); cron beats a platform marker because cron
     binds the platform for delivery routing only. Callers block on any deny; this order
     only chooses which denial is reported."""
@@ -1258,7 +1258,7 @@ def _ask_human(spec: _GateSpec, *, command: str, description: str,
 def _presence(approval_callback=None) -> tuple:
     """``(approval_callback, is_cli, is_gateway, is_ask)`` for the current context.
 
-    Single-query ``-q`` and cron clear the presence trio: ``hermes chat -q`` exports
+    Single-query ``-q`` and cron clear the presence trio: ``sana chat -q`` exports
     HERMES_INTERACTIVE=1 for sudo prompts, and a gateway sets HERMES_EXEC_ASK=1 at startup and
     passes its environ to every external cron worker (#110932) — in neither can a human answer
     the card, so the gate must resolve from ``approvals.<ctx>_mode`` instead of parking on a

@@ -4,7 +4,7 @@ Re-running ``install.sh`` / ``install.ps1`` over an existing checkout (desktop
 bootstrap and its update retry do this) falls back to
 ``reset --hard origin/<branch>`` when a fast-forward fails. Commits made on that
 branch must survive behind a ``refs/hermes-update-backups/`` rescue ref, the same
-namespace ``hermes update`` uses, and the installer must print the ref.
+namespace ``sana update`` uses, and the installer must print the ref.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def _assert_local_commit_parked(repo: Path, local_sha: str, output: str) -> None
 def test_install_sh_repository_stage_parks_local_commits_before_reset(tmp_path: Path) -> None:
     managed, local_sha = _diverged_managed_checkout(tmp_path)
     env = os.environ | {
-        "HERMES_HOME": str(tmp_path / "hermes-home"),
+        "SANA_HOME": str(tmp_path / "hermes-home"),
         "HERMES_INSTALL_DIR": str(managed),
     }
 

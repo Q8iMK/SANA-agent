@@ -1,5 +1,5 @@
-"""Windows facts for ``hermes gateway migrate --backends``: which Task Scheduler task or Startup-folder
-entry starts an old backend, the ``hermes.exe`` launcher collapsed into its backend child, and printed
+"""Windows facts for ``sana gateway migrate --backends``: which Task Scheduler task or Startup-folder
+entry starts an old backend, the ``sana.exe`` launcher collapsed into its backend child, and printed
 steps that run as typed in PowerShell and Command Prompt. Pure inputs only (a ``schtasks /Query /XML``
 dump, a process table, files in a temporary Startup folder); nothing here needs Windows."""
 
@@ -24,12 +24,12 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import (
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `sana -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
 _PY = r"C:\Users\u\AppData\Local\hermes\tools\python-3.14.9-win32-x64\python.exe"
-_EXE = r"C:\Users\u\AppData\Local\hermes\bin\hermes.exe"
+_EXE = r"C:\Users\u\AppData\Local\hermes\bin\sana.exe"
 _BACKEND = [_PY, "-I", _EXE, "dashboard", "--no-open", "--host", "0.0.0.0", "--port", "9119"]
 
 
@@ -49,10 +49,10 @@ def _dump(*tasks: str) -> str:
 
 def test_the_task_that_runs_the_backends_arguments_is_named_with_its_folder():
     xml = _dump(_task(r"\Hermes_Gateway", "wscript.exe", r'"C:\x\gateway.vbs"'),
-                _task(r"\Hermes Dashboard", _EXE, "dashboard --no-open --host 0.0.0.0 --port 9119"),
+                _task(r"\SANA Dashboard", _EXE, "dashboard --no-open --host 0.0.0.0 --port 9119"),
                 _task(r"\Me\Other", _EXE, "dashboard --port 9200"),
                 _task(r"\Microsoft\Windows\Defrag", "defrag.exe", "-c"))
-    assert gw.tasks_running(xml, _BACKEND) == [("Hermes Dashboard", True)]
+    assert gw.tasks_running(xml, _BACKEND) == [("SANA Dashboard", True)]
     assert gw.tasks_running(xml, [_PY, "-I", _EXE, "dashboard", "--port", "9200"]) == [(r"Me\Other", True)]
 
 
@@ -91,7 +91,7 @@ def test_startup_folder_entries_are_found_by_the_exact_command_they_start(tmp_pa
     lnk.write_bytes(_lnk(_EXE, _ARGS))
     (tmp_path / "other port.lnk").write_bytes(_lnk(_EXE, "dashboard --no-open --host 0.0.0.0 --port 9200"))
     (tmp_path / "fewer args.lnk").write_bytes(_lnk(_EXE, "dashboard"))
-    (tmp_path / "gateway.vbs").write_text('CreateObject("WScript.Shell").Run "hermes gateway run", 0')
+    (tmp_path / "gateway.vbs").write_text('CreateObject("WScript.Shell").Run "sana gateway run", 0')
     (tmp_path / "notes.txt").write_text(f"hermes {_ARGS}")
     assert gw.lnk_command(lnk.read_bytes()) == [_EXE, *_ARGS.split()]
     assert gw.startup_entries_running(_BACKEND, dirs=[tmp_path, tmp_path / "missing"]) == [lnk]
@@ -121,7 +121,7 @@ def test_two_matching_startup_entries_name_none_and_the_steps_ask_the_operator(t
     assert not any(s.startswith("move ") for s in steps)
 
 
-_H = "hermes -p default"  # a bare `hermes` would follow a sticky `hermes profile use` choice
+_H = "sana -p default"  # a bare `hermes` would follow a sticky `sana profile use` choice
 _TAIL = [f"{_H} gateway status", f"# then by what it prints: 'Gateway is not running' (no service installed) -> "
          f"{_H} gateway install; 'No gateway process detected' -> {_H} gateway start; 'Gateway process running' or "
          f"'Running manually' -> {_H} gateway restart", "# the gateway takes a few seconds to serve the address: if the next line prints 'The gateway is "
@@ -133,8 +133,8 @@ def test_windows_steps_name_the_profile_and_copy_an_accepted_public_url(tmp_path
     steps = gw.manual_steps("127.0.0.1", 9120, _item(pid=42), home=str(profile),
                             public_url=("https://dash.example", None))
     assert not any("dash.example" in s for s in steps)
-    assert any("into webapp.public_url: open config.yaml with hermes -p work config edit" in s for s in steps)
-    assert all(s.startswith(("hermes -p work ", "taskkill", "#")) for s in steps)
+    assert any("into webapp.public_url: open config.yaml with sana -p work config edit" in s for s in steps)
+    assert all(s.startswith(("sana -p work ", "taskkill", "#")) for s in steps)
     refused = gw.manual_steps("127.0.0.1", 9120, _item(pid=42), public_url=(None, "The old backend's public URL"))
     assert any("not a URL the gateway accepts" in s for s in refused)
 
@@ -154,10 +154,10 @@ def _item(**kw):
 
 
 def test_steps_for_a_scheduled_task_end_and_disable_it_before_the_gateway_is_installed():
-    steps = gw.manual_steps("0.0.0.0", 9119, _item(supervisor="scheduled-task", unit="Hermes Dashboard", pid=11))
+    steps = gw.manual_steps("0.0.0.0", 9119, _item(supervisor="scheduled-task", unit="SANA Dashboard", pid=11))
     assert steps == [f"{_H} webapp --build-only", f"{_H} config set webapp.enabled true",
                      f"{_H} config set webapp.host 0.0.0.0", f"{_H} config set webapp.port 9119",
-                     'schtasks /End /TN "Hermes Dashboard"', 'schtasks /Change /TN "Hermes Dashboard" /DISABLE',
+                     'schtasks /End /TN "SANA Dashboard"', 'schtasks /Change /TN "SANA Dashboard" /DISABLE',
                      *_TAIL]
 
 
@@ -169,7 +169,7 @@ def test_steps_never_use_posix_only_syntax_and_name_env_keys_without_values(tmp_
                                 home=str(tmp_path))
         joined = "\n".join(steps)
         assert "&&" not in joined and "chmod" not in joined and "sudo" not in joined
-        assert steps[0].startswith("# these lines set HERMES_HOME")  # a home that is no profile: pinned per line
+        assert steps[0].startswith("# these lines set SANA_HOME")  # a home that is no profile: pinned per line
         pinned = plan_mod.pin_hermes_home(str(tmp_path), "hermes", powershell=True)
         assert steps[-len(_TAIL):] == [s.replace(_H, pinned) for s in _TAIL]
         assert f"HERMES_DASHBOARD_BASIC_AUTH_PASSWORD from the old backend's environment into {tmp_path / '.env'}" \
@@ -186,7 +186,7 @@ def test_steps_never_use_posix_only_syntax_and_name_env_keys_without_values(tmp_
 def home(tmp_path, monkeypatch):
     h = tmp_path / "hermes-home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     for name in ("VERIFY_SECONDS", "ROLLBACK_VERIFY_SECONDS", "RESTART_HANDOFF_SECONDS"):
         monkeypatch.setattr(engine, name, 0.0)
     (h / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
@@ -211,8 +211,8 @@ class WindowsHost(FakeHost):
     def backends(self):
         if not self.old["active"]:
             return []  # the no-wmic scan lists running processes only
-        path = r"C:\Users\u\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Hermes Dashboard.lnk"
-        unit = {"scheduled-task": "Hermes Dashboard", "startup-folder": "Hermes Dashboard.lnk"}.get(self.supervisor_name)
+        path = r"C:\Users\u\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\SANA Dashboard.lnk"
+        unit = {"scheduled-task": "SANA Dashboard", "startup-folder": "SANA Dashboard.lnk"}.get(self.supervisor_name)
         return [BackendItem(supervisor=self.supervisor_name, running=True, pid=4242, argv=list(_BACKEND), unit=unit,
                             unit_path=path if self.supervisor_name == "startup-folder" else None,
                             hermes_home=str(self.home), this_home=True)]
@@ -267,7 +267,7 @@ def test_a_task_this_user_cannot_change_exits_6_changes_nothing_and_prints_the_t
     lines = [line.strip() for line in out.splitlines()]
     steps = lines[lines.index("Steps, in this order (one command per line):") + 1:]
     assert steps[4].startswith("# copy HERMES_DASHBOARD_BASIC_AUTH_PASSWORD, HERMES_DASHBOARD_BASIC_AUTH_SECRET")
-    assert steps[5:] == ['schtasks /End /TN "Hermes Dashboard"', 'schtasks /Change /TN "Hermes Dashboard" /DISABLE',
+    assert steps[5:] == ['schtasks /End /TN "SANA Dashboard"', 'schtasks /Change /TN "SANA Dashboard" /DISABLE',
                          *_TAIL]
     assert _PASSWORD not in out and "chmod" not in out and "&&" not in out
 
@@ -285,7 +285,7 @@ def test_windows_steps_block_when_a_turn_is_running_unless_force_interrupt(home,
     assert engine.cmd_apply(host, _args(dry_run=True, force_interrupt=True)) == engine.EXIT_UNSUPPORTED
     out = capsys.readouterr().out
     assert "1 turn(s) are running on it now: stopping it interrupts them" in out
-    assert 'schtasks /End /TN "Hermes Dashboard"' in out
+    assert 'schtasks /End /TN "SANA Dashboard"' in out
 
 
 def test_forced_windows_steps_with_unreadable_turns_carry_a_warning(home, capsys):
@@ -296,7 +296,7 @@ def test_forced_windows_steps_with_unreadable_turns_carry_a_warning(home, capsys
     out = capsys.readouterr().out
     assert "Its turn activity could not be read, so turns may be running on it now: stopping it interrupts them." \
         in out
-    assert 'schtasks /End /TN "Hermes Dashboard"' in out
+    assert 'schtasks /End /TN "SANA Dashboard"' in out
 
 
 def test_an_already_blocked_windows_plan_reads_no_turns_and_adds_no_turn_blocker(home, capsys):
@@ -333,7 +333,7 @@ def test_where_wmic_works_the_windows_report_reads_and_prints_what_main_does(mon
     rows = gmb._running_backends()
     item = gmb.BackendItem(supervisor="unknown", running=True, pid=11, argv=list(_BACKEND))
 
-    assert [pid for pid, _ in rows] == [10, 11]  # main lists the hermes.exe launcher too
+    assert [pid for pid, _ in rows] == [10, 11]  # main lists the sana.exe launcher too
     assert gmb.format_report([item])[3] == f"    runs:    {shlex.join(_BACKEND)}"
 
 
@@ -352,8 +352,8 @@ def test_wmic_missing_follows_the_path_through_the_shared_resolver(tmp_path, mon
 
 def test_a_task_of_another_install_with_the_same_arguments_is_not_named():
     """InstallB's task runs the same arguments, but stopping it leaves InstallA's backend starting at sign-in."""
-    other = r"C:\InstallB\hermes\bin\hermes.exe"
-    xml = _dump(_task(r"\Hermes Dashboard", other, "dashboard --no-open --host 0.0.0.0 --port 9119"))
+    other = r"C:\InstallB\hermes\bin\sana.exe"
+    xml = _dump(_task(r"\SANA Dashboard", other, "dashboard --no-open --host 0.0.0.0 --port 9119"))
     assert gw.tasks_running(xml, _BACKEND) == []
     # A task that names a bare `hermes` cannot be tied to an install: it is not named either.
     assert gw.tasks_running(_dump(_task(r"\Bare", "hermes", "dashboard --no-open --host 0.0.0.0 --port 9119")),
@@ -362,7 +362,7 @@ def test_a_task_of_another_install_with_the_same_arguments_is_not_named():
 
 def test_a_backend_found_without_wmic_gets_its_profile_home_from_its_exact_argv(tmp_path, monkeypatch):
     """The no-wmic scan reads exact args with psutil, but the shared home resolver re-read argv with the
-    dashboard reader, which has no Windows implementation: `hermes -p work serve` under a root-pinned
+    dashboard reader, which has no Windows implementation: `sana -p work serve` under a root-pinned
     environment resolved to the root, not profiles/work."""
     from hermes_cli import dashboard_procs, main_dashboard
     from hermes_cli import gateway_migrate_backends as gmb
@@ -378,7 +378,7 @@ def test_a_backend_found_without_wmic_gets_its_profile_home_from_its_exact_argv(
     monkeypatch.setattr(gmb, "_s6_slot", lambda pid: None)
     monkeypatch.setattr(gmb, "_container_cgroup", lambda pid: False)
     monkeypatch.setattr(gmb, "_in_container", lambda: False)
-    monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: {"HERMES_HOME": str(root)})
+    monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: {"SANA_HOME": str(root)})
 
     item = gmb._classify_running(4242, " ".join(exact), launchd_jobs=None, plists={}, ssh_pids=set(),
                                  desktop_pids=set(), seen_units=set())
@@ -389,7 +389,7 @@ def test_a_backend_found_without_wmic_gets_its_profile_home_from_its_exact_argv(
 def test_a_startup_shortcut_is_moved_out_of_the_startup_folder_with_its_undo():
     """A renamed `.lnk.disabled` left in Startup makes Windows ask which app opens it at every sign-in."""
     startup = r"C:\Users\u\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"
-    entry, home = startup + r"\Hermes dashboard.lnk", r"C:\Users\u\.hermes"
+    entry, home = startup + r"\Hermes dashboard.lnk", r"C:\Users\u\.sana"
     item = _item(supervisor="startup-folder", unit="Hermes dashboard.lnk", unit_path=entry, pid=42)
 
     steps = gw.manual_steps("127.0.0.1", 9120, item, home=home)
@@ -413,7 +413,7 @@ def test_a_windows_backend_without_api_health_is_unknown_activity(home, capsys, 
     host = no_health_host(WindowsHost, home, no_health_backend)
     argv = [a if a != "9119" else str(no_health_backend.port) for a in _BACKEND]
     host.backends = lambda: [BackendItem(supervisor="scheduled-task", running=True, pid=4242, argv=argv,
-                                         unit="Hermes Dashboard", hermes_home=str(home), this_home=True)]
+                                         unit="SANA Dashboard", hermes_home=str(home), this_home=True)]
 
     assert engine.cmd_apply(host, _args(dry_run=True, json=True)) == engine.EXIT_BLOCKED
     blocked = json.loads(capsys.readouterr().out)["plan"]
@@ -421,7 +421,7 @@ def test_a_windows_backend_without_api_health_is_unknown_activity(home, capsys, 
     assert blocked["running_turns"] is None and blocked["unsupported"][0]["steps"] == []
 
     assert engine.cmd_apply(host, _args(dry_run=True, force_interrupt=True)) == engine.EXIT_UNSUPPORTED
-    assert 'schtasks /End /TN "Hermes Dashboard"' in capsys.readouterr().out
+    assert 'schtasks /End /TN "SANA Dashboard"' in capsys.readouterr().out
 
 
 def test_a_forced_windows_plan_with_running_turns_keeps_the_count_in_its_instructions(home, capsys):
@@ -502,7 +502,7 @@ def test_who_may_change_a_task_is_read_from_its_security_descriptor(sddl, writab
 
 def _drive(**kw):
     item = BackendItem(supervisor=kw.pop("supervisor", "scheduled-task"), running=True, pid=4242,
-                       unit=kw.pop("unit", "Hermes Dashboard"), unit_path=kw.pop("unit_path", None))
+                       unit=kw.pop("unit", "SANA Dashboard"), unit_path=kw.pop("unit_path", None))
     host = SimpleNamespace(windows_store_autostart=lambda: kw.get("store"),
                            windows_caller=lambda: kw.get("caller", {"elevated": False, "session": 1}),
                            windows_process=lambda pid: kw.get("backend", {"elevated": False, "session": 1}),
@@ -553,7 +553,7 @@ def test_a_task_the_user_registered_is_ended_disabled_and_the_gateway_started(ho
     assert code == engine.EXIT_OK, out
     assert host.calls[:2] == ["set_env", "set_config"]
     assert host.calls[2:] == ["install_gateway", "old_stop", "old_disable", "gateway_start"]
-    assert "its task Hermes Dashboard disabled" in out and "starts when you sign in to Windows" in out
+    assert "its task SANA Dashboard disabled" in out and "starts when you sign in to Windows" in out
     assert json.loads((home / "backend_migration.json").read_text())["state"] == "done"
 
 
@@ -593,7 +593,7 @@ def test_an_elevated_run_keeps_the_printed_steps_and_changes_nothing(home, capsy
     code, out = _moved(host, home, capsys)
 
     assert code == engine.EXIT_UNSUPPORTED and host.calls == [] and _files(home) == before
-    assert "This command runs as administrator" in out and 'schtasks /End /TN "Hermes Dashboard"' in out
+    assert "This command runs as administrator" in out and 'schtasks /End /TN "SANA Dashboard"' in out
 
 
 def test_detach_on_windows_starts_the_background_run_for_a_task_it_can_move(home, capsys):
@@ -607,7 +607,7 @@ def test_detach_on_windows_starts_the_background_run_for_a_task_it_can_move(home
 def test_a_startup_entry_is_moved_into_the_home_and_back(tmp_path):
     startup = tmp_path / "Startup"
     startup.mkdir()
-    entry = startup / "Hermes Dashboard.lnk"
+    entry = startup / "SANA Dashboard.lnk"
     entry.write_bytes(_lnk(_EXE, _ARGS))
     host = SimpleNamespace(home=tmp_path / "home")
     rec = {"supervisor": "startup-folder", "unit_path": str(entry)}
@@ -644,7 +644,7 @@ def test_rollback_removes_only_the_gateway_login_item_files_the_move_wrote(tmp_p
 
 
 def test_the_gateway_is_started_without_touching_a_registered_gateway_task(monkeypatch):
-    """`hermes gateway start` re-registers a drifted task first; an old task an administrator made cannot be
+    """`sana gateway start` re-registers a drifted task first; an old task an administrator made cannot be
     re-registered (or put back) by this user, so the move starts the process directly."""
     from hermes_cli import gateway_windows as w
     calls = []
@@ -703,10 +703,10 @@ class _Proc:
 
 
 def test_a_task_started_backend_is_traced_past_a_svchost_this_user_cannot_read(monkeypatch):
-    """psutil's parents() stopped at hermes.exe: the start time it read for the Task Scheduler's svchost
+    """psutil's parents() stopped at sana.exe: the start time it read for the Task Scheduler's svchost
     (SYSTEM) was later than the task's own launcher."""
     import psutil
-    _Proc.table = {11: (10, "python.exe", "u", 500.0), 10: (2296, "hermes.exe", "u", 499.0),
+    _Proc.table = {11: (10, "python.exe", "u", 500.0), 10: (2296, "sana.exe", "u", 499.0),
                    2296: (700, "svchost.exe", None, 900.0), 700: (4, "services.exe", None, 1.0)}
     monkeypatch.setattr(psutil, "Process", _Proc)
     assert [pid for pid, _name in gw._ancestors(11)] == [10, 2296, 700, 4]
@@ -735,7 +735,7 @@ def test_the_by_hand_rollback_steps_name_the_task_or_the_entry(tmp_path):
 
 _PKG = r"C:\Program Files\WindowsApps\NousResearchInc.HermesAgent_2026.7946.591.0_x64__abc123"
 _PAYLOAD_PY = _PKG + r"\agent-payload\tools\python-3.14.9-win32-x64\python.exe"
-_ALIAS = r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\hermes.exe"
+_ALIAS = r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\sana.exe"
 
 
 @pytest.mark.parametrize(("path", "inside"), [
@@ -799,7 +799,7 @@ def test_a_store_install_keeps_the_printed_steps_and_changes_nothing(home, capsy
     out = capsys.readouterr().out
 
     assert code == engine.EXIT_UNSUPPORTED and host.calls == [] and _files(home) == before
-    assert "Microsoft Store (MSIX) install" in out and 'schtasks /End /TN "Hermes Dashboard"' in out
+    assert "Microsoft Store (MSIX) install" in out and 'schtasks /End /TN "SANA Dashboard"' in out
 
 
 # --------------------------------------------------------------------------- a backend this user cannot read
@@ -861,13 +861,13 @@ def test_hidden_listeners_lists_only_unreadable_processes_inside_the_install(mon
 
 
 @pytest.mark.parametrize(("tasks", "expected"), [
-    ([("Hermes Dashboard", True)], ("scheduled-task", "Hermes Dashboard", None)),
-    ([("Hermes Dashboard", False)], ("manual", None, None)),  # a disabled task does not start it again
+    ([("SANA Dashboard", True)], ("scheduled-task", "SANA Dashboard", None)),
+    ([("SANA Dashboard", False)], ("manual", None, None)),  # a disabled task does not start it again
     ([("A", True), ("B", True)], ("scheduled-task", None, None)),  # which to disable: printed steps
     ([], ("manual", None, None)),
 ])
 def test_a_backend_relaunched_outside_its_task_still_names_the_task(monkeypatch, tasks, expected):
-    """``hermes update`` stops a task-started backend and relaunches it from its argv: Task Scheduler is no
+    """``sana update`` stops a task-started backend and relaunches it from its argv: Task Scheduler is no
     longer its ancestor, but the task still starts it at the next sign-in, so the move must disable it."""
     monkeypatch.setattr(gw, "_schedule_service_pid", lambda: 700)
     monkeypatch.setattr(gw, "_ancestors", lambda pid: [(10, "python.exe")])
@@ -895,12 +895,12 @@ def test_two_enabled_tasks_that_start_the_backend_are_printed_steps(monkeypatch)
 
 
 @pytest.mark.parametrize("entry", [
-    ("other.cmd", r"C:\B\hermes.exe " + _ARGS),  # another installation's hermes.exe
-    ("home.cmd", f"set HERMES_HOME=C:\\other\r\n\"{_EXE}\" {_ARGS}"),  # this install, another home
+    ("other.cmd", r"C:\B\sana.exe " + _ARGS),  # another installation's sana.exe
+    ("home.cmd", f"set SANA_HOME=C:\\other\r\n\"{_EXE}\" {_ARGS}"),  # this install, another home
     ("bare.cmd", f"hermes {_ARGS}"),  # a bare name PATH does not resolve to this install
 ])
 def test_a_startup_entry_this_installation_cannot_be_shown_to_own_is_printed_steps(tmp_path, monkeypatch, entry):
-    monkeypatch.setattr(gw, "_on_path", lambda name: r"C:\B\hermes.exe")
+    monkeypatch.setattr(gw, "_on_path", lambda name: r"C:\B\sana.exe")
     (tmp_path / entry[0]).write_text(entry[1])
     monkeypatch.setattr(gw, "startup_dirs", lambda: [tmp_path])
     monkeypatch.setattr(gw, "_schedule_service_pid", lambda: None)
@@ -946,9 +946,9 @@ def test_only_this_installations_own_launcher_is_ended_with_the_backend(monkeypa
         return SimpleNamespace(pid=pid, name=lambda: name, cmdline=lambda: cmd, parent=lambda: parent,
                                children=lambda recursive: [], kill=lambda: killed.append(pid))
 
-    for launcher_exe, expected in ((r"C:\B\hermes.exe", [42]), (_EXE, [42, 40])):
+    for launcher_exe, expected in ((r"C:\B\sana.exe", [42]), (_EXE, [42, 40])):
         killed.clear()
-        parent = proc(40, "hermes.exe", [launcher_exe, *_ARGS.split()])
+        parent = proc(40, "sana.exe", [launcher_exe, *_ARGS.split()])
         child = proc(42, "python.exe", list(_BACKEND), parent)
         monkeypatch.setattr(gw, "_protected_pids", lambda: set())
         monkeypatch.setattr(psutil, "Process", lambda pid: child)

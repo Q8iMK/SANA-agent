@@ -1,4 +1,4 @@
-"""Every `hermes update` exit before the apply step names its closed reason (hermes.update.run
+"""Every `sana update` exit before the apply step names its closed reason (hermes.update.run
 ``failure_class``), in-process and through the parked copy alike; exits that fire before the
 receipt opens still count once; a run that committed and owes work never reads ``failed``."""
 
@@ -21,7 +21,7 @@ from tests.fixtures.child_env import hermes_child_env
 @pytest.fixture
 def rows(tmp_path, monkeypatch):
     captured: list[tuple[str, dict]] = []
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setattr("hermes_cli.config.read_raw_config_readonly",
                         lambda: {"telemetry": {"shared_metrics": {"enabled": True}}})
     monkeypatch.setattr(relay_shared_metrics, "enabled", lambda: True)
@@ -132,7 +132,7 @@ def _marker(home, *lines: str) -> None:
 def test_an_exit_before_the_receipt_reads_desktop_only_under_its_own_hand_off(rows, monkeypatch):
     """Invariant: a pre-receipt exit carries the initiator its receipt would: ``desktop`` when the
     marker names this process as the hand-off's delegate or names its hand-off partner, ``cli`` when
-    the marker belongs to some other update (a terminal `hermes update` refused by a Desktop run)."""
+    the marker belongs to some other update (a terminal `sana update` refused by a Desktop run)."""
     import os
 
     from hermes_cli.update_cmd_common import _record_stop
@@ -331,7 +331,7 @@ def test_the_bare_bootstrap_interpreter_parks_and_the_next_start_applies_the_gat
     script = ("import json, sys; sys.path.insert(0, sys.argv[1]); from hermes_cli import update_receipt as r; "
               "assert 'ruamel' not in sys.modules; r._publish_shared_metrics(json.loads(sys.argv[2]))")
     subprocess.run([sys.executable, "-I", "-S", "-c", script, str(tree), json.dumps(receipt)], check=True,
-                   env=hermes_child_env(("PATH",), HERMES_HOME=str(home), HOME=str(home.parent)))
+                   env=hermes_child_env(("PATH",), SANA_HOME=str(home), HOME=str(home.parent)))
     parked = sorted(path.name for path in pending.glob("*.json"))
     assert parked == ["0123456789abcdef0123456789abcdef.json", "earlier.json"]  # nothing emitted, nothing lost
     assert "alice" not in (pending / parked[0]).read_text()
@@ -413,4 +413,4 @@ def test_a_failed_fetch_stays_the_stop_reason_when_the_paused_gateways_do_not_co
     assert receipt["stop_class"] == "fetch_failed"
     assert [f["step"] for f in receipt["followups"]] == ["windows_resume"]
     out = capsys.readouterr().out
-    assert "Failed to fetch updates" in out and "hermes gateway restart" in out
+    assert "Failed to fetch updates" in out and "sana gateway restart" in out

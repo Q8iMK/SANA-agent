@@ -139,7 +139,7 @@ def run_managed_worker_launch_case(tmp_path, worker_action):
         f"        with open({str(audit)!r}, 'a', encoding='utf-8') as f:\n"
         "            f.write(json.dumps({'pid': os.getpid(), 'path': str(args[0])}) + '\\n')\n"
         "sys.addaudithook(witness)\n")
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=os.pathsep.join([str(site), str(root)]),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=os.pathsep.join([str(site), str(root)]),
                OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
 
     def query(sql, args=()):

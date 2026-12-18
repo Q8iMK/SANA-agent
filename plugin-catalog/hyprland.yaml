@@ -14,7 +14,7 @@ platforms:
   - linux
 readme: true
 known_issues:
-  - "The pointer helper is C source and must be built locally: make -C ~/.hermes/plugins/hyprland/pointer (catalog rule 17 forbids shipping binaries)."
+  - "The pointer helper is C source and must be built locally: make -C ~/.sana/plugins/hyprland/pointer (catalog rule 17 forbids shipping binaries)."
   - "Modifier+click and modifier+drag are unsupported: holding a key across a pointer event needs /dev/uinput."
   - "Requires Hyprland with wlr-virtual-pointer-unstable-v1 (present in default Hyprland builds)."
 capabilities:

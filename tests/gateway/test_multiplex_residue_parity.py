@@ -13,7 +13,7 @@ from hermes_constants import reset_hermes_home_override, set_hermes_home_overrid
 
 @pytest.fixture
 def two_homes(tmp_path, monkeypatch):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     alpha = root / "profiles" / "alpha"
     for home in (root, alpha):
         (home / "sessions").mkdir(parents=True)
@@ -23,7 +23,7 @@ def two_homes(tmp_path, monkeypatch):
     (alpha / "config.yaml").write_text(
         "sessions:\n  search_slow_ms: 50\n", encoding="utf-8")
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     ss.set_multiplex_active(False)
     yield root, alpha
     ss.set_multiplex_active(False)

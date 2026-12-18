@@ -57,7 +57,7 @@ def _count_refresh_posts(monkeypatch) -> list[str]:
 
 def test_forced_refresh_never_adopts_the_bearer_that_just_failed(tmp_path, monkeypatch):
     hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     _seed(hermes_home, _invoke_jwt(seconds=2000), "rt-old")
     pool = load_pool("nous")  # this process's pool row: the older key
@@ -103,7 +103,7 @@ class _Agent:
 
 def test_one_refresh_per_episode_then_bounded_backoff(tmp_path, monkeypatch):
     hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     key = _invoke_jwt(seconds=3000)
     _seed(hermes_home, key, "rt-seed")
@@ -138,7 +138,7 @@ def test_a_401_retries_at_once_with_a_key_a_peer_rotated_into_the_store(tmp_path
     different key, so the retry uses it immediately (no refresh POST, no 5 s backoff)."""
     from agent import credential_auth_recovery
     hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     _seed(hermes_home, _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")
@@ -169,7 +169,7 @@ def test_a_store_that_keeps_changing_gets_bounded_fast_retries_and_a_stop_ends_t
     onto a key that already failed, and never past a stop request."""
     from agent import credential_auth_recovery
     hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     _seed(hermes_home, _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")
@@ -214,7 +214,7 @@ def test_a_401_retry_never_moves_the_key_to_a_non_nous_stored_route(tmp_path, mo
     the immediate nor the delayed retry may send the agent's key there."""
     from agent import credential_auth_recovery
     hermes_home = tmp_path / "hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.delenv("NOUS_INFERENCE_BASE_URL", raising=False)
     _seed(hermes_home, _invoke_jwt(seconds=3000), "rt-seed")
@@ -239,7 +239,7 @@ def test_a_401_retry_never_moves_the_key_to_a_non_nous_stored_route(tmp_path, mo
 
 def test_a_served_response_does_not_hand_back_the_spent_nous_refresh(tmp_path, monkeypatch):
     from agent import credential_auth_recovery
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     _seed(tmp_path / "hermes", _invoke_jwt(seconds=3000), "rt-seed")
     pool = load_pool("nous")

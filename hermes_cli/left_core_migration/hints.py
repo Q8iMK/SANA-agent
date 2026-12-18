@@ -95,7 +95,7 @@ def provider_install_hint(name: str) -> str:
     """For a provider name nothing resolves to that a left-core plugin supplies: the sentence naming its
     install command for the active home (its enable command when installed but disabled; its load error and
     update command when installed but it failed to load), else ``""``.
-    Appended to every "unknown provider" error (runtime resolution, ``/model``, ``hermes model``, ``hermes
+    Appended to every "unknown provider" error (runtime resolution, ``/model``, ``sana model``, ``hermes
     auth add``)."""
     feature = _provider_feature(name)
     if feature is None:
@@ -112,7 +112,7 @@ def provider_install_hint(name: str) -> str:
     error = _load_error(feature)
     return (f"{feature.label} moved out of core into the '{feature.plugin}' plugin, which is installed but failed "
             f"to load{f' ({error})' if error else ''}: run `{command.replace(' install ', ' update ')}`, or "
-            f"see `hermes logs` for the cause.")
+            f"see `sana logs` for the cause.")
 
 
 def _load_error(feature: LeftCoreFeature) -> str:

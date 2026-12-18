@@ -7,7 +7,7 @@ This page is the contract. It exists for two audiences:
 - **Operators** picking which lanes to wire into a board (which agents to create, which assignees to use).
 - **Plugin / integration authors** wanting to add a new lane shape (a CLI worker that wraps Codex / Claude Code / OpenCode, a containerised review worker, a non-Hermes service that pulls tasks via the API).
 
-If you're writing the worker code itself — the agent that runs *inside* a lane — the kanban lifecycle and reference details are injected into the worker's system prompt automatically (the `KANBAN_GUIDANCE` block in [`agent/prompt_builder.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py)).
+If you're writing the worker code itself — the agent that runs *inside* a lane — the kanban lifecycle and reference details are injected into the worker's system prompt automatically (the `KANBAN_GUIDANCE` block in [`agent/prompt_builder.py`](https://github.com/Q8iMK/SANA-agent/blob/main/agent/prompt_builder.py)).
 
 ## The hierarchy
 
@@ -30,7 +30,7 @@ The dispatcher matches `task.assignee` against either a Hermes agent name (the d
 
 ### 2. A spawn mechanism
 
-For Hermes agent lanes, the dispatcher's `_default_spawn` runs `hermes -p <assignee> chat -q <prompt>` (or the equivalent module form when the `hermes` shim isn't on `$PATH`) inside the task's pinned workspace, with these env vars set:
+For Hermes agent lanes, the dispatcher's `_default_spawn` runs `sana -p <assignee> chat -q <prompt>` (or the equivalent module form when the `hermes` shim isn't on `$PATH`) inside the task's pinned workspace, with these env vars set:
 
 | Variable | Carries |
 |---|---|
@@ -57,7 +57,7 @@ Board/database routing and workspace paths are retained. Descendants can read an
 existing board without running schema migrations; its owner must initialize it.
 The fence is scoped to the lineage's board root (the marker's value is that root, plus the
 dispatcher-pinned `HERMES_KANBAN_DB`): a descendant that works against a different Kanban
-home — a test or reproduction under a scratch `HERMES_HOME` — gets a normal read-write board.
+home — a test or reproduction under a scratch `SANA_HOME` — gets a normal read-write board.
 
 The dispatcher explicitly grants a newly assigned worker its own scope. The managed
 Hermes-tools MCP endpoint can likewise act for its supervising worker, while the
@@ -108,9 +108,9 @@ The dashboard renders run history with summaries, metadata blocks, and exit-stat
 
 ### Hermes agent lane (default) [#hermes-profile-lane-default]
 
-The shape every kanban worker takes today: the assignee is an agent name, the dispatcher spawns `hermes -p <profile>`, the worker gets the `KANBAN_GUIDANCE` system-prompt block injected automatically, and uses the `kanban_*` tools to terminate the run. No setup beyond defining the agent.
+The shape every kanban worker takes today: the assignee is an agent name, the dispatcher spawns `sana -p <profile>`, the worker gets the `KANBAN_GUIDANCE` system-prompt block injected automatically, and uses the `kanban_*` tools to terminate the run. No setup beyond defining the agent.
 
-When you create agents for your fleet, choose names that match the *role* you want the orchestrator to route to. The orchestrator (when there is one) discovers your agent names via `hermes profile list` — there's no fixed roster the system assumes (the orchestrator side of the contract is part of the injected `KANBAN_GUIDANCE`).
+When you create agents for your fleet, choose names that match the *role* you want the orchestrator to route to. The orchestrator (when there is one) discovers your agent names via `sana profile list` — there's no fixed roster the system assumes (the orchestrator side of the contract is part of the injected `KANBAN_GUIDANCE`).
 
 ### Orchestrator agent lane [#orchestrator-profile-lane]
 
@@ -122,7 +122,7 @@ Wiring a non-Hermes CLI tool (Codex CLI, Claude Code CLI, OpenCode CLI, a local 
 
 If you're considering adding a CLI lane, open an issue describing the specific CLI and the workflow you're trying to enable. The contract above is the constraints any such lane must satisfy; the implementation shape (one plugin per CLI vs a generic CLI-runner plugin parameterised by config) is open.
 
-The historical issue for this is [#19931](https://github.com/NousResearch/hermes-agent/issues/19931) and the closed-not-merged Codex-specific PR [#19924](https://github.com/NousResearch/hermes-agent/pull/19924) — those describe the original architecture proposal but didn't land a runner.
+The historical issue for this is [#19931](https://github.com/Q8iMK/SANA-agent/issues/19931) and the closed-not-merged Codex-specific PR [#19924](https://github.com/Q8iMK/SANA-agent/pull/19924) — those describe the original architecture proposal but didn't land a runner.
 
 ## Failure modes the dispatcher handles
 
@@ -141,4 +141,4 @@ So lane authors don't have to reimplement these:
 
 - [Kanban overview](./kanban) — the user-facing intro.
 - [Kanban tutorial](./kanban-tutorial) — walkthrough with the dashboard open.
-- [`KANBAN_GUIDANCE`](https://github.com/NousResearch/hermes-agent/blob/main/agent/prompt_builder.py) — the worker + orchestrator lifecycle injected into every kanban worker's system prompt.
+- [`KANBAN_GUIDANCE`](https://github.com/Q8iMK/SANA-agent/blob/main/agent/prompt_builder.py) — the worker + orchestrator lifecycle injected into every kanban worker's system prompt.

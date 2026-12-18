@@ -1,7 +1,7 @@
 """Regression test: set_runtime_main() must pass base_url/api_key/api_mode
 so that _resolve_auto_route() can route custom: providers in Step 1.
 
-Fixes https://github.com/NousResearch/hermes-agent/issues/34777
+Fixes https://github.com/Q8iMK/SANA-agent/issues/34777
 """
 
 
@@ -35,7 +35,7 @@ class TestResolveAutoCustomEndToEnd:
         for var in ("OPENROUTER_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
                     "OPENAI_BASE_URL"):
             monkeypatch.delenv(var, raising=False)
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "model:\n"
@@ -43,7 +43,7 @@ class TestResolveAutoCustomEndToEnd:
             "  provider: 'custom:ephemeral'\n"
             "  base_url: ''\n"
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         mod.clear_runtime_main()
         try:
@@ -74,7 +74,7 @@ class TestResolveAutoCustomEndToEnd:
         for var in ("OPENROUTER_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
                     "OPENAI_BASE_URL"):
             monkeypatch.delenv(var, raising=False)
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "model:\n"
@@ -87,7 +87,7 @@ class TestResolveAutoCustomEndToEnd:
             "    model: glm-5.1\n"
             "    api_key: cfg-key\n"
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         # No live base_url carried — resolution must come from config alone,
         # via the named-custom branch in resolve_provider_client.
@@ -115,7 +115,7 @@ class TestResolveAutoCustomEndToEnd:
         for var in ("OPENROUTER_API_KEY", "NOUS_API_KEY", "OPENAI_API_KEY",
                     "OPENAI_BASE_URL"):
             monkeypatch.delenv(var, raising=False)
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
         proxy_base = "https://acme.palantirfoundry.com/api/v2/llm/proxy/anthropic"
         (hermes_home / "config.yaml").write_text(
@@ -130,7 +130,7 @@ class TestResolveAutoCustomEndToEnd:
             "    api_key: foundry-token\n"
             "    api_mode: anthropic_messages\n"
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         mod.clear_runtime_main()
         try:

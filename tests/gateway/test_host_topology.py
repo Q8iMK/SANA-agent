@@ -91,7 +91,7 @@ def test_topology_ignores_another_tenants_record_and_reads_the_launch_homes_stat
     argus = root_b / "profiles" / "argus"
     argus.mkdir(parents=True)
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
-    monkeypatch.setenv("HERMES_HOME", str(root_b))
+    monkeypatch.setenv("SANA_HOME", str(root_b))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
 
     # A live owner holds the host lock for its lifetime (run.py claims before it publishes).
@@ -129,7 +129,7 @@ def test_a_live_looking_pid_with_a_free_host_lock_is_not_the_host_gateway(tmp_pa
     root = tmp_path / "hermes"
     root.mkdir()
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
     monkeypatch.setattr("hermes_cli.gateway_multiplex_served.live_default_gateway_pid", lambda: None)
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])

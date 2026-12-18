@@ -51,9 +51,9 @@ def _env_file(values: dict[str, str]) -> bytes:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "bot-desktop").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(runtime, "state_dir", lambda: home / "bot-desktop")
     monkeypatch.setattr(runtime, "_profile_name", lambda: "default")
     monkeypatch.setattr(sandbox_host, "_REPORTED_DROPS", set(), raising=False)

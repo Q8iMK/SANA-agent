@@ -1,9 +1,9 @@
-"""``hermes gateway migrate --backends --apply``: the backend migration's plan and preflight (``--dry-run``),
+"""``sana gateway migrate --backends --apply``: the backend migration's plan and preflight (``--dry-run``),
 then apply, rollback, restore and status.
 
 A fake host stands in for the service manager, the process table and the network (the gateway's user
 service, the old backend's unit, ``/api/health``); config.yaml, .env, the manifest, its backups and the old
-unit's drop-in are the real files in a temp ``HERMES_HOME``, and the bind check is the gateway's own
+unit's drop-in are the real files in a temp ``SANA_HOME``, and the bind check is the gateway's own
 ``webapp.host`` validation. A dry run changes nothing: no host call, no file, no manifest. (The real command
 on a scratch machine: ``test_gateway_migrate_backends_dry_run_readonly.py``.)
 """
@@ -27,7 +27,7 @@ from hermes_cli.gateway_migrate_backends_plan import WEBAPP_STATUS_WAIT
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `sana -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
@@ -148,13 +148,13 @@ class FakeHost(SystemHost):
         return "systemd"
 
     def gateway_state(self):
-        return {"kind": "systemd", "unit": "hermes-gateway", **self.gw,
+        return {"kind": "systemd", "unit": "sana-gateway", **self.gw,
                 "running_pid": _GATEWAY_PID if self.gw["active"] else self.stray_pid}
 
     def gateway_preflight(self):
         return None
 
-    foreign_home = None  # the HERMES_HOME of another home that owns the same-named gateway unit
+    foreign_home = None  # the SANA_HOME of another home that owns the same-named gateway unit
 
     def foreign_gateway_home(self):
         return self.foreign_home
@@ -178,7 +178,7 @@ class FakeHost(SystemHost):
         self.legacy_records = []
 
     def gateway_env_dropin_path(self, name):
-        return str(self.home / "fake-units" / "hermes-gateway.service.d" / name)
+        return str(self.home / "fake-units" / "sana-gateway.service.d" / name)
 
     def write_gateway_env_dropin(self, path, lines):
         self._change("write_gateway_env_dropin")
@@ -336,7 +336,7 @@ class FakeHost(SystemHost):
 def home(tmp_path, monkeypatch):
     h = tmp_path / "hermes-home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     monkeypatch.setattr(engine, "VERIFY_SECONDS", 0.0)
     monkeypatch.setattr(engine, "ROLLBACK_VERIFY_SECONDS", 0.0)
     monkeypatch.setattr(engine, "RESTART_HANDOFF_SECONDS", 0.0)
@@ -438,7 +438,7 @@ def test_only_a_competing_owner_vetoes_the_move(home, capsys, monkeypatch, state
     items = host.backends() + [BackendItem(supervisor="systemd", running=False, unit="old.service", scope="user",
                                           state=state, this_home=True)]
     monkeypatch.setattr(host, "backends", lambda: items)
-    monkeypatch.setattr(host, "unit_environment", lambda *_: ({"HERMES_HOME": str(home)}, None))
+    monkeypatch.setattr(host, "unit_environment", lambda *_: ({"SANA_HOME": str(home)}, None))
     code, out = _plan(host, capsys)
     if state.startswith("enabled"):
         assert code == engine.EXIT_BLOCKED and "old.service" in str(out["plan"]["blockers"])
@@ -470,7 +470,7 @@ def test_unsupported_supervisors_exit_6_and_change_nothing(home, supervisor, sco
     out = capsys.readouterr().out
     assert "webapp.enabled" in out and "webapp.host" in out and "webapp.port" in out
     declared = supervisor in ("nix-systemd", "nix-launchd", "s6", "container")
-    # Nix refuses `hermes config set`, and a container image ships the Webapp built: no host commands there.
+    # Nix refuses `sana config set`, and a container image ships the Webapp built: no host commands there.
     assert (" config set webapp" in out) is not declared and (" gateway install" in out) is not declared
 
 
@@ -488,7 +488,7 @@ def test_a_system_unit_is_exit_6_with_user_steps_and_one_sudo_line(home, capsys,
     # The old unit is stopped and shown inactive before anything can start the gateway on its port.
     after = steps[steps.index(sudo[0]) + 1:]
     assert after[0].startswith("systemctl is-active hermes-dashboard.service")
-    h = "hermes -p default"  # never a bare `hermes`: it would follow a sticky `hermes profile use` choice
+    h = "sana -p default"  # never a bare `hermes`: it would follow a sticky `sana profile use` choice
     assert after[1:] == [f"{h} gateway status",
                          f"# then by what it prints: 'Gateway is not running' (no service installed) -> {h} gateway "
                          f"install; 'service is stopped', 'service is not loaded' or 'registered with launchd' "
@@ -497,7 +497,7 @@ def test_a_system_unit_is_exit_6_with_user_steps_and_one_sudo_line(home, capsys,
                          WEBAPP_STATUS_WAIT, f"{h} webapp --status"]
     before_stop = steps[:steps.index(sudo[0])]
     assert not any(" gateway " in s for s in before_stop)
-    assert all(s.startswith(("hermes -p default ", "sudo ", "systemctl ", "#")) for s in steps)
+    assert all(s.startswith(("sana -p default ", "sudo ", "systemctl ", "#")) for s in steps)
     assert not any("sudo hermes" in line or "sudo -E" in line or "systemctl --user" in line for line in lines)
     assert any("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD" in s and _PASSWORD not in s for s in steps)
 
@@ -618,16 +618,16 @@ def test_without_a_service_manager_the_steps_run_the_gateway_under_the_operators
     code, out = _plan(host, capsys)
 
     (entry,) = out["plan"]["unsupported"]
-    assert code == engine.EXIT_UNSUPPORTED and entry["steps"][-3:] == ["hermes -p default gateway run",
+    assert code == engine.EXIT_UNSUPPORTED and entry["steps"][-3:] == ["sana -p default gateway run",
                                                                        WEBAPP_STATUS_WAIT,
-                                                                       "hermes -p default webapp --status"]
+                                                                       "sana -p default webapp --status"]
     assert not any("gateway install" in s or "gateway start" in s for s in entry["steps"])
 
 
 def test_a_profiles_steps_name_the_profile(tmp_path, monkeypatch, capsys):
-    profile = tmp_path / ".hermes" / "profiles" / "work"
+    profile = tmp_path / ".sana" / "profiles" / "work"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     # A standalone profile has a gateway of its own; one served by the default gateway is blocked (below).
     (profile / "config.yaml").write_text("model:\n  default: fake-model\ngateway:\n  standalone: true\n",
                                          encoding="utf-8")
@@ -636,13 +636,13 @@ def test_a_profiles_steps_name_the_profile(tmp_path, monkeypatch, capsys):
 
     lines = [line.strip() for line in capsys.readouterr().out.splitlines()]
     steps = lines[lines.index("Steps, in this order (one command per line):") + 1:]
-    assert [s for s in steps if s.startswith("hermes -p work ")]
-    assert not any(s.startswith("hermes ") and not s.startswith("hermes -p work ") for s in steps)
-    assert all("hermes -p work gateway" in s for s in steps if s.startswith("# then"))
+    assert [s for s in steps if s.startswith("sana -p work ")]
+    assert not any(s.startswith("hermes ") and not s.startswith("sana -p work ") for s in steps)
+    assert all("sana -p work gateway" in s for s in steps if s.startswith("# then"))
 
 
 class StoppedUnitHost(FakeHost):
-    """A stopped system unit the report found by name: no pid, no argv, no HERMES_HOME of its own."""
+    """A stopped system unit the report found by name: no pid, no argv, no SANA_HOME of its own."""
 
     def __init__(self, home, *, supervisor="systemd", user="", exec_start=None, environment=None, env_problem=None,
                  this_home=None):
@@ -680,14 +680,14 @@ def test_a_stopped_unpinned_system_unit_belongs_to_this_home_only_when_it_runs_a
 
 
 def test_a_stopped_unit_pinned_to_another_home_by_an_environment_file_is_not_this_homes(home, capsys):
-    code, out = _plan(StoppedUnitHost(home, user="u", environment={"HERMES_HOME": "/srv/other-home"}), capsys)
+    code, out = _plan(StoppedUnitHost(home, user="u", environment={"SANA_HOME": "/srv/other-home"}), capsys)
 
     assert code == engine.EXIT_OK and out["plan"]["nothing_to_do"]
 
 
 def test_a_stopped_nix_unit_is_planned_on_the_address_in_its_exec_start(home, capsys):
     host = StoppedUnitHost(home, supervisor="nix-systemd", user="u", exec_start=(
-        "{ path=/nix/store/x-hermes/bin/hermes ; argv[]=/nix/store/x-hermes/bin/hermes dashboard --no-open "
+        "{ path=/nix/store/x-hermes/bin/sana ; argv[]=/nix/store/x-hermes/bin/sana dashboard --no-open "
         "--host 0.0.0.0 --port 9200 ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) }"))
 
     code, out = _plan(host, capsys)
@@ -738,9 +738,9 @@ def test_unit_environment_follows_systemd_precedence(tmp_path, monkeypatch):
     """systemd.exec(5): EnvironmentFile= settings override Environment=, and a later file wins."""
     from hermes_cli import gateway_migrate_backends_host as host_mod
     first, second = tmp_path / "first.env", tmp_path / "second.env"
-    first.write_text("HERMES_HOME=/srv/first\nA=1\n", encoding="utf-8")
-    second.write_text("HERMES_HOME=/srv/second\n", encoding="utf-8")
-    shown = (f"Environment=HERMES_HOME=/srv/inline B=2\n"
+    first.write_text("SANA_HOME=/srv/first\nA=1\n", encoding="utf-8")
+    second.write_text("SANA_HOME=/srv/second\n", encoding="utf-8")
+    shown = (f"Environment=SANA_HOME=/srv/inline B=2\n"
              f"EnvironmentFiles={first} (ignore_errors=no)\nEnvironmentFiles={second} (ignore_errors=yes)\n"
              f"EnvironmentFiles={tmp_path}/absent.env (ignore_errors=yes)\n")
     monkeypatch.setattr(host_mod, "_systemctl",
@@ -749,7 +749,7 @@ def test_unit_environment_follows_systemd_precedence(tmp_path, monkeypatch):
 
     env, problem = SystemHost(tmp_path).unit_environment("x.service", "system")
 
-    assert problem is None and env == {"HERMES_HOME": "/srv/second", "A": "1", "B": "2"}
+    assert problem is None and env == {"SANA_HOME": "/srv/second", "A": "1", "B": "2"}
 
 
 @pytest.mark.parametrize("make", ["missing", "unreadable"])
@@ -757,7 +757,7 @@ def test_unit_environment_is_unknown_when_a_required_file_cannot_be_read(tmp_pat
     from hermes_cli import gateway_migrate_backends_host as host_mod
     path = tmp_path / "unit.env"
     if make == "unreadable":
-        path.write_text("HERMES_HOME=/srv/x\n", encoding="utf-8")
+        path.write_text("SANA_HOME=/srv/x\n", encoding="utf-8")
         monkeypatch.setattr(host_mod.Path, "read_bytes",
                             lambda self: (_ for _ in ()).throw(PermissionError(13, "denied")))
     shown = f"Environment=\nEnvironmentFiles={path} (ignore_errors=no)\n"
@@ -772,7 +772,7 @@ def test_unit_environment_is_unknown_when_a_required_file_cannot_be_read(tmp_pat
 
 def test_an_environment_file_overrides_the_reports_inline_home_for_a_stopped_unit(home, capsys):
     """The report read only Environment= (this home); the unit's EnvironmentFile= pins another one."""
-    host = StoppedUnitHost(home, user="u", environment={"HERMES_HOME": "/srv/other-home"}, this_home=True)
+    host = StoppedUnitHost(home, user="u", environment={"SANA_HOME": "/srv/other-home"}, this_home=True)
 
     code, out = _plan(host, capsys)
 
@@ -813,17 +813,17 @@ def test_an_unknown_address_is_absent_not_a_default(home, capsys):
 
 
 def test_default_home_steps_name_the_default_profile(home, capsys, monkeypatch):
-    """A sticky `hermes profile use work` would send a bare `hermes` to the work profile."""
+    """A sticky `sana profile use work` would send a bare `hermes` to the work profile."""
     import hermes_constants
     from hermes_cli import gateway_migrate_backends_plan as plan_mod
     monkeypatch.setattr(hermes_constants, "profile_name_for_home", lambda h: "default")
 
-    assert plan_mod.hermes_command(str(home)) == "hermes -p default"
+    assert plan_mod.hermes_command(str(home)) == "sana -p default"
 def test_a_glob_environment_file_makes_the_units_home_unknown(tmp_path, monkeypatch):
-    """systemd expands an EnvironmentFile= pattern; an optional `-*.env` may override HERMES_HOME."""
+    """systemd expands an EnvironmentFile= pattern; an optional `-*.env` may override SANA_HOME."""
     from hermes_cli import gateway_migrate_backends_host as host_mod
-    (tmp_path / "override.env").write_text("HERMES_HOME=/srv/other-profile\n", encoding="utf-8")
-    shown = f"Environment=HERMES_HOME={tmp_path}\nEnvironmentFiles={tmp_path}/*.env (ignore_errors=yes)\n"
+    (tmp_path / "override.env").write_text("SANA_HOME=/srv/other-profile\n", encoding="utf-8")
+    shown = f"Environment=SANA_HOME={tmp_path}\nEnvironmentFiles={tmp_path}/*.env (ignore_errors=yes)\n"
     monkeypatch.setattr(host_mod, "_systemctl",
                         lambda scope, args: SimpleNamespace(returncode=0, stdout="" if args == ["show-environment"] else shown,
                                                            stderr=""))
@@ -836,7 +836,7 @@ def test_a_glob_environment_file_makes_the_units_home_unknown(tmp_path, monkeypa
 def test_a_unit_whose_home_is_unknown_blocks_with_identify_the_owner_guidance(home, capsys):
     host = StoppedUnitHost(home, user="u", this_home=True,
                            env_problem="its EnvironmentFile=/etc/hermes/*.env is a pattern, so the files that "
-                                       "set its HERMES_HOME are unknown")
+                                       "set its SANA_HOME are unknown")
 
     code, out = _plan(host, capsys)
 
@@ -932,7 +932,7 @@ def test_running_turns_count_markers_the_backend_wrote_in_any_profile(tmp_path, 
     work = root / "profiles" / "work"
     work.mkdir(parents=True)
     (work / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     turn_marker.record_turn_start(work, "session-1", "hello")
 
     for home in (root, work):
@@ -945,7 +945,7 @@ def test_running_turns_returns_none_when_marker_activity_is_unknown(tmp_path, mo
     from tui_gateway import turn_marker
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     path = turn_marker._marker_path(home)
     path.parent.mkdir(parents=True, exist_ok=True)
     pid = os.getpid()
@@ -1149,16 +1149,16 @@ def test_the_config_url_includes_the_managed_overlay(home, capsys, monkeypatch):
 
 
 def test_a_pinned_system_unit_of_another_account_is_skipped(home, capsys):
-    """Returning on HERMES_HOME skipped the User= check: a unit of root pinned to this path is root's."""
-    code, out = _plan(StoppedUnitHost(home, user="root", environment={"HERMES_HOME": str(home)}), capsys)
+    """Returning on SANA_HOME skipped the User= check: a unit of root pinned to this path is root's."""
+    code, out = _plan(StoppedUnitHost(home, user="root", environment={"SANA_HOME": str(home)}), capsys)
 
     assert code == engine.EXIT_OK and out["plan"]["nothing_to_do"]
     assert any("runs as root, not as u" in n for n in out["plan"]["notices"])
 
 
 def test_a_unit_that_picks_a_profile_on_its_command_line_blocks(home, capsys):
-    host = StoppedUnitHost(home, user="u", environment={"HERMES_HOME": str(home)}, exec_start=(
-        "{ path=/venv/bin/hermes ; argv[]=/venv/bin/hermes -p work dashboard --no-open --port 9119 ; "
+    host = StoppedUnitHost(home, user="u", environment={"SANA_HOME": str(home)}, exec_start=(
+        "{ path=/venv/bin/sana ; argv[]=/venv/bin/sana -p work dashboard --no-open --port 9119 ; "
         "ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) }"))
 
     code, out = _plan(host, capsys)
@@ -1171,10 +1171,10 @@ def test_the_default_home_is_the_accounts_not_the_shells_root(tmp_path, monkeypa
     """A shell pinned to a custom root does not make that root the service account's default home."""
     import getpass
     import pwd
-    account = Path(pwd.getpwnam(getpass.getuser()).pw_dir) / ".hermes"
+    account = Path(pwd.getpwnam(getpass.getuser()).pw_dir) / ".sana"
     custom = tmp_path / "custom-root"
     custom.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(custom))
+    monkeypatch.setenv("SANA_HOME", str(custom))
 
     assert SystemHost(custom).default_home() is False
     assert SystemHost(account).default_home() is True
@@ -1182,7 +1182,7 @@ def test_the_default_home_is_the_accounts_not_the_shells_root(tmp_path, monkeypa
 
 def test_the_managers_environment_sets_a_units_home_unless_the_unit_overrides_it(tmp_path, monkeypatch):
     from hermes_cli import gateway_migrate_backends_host as host_mod
-    answers = {"show-environment": "HERMES_HOME=/srv/from-manager\nLANG=C\n"}
+    answers = {"show-environment": "SANA_HOME=/srv/from-manager\nLANG=C\n"}
 
     def systemctl(scope, args):
         unit = "Environment=" + answers.get("unit", "")
@@ -1190,15 +1190,15 @@ def test_the_managers_environment_sets_a_units_home_unless_the_unit_overrides_it
                                else unit + "\n", stderr="")
 
     monkeypatch.setattr(host_mod, "_systemctl", systemctl)
-    assert SystemHost(tmp_path).unit_environment("x.service", "user")[0]["HERMES_HOME"] == "/srv/from-manager"
-    answers["unit"] = "HERMES_HOME=/srv/from-unit"
-    assert SystemHost(tmp_path).unit_environment("x.service", "user")[0]["HERMES_HOME"] == "/srv/from-unit"
+    assert SystemHost(tmp_path).unit_environment("x.service", "user")[0]["SANA_HOME"] == "/srv/from-manager"
+    answers["unit"] = "SANA_HOME=/srv/from-unit"
+    assert SystemHost(tmp_path).unit_environment("x.service", "user")[0]["SANA_HOME"] == "/srv/from-unit"
 
 
-@pytest.mark.parametrize("line", ["HERMES_HOME=/srv/team #1", 'HERMES_HOME="/srv/team"', "HERMES_HOME=/srv/te\\am",
-                                  "HERMES_HOME=$HOME/hermes", "OTHER=a \\\nHERMES_HOME=/srv/team"])
+@pytest.mark.parametrize("line", ["SANA_HOME=/srv/team #1", 'SANA_HOME="/srv/team"', "SANA_HOME=/srv/te\\am",
+                                  "SANA_HOME=$HOME/hermes", "OTHER=a \\\nSANA_HOME=/srv/team"])
 def test_an_environment_file_systemd_reads_differently_makes_the_home_unknown(tmp_path, monkeypatch, line):
-    """`HERMES_HOME=/srv/team #1` is the whole path to systemd, but a .env reader strips ` #1`."""
+    """`SANA_HOME=/srv/team #1` is the whole path to systemd, but a .env reader strips ` #1`."""
     from hermes_cli import gateway_migrate_backends_host as host_mod
     unit_env = tmp_path / "unit.env"
     unit_env.write_text(line + "\n", encoding="utf-8")
@@ -1214,13 +1214,13 @@ def test_an_environment_file_systemd_reads_differently_makes_the_home_unknown(tm
 def test_a_plain_environment_file_home_is_read(tmp_path, monkeypatch):
     from hermes_cli import gateway_migrate_backends_host as host_mod
     unit_env = tmp_path / "unit.env"
-    unit_env.write_text("# a comment line\nHERMES_HOME=/srv/team\nOTHER=x\n", encoding="utf-8")
+    unit_env.write_text("# a comment line\nSANA_HOME=/srv/team\nOTHER=x\n", encoding="utf-8")
     shown = f"Environment=\nEnvironmentFiles={unit_env} (ignore_errors=no)\n"
     monkeypatch.setattr(host_mod, "_systemctl", lambda scope, args: SimpleNamespace(
         returncode=0, stdout="" if args == ["show-environment"] else shown, stderr=""))
 
     assert SystemHost(tmp_path).unit_environment("x.service", "system") == (
-        {"HERMES_HOME": "/srv/team", "OTHER": "x"}, None)
+        {"SANA_HOME": "/srv/team", "OTHER": "x"}, None)
 
 
 def test_a_backend_that_asked_for_a_free_port_has_no_address(home, capsys):
@@ -1247,9 +1247,9 @@ def test_a_by_hand_move_of_a_free_port_backend_prints_no_port(home, capsys):
 
 def _work_profile(tmp_path, monkeypatch, *, installed=False, other=None, hosts=False):
     from hermes_cli import gateway as gw
-    profile = tmp_path / ".hermes" / "profiles" / "work"
+    profile = tmp_path / ".sana" / "profiles" / "work"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     (profile / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
     monkeypatch.setattr(gw, "_is_service_installed", lambda: installed)
     monkeypatch.setattr(gw, "_served_by_another_host_gateway", lambda name=None: other)
@@ -1338,10 +1338,10 @@ def test_a_blocked_automatic_plan_lists_no_steps(home, capsys):
 # --- review round 2: a unit's home from its own HOME / suffix, and `export` lines refused
 
 
-@pytest.mark.parametrize("line", ["export HERMES_HOME=/srv/team", "export HOME=/srv/svc",
-                                  "  export HERMES_DATA_DIR_SUFFIX=-dev", 'HOME="/srv/svc"'])
+@pytest.mark.parametrize("line", ["export SANA_HOME=/srv/team", "export HOME=/srv/svc",
+                                  "  export SANA_DATA_DIR_SUFFIX=-dev", 'HOME="/srv/svc"'])
 def test_environment_file_lines_systemd_reads_differently_for_the_home_variables(tmp_path, monkeypatch, line):
-    """systemd does not strip `export`: `export HERMES_HOME=...` does not set HERMES_HOME for the unit."""
+    """systemd does not strip `export`: `export SANA_HOME=...` does not set SANA_HOME for the unit."""
     from hermes_cli import gateway_migrate_backends_host as host_mod
     unit_env = tmp_path / "unit.env"
     unit_env.write_text(line + "\n", encoding="utf-8")
@@ -1359,11 +1359,11 @@ def test_a_units_default_home_follows_its_own_home_and_suffix():
     import pwd
     account = Path(pwd.getpwnam(getpass.getuser()).pw_dir)
 
-    assert SystemHost(account / ".hermes").default_home({"HOME": "/srv/svc"}) is False
-    assert SystemHost(Path("/srv/svc/.hermes")).default_home({"HOME": "/srv/svc"}) is True
-    assert SystemHost(account / ".hermes-dev").default_home({"HERMES_DATA_DIR_SUFFIX": "-dev"}) is True
-    assert SystemHost(account / ".hermes").default_home({"HERMES_DATA_DIR_SUFFIX": "-dev"}) is False
-    assert SystemHost(account / ".hermes").default_home({"HOME": "relative/dir"}) is None
+    assert SystemHost(account / ".sana").default_home({"HOME": "/srv/svc"}) is False
+    assert SystemHost(Path("/srv/svc/.sana")).default_home({"HOME": "/srv/svc"}) is True
+    assert SystemHost(account / ".hermes-dev").default_home({"SANA_DATA_DIR_SUFFIX": "-dev"}) is True
+    assert SystemHost(account / ".sana").default_home({"SANA_DATA_DIR_SUFFIX": "-dev"}) is False
+    assert SystemHost(account / ".sana").default_home({"HOME": "relative/dir"}) is None
 
 
 class UnresolvedHomeUnitHost(StoppedUnitHost):

@@ -34,8 +34,8 @@ from datetime import datetime, timezone, UTC
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
-# Ensure HERMES_HOME is set for imports that touch it at module level.
-os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+# Ensure SANA_HOME is set for imports that touch it at module level.
+os.environ.setdefault("SANA_HOME", os.path.join(os.path.expanduser("~"), ".sana"))
 
 from hermes_cli.models import (
     OPENROUTER_MODELS,

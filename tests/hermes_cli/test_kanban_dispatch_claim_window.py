@@ -21,9 +21,9 @@ from hermes_cli import kanban_db_dispatch as kbd
 
 @pytest.fixture
 def kanban_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     (home / "config.yaml").write_text(
         "kanban:\n  dispatch_profiles: [worker-a]\n", encoding="utf-8",

@@ -24,13 +24,13 @@ hermes [global-options] <command> [subcommand/options]
 | 选项 | 说明 |
 |--------|-------------|
 | `--version`, `-V` | 显示版本并退出。 |
-| `--profile <name>`, `-p <name>` | 选择本次调用使用的 Hermes 智能体。覆盖 `hermes profile use` 设置的粘性默认值。 |
+| `--profile <name>`, `-p <name>` | 选择本次调用使用的 Hermes 智能体。覆盖 `sana profile use` 设置的粘性默认值。 |
 | `--resume <session>`, `-r <session>` | 通过 ID 或标题恢复之前的会话。 |
 | `--continue [name]`, `-c [name]` | 恢复最近的会话，或恢复最近一个匹配标题的会话。 |
 | `--worktree`, `-w` | 在隔离的 git worktree 中启动，用于并行 agent 工作流。 |
 | `--yolo` | 跳过危险命令的审批提示。 |
 | `--pass-session-id` | 在 agent 的 system prompt（系统提示词）中包含会话 ID。 |
-| `--ignore-user-config` | 忽略 `~/.hermes/config.yaml`，回退到内置默认值。`.env` 中的凭据仍会加载。 |
+| `--ignore-user-config` | 忽略 `~/.sana/config.yaml`，回退到内置默认值。`.env` 中的凭据仍会加载。 |
 | `--ignore-rules` | 跳过 `AGENTS.md`、`SOUL.md`、`.cursorrules`、memory（记忆）和预加载 skill 的自动注入。 |
 | `--tui` | 启动 [TUI](../user-guide/tui.md) 而非经典 CLI。等同于 `HERMES_TUI=1`。 |
 | `--dev` | 与 `--tui` 配合使用：通过 `tsx` 直接运行 TypeScript 源码而非预构建包（供 TUI 贡献者使用）。 |
@@ -41,58 +41,58 @@ hermes [global-options] <command> [subcommand/options]
 
 | 命令 | 用途 |
 |---------|---------|
-| `hermes chat` | 与 agent 进行交互式或单次聊天。 |
-| `hermes model` | 交互式选择默认 provider 和模型。 |
+| `sana chat` | 与 agent 进行交互式或单次聊天。 |
+| `sana model` | 交互式选择默认 provider 和模型。 |
 | `hermes fallback` | 管理主模型出错时依次尝试的 fallback provider。 |
-| `hermes gateway` | 运行或管理消息 gateway 服务。 |
+| `sana gateway` | 运行或管理消息 gateway 服务。 |
 | `hermes proxy` | 本地 OpenAI 兼容代理，附加 OAuth provider 凭据。参见 [订阅代理](../user-guide/features/subscription-proxy.md)。 |
 | `hermes lsp` | 管理 Language Server Protocol 集成（为 write_file/patch 提供语义诊断）。 |
-| `hermes setup` | 全部或部分配置的交互式设置向导。 |
+| `sana setup` | 全部或部分配置的交互式设置向导。 |
 | `hermes whatsapp` | 配置并配对 WhatsApp 桥接。 |
 | `hermes slack` | Slack 辅助工具（当前功能：生成将每条命令注册为原生斜杠命令的 app manifest）。 |
 | `hermes auth` | 管理凭据——添加、列出、删除、重置、设置策略。处理 Codex/Nous/Anthropic 的 OAuth 流程。 |
-| `hermes login` / `logout` | **已弃用** — 请改用 `hermes auth`。 |
-| `hermes status` | 显示 agent、auth 和平台状态。 |
+| `sana login` / `logout` | **已弃用** — 请改用 `hermes auth`。 |
+| `sana status` | 显示 agent、auth 和平台状态。 |
 | `hermes cron` | 检查并触发 cron 调度器。 |
 | `hermes kanban` | 多智能体协作看板（任务、链接、调度器）。 |
 | `hermes webhook` | 管理用于事件驱动激活的动态 webhook 订阅。 |
 | `hermes hooks` | 检查、审批或删除 `config.yaml` 中声明的 shell 脚本 hook。 |
-| `hermes doctor` | 诊断配置和依赖问题。 |
+| `sana doctor` | 诊断配置和依赖问题。 |
 | `hermes verify` | 检测项目的构建/测试/启动配方并进行冒烟测试。先用 `hermes verify --detect-only --json` 查看检测到的配方（不运行任何命令），因为完整运行会执行项目自身的安装、构建、测试和启动命令。 |
 | `hermes worktree` | 审计并回收累积的 git worktree 和已合并分支（`list`、`prune`、`restore`）。 |
 | `hermes security audit` | 对 venv、plugin 依赖和固定 MCP 服务器进行按需供应链审计（OSV.dev）。 |
 | `hermes dump` | 可直接复制粘贴的设置摘要，用于支持/调试。 |
 | `hermes debug` | 调试工具——上传日志和系统信息以获取支持。 |
 | `hermes backup` | 将 Hermes 主目录备份为 zip 文件。 |
-| `hermes checkpoints` | 检查/修剪/清除 `~/.hermes/checkpoints/`（`/rollback` 使用的影子存储）。不带参数运行可查看状态概览。 |
+| `hermes checkpoints` | 检查/修剪/清除 `~/.sana/checkpoints/`（`/rollback` 使用的影子存储）。不带参数运行可查看状态概览。 |
 | `hermes import` | 从 zip 文件恢复 Hermes 备份。 |
-| `hermes logs` | 查看、跟踪和过滤 agent/gateway/错误日志文件。 |
-| `hermes config` | 显示、编辑、迁移和查询配置文件。 |
+| `sana logs` | 查看、跟踪和过滤 agent/gateway/错误日志文件。 |
+| `sana config` | 显示、编辑、迁移和查询配置文件。 |
 | `hermes pairing` | 审批或撤销消息配对码。 |
-| `hermes skills` | 浏览、安装、发布、审计和配置 skill。 |
+| `sana skills` | 浏览、安装、发布、审计和配置 skill。 |
 | `hermes bundles` | 将多个 skill 归组到单个 `/<name>` 斜杠命令下。参见 [Skill Bundles](../user-guide/features/skills.md#skill-捆绑包)。 |
 | `hermes curator` | 后台 skill 维护——状态、运行、暂停、固定。参见 [Curator](../user-guide/features/curator.md)。 |
 | `hermes memory` | 配置外部 memory provider。当对应 provider 激活时，特定于 plugin 的子命令（如 `hermes honcho`）会自动注册。 |
 | `hermes acp` | 将 Hermes 作为 ACP 服务器运行，用于编辑器集成。 |
 | `hermes mcp` | 管理 MCP 服务器配置，并将 Hermes 作为 MCP 服务器运行。 |
-| `hermes plugins` | 管理 Hermes Agent plugin（安装、启用、禁用、删除）。 |
+| `sana plugins` | 管理 SANA Agent plugin（安装、启用、禁用、删除）。 |
 | `hermes portal` | Nous Portal 状态、订阅链接和 Tool Gateway 路由。参见 [Tool Gateway](../user-guide/features/tool-gateway.md)。 |
 | `hermes tools` | 按平台配置已启用的工具。 |
 | `hermes computer-use` | 安装或检查 cua-driver 后端（macOS Computer Use）。 |
 | `hermes sessions` | 浏览、导出、修剪、重命名和删除会话。 |
 | `hermes insights` | 显示 token/费用/活动分析。 |
 | `hermes claw` | OpenClaw 迁移辅助工具。 |
-| `hermes dashboard` | 启动用于管理配置、API 密钥和会话的 Web 控制台。 |
-| `hermes profile` | 管理智能体——多个隔离的 Hermes 实例。 |
+| `sana dashboard` | 启动用于管理配置、API 密钥和会话的 Web 控制台。 |
+| `sana profile` | 管理智能体——多个隔离的 Hermes 实例。 |
 | `hermes completion` | 打印 shell 补全脚本（bash/zsh/fish）。 |
-| `hermes --version` | 显示版本信息。 |
-| `hermes update` | 拉取最新代码并重新安装依赖。`--check` 预览而不安装；`--backup` 在拉取前对 `HERMES_HOME` 进行快照。 |
-| `hermes uninstall` | 从系统中删除 Hermes。 |
+| `sana --version` | 显示版本信息。 |
+| `sana update` | 拉取最新代码并重新安装依赖。`--check` 预览而不安装；`--backup` 在拉取前对 `SANA_HOME` 进行快照。 |
+| `sana uninstall` | 从系统中删除 Hermes。 |
 
-## `hermes chat`
+## `sana chat`
 
 ```bash
-hermes chat [options]
+sana chat [options]
 ```
 
 常用选项：
@@ -112,7 +112,7 @@ hermes chat [options]
 | `--checkpoints` | 在破坏性文件变更前启用文件系统 checkpoint。 |
 | `--yolo` | 跳过审批提示。 |
 | `--pass-session-id` | 将会话 ID 传入 system prompt。 |
-| `--ignore-user-config` | 忽略 `~/.hermes/config.yaml`，使用内置默认值。`.env` 中的凭据仍会加载。适用于隔离的 CI 运行、可复现的 bug 报告和第三方集成。 |
+| `--ignore-user-config` | 忽略 `~/.sana/config.yaml`，使用内置默认值。`.env` 中的凭据仍会加载。适用于隔离的 CI 运行、可复现的 bug 报告和第三方集成。 |
 | `--ignore-rules` | 跳过 `AGENTS.md`、`SOUL.md`、`.cursorrules`、持久 memory 和预加载 skill 的自动注入。与 `--ignore-user-config` 组合可实现完全隔离的运行。 |
 | `--source <tag>` | 用于过滤的会话来源标签（默认：`cli`）。对于不应出现在用户会话列表中的第三方集成，使用 `tool`。 |
 | `--max-turns <N>` | 每个对话轮次的最大工具调用迭代次数（默认：500，或 config 中的 `agent.max_turns`）。 |
@@ -121,27 +121,27 @@ hermes chat [options]
 
 ```bash
 hermes
-hermes chat -q "Summarize the latest PRs"
-hermes chat --provider openrouter --model anthropic/claude-sonnet-4.6
-hermes chat --toolsets web,terminal,skills
-hermes chat --quiet -q "Return only JSON"
-hermes chat --worktree -q "Review this repo and open a PR"
-hermes chat --ignore-user-config --ignore-rules -q "Repro without my personal setup"
+sana chat -q "Summarize the latest PRs"
+sana chat --provider openrouter --model anthropic/claude-sonnet-4.6
+sana chat --toolsets web,terminal,skills
+sana chat --quiet -q "Return only JSON"
+sana chat --worktree -q "Review this repo and open a PR"
+sana chat --ignore-user-config --ignore-rules -q "Repro without my personal setup"
 ```
 
-### `hermes -z <prompt>` — 脚本化单次调用
+### `sana -z <prompt>` — 脚本化单次调用
 
-对于程序化调用方（shell 脚本、CI、cron、通过管道传入 prompt 的父进程），`hermes -z` 是最纯粹的单次入口：**单个 prompt 输入，最终响应文本输出，stdout 和 stderr 上不输出任何其他内容。** 无横幅、无 spinner、无工具预览、无 `Session:` 行——只有 agent 的最终回复纯文本。
+对于程序化调用方（shell 脚本、CI、cron、通过管道传入 prompt 的父进程），`sana -z` 是最纯粹的单次入口：**单个 prompt 输入，最终响应文本输出，stdout 和 stderr 上不输出任何其他内容。** 无横幅、无 spinner、无工具预览、无 `Session:` 行——只有 agent 的最终回复纯文本。
 
 ```bash
-hermes -z "What's the capital of France?"
+sana -z "What's the capital of France?"
 # → Paris.
 
 # 父脚本可以干净地捕获响应：
-answer=$(hermes -z "summarize this" < /path/to/file.txt)
+answer=$(sana -z "summarize this" < /path/to/file.txt)
 ```
 
-单次运行覆盖（不修改 `~/.hermes/config.yaml`）：
+单次运行覆盖（不修改 `~/.sana/config.yaml`）：
 
 | 标志 | 等效环境变量 | 用途 |
 |---|---|---|
@@ -149,19 +149,19 @@ answer=$(hermes -z "summarize this" < /path/to/file.txt)
 | `--provider <provider>` | _(无)_ | 覆盖本次运行的 provider |
 
 ```bash
-hermes -z "…" --provider openrouter --model openai/gpt-5.5
+sana -z "…" --provider openrouter --model openai/gpt-5.5
 # 或：
-HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
+HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 sana -z "…"
 ```
 
-相同的 agent、相同的工具、相同的 skill——只是剥离了所有交互式/装饰性层。如果你还需要在记录中包含工具输出，请改用 `hermes chat -q`；`-z` 专门用于"我只需要最终答案"的场景。
+相同的 agent、相同的工具、相同的 skill——只是剥离了所有交互式/装饰性层。如果你还需要在记录中包含工具输出，请改用 `sana chat -q`；`-z` 专门用于"我只需要最终答案"的场景。
 
-## `hermes model`
+## `sana model`
 
 交互式 provider + 模型选择器。**这是添加新 provider、设置 API 密钥和运行 OAuth 流程的命令。** 从终端运行——不要在活跃的 Hermes 聊天会话内部运行。
 
 ```bash
-hermes model
+sana model
 ```
 
 在以下情况使用此命令：
@@ -172,12 +172,12 @@ hermes model
 - 配置自定义/自托管端点
 - 将新默认值保存到 config
 
-:::warning[hermes model 与 /model——了解区别]
-**`hermes model`**（从终端运行，在任何 Hermes 会话外部）是**完整的 provider 设置向导**。它可以添加新 provider、运行 OAuth 流程、提示输入 API 密钥并配置端点。
+:::warning[sana model 与 /model——了解区别]
+**`sana model`**（从终端运行，在任何 Hermes 会话外部）是**完整的 provider 设置向导**。它可以添加新 provider、运行 OAuth 流程、提示输入 API 密钥并配置端点。
 
 **`/model`**（在活跃的 Hermes 聊天会话中输入）只能**在已设置好的 provider 和模型之间切换**。它无法添加新 provider、运行 OAuth 或提示输入 API 密钥。
 
-**如果需要添加新 provider：** 先退出 Hermes 会话（`Ctrl+C` 或 `/quit`），然后从终端提示符运行 `hermes model`。
+**如果需要添加新 provider：** 先退出 Hermes 会话（`Ctrl+C` 或 `/quit`），然后从终端提示符运行 `sana model`。
 :::
 
 ### `/model` 斜杠命令（会话中途）
@@ -201,15 +201,15 @@ hermes model
 ```
 
 :::info[如果我只看到 OpenRouter 模型怎么办？]
-如果你只配置了 OpenRouter，`/model` 将只显示 OpenRouter 模型。要添加其他 provider（Anthropic、DeepSeek 等），请退出会话并从终端运行 `hermes model`。
+如果你只配置了 OpenRouter，`/model` 将只显示 OpenRouter 模型。要添加其他 provider（Anthropic、DeepSeek 等），请退出会话并从终端运行 `sana model`。
 :::
 
 Provider 和 base URL 的更改会自动持久化到 `config.yaml`。从自定义端点切换走时，过时的 base URL 会被清除，以防止其泄漏到其他 provider。
 
-## `hermes gateway`
+## `sana gateway`
 
 ```bash
-hermes gateway <subcommand>
+sana gateway <subcommand>
 ```
 
 子命令：
@@ -230,11 +230,11 @@ hermes gateway <subcommand>
 
 | 选项 | 说明 |
 |--------|-------------|
-| `--all` | 在 `start` / `restart` / `stop` 时：对**每个智能体**的 gateway 执行操作，而不仅限于活跃的 `HERMES_HOME`。当你并行运行多个智能体并希望在 `hermes update` 后全部重启时很有用。 |
+| `--all` | 在 `start` / `restart` / `stop` 时：对**每个智能体**的 gateway 执行操作，而不仅限于活跃的 `SANA_HOME`。当你并行运行多个智能体并希望在 `sana update` 后全部重启时很有用。 |
 | `--no-supervise` | 在 `run` 时：在 s6-overlay Docker 镜像内部，跳过 s6 自动监管，退回到 pre-s6 前台语义——gateway 作为容器主进程运行，无自动重启。在 s6 镜像之外为空操作。等同于设置 `HERMES_GATEWAY_NO_SUPERVISE=1`。 |
 
 :::tip[WSL 用户]
-使用 `hermes gateway run` 而非 `hermes gateway start`——WSL 的 systemd 支持不稳定。用 tmux 包裹以保持持久运行：`tmux new -s hermes 'hermes gateway run'`。详见 [WSL FAQ](./faq.md#wsl网关持续断开连接或-hermes-gateway-start-失败)。
+使用 `sana gateway run` 而非 `sana gateway start`——WSL 的 systemd 支持不稳定。用 tmux 包裹以保持持久运行：`tmux new -s hermes 'sana gateway run'`。详见 [WSL FAQ](./faq.md#wsl网关持续断开连接或-sana-gateway-start-失败)。
 :::
 
 ## `hermes lsp`
@@ -258,10 +258,10 @@ hermes lsp <subcommand>
 
 完整指南、支持的语言和配置项，请参阅 [LSP — 语义诊断](../user-guide/features/lsp.md)。
 
-## `hermes setup`
+## `sana setup`
 
 ```bash
-hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]
+sana setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]
 ```
 
 **首次运行：** 启动首次使用向导。
@@ -285,7 +285,7 @@ hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--res
 | `--quick` | 在已配置用户运行时：仅提示缺失或未设置的项目，跳过已配置的项目。 |
 | `--non-interactive` | 使用默认值/环境变量，不显示提示。 |
 | `--reset` | 在设置前将配置重置为默认值。 |
-| `--reconfigure` | 向后兼容别名——在已有安装上裸运行 `hermes setup` 现在默认执行此操作。 |
+| `--reconfigure` | 向后兼容别名——在已有安装上裸运行 `sana setup` 现在默认执行此操作。 |
 | `--portal` | 一键 Nous Portal 设置：通过 OAuth 登录，将 Nous 设为推理 provider，并选择加入 [Tool Gateway](../user-guide/features/tool-gateway.md)。跳过向导其余部分。 |
 
 ## `hermes portal`
@@ -302,7 +302,7 @@ hermes portal [status|open|tools]
 | `open` | 在默认浏览器中打开 `portal.nousresearch.com/manage-subscription`。 |
 | `tools` | 列出每个 Tool Gateway 合作伙伴（Firecrawl、FAL、OpenAI TTS、Browser Use、Modal）及哪些通过 Nous 路由。 |
 
-关于 gateway 本身的配置，请参阅 [Tool Gateway](../user-guide/features/tool-gateway.md)。关于一键设置路径，请参阅上方的 `hermes setup --portal`。
+关于 gateway 本身的配置，请参阅 [Tool Gateway](../user-guide/features/tool-gateway.md)。关于一键设置路径，请参阅上方的 `sana setup --portal`。
 
 ## `hermes whatsapp`
 
@@ -316,7 +316,7 @@ hermes whatsapp
 
 ```bash
 hermes slack manifest              # 将 manifest 打印到 stdout
-hermes slack manifest --write      # 写入 ~/.hermes/slack-manifest.json
+hermes slack manifest --write      # 写入 ~/.sana/slack-manifest.json
 hermes slack manifest --slashes-only  # 仅输出 features.slash_commands 数组
 ```
 
@@ -324,18 +324,18 @@ hermes slack manifest --slashes-only  # 仅输出 features.slash_commands 数组
 
 | 标志 | 默认值 | 用途 |
 |------|---------|---------|
-| `--write [PATH]` | stdout | 写入文件而非 stdout。裸 `--write` 写入 `$HERMES_HOME/slack-manifest.json`。 |
+| `--write [PATH]` | stdout | 写入文件而非 stdout。裸 `--write` 写入 `$SANA_HOME/slack-manifest.json`。 |
 | `--name NAME` | `Hermes` | Slack 中的机器人显示名称。 |
 | `--description DESC` | 默认简介 | Slack app 目录中显示的机器人描述。 |
 | `--slashes-only` | 关闭 | 仅输出 `features.slash_commands`，用于合并到手动维护的 manifest 中。 |
 
-`hermes update` 后重新运行 `hermes slack manifest --write` 以获取新增命令。
+`sana update` 后重新运行 `hermes slack manifest --write` 以获取新增命令。
 
 
-## `hermes login` / `hermes logout` *（已弃用）*
+## `sana login` / `hermes logout` *（已弃用）*
 
 :::caution
-`hermes login` 已被移除。请使用 `hermes auth` 管理 OAuth 凭据，使用 `hermes model` 选择 provider，或使用 `hermes setup` 进行完整的交互式设置。
+`sana login` 已被移除。请使用 `hermes auth` 管理 OAuth 凭据，使用 `sana model` 选择 provider，或使用 `sana setup` 进行完整的交互式设置。
 :::
 
 ## `hermes auth`
@@ -356,10 +356,10 @@ hermes auth logout anthropic                             # 登出并清除已存
 
 子命令：`add`、`list`、`remove`、`reset`、`status`、`logout`。Spotify 登录已移至插件目录 `spotify` 插件的 `hermes spotify login`。不带子命令调用时，启动交互式管理向导。
 
-## `hermes status`
+## `sana status`
 
 ```bash
-hermes status [--all] [--deep]
+sana status [--all] [--deep]
 ```
 
 | 选项 | 说明 |
@@ -396,7 +396,7 @@ hermes cron <list|create|edit|pause|resume|run|cancel|remove|status|runs|inciden
 hermes kanban [--board <slug>] <action> [options]
 ```
 
-多智能体、多项目协作看板。每个安装可托管多个看板（每个项目、仓库或领域一个）；每个看板是独立的队列，拥有自己的 SQLite 数据库和调度器作用域。新安装从名为 `default` 的单个看板开始，其数据库为 `~/.hermes/kanban.db`（向后兼容）；其他看板位于 `~/.hermes/kanban/boards/<slug>/kanban.db`。嵌入在 gateway 中的调度器每次 tick 扫描所有看板。
+多智能体、多项目协作看板。每个安装可托管多个看板（每个项目、仓库或领域一个）；每个看板是独立的队列，拥有自己的 SQLite 数据库和调度器作用域。新安装从名为 `default` 的单个看板开始，其数据库为 `~/.sana/kanban.db`（向后兼容）；其他看板位于 `~/.sana/kanban/boards/<slug>/kanban.db`。嵌入在 gateway 中的调度器每次 tick 扫描所有看板。
 
 **全局标志（适用于以下所有操作）：**
 
@@ -411,7 +411,7 @@ hermes kanban [--board <slug>] <action> [options]
 | `init` | 如果缺少则创建 `kanban.db`。幂等操作。 |
 | `boards list` / `boards ls` | 列出所有看板及任务数量。支持 `--json`、`--all`（包含已归档）。 |
 | `boards create <slug>` | 创建新看板。标志：`--name`、`--description`、`--icon`、`--color`、`--switch`（设为活跃）。Slug 为 kebab-case，自动转小写。 |
-| `boards switch <slug>` / `boards use` | 将 `<slug>` 持久化为活跃看板（写入 `~/.hermes/kanban/current`）。 |
+| `boards switch <slug>` / `boards use` | 将 `<slug>` 持久化为活跃看板（写入 `~/.sana/kanban/current`）。 |
 | `boards show` / `boards current` | 打印当前活跃看板的名称、数据库路径和任务数量。 |
 | `boards rename <slug> "<name>"` | 更改看板的显示名称。Slug 不可变。 |
 | `boards rm <slug>` | 归档（默认）或硬删除看板。`--delete` 跳过归档步骤。已归档看板移至 `boards/_archived/<slug>-<ts>/`。`default` 看板拒绝此操作。 |
@@ -455,7 +455,7 @@ hermes kanban boards rm atm10-server
 hermes kanban boards rm atm10-server --delete
 ```
 
-看板解析顺序（优先级从高到低）：`--board <slug>` 标志 → `HERMES_KANBAN_BOARD` 环境变量 → `~/.hermes/kanban/current` 文件 → `default`。
+看板解析顺序（优先级从高到低）：`--board <slug>` 标志 → `HERMES_KANBAN_BOARD` 环境变量 → `~/.sana/kanban/current` 文件 → `default`。
 
 所有操作也可作为 gateway 中的斜杠命令使用（`/kanban …`），参数界面相同——包括 `boards` 子命令和 `--board` 标志。
 
@@ -493,14 +493,14 @@ hermes webhook subscribe <name> [options]
 | `--secret` | 自定义 HMAC 密钥。省略时自动生成。 |
 | `--signature` | 路由接受的签名方案：`generic`（新路由默认；`X-Webhook-Signature-V2` + `X-Webhook-Timestamp` 或 Standard Webhooks）、`github`、`gitlab` 或 `linear`。其他请求头一律拒绝。更新时省略则保留原值。参见[固定签名方案](../user-guide/messaging/webhooks.mdx#pin-the-signature-scheme)。 |
 | `--deliver-only` | 跳过 agent——将渲染后的 `--prompt` 作为字面消息投递。零 LLM 成本，亚秒级投递。要求 `--deliver` 为真实目标（非 `log`）。 |
-| `--script` | 位于 `~/.hermes/scripts/` 下的过滤/转换脚本。webhook payload 以 JSON 形式通过 stdin 传入；JSON stdout 会替换 payload，空 stdout、`[SILENT]` 或非零退出码会忽略该 webhook。参见[脚本过滤与转换](../user-guide/messaging/webhooks.mdx#script-filters-and-transforms)。 |
+| `--script` | 位于 `~/.sana/scripts/` 下的过滤/转换脚本。webhook payload 以 JSON 形式通过 stdin 传入；JSON stdout 会替换 payload，空 stdout、`[SILENT]` 或非零退出码会忽略该 webhook。参见[脚本过滤与转换](../user-guide/messaging/webhooks.mdx#script-filters-and-transforms)。 |
 
-订阅持久化到 `~/.hermes/webhook_subscriptions.json`，webhook 适配器无需重启 gateway 即可热重载。
+订阅持久化到 `~/.sana/webhook_subscriptions.json`，webhook 适配器无需重启 gateway 即可热重载。
 
-## `hermes doctor`
+## `sana doctor`
 
 ```bash
-hermes doctor [--fix]
+sana doctor [--fix]
 ```
 
 | 选项 | 说明 |
@@ -525,7 +525,7 @@ hermes dump [--show-keys]
 |---------|---------|
 | **Header** | Hermes 版本、发布日期、git commit hash |
 | **Environment** | 操作系统、Python 版本、OpenAI SDK 版本 |
-| **Identity** | 活跃智能体名称、HERMES_HOME 路径 |
+| **Identity** | 活跃智能体名称、SANA_HOME 路径 |
 | **Model** | 已配置的默认模型和 provider |
 | **Terminal** | 后端类型（local、docker、ssh 等） |
 | **API keys** | 所有 22 个 provider/工具 API 密钥的存在性检查 |
@@ -543,7 +543,7 @@ os:               Linux 6.14.0-37-generic x86_64
 python:           3.11.14
 openai_sdk:       2.24.0
 profile:          default
-hermes_home:      ~/.hermes
+hermes_home:      ~/.sana
 model:            anthropic/claude-opus-4.6
 provider:         openrouter
 terminal:         local
@@ -580,7 +580,7 @@ config_overrides:
 - 出现问题时快速进行健全性检查
 
 :::tip
-`hermes dump` 专为分享而设计。交互式诊断请使用 `hermes doctor`。可视化概览请使用 `hermes status`。
+`hermes dump` 专为分享而设计。交互式诊断请使用 `sana doctor`。可视化概览请使用 `sana status`。
 :::
 
 ## `hermes debug`
@@ -632,7 +632,7 @@ hermes backup [options]
 
 - `*.db-wal`、`*.db-shm`、`*.db-journal` — SQLite 的 WAL/共享内存/日志附属文件。`*.db` 文件已通过 `sqlite3.backup()` 获得一致快照；将活跃附属文件一并打包会导致恢复时看到半提交状态。
 - `checkpoints/` — 每会话轨迹缓存。以 hash 为键，每次会话重新生成；无论如何都无法干净地移植到其他安装。
-- `~/.hermes` 根目录下的 `portal-recovery/` 和 `lost+found/` — 宿主自己的状态（Hermes Cloud 的恢复快照，agent 往往无权读取；以及卷的 `lost+found/`）。`hermes import` 会跳过旧归档中仍带有的这些内容。skill 或命名智能体中的同名文件夹会保留。
+- `~/.sana` 根目录下的 `portal-recovery/` 和 `lost+found/` — 宿主自己的状态（Hermes Cloud 的恢复快照，agent 往往无权读取；以及卷的 `lost+found/`）。`hermes import` 会跳过旧归档中仍带有的这些内容。skill 或命名智能体中的同名文件夹会保留。
 - `hermes-agent` 代码本身（这是用户数据备份，不是仓库快照）。
 
 ### 示例
@@ -650,7 +650,7 @@ hermes backup --quick --label "pre-upgrade"  # 带标签的快速快照
 hermes checkpoints [COMMAND]
 ```
 
-检查和管理 `~/.hermes/checkpoints/` 处的影子 git 存储——会话内 `/rollback` 命令的存储层。可随时安全运行；不需要 agent 正在运行。
+检查和管理 `~/.sana/checkpoints/` 处的影子 git 存储——会话内 `/rollback` 命令的存储层。可随时安全运行；不需要 agent 正在运行。
 
 | 子命令 | 说明 |
 |------------|-------------|
@@ -704,13 +704,13 @@ hermes import ~/hermes-backup-20260423.zip           # 覆盖现有配置前提�
 hermes import ~/hermes-backup-20260423.zip --force   # 不提示直接覆盖
 ```
 
-## `hermes logs`
+## `sana logs`
 
 ```bash
-hermes logs [log_name] [options]
+sana logs [log_name] [options]
 ```
 
-查看、跟踪和过滤 Hermes 日志文件。所有日志存储在 `~/.hermes/logs/`（非默认智能体存储在 `<profile>/logs/`）。
+查看、跟踪和过滤 Hermes 日志文件。所有日志存储在 `~/.sana/logs/`（非默认智能体存储在 `<profile>/logs/`）。
 
 ### 日志文件
 
@@ -736,25 +736,25 @@ hermes logs [log_name] [options]
 
 ```bash
 # 查看 agent.log 的最后 50 行（默认）
-hermes logs
+sana logs
 
 # 实时跟踪 agent.log
-hermes logs -f
+sana logs -f
 
 # 查看 gateway.log 的最后 100 行
-hermes logs gateway -n 100
+sana logs gateway -n 100
 
 # 仅显示最近一小时的警告和错误
-hermes logs --level WARNING --since 1h
+sana logs --level WARNING --since 1h
 
 # 按特定会话过滤
-hermes logs --session abc123
+sana logs --session abc123
 
 # 从 30 分钟前开始跟踪 errors.log
-hermes logs errors --since 30m -f
+sana logs errors --since 30m -f
 
 # 列出所有日志文件及其大小
-hermes logs list
+sana logs list
 ```
 
 ### 过滤
@@ -763,19 +763,19 @@ hermes logs list
 
 ```bash
 # 最近 2 小时内包含会话 "tg-12345" 的 WARNING+ 行
-hermes logs --level WARNING --since 2h --session tg-12345
+sana logs --level WARNING --since 2h --session tg-12345
 ```
 
 当 `--since` 激活时，没有可解析时间戳的行会被包含（它们可能是多行日志条目的续行）。当 `--level` 激活时，没有可检测级别的行会被包含。
 
 ### 日志轮转
 
-Hermes 使用 Python 的 `RotatingFileHandler`。旧日志会自动轮转——查找 `agent.log.1`、`agent.log.2` 等。`hermes logs list` 子命令显示所有日志文件，包括已轮转的。
+Hermes 使用 Python 的 `RotatingFileHandler`。旧日志会自动轮转——查找 `agent.log.1`、`agent.log.2` 等。`sana logs list` 子命令显示所有日志文件，包括已轮转的。
 
-## `hermes config`
+## `sana config`
 
 ```bash
-hermes config <subcommand>
+sana config <subcommand>
 ```
 
 子命令：
@@ -803,10 +803,10 @@ hermes pairing <list|approve|revoke|clear-pending>
 | `revoke <platform> <user-id>` | 撤销用户的访问权限。 |
 | `clear-pending` | 清除待处理的配对码。 |
 
-## `hermes skills`
+## `sana skills`
 
 ```bash
-hermes skills <subcommand>
+sana skills <subcommand>
 ```
 
 子命令：
@@ -823,7 +823,7 @@ hermes skills <subcommand>
 | `audit` | 重新扫描已安装的 hub skill。 |
 | `uninstall` | 删除通过 hub 安装的 skill。 |
 | `reset` | 通过清除 manifest 条目，取消将捆绑 skill 标记为 `user_modified` 的状态。使用 `--restore` 时，还会将用户副本替换为捆绑版本。 |
-| `list-modified` | 列出你编辑过的捆绑 skill（`hermes update` 会保留它们）。 |
+| `list-modified` | 列出你编辑过的捆绑 skill（`sana update` 会保留它们）。 |
 | `diff <name>` | 打印你的捆绑 skill 副本与当前原版之间的统一 diff，便于在运行 `reset` 前确认改动。 |
 | `repair-official <name\|all>` | 从仓库源补全官方可选 skill 的来源元数据。加 `--restore` 则改为用官方版本替换匹配的本地副本（现有副本会先备份；`-y` 跳过确认）。 |
 | `publish` | 将 skill 发布到注册表。 |
@@ -834,21 +834,21 @@ hermes skills <subcommand>
 常用示例：
 
 ```bash
-hermes skills browse
-hermes skills browse --source official
-hermes skills search react --source skills-sh
-hermes skills search https://mintlify.com/docs --source well-known
-hermes skills inspect official/security/1password
-hermes skills inspect skills-sh/vercel-labs/json-render/json-render-react
-hermes skills install official/mcp/fastmcp
-hermes skills install skills-sh/anthropics/skills/pdf --force
-hermes skills install https://sharethis.chat/SKILL.md                     # 直接 URL（含引用的支持文件）
-hermes skills install https://example.com/SKILL.md --name my-skill        # frontmatter 无名称时覆盖名称
-hermes skills check
-hermes skills update
-hermes skills config
-hermes skills reset himalaya
-hermes skills reset himalaya --restore --yes
+sana skills browse
+sana skills browse --source official
+sana skills search react --source skills-sh
+sana skills search https://mintlify.com/docs --source well-known
+sana skills inspect official/security/1password
+sana skills inspect skills-sh/vercel-labs/json-render/json-render-react
+sana skills install official/mcp/fastmcp
+sana skills install skills-sh/anthropics/skills/pdf --force
+sana skills install https://sharethis.chat/SKILL.md                     # 直接 URL（含引用的支持文件）
+sana skills install https://example.com/SKILL.md --name my-skill        # frontmatter 无名称时覆盖名称
+sana skills check
+sana skills update
+sana skills config
+sana skills reset himalaya
+sana skills reset himalaya --restore --yes
 ```
 
 注意：
@@ -865,7 +865,7 @@ hermes skills reset himalaya --restore --yes
 hermes bundles <subcommand>
 ```
 
-Skill bundle 将多个 skill 归组到一个 `/<bundle-name>` 斜杠命令下。调用 bundle 会将每个引用的 skill 加载到单个合并的用户消息中。存储位置：`~/.hermes/skill-bundles/<slug>.yaml`。YAML schema 和行为请参阅 [Skill Bundles](../user-guide/features/skills.md#skill-捆绑包)。
+Skill bundle 将多个 skill 归组到一个 `/<bundle-name>` 斜杠命令下。调用 bundle 会将每个引用的 skill 加载到单个合并的用户消息中。存储位置：`~/.sana/skill-bundles/<slug>.yaml`。YAML schema 和行为请参阅 [Skill Bundles](../user-guide/features/skills.md#skill-捆绑包)。
 
 子命令：
 
@@ -875,7 +875,7 @@ Skill bundle 将多个 skill 归组到一个 `/<bundle-name>` 斜杠命令下。
 | `show <name>` | 显示某个 bundle 的名称、描述、skill 和文件路径 |
 | `create <name>` | 创建新 bundle。传入 `--skill <id>`（可重复）或省略以进行交互式输入。支持 `--description`、`--instruction`、`--force`。 |
 | `delete <name>` | 删除 bundle 文件 |
-| `reload` | 重新扫描 `~/.hermes/skill-bundles/` 并报告新增/删除的 bundle |
+| `reload` | 重新扫描 `~/.sana/skill-bundles/` 并报告新增/删除的 bundle |
 
 示例：
 
@@ -908,8 +908,8 @@ Curator 是一个辅助模型后台任务，定期审查 agent 创建的 skill�
 | `run` | 立即触发 curator 审查（阻塞直到 LLM 处理完成） |
 | `run --background` | 在后台线程中启动 LLM 处理并立即返回 |
 | `run --dry-run` | 仅预览——生成审查报告但不进行任何修改 |
-| `backup` | 手动对 `~/.hermes/skills/` 进行 tar.gz 快照（curator 在每次真实运行前也会自动快照） |
-| `rollback` | 从快照恢复 `~/.hermes/skills/`（默认使用最新快照） |
+| `backup` | 手动对 `~/.sana/skills/` 进行 tar.gz 快照（curator 在每次真实运行前也会自动快照） |
+| `rollback` | 从快照恢复 `~/.sana/skills/`（默认使用最新快照） |
 | `rollback --list` | 列出可用快照 |
 | `rollback --id <ts>` | 按 id 恢复特定快照 |
 | `rollback -y` | 跳过确认提示 |
@@ -922,7 +922,7 @@ Curator 是一个辅助模型后台任务，定期审查 agent 创建的 skill�
 | `prune` | 手动修剪 curator 通常会清理的 skill |
 | `list-archived` | 列出已归档的 skill（可通过 `restore` 恢复） |
 
-在全新安装时，第一次计划运行会延迟一个完整的 `interval_hours`（默认 7 天）——gateway 不会在 `hermes update` 后的第一次 tick 时立即执行 curator。使用 `hermes curator run --dry-run` 在此之前预览。
+在全新安装时，第一次计划运行会延迟一个完整的 `interval_hours`（默认 7 天）——gateway 不会在 `sana update` 后的第一次 tick 时立即执行 curator。使用 `hermes curator run --dry-run` 在此之前预览。
 
 行为和配置请参阅 [Curator](../user-guide/features/curator.md)。
 
@@ -937,7 +937,7 @@ hermes fallback <subcommand>
 | 子命令 | 说明 |
 |------------|-------------|
 | `list`（别名：`ls`） | 显示当前 fallback 链（不带子命令时的默认行为） |
-| `add` | 选择 provider + 模型（与 `hermes model` 相同的选择器）并追加到链末尾 |
+| `add` | 选择 provider + 模型（与 `sana model` 相同的选择器）并追加到链末尾 |
 | `remove`（别名：`rm`） | 选择要从链中删除的条目 |
 | `clear` | 删除所有 fallback 条目 |
 | `check [--live] [--json]` | 检查每个条目能否解析并带有可用凭据（`--live`：对每个静态就绪的固定路由条目发送一次最小请求，核对该条目的 provider/模型）。任一条目不可用时退出码为 1，不创建 agent 会话 |
@@ -950,7 +950,7 @@ hermes fallback <subcommand>
 hermes hooks <subcommand>
 ```
 
-检查 `~/.hermes/config.yaml` 中声明的 shell 脚本 hook，针对合成 payload 测试它们，并管理 `~/.hermes/shell-hooks-allowlist.json` 处的首次使用同意许可名单。
+检查 `~/.sana/config.yaml` 中声明的 shell 脚本 hook，针对合成 payload 测试它们，并管理 `~/.sana/shell-hooks-allowlist.json` 处的首次使用同意许可名单。
 
 | 子命令 | 说明 |
 |------------|-------------|
@@ -978,7 +978,7 @@ hermes memory <subcommand>
 | `off` | 禁用外部 provider（仅使用内置）。 |
 
 :::info[Provider 特定子命令]
-当外部 memory provider 处于活跃状态时，它可能会注册自己的顶级 `hermes <provider>` 命令用于 provider 特定管理（例如 Honcho 激活时的 `hermes honcho`）。未激活的 provider 不暴露其子命令。运行 `hermes --help` 查看当前已连接的命令。
+当外部 memory provider 处于活跃状态时，它可能会注册自己的顶级 `hermes <provider>` 命令用于 provider 特定管理（例如 Honcho 激活时的 `hermes honcho`）。未激活的 provider 不暴露其子命令。运行 `sana --help` 查看当前已连接的命令。
 :::
 
 ## `hermes acp`
@@ -999,7 +999,7 @@ python -m acp_adapter
 首先安装支持：
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 参见 [ACP 编辑器集成](../user-guide/features/acp.md) 和 [ACP 内部原理](../developer-guide/acp-internals.md)。
@@ -1024,13 +1024,13 @@ hermes mcp <subcommand>
 
 参见 [MCP 配置参考](./mcp-config-reference.md)、[在 Hermes 中使用 MCP](../guides/use-mcp-with-hermes.md) 和 [MCP 服务器模式](../user-guide/features/mcp.md#将-hermes-作为-mcp-服务器运行)。
 
-## `hermes plugins`
+## `sana plugins`
 
 ```bash
-hermes plugins [subcommand]
+sana plugins [subcommand]
 ```
 
-统一的 plugin 管理——通用 plugin、memory provider 和 context engine 集于一处。不带子命令运行 `hermes plugins` 会打开包含两个部分的复合交互界面：
+统一的 plugin 管理——通用 plugin、memory provider 和 context engine 集于一处。不带子命令运行 `sana plugins` 会打开包含两个部分的复合交互界面：
 
 - **General Plugins** — 多选复选框，用于启用/禁用已安装的 plugin
 - **Provider Plugins** — 单选配置，用于 Memory Provider 和 Context Engine。在某个类别上按 ENTER 打开单选选择器。
@@ -1081,7 +1081,7 @@ hermes computer-use <subcommand>
 
 `hermes computer-use install` 是安装 `computer_use` toolset 使用的 [cua-driver](https://github.com/trycua/cua) 二进制文件的稳定入口。它运行与首次启用 Computer Use 时 `hermes tools` 调用的相同上游安装程序，因此如果 toolset 切换未触发安装（例如在已配置用户的设置中），可以安全地用于重新运行安装。
 
-`hermes update` 在更新结束时，如果 cua-driver 在 PATH 中，会自动重新运行上游安装程序，因此大多数用户不需要手动调用 `--upgrade`。当上游发布了你现在就想要的修复，而不想等待下次 Hermes 更新时，使用此选项。
+`sana update` 在更新结束时，如果 cua-driver 在 PATH 中，会自动重新运行上游安装程序，因此大多数用户不需要手动调用 `--upgrade`。当上游发布了你现在就想要的修复，而不想等待下次 Hermes 更新时，使用此选项。
 
 ## `hermes sessions`
 
@@ -1124,7 +1124,7 @@ hermes insights [--days N] [--source platform]
 hermes claw migrate [options]
 ```
 
-将 OpenClaw 设置迁移到 Hermes。从 `~/.openclaw`（或自定义路径）读取并写入 `~/.hermes`。自动检测旧版目录名（`~/.clawdbot`、`~/.moltbot`）和配置文件名（`clawdbot.json`、`moltbot.json`）。
+将 OpenClaw 设置迁移到 Hermes。从 `~/.openclaw`（或自定义路径）读取并写入 `~/.sana`。自动检测旧版目录名（`~/.clawdbot`、`~/.moltbot`）和配置文件名（`clawdbot.json`、`moltbot.json`）。
 
 | 选项 | 说明 |
 |--------|-------------|
@@ -1132,7 +1132,7 @@ hermes claw migrate [options]
 | `--preset <name>` | 迁移预设：`full`（所有兼容设置）或 `user-data`（排除基础设施配置）。两种预设都不导入密钥——需要显式传入 `--migrate-secrets`。 |
 | `--overwrite` | 在冲突时覆盖现有 Hermes 文件（默认：当计划有冲突时拒绝应用）。 |
 | `--migrate-secrets` | 在迁移中包含 API 密钥。即使在 `--preset full` 下也需要显式指定。 |
-| `--no-backup` | 跳过迁移前对 `~/.hermes/` 的 zip 快照（默认情况下，在应用前会将单个还原点归档写入 `~/.hermes/backups/pre-migration-*.zip`；可用 `hermes import` 恢复）。 |
+| `--no-backup` | 跳过迁移前对 `~/.sana/` 的 zip 快照（默认情况下，在应用前会将单个还原点归档写入 `~/.sana/backups/pre-migration-*.zip`；可用 `hermes import` 恢复）。 |
 | `--source <path>` | 自定义 OpenClaw 目录（默认：`~/.openclaw`）。 |
 | `--workspace-target <path>` | 工作区说明（AGENTS.md）的目标目录。 |
 | `--skill-conflict <mode>` | 处理 skill 名称冲突：`skip`（默认）、`overwrite` 或 `rename`。 |
@@ -1169,13 +1169,13 @@ hermes claw migrate --preset user-data --overwrite
 hermes claw migrate --source /home/user/old-openclaw
 ```
 
-## `hermes dashboard`
+## `sana dashboard`
 
 ```bash
-hermes dashboard [options]
+sana dashboard [options]
 ```
 
-启动 Web 控制台，用于管理配置、API 密钥和会话。FastAPI、Uvicorn 和平台 PTY 辅助库是核心依赖。`web` extra 提供 HTTP 栈的精确约束，标准 PM 安装通过 `all` 选择它。如依赖损坏，请运行 `hermes pm repair`。内嵌 Chat 标签页需要 POSIX PTY 环境，例如 Linux、macOS 或 WSL2。请参阅 [Web 控制台](../user-guide/features/web-dashboard.md)。
+启动 Web 控制台，用于管理配置、API 密钥和会话。FastAPI、Uvicorn 和平台 PTY 辅助库是核心依赖。`web` extra 提供 HTTP 栈的精确约束，标准 PM 安装通过 `all` 选择它。如依赖损坏，请运行 `sana pm repair`。内嵌 Chat 标签页需要 POSIX PTY 环境，例如 Linux、macOS 或 WSL2。请参阅 [Web 控制台](../user-guide/features/web-dashboard.md)。
 
 | 选项 | 默认值 | 说明 |
 |--------|---------|-------------|
@@ -1184,21 +1184,21 @@ hermes dashboard [options]
 | `--no-open` | — | 不自动打开浏览器 |
 | `--insecure` | 关闭 | **已弃用 / 无实际作用。** 此参数曾用于在非回环绑定上绕过鉴权；自 2026 年 6 月安全加固后，公网绑定始终需要用户名/密码或 OAuth 鉴权提供方。若需保持仅本地访问，请绑定 `127.0.0.1` 并通过隧道连接。 |
 | `--isolated` | 关闭 | 从具名智能体启动时（`worker dashboard`），运行该智能体专用的服务器，而不是路由到本机 Dashboard。它只列出该智能体。这只是路由/运维便利，**不是**安全边界：同一操作系统用户下的智能体可以互相读取（接受智能体选择参数的路由、`/api/fs/*` 以及 agent 自身的工具仍可访问同级智能体）；要隔离租户，请使用不同的操作系统用户或容器。 |
-| `--stop` | — | 停止正在运行的 `hermes dashboard` 进程并退出。 |
-| `--status` | — | 列出正在运行的 `hermes dashboard` 进程并退出。 |
+| `--stop` | — | 停止正在运行的 `sana dashboard` 进程并退出。 |
+| `--status` | — | 列出正在运行的 `sana dashboard` 进程并退出。 |
 
 ```bash
 # 默认——在浏览器中打开 http://127.0.0.1:9119
-hermes dashboard
+sana dashboard
 
 # 自定义端口，不打开浏览器
-hermes dashboard --port 8080 --no-open
+sana dashboard --port 8080 --no-open
 ```
 
-## `hermes profile`
+## `sana profile`
 
 ```bash
-hermes profile <subcommand>
+sana profile <subcommand>
 ```
 
 管理智能体——多个隔离的 Hermes 实例，每个实例拥有自己的 config、会话、skill 和主目录。
@@ -1221,15 +1221,15 @@ hermes profile <subcommand>
 示例：
 
 ```bash
-hermes profile list
-hermes profile create work --clone
-hermes profile use work
-hermes profile alias work --name h-work
-hermes profile export work -o work-backup.tar.gz
-hermes profile import work-backup.tar.gz --name restored
-hermes profile install github.com/user/my-distro --alias
-hermes profile update work
-hermes -p work chat -q "Hello from work profile"
+sana profile list
+sana profile create work --clone
+sana profile use work
+sana profile alias work --name h-work
+sana profile export work -o work-backup.tar.gz
+sana profile import work-backup.tar.gz --name restored
+sana profile install github.com/user/my-distro --alias
+sana profile update work
+sana -p work chat -q "Hello from work profile"
 ```
 
 ## `hermes completion`
@@ -1253,43 +1253,43 @@ hermes completion zsh >> ~/.zshrc
 hermes completion fish > ~/.config/fish/completions/hermes.fish
 ```
 
-## `hermes pm`
+## `sana pm`
 
 PM 管理工具和 Python 依赖，不负责替换应用发布包。
 源码开发先运行一次 setup 脚本，然后用 Bash `source ./activate` 或 PowerShell `. .\activate.ps1` 激活已有环境。
 使用 `deactivate` 恢复激活前的环境。
 详见[PM 开发工作流](./package-management.md#developer-workflow)，包括依赖更新和测试环境。
 
-## `hermes update`
+## `sana update`
 
 ```bash
-hermes update [--gateway] [--check] [--plan] [--list-venv-holders] [--no-backup] [--backup] [--yes]
+sana update [--gateway] [--check] [--plan] [--list-venv-holders] [--no-backup] [--backup] [--yes]
 ```
 
-拉取最新的 `hermes-agent` 代码并在受管理的 venv 中重新安装依赖，然后重新运行安装后 hook（MCP 服务器、skill 同步、补全安装）。可在运行中的安装上安全执行。官方仓库的源码检出默认跟踪 `stable` 渠道（最新正式发布的 `vX.Y.Z` 版本）；运行 `hermes update --set-channel main` 改为跟踪 `main` 上的每个提交，`hermes update --set-channel stable` 切换回来。使用 `--check` 查看你的检出是否落后于所选渠道，而不安装。
+拉取最新的 `hermes-agent` 代码并在受管理的 venv 中重新安装依赖，然后重新运行安装后 hook（MCP 服务器、skill 同步、补全安装）。可在运行中的安装上安全执行。官方仓库的源码检出默认跟踪 `stable` 渠道（最新正式发布的 `vX.Y.Z` 版本）；运行 `sana update --set-channel main` 改为跟踪 `main` 上的每个提交，`sana update --set-channel stable` 切换回来。使用 `--check` 查看你的检出是否落后于所选渠道，而不安装。
 
 | 选项 | 说明 |
 |--------|-------------|
 | `--check` | 并排打印当前 commit 和所选渠道的目标 commit，同步时退出码为 0，落后时为 1。不拉取、不安装、不重启任何内容。 |
-| `--backup` | 本次运行强制执行**完整**的更新前备份：快速状态快照加上 `HERMES_HOME` 的完整 zip（config、auth、会话、skill、配对数据）。默认模式为 `quick`——仅做轻量状态快照。可在 `config.yaml` 中通过 `updates.pre_update_backup: quick \| full \| off` 设置永久模式。 |
+| `--backup` | 本次运行强制执行**完整**的更新前备份：快速状态快照加上 `SANA_HOME` 的完整 zip（config、auth、会话、skill、配对数据）。默认模式为 `quick`——仅做轻量状态快照。可在 `config.yaml` 中通过 `updates.pre_update_backup: quick \| full \| off` 设置永久模式。 |
 | `--no-backup` | 本次运行跳过所有更新前备份（快速状态快照和完整 zip），不论 `updates.pre_update_backup` 如何设置。 |
 | `--plan` | 打印更新计划后退出，不做任何更改：安装类型，以及所有智能体中每个正在运行的 Hermes 服务、其管理器、运行的代码版本和重启方式。 |
 | `--list-venv-holders` | Windows 只读诊断：以 JSON 列表（`pid`、`exe`、`argv`、`kind`）打印会阻止更新的进程，venv 空闲时退出码为 `0`，存在占用者时为 `3`，便于计划任务精确停止这些进程。在其他平台上总是输出 `[]`。 |
-| `--yes`, `-y` | 对配置迁移、stash 恢复等交互提示自动回答是。API 密钥录入会被跳过；请另行运行 `hermes config migrate`。 |
+| `--yes`, `-y` | 对配置迁移、stash 恢复等交互提示自动回答是。API 密钥录入会被跳过；请另行运行 `sana config migrate`。 |
 
 附加行为：
 
-- **配对数据快照。** 即使 `--backup` 关闭，`hermes update` 也会在 `git pull` 前对 `~/.hermes/pairing/` 和 Feishu 评论规则进行轻量快照。如果拉取覆盖了你正在编辑的文件，可以用 `hermes backup restore --state pre-update` 回滚。
-- **旧版 `hermes.service` 警告。** 如果 Hermes 检测到预重命名的 `hermes.service` systemd 单元（而非当前的 `hermes-gateway.service`），会打印一次性迁移提示，帮助你避免循环重启问题。
+- **配对数据快照。** 即使 `--backup` 关闭，`sana update` 也会在 `git pull` 前对 `~/.sana/pairing/` 和 Feishu 评论规则进行轻量快照。如果拉取覆盖了你正在编辑的文件，可以用 `hermes backup restore --state pre-update` 回滚。
+- **旧版 `hermes.service` 警告。** 如果 Hermes 检测到预重命名的 `hermes.service` systemd 单元（而非当前的 `sana-gateway.service`），会打印一次性迁移提示，帮助你避免循环重启问题。
 - **退出码。** 成功时为 `0`，拉取/安装/安装后错误时为 `1`，阻止 `git pull` 的意外工作树变更时为 `2`。
 
 ## 维护命令
 
 | 命令 | 说明 |
 |---------|-------------|
-| `hermes --version` | 打印版本信息。 |
-| `hermes update` | 拉取最新变更并重新安装依赖。 |
-| `hermes uninstall [--full] [--yes]` | 删除 Hermes，可选择删除所有 config/数据。 |
+| `sana --version` | 打印版本信息。 |
+| `sana update` | 拉取最新变更并重新安装依赖。 |
+| `sana uninstall [--full] [--yes]` | 删除 Hermes，可选择删除所有 config/数据。 |
 
 ## 另请参阅
 

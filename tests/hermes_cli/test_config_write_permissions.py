@@ -17,7 +17,7 @@ pytestmark = pytest.mark.platforms("posix")  # POSIX permission bits
 def config_path(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("HERMES_MANAGED", "HERMES_CONTAINER", "HERMES_SKIP_CHMOD"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(hermes_constants, "_detect_container", lambda: False)

@@ -30,7 +30,7 @@ def test_skill_config_helpers_share_one_config_parse(tmp_path, monkeypatch):
     """Repeated skill config helpers should parse config.yaml only once."""
     from agent import skill_utils
 
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     external = tmp_path / "external-skills"
     external.mkdir()
@@ -57,7 +57,7 @@ skills:
         parse_count += 1
         return real_load(stream)
 
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     skill_utils._external_dirs_cache_clear()
     # The file config backend parses through utils.fast_safe_load.
     monkeypatch.setattr(utils, "fast_safe_load", counting_load)
@@ -169,9 +169,9 @@ class TestUnparsableConfigKeepsLastGood:
     def test_same_process_keeps_last_good_skill_config(self, tmp_path, monkeypatch, capsys):
         from agent.skill_utils import is_project_root_trusted
 
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".sana"
         self._write_good(home)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         assert get_disabled_skill_names() == {"airtable", "notion"}
         assert is_project_root_trusted(home / "repo")
 
@@ -189,9 +189,9 @@ class TestUnparsableConfigKeepsLastGood:
         import sys
         from pathlib import Path
 
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".sana"
         self._write_good(home)
-        env = {**os.environ, "HERMES_HOME": str(home)}
+        env = {**os.environ, "SANA_HOME": str(home)}
         read = [sys.executable, "-c",
                 "from agent.skill_utils import get_disabled_skill_names as g; print(sorted(g()))"]
         # A Hermes process loads its config at start, which keeps the good copy a later one recovers.
@@ -213,13 +213,13 @@ def test_configured_home_paths_expand_against_the_tool_home(tmp_path, monkeypatc
     ``${HOME}`` against the control process first)."""
     from agent import skill_utils
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(
         "skills:\n  config:\n    wiki:\n      path: ${HOME}/wiki\n    notes:\n      path: ~/notes\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path / "control-home"))
     monkeypatch.setattr(skill_utils, "get_subprocess_home", lambda: str(tmp_path / "tool-home"))
 
@@ -230,7 +230,7 @@ def test_configured_home_paths_expand_against_the_tool_home(tmp_path, monkeypatc
 
 
 class TestParseConfigStringList:
-    """#86661: `hermes config set` and JSON-mode editor saves store lists as
+    """#86661: `sana config set` and JSON-mode editor saves store lists as
     quoted strings (e.g. '["a","b"]'). Treating such a string as a single name
     made curated disabled lists silently filter nothing."""
 
@@ -241,7 +241,7 @@ class TestParseConfigStringList:
         ]
 
     def test_python_literal_array_string_parses(self):
-        # `hermes config set` can persist single-quoted Python-literal forms.
+        # `sana config set` can persist single-quoted Python-literal forms.
         assert parse_config_string_list("['skill-a']") == ["skill-a"]
 
     def test_scalar_string_means_one_name(self):
@@ -272,13 +272,13 @@ class TestDisabledSkillsJsonArrayString:
     def test_get_disabled_skill_names_parses_json_array_string(
         self, tmp_path, monkeypatch
     ):
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(
             "skills:\n  disabled: '[\"skill-a\",\"skill-b\"]'\n",
             encoding="utf-8",
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         assert get_disabled_skill_names() == {"skill-a", "skill-b"}
 
 
@@ -298,11 +298,11 @@ def test_managed_scope_disabled_skills_apply_when_the_profile_sets_none(tmp_path
     managed.mkdir()
     (managed / "config.yaml").write_text(
         f"skills:\n  disabled: [skill-a]\n  platform_disabled: {platform_value}\n", encoding="utf-8")
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     (hermes_home / "config.yaml").write_text("skills: {}\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     managed_scope.invalidate_managed_cache()
     try:
         assert load_config()["skills"]["disabled"] == ["skill-a"]
@@ -326,7 +326,7 @@ def test_skill_config_home_vars_use_subprocess_home(tmp_path, monkeypatch):
     subprocess_home = hermes_home / "home"
     subprocess_home.mkdir(parents=True)
     (hermes_home / "config.yaml").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HOME", str(hermes_home))
     monkeypatch.setenv("TERMINAL_HOME_MODE", "profile")
     monkeypatch.setenv("PROJECT_ROOT", "/proj")

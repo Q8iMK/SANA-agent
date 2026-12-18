@@ -49,7 +49,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 
 @pytest.fixture
 def multiplex_homes(tmp_path, monkeypatch):
-    """A root home plus a named profile home, with HERMES_HOME on the root.
+    """A root home plus a named profile home, with SANA_HOME on the root.
 
     Mirrors the reported layout: one gateway process launched under the root
     home, serving a ``fitness`` profile whose store lives under
@@ -61,8 +61,8 @@ def multiplex_homes(tmp_path, monkeypatch):
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("{}\n", encoding="utf-8")  # identity marker: a bare dir is not a profile
     # Resolution goes through ``get_hermes_home()``, which is what production does;
-    # ``HERMES_HOME`` keeps it inside ``tmp_path``, so no real store is ever opened.
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    # ``SANA_HOME`` keeps it inside ``tmp_path``, so no real store is ever opened.
+    monkeypatch.setenv("SANA_HOME", str(root))
     return root, profile
 
 

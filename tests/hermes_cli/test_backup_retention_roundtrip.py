@@ -25,10 +25,10 @@ def test_run_backup_prunes_older_default_named_zips_but_not_others(tmp_path, mon
     from argparse import Namespace
     from hermes_cli import backup as backup_mod
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("model: x\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     for i in range(4):
         (tmp_path / f"hermes-backup-2026-01-0{i + 1}-000000.zip").write_bytes(b"old")
@@ -45,7 +45,7 @@ def test_run_backup_prunes_older_default_named_zips_but_not_others(tmp_path, mon
 def hermes_home(tmp_path):
     from persistence_assembly import close_stores_under
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     try:
         yield home
@@ -67,7 +67,7 @@ def test_import_restores_the_session_store_with_its_message_uids(tmp_path, monke
         uids = [m["message_uid"] for m in conversation(store, "s")]
     assert len(uids) == 2 and all(len(u) == 32 for u in uids)
 
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     from hermes_cli.backup import run_backup, run_import
 

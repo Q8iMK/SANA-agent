@@ -14,7 +14,7 @@ readme: true
 platforms: []
 known_issues:
   - "MCP works on every Taskade plan, Free included. The plan of the workspace sets a daily limit of MCP calls for each person."
-  - "Set the token with hermes plugins config taskade. To sign in with OAuth instead, add mcp_servers.taskade with url https://www.taskade.com/mcp, auth: oauth and trust: untrusted to config.yaml, then run hermes mcp login taskade."
+  - "Set the token with sana plugins config taskade. To sign in with OAuth instead, add mcp_servers.taskade with url https://www.taskade.com/mcp, auth: oauth and trust: untrusted to config.yaml, then run hermes mcp login taskade."
 capabilities:
   provides_tools: []
   provides_hooks: []

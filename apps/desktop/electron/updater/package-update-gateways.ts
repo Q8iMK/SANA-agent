@@ -41,7 +41,7 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
   const call = async (verb: 'pause' | 'cancel', args: string[]): Promise<void> => {
     const result = await run(deps.python, PACKAGE_UPDATE_GATEWAYS_MODULE, {
       args: [verb, ...args, '--record', record],
-      env: { ...deps.env, PYTHONPATH: deps.pythonPath, HERMES_HOME: deps.hermesHome },
+      env: { ...deps.env, PYTHONPATH: deps.pythonPath, SANA_HOME: deps.hermesHome },
       timeoutMs: PACKAGE_UPDATE_GATEWAYS_TIMEOUT_MS[verb],
       waitForExit: true,
       onStderr: stderr => deps.log(`[updates] gateway ${verb} stderr: ${stderr.slice(0, 400)}`)

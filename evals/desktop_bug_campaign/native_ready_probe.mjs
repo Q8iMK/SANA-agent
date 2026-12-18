@@ -12,7 +12,7 @@ const repo = fileURLToPath(new URL('../../', import.meta.url))
 const home = mkdtempSync(join(tmpdir(), 'hermes-native-ready-'))
 const token = randomUUID()
 const env = {
-  PATH: process.env.PATH, HOME: home, HERMES_HOME: home,
+  PATH: process.env.PATH, HOME: home, SANA_HOME: home,
   LANG: 'C.UTF-8', PYTHONUNBUFFERED: '1', HERMES_NONINTERACTIVE: '1',
   HERMES_DASHBOARD_SESSION_TOKEN: token, HERMES_SERVE_HEADLESS: '1',
   HERMES_PARENT_PID: String(process.pid),

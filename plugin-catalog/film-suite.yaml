@@ -15,8 +15,8 @@ platforms: [windows]
 known_issues:
   - "Needs ffmpeg on PATH, in FFMPEG_PATH or in C:\\ffmpeg\\bin for Cut, Audio and Deliver (the Sample film included)."
   - "Generating pictures, video, music and voice needs a ComfyUI on this machine (http://127.0.0.1:8188 or http://127.0.0.1:8000; another address in Hermes Settings › Plugins › Continuo or FILM_SUITE_COMFY_URL), a GPU and the models of each workflow (no model ships; the README lists every file and size). Script, Cut, beat analysis and Deliver run on the CPU without them."
-  - "After a command-line install the Continuo window is off: turn it on under Capabilities > Plugins > Continuo (`hermes plugins enable` turns on only the agent's tools). Enabling sets up its Python packages (numpy, librosa, soundfile, httpx, Pillow; 511 MB measured)."
-  - "Tested on Windows 11 with the Hermes desktop app. A contributor ran it on macOS 26.5 (Apple M4 Pro) without the Continuo pane in Hermes Desktop; Linux is not yet tested."
+  - "After a command-line install the Continuo window is off: turn it on under Capabilities > Plugins > Continuo (`sana plugins enable` turns on only the agent's tools). Enabling sets up its Python packages (numpy, librosa, soundfile, httpx, Pillow; 511 MB measured)."
+  - "Tested on Windows 11 with the Hermes desktop app. A contributor ran it on macOS 26.5 (Apple M4 Pro) without the Continuo pane in SANA Desktop; Linux is not yet tested."
 capabilities:
   provides_tools:
     - continuo_audio_stems_read

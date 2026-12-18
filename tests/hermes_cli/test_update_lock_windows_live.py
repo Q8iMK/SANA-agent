@@ -456,7 +456,7 @@ def test_a_completion_child_runs_only_after_its_bind_and_a_refusal_is_receipted(
     (root / "hermes_cli" / "update_completion.py").write_text(_COMPLETION_CHILD, encoding="utf-8")
     started = tmp_path / "started"
     monkeypatch.setenv("HERMES_PROBE_STARTED", str(started))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel32.CreateEventW.restype = ctypes.c_void_p
     event = kernel32.CreateEventW(None, True, False, None)
@@ -479,7 +479,7 @@ def test_a_completion_child_runs_only_after_its_bind_and_a_refusal_is_receipted(
     assert steps and steps[0]["ok"] is False and "completion child" in steps[0]["detail"], result["receipt"]
 
 
-# --- R8 m2: a refusal a reader swallows is what `hermes update` reports -----------------------
+# --- R8 m2: a refusal a reader swallows is what `sana update` reports -----------------------
 
 _SWALLOWING_OWNER = r"""
 import sys
@@ -518,11 +518,11 @@ def test_a_refusal_the_readers_swallow_is_what_the_update_reports(tmp_path):
     out = subprocess.run([sys.executable, "-c", _SWALLOWING_OWNER.replace("REFUSE_JOBS", refuse), str(REPO_ROOT),
                           str(install)], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
                          errors="replace", timeout=120,
-                         env={**os.environ, "HERMES_HOME": str(home), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}, check=False)
+                         env={**os.environ, "SANA_HOME": str(home), "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}, check=False)
     text = out.stdout + out.stderr
     assert out.returncode == 1, text
-    assert "`hermes update` stopped: Windows would not put `git` in this update's process job" in text, text
-    assert "Nothing was changed" in text and "Run `hermes update` again from a regular terminal" in text, text
+    assert "`sana update` stopped: Windows would not put `git` in this update's process job" in text, text
+    assert "Nothing was changed" in text and "Run `sana update` again from a regular terminal" in text, text
 
 
 # --- F03/N11: both historical takeover hops are bound to the job (or leased and receipted) -----
@@ -550,7 +550,7 @@ def test_the_takeover_finish_child_is_never_silently_outside_the_job(tmp_path, m
     started = tmp_path / "started"
     (root / "hermes_cli" / "update_finish.py").write_text(
         f"import sys\nopen({str(started)!r}, 'w').close()\nopen(sys.argv[2], 'w').write('{{}}')\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(sys, "path", list(sys.path))
     monkeypatch.setattr(_update_takeover, "prepare", lambda request: (Path(sys.executable), dict(os.environ)))
     _refusing_job(monkeypatch)
@@ -586,7 +586,7 @@ def test_the_old_updater_runs_its_takeover_in_the_job(tmp_path, monkeypatch, cap
 # --- C3: a normal release never frees the checkout under a build descendant ------------------
 
 # The launcher's own argv says "hermes: update custody", which the live-system guard reads as
-# `hermes update`; this test runs it in-process against a tmp_path checkout, never a real one.
+# `sana update`; this test runs it in-process against a tmp_path checkout, never a real one.
 @pytest.mark.live_system_guard_bypass
 def test_a_build_descendant_left_by_its_leader_never_writes_after_a_normal_release(tmp_path):
     """C3: npm exits while a builder grandchild it started keeps running. The launcher returns

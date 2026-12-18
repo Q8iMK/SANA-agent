@@ -23,14 +23,14 @@ def _write_profile(home, *, host, model, key, secret, effort, soul=None):
 
 @pytest.fixture
 def two_profiles(tmp_path, monkeypatch):
-    launch = tmp_path / "os-home" / ".hermes"
+    launch = tmp_path / "os-home" / ".sana"
     _write_profile(launch, host="launch.invalid", model="launch-model", key="launch-key", secret="launch-secret",
                    effort="medium")
     coder = launch / "profiles" / "coder"
     _write_profile(coder, host="coder.invalid", model="coder-model", key="coder-key", secret="coder-secret",
                    effort="low", soul="I am the coder profile.")
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     # The launch profile's secrets live in the process env, as after a normal dotenv load.
     monkeypatch.setenv("PROFILE_KEY", "launch-key")
     monkeypatch.setenv("PROBE_SECRET", "launch-secret")
@@ -73,7 +73,7 @@ def test_unknown_profile_is_refused_with_an_instruction(two_profiles):
     from agent.delegation_provider import DelegationRouteError
     from agent.subagents.routes import _route_to_task_route
 
-    with pytest.raises(DelegationRouteError, match="hermes profile list"):
+    with pytest.raises(DelegationRouteError, match="sana profile list"):
         _route_to_task_route({"profile": "nobody"}, _parent(), {})
 
 

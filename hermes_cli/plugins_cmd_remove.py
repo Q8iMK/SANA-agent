@@ -1,4 +1,4 @@
-"""``hermes plugins remove``: tree + install-metadata removal kept consistent, config bookkeeping, and the
+"""``sana plugins remove``: tree + install-metadata removal kept consistent, config bookkeeping, and the
 dashboard/TUI remove path.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
@@ -26,7 +26,7 @@ _PENDING_DELETE_DIR = "plugin-pending-delete"
 
 
 def _pending_delete_root() -> Path:
-    """``<HERMES_HOME>/cache/plugin-pending-delete``: trees a running process still held at removal."""
+    """``<SANA_HOME>/cache/plugin-pending-delete``: trees a running process still held at removal."""
     from hermes_constants import get_hermes_home
     return get_hermes_home() / "cache" / _PENDING_DELETE_DIR
 
@@ -62,7 +62,7 @@ def _discard_tree(tree: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
     parked = Path(tempfile.mkdtemp(prefix=f"{tree.name}-", dir=root)) / "plugin"
     try:
-        os.replace(tree, parked)  # same volume (both under HERMES_HOME): a rename, allowed on mapped DLLs
+        os.replace(tree, parked)  # same volume (both under SANA_HOME): a rename, allowed on mapped DLLs
     except OSError:
         # A held directory itself (a process's cwd, an open handle on it) cannot even be renamed. Strip
         # its manifests so the remnant no longer loads, and leave the files to the next start.
@@ -162,7 +162,7 @@ def _remove_user_plugin(plugins_dir: Path, name: str, target: Path) -> dict[str,
 
 
 def dashboard_remove_user_plugin(name: str) -> dict[str, Any]:
-    """Delete a plugin tree under ``~/.hermes/plugins/`` only."""
+    """Delete a plugin tree under ``~/.sana/plugins/`` only."""
     plugins_dir = _pc()._plugins_dir()
     if any(n == name and src == "bundled" for n, _ver, _d, src, _path, _key in _pc()._discover_all_plugins()):
         return {"ok": False, "error": "Bundled plugins cannot be removed from the dashboard."}

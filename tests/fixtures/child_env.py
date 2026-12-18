@@ -43,7 +43,7 @@ def hermes_child_env(keep: Iterable[str] | Callable[[str], bool], **overrides: s
 
 
 def prebuilt_tui_env(tui_dir: os.PathLike[str] | str) -> dict[str, str]:
-    """Env overrides for launching a prebuilt ``hermes --tui`` bundle with lazy installs off."""
+    """Env overrides for launching a prebuilt ``sana --tui`` bundle with lazy installs off."""
     env = {"HERMES_TUI_DIR": os.fspath(tui_dir)}
     node = shutil.which("node")
     if node:

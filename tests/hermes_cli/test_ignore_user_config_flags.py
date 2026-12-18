@@ -1,10 +1,10 @@
-"""Tests for --ignore-user-config and --ignore-rules flags on `hermes chat`.
+"""Tests for --ignore-user-config and --ignore-rules flags on `sana chat`.
 
 Ported from openai/codex#18646 (`feat: add --ignore-user-config and --ignore-rules`).
 Codex's flags fully isolate a run from user-level config and exec-policy .rules
 files. In Hermes the equivalent isolation is:
 
-* ``--ignore-user-config`` → skip ``~/.hermes/config.yaml`` in ``load_cli_config()``
+* ``--ignore-user-config`` → skip ``~/.sana/config.yaml`` in ``load_cli_config()``
   (credentials in ``.env`` are still loaded).
 * ``--ignore-rules`` → skip AGENTS.md / SOUL.md / .cursorrules auto-injection
   and persistent memory (maps to ``AIAgent(skip_context_files=True,
@@ -62,9 +62,9 @@ class TestIgnoreUserConfigEnvGate:
         (tmp_path / "config.yaml").write_text(config_yaml)
 
     def _reload_cli(self, monkeypatch, tmp_path):
-        """Point HERMES_HOME (and cli._hermes_home) at tmp_path and return a fresh load_cli_config."""
+        """Point SANA_HOME (and cli._hermes_home) at tmp_path and return a fresh load_cli_config."""
         import cli
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         monkeypatch.setattr(cli, "_hermes_home", tmp_path)
         return cli.load_cli_config
 
@@ -155,7 +155,7 @@ class TestIgnoreUserConfigDelegationDefault:
             "delegate_tool_config._load_config()['max_iterations']]))"
         )
         for ignored in (False, True):
-            env = hermes_child_env(("PATH",), HOME=str(tmp_path), USERPROFILE=str(tmp_path), HERMES_HOME=str(tmp_path),
+            env = hermes_child_env(("PATH",), HOME=str(tmp_path), USERPROFILE=str(tmp_path), SANA_HOME=str(tmp_path),
                                    PYTHONPATH=str(root), PYTHONDONTWRITEBYTECODE="1")
             for name in ("SYSTEMROOT", "WINDIR", "COMSPEC"):
                 if name in os.environ:
@@ -186,14 +186,14 @@ class TestSharedDefaults:
     """The classic CLI reads shared defaults without changing ignore-config policy."""
 
     def _home(self, tmp_path, monkeypatch, text=""):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         (tmp_path / "config.yaml").write_text(text)
         import cli
         monkeypatch.setattr(cli, "_hermes_home", tmp_path)
         return tmp_path
 
     def test_classic_cli_defaults_are_the_shared_defaults(self, tmp_path, monkeypatch):
-        """An empty config.yaml gives ``hermes chat`` the turn cap and subagent cap that load_config
+        """An empty config.yaml gives ``sana chat`` the turn cap and subagent cap that load_config
         (gateway, TUI, dashboard) gives: both unlimited."""
         from hermes_cli.config import load_config
 
@@ -242,7 +242,7 @@ class TestSharedDefaults:
         assert os.environ["TERMINAL_ENV"] == "ssh"
 
     def test_a_shell_terminal_timeout_survives_a_file_terminal_section(self, tmp_path, monkeypatch):
-        """``hermes chat`` mirrors the file's terminal section to env; a key the file does not set
+        """``sana chat`` mirrors the file's terminal section to env; a key the file does not set
         must not export a built-in default over the user's TERMINAL_TIMEOUT."""
         self._home(tmp_path, monkeypatch, "terminal:\n  backend: local\n")
         monkeypatch.setenv("TERMINAL_TIMEOUT", "600")
@@ -267,7 +267,7 @@ class TestIgnoreUserConfigInSharedLoaders:
 
     @pytest.fixture
     def home(self, tmp_path, monkeypatch):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         (tmp_path / "config.yaml").write_text(_USER_FILE, encoding="utf-8")
         monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
         return tmp_path
@@ -398,9 +398,9 @@ def test_classic_config_renders_the_resolved_budget(capsys, limit, label):
 def test_the_terminal_bridge_leaves_launch_env_alone_when_the_config_is_ignored(tmp_path, monkeypatch):
     from hermes_cli.config import apply_terminal_config_to_env
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text("terminal:\n  backend: docker\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
 

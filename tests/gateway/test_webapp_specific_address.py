@@ -1,5 +1,5 @@
 """``webapp.host`` may be one literal IP address of this machine (a LAN or Tailscale address), as
-``hermes dashboard --host`` took it, so a gateway that takes over an old backend keeps its address.
+``sana dashboard --host`` took it, so a gateway that takes over an old backend keeps its address.
 
 Such a bind is gated by sign-in exactly like a wildcard bind, never treated as loopback. The listener
 also binds loopback on the same port, behind the same sign-in, so native clients (Desktop accepts only
@@ -183,14 +183,14 @@ def test_status_reports_the_live_bind_and_names_a_config_change_pending_a_restar
     assert lines[0] == (f"Serving at {served} (this machine's own clients use {live['url']})" if served
                         else f"Serving at {live['url']}")
     assert lines[-1] == (f"{home / 'config.yaml'} now sets webapp.host: {pending}: the gateway serves it after a "
-                         "restart (hermes gateway restart).")
+                         "restart (sana gateway restart).")
 
 
 def _status(monkeypatch, tmp_path, config, status):
     from hermes_cli import webapp_launcher as launcher
 
     home = _home(tmp_path, config)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(launcher, "_control", lambda _home, verb, params=None: {"ok": True, "result": status})
     args = Namespace(no_open=False, status=True, sign_out=False, build_only=False, force_build=False, skip_build=False)
     assert launcher.cmd_webapp(args) == 0
@@ -212,7 +212,7 @@ def _specific_webapp(monkeypatch, tmp_path, *, registered=None, public_url=""):
     from hermes_cli import webapp_access
 
     home = _home(tmp_path, f"webapp:\n  enabled: true\n  host: {BOUND}\n  port: 9555\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     async def start(runner, *, host="127.0.0.1", port=0, webapp=None):
         return SimpleNamespace(api_origin=f"http://127.0.0.1:{port or 50001}")
@@ -282,7 +282,7 @@ def test_a_loopback_socket_that_cannot_bind_is_named_with_the_oss_reason(monkeyp
     from gateway.control_socket import GatewayControlServer
 
     home = _home(tmp_path, "webapp:\n  enabled: true\n  host: 'fd7a:115c:a1e0::5'\n  port: 9555\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     async def start(runner, *, host="127.0.0.1", port=0, webapp=None):
         if webapp is not None:
@@ -359,7 +359,7 @@ def test_hermes_webapp_prints_the_note_before_opening_the_address(monkeypatch, t
     link = {"url": f"http://{BOUND}:9555/", "private": False, "expires_in_seconds": None, "sign_in": True,
             "note": "Nous sign-in that Settings → Web Access registered returns to elsewhere."}
     home = _home(tmp_path, f"webapp:\n  enabled: true\n  host: {BOUND}\n  port: 9555\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(launcher, "_ensure", lambda _target: None)
     monkeypatch.setattr(launcher, "_build", lambda _args: None)
     monkeypatch.setattr(launcher, "_control", lambda _home, verb, params=None: {"ok": True, "result": link})
@@ -379,7 +379,7 @@ def test_web_access_counts_a_specific_address_as_the_lan(tmp_path):
 
 
 def test_only_a_listener_with_a_loopback_socket_accepts_a_loopback_host_beside_its_address():
-    """Control: ``hermes dashboard --host <address>`` (no loopback socket) still refuses a loopback Host."""
+    """Control: ``sana dashboard --host <address>`` (no loopback socket) still refuses a loopback Host."""
     from hermes_cli.web_server_boundary import _is_accepted_host
     assert not _is_accepted_host("127.0.0.1:9119", "100.101.102.103")
     assert _is_accepted_host("127.0.0.1:9119", "100.101.102.103", frozenset(), True)

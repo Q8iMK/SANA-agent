@@ -21,7 +21,7 @@ from plugins.platforms.discord.adapter import DiscordAdapter
 @pytest.fixture
 def connectable(tmp_path, monkeypatch):
     """A real connect() against a fake bot whose guild has one member holding ``holder["alice"]``."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in ("DISCORD_ALLOWED_USERS", "HERMES_BRIDGED_DISCORD_ALLOWED_USERS"):
         monkeypatch.setenv(var, "")  # setenv first so teardown also removes what the loader bridges in
         monkeypatch.delenv(var)

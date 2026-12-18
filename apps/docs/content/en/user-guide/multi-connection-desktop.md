@@ -152,14 +152,14 @@ authentication; manage sign-in from the registered connection controls.
        process group, so a hung probe's grandchildren may linger on the remote
        (bash/sh remotes reap them).
      - **Hermes path (optional)** — full path to the `hermes` executable on
-       the remote (for example `/opt/hermes/bin/hermes`). Leave blank to
+       the remote (for example `/opt/hermes/bin/sana`). Leave blank to
        auto-detect. Set it when the remote's non-interactive shell does not
        have `hermes` on its `PATH` and **Test** reports *"Hermes is not
        installed on the remote host"*; clearing the field restores
        auto-detection.
 
-     On a Linux or macOS host whose Hermes has `hermes gateway tickets`, the
-     app attaches to that host's own gateway (`hermes gateway attach --start`)
+     On a Linux or macOS host whose Hermes has `sana gateway tickets`, the
+     app attaches to that host's own gateway (`sana gateway attach --start`)
      instead of starting a private `hermes serve --isolated` there. Chats then
      run in the host's gateway: they keep running when you quit Desktop or the
      SSH link drops, and Desktop picks them up again when it reconnects. An
@@ -249,11 +249,11 @@ Each `(connection, profile)` pair gets its own socket, and Desktop caches the
 gateway descriptor it dialed so the next open joins the same connection —
 background agents keep streaming while you look at another machine. Desktop
 never spawns or reaps a *remote* gateway; each one owns its own lifetime. For a
-**local** agent, the first open runs `hermes gateway ensure`, which attaches
+**local** agent, the first open runs `sana gateway ensure`, which attaches
 to that agent's running gateway or, when there is none, installs and starts a
 persistent per-agent gateway (a systemd/launchd service where one exists,
 otherwise a detached daemon). That gateway keeps running after you close the
-app — it has no idle shutdown — until you stop it with `hermes gateway stop`.
+app — it has no idle shutdown — until you stop it with `sana gateway stop`.
 
 Approval buttons route back to the session's owning backend, not whichever
 agent is currently selected. For a local secondary agent, Desktop can use
@@ -382,7 +382,7 @@ this window is on wears a **This window** tag; switching windows moves the
 tag, never the row. **This device** is the desktop app and the Hermes agent it
 runs: its version is the app's, and its **Update** is the app's own update,
 which brings the local agent current too (a packaged app ships the agent
-inside it; a source checkout's update runs `hermes update` on the tree the app
+inside it; a source checkout's update runs `sana update` on the tree the app
 is built from). Its row also keeps **What's new**. Above the list,
 **Check for updates** asks every machine again, and **Update all** updates
 every machine that is behind (the same plan as Settings → Machines). The
@@ -402,14 +402,14 @@ left as is when it could not be checked. Only the machines that are behind are
 updated; when none are, Hermes says so and updates nothing (or names each
 machine it could not check). Each machine gets one bounded check, so one that
 is asleep or offline does not hold up the rest. It dispatches
-`hermes update` to those connections in parallel:
+`sana update` to those connections in parallel:
 
 - **Local** updates through the app's own update pipeline (the same flow as
   Settings → Updates).
 - **Remote and SSH** connections are told to update themselves via their own
   backend — the update runs on *that* machine. An SSH connection attached to
   the host's gateway is skipped with a note: Desktop does not stop or restart
-  that gateway, so run `hermes update` on the host and Desktop reconnects when
+  that gateway, so run `sana update` on the host and Desktop reconnects when
   its gateway is back.
 - **Hermes Cloud** instances are skipped with a *"Managed by Hermes Cloud"*
   note: the platform manages their versions.
@@ -480,7 +480,7 @@ plugin's multi-machine roster is the reference consumer.
 - **A remote machine is missing from the roster** — its backend is down or
   unreachable; the roster lists it under machines with the error, and Desktop
   keeps redialing it in the background.
-- **"Update Hermes Desktop to chat with agents on other connections"** — the
+- **"Update SANA Desktop to chat with agents on other connections"** — the
   app predates the multi-connection stack; update the desktop app itself.
 - **Duplicate device names** — not possible; names are enforced unique at
   save time. If a migrated name collided, it was suffixed (`Homelab 2`).

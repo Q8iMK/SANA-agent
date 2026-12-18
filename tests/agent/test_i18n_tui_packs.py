@@ -30,7 +30,7 @@ def home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     (home / "locales").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_LANGUAGE", raising=False)
     i18n.reset_language_cache()
     yield home

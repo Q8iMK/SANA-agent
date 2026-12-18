@@ -31,7 +31,7 @@ def browser_store(tmp_path, monkeypatch):
     home.mkdir()
     store = home / "tools"
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
     monkeypatch.setenv("PATH", "")
@@ -103,7 +103,7 @@ def test_execution_acquires_missing_browser_through_pm(browser_store, monkeypatc
 
 
 def test_doctor_fix_publishes_and_reads_the_pm_browser(browser_store, monkeypatch, capsys):
-    """Plain ``hermes doctor`` never acquires Chromium; ``--fix`` acquires it explicitly through PM and reports
+    """Plain ``sana doctor`` never acquires Chromium; ``--fix`` acquires it explicitly through PM and reports
     the published binary. Only the worker/download boundary is replaced: selection, admission, facts and
     environment composition are the actual PM implementation."""
     from hermes_cli import doctor_tools
@@ -140,7 +140,7 @@ def test_termux_ownership_policy_never_provisions(browser_store, monkeypatch):
     monkeypatch.setattr(pm, "ensure", forbidden)
     assert launcher._maybe_autoinstall_chromium() is False
     assert launcher.chromium_ready()[0] is False
-    doctor_tools._check_chromium(True)  # not even `hermes doctor --fix`
+    doctor_tools._check_chromium(True)  # not even `sana doctor --fix`
 
 
 def test_cdp_override_does_not_require_pm_browser(browser_store, monkeypatch):
@@ -171,7 +171,7 @@ def test_a_missing_pinned_browser_is_named_in_the_hint(browser_store, tmp_path):
     ok, hint = launcher.chromium_ready()
     assert ok is False
     assert "browser.executable_path" in hint and str(missing) in hint
-    assert "hermes pm install chromium" not in hint
+    assert "sana pm install chromium" not in hint
 
 
 def test_historical_warmer_is_inert(monkeypatch):
@@ -333,7 +333,7 @@ def test_sealed_bundle_installs_chromium_into_writable_store_on_first_use(tmp_pa
 
         monkeypatch.setattr(Path, "home", lambda: home)
         monkeypatch.setenv("HOME", str(home))
-        monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+        monkeypatch.setenv("SANA_HOME", str(home / ".sana"))
         monkeypatch.setenv("HERMES_RUNTIME_DIR", str(shipped))
         monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "0" if allow_lazy else "1")
         monkeypatch.setenv("PATH", "")
@@ -360,7 +360,7 @@ def test_sealed_bundle_installs_chromium_into_writable_store_on_first_use(tmp_pa
             assert (writable / fact["entry"] / "INSTALLATION_COMPLETE").is_file()
         else:
             assert ok is False
-            assert "hermes pm install chromium" in hint
+            assert "sana pm install chromium" in hint
             assert not (writable / "facts.json").exists()
     finally:
         server.shutdown()
@@ -380,7 +380,7 @@ def test_bundled_chromium_wins_over_an_earlier_first_use_copy(tmp_path, monkeypa
     (payload / "manifest.json").write_text('{"repo":"hermes-agent","store":"tools","venv":"venv"}', encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: home)
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(home / ".sana"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(shipped))
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "0")
     monkeypatch.setenv("PATH", "")

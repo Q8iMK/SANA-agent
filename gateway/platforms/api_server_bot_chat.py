@@ -76,7 +76,7 @@ def _refusal(authority, tip, exc):
         from session_rules.legacy_local import validate_legacy_row
         try:
             validate_legacy_row(authority_store(authority).sessions.store_owner(), tip, rule=owner_rule())
-            reason, hint = 'bot_chat_unbound', 'open it once with `hermes chat -c "Bot Chat"` on that host'
+            reason, hint = 'bot_chat_unbound', 'open it once with `sana chat -c "Bot Chat"` on that host'
         except AuthorityRefusal:
             from gateway.session_bot import displaceable_bot_chat
             reason = 'bot_chat_not_local'

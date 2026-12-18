@@ -16,7 +16,7 @@ def test_kanban_submission_enters_single_query_approval_context(tmp_path, monkey
     from persistence_assembly import profile_scope
     from approval.context import _is_single_query_approval_context
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setenv('HERMES_KANBAN_HOME', str(tmp_path))
     for name in ('HERMES_KANBAN_DB', 'HERMES_DELEGATED_CHILD', 'HERMES_SINGLE_QUERY_SESSION'):
         monkeypatch.delenv(name, raising=False)
@@ -77,7 +77,7 @@ def kanban_owner(tmp_path, monkeypatch):
     from hermes_cli.kanban_db_connect import connect
     from tests.gateway.test_session_follow_profile_config import _owner
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setenv('HERMES_KANBAN_HOME', str(tmp_path))
     for name in ('HERMES_KANBAN_DB', 'HERMES_DELEGATED_CHILD', 'HERMES_SINGLE_QUERY_SESSION', 'HERMES_YOLO_MODE'):
         monkeypatch.delenv(name, raising=False)

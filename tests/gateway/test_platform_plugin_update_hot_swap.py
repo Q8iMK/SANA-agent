@@ -80,7 +80,7 @@ def home(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: false\n"
         "plugins:\n  enabled: [pushchat-connector, bystander]\n"

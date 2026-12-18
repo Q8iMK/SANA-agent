@@ -479,7 +479,7 @@ def test_pass_in_flight_is_false_while_this_process_holds_installer_lock(tmp_pat
     """This process's own installer_lock never looks like another process's pass, even before reading the file."""
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with default_plugins.installer_lock(5):
         assert default_plugins._pass_in_flight(home) is False
         waited: list[bool] = []
@@ -497,7 +497,7 @@ def test_windows_wait_out_other_pass_waits_for_mandatory_byte_lock(tmp_path, mon
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     release = tmp_path / "release"
     checkout = Path(__file__).resolve().parents[2]
     child = subprocess.Popen(
@@ -511,7 +511,7 @@ def test_windows_wait_out_other_pass_waits_for_mandatory_byte_lock(tmp_path, mon
             "        time.sleep(0.02)\n"
         )],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        env={**os.environ, "HERMES_HOME": str(home)},
+        env={**os.environ, "SANA_HOME": str(home)},
     )
     try:
         assert child.stdout.readline().strip() == "LOCKED", child.stderr.read()

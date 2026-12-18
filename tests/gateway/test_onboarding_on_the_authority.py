@@ -40,13 +40,13 @@ async def _desktop(tmp_path, monkeypatch, turns):
     from gateway.session_controls import AuthorityConnection
     from tui_gateway import server
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(server, "_hermes_home", str(home))
     # The gateway reads a new chat's config from this import-time home: unpatched, it is whatever
-    # HERMES_HOME was when the process first imported gateway.run (an earlier test's, in a pooled
+    # SANA_HOME was when the process first imported gateway.run (an earlier test's, in a pooled
     # worker), so onboarding found no model and refused.
     monkeypatch.setattr("gateway.run._hermes_home", home)
     monkeypatch.setattr(server, "_db", None)
@@ -140,8 +140,8 @@ async def test_a_rerun_with_no_model_opens_no_chat(tmp_path, monkeypatch):
     """Nothing can run the chat: error 5080 and no row, never a session whose launch policy cannot be
     restored (every later resume of it would answer storage_unavailable)."""
     desktop = await _desktop(tmp_path, monkeypatch, [])
-    (tmp_path / ".hermes" / "config.yaml").write_text("{}\n", encoding="utf-8")
-    (tmp_path / ".hermes" / ".env").write_text("", encoding="utf-8")
+    (tmp_path / ".sana" / "config.yaml").write_text("{}\n", encoding="utf-8")
+    (tmp_path / ".sana" / ".env").write_text("", encoding="utf-8")
     monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda config=None: None)
     try:
         before = {entry.session.session_id for entry in desktop.db.sessions.search_sessions(window=SessionWindow(limit=100))}
@@ -217,7 +217,7 @@ async def test_start_from_a_secondary_profile_claims_in_the_default_home(tmp_pat
     from gateway.session_controls import AuthorityConnection
     from hermes_constants import get_hermes_home
     desktop = await _desktop(tmp_path, monkeypatch, [])
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     work = home / "profiles" / "work"
     work.mkdir(parents=True)
     (work / "config.yaml").write_text("{}\n", encoding="utf-8")  # nothing to run on in the asking profile

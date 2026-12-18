@@ -36,7 +36,7 @@ class Agent(StatusOutputMixin):
 
 @pytest.fixture(params=[None, False, True])
 def policy(request, tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
     config = {} if request.param is None else {"display": {"suppress_warning_notifications": request.param}}
     (tmp_path / "config.yaml").write_text(json.dumps(config))

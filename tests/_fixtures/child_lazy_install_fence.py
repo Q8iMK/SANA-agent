@@ -5,7 +5,7 @@ Many tests launch a real ``gateway.run`` or ``hermes_cli.main`` with an env buil
 scrubbed, so the child looks like a real install. That also drops ``HERMES_DISABLE_LAZY_INSTALLS``,
 and a fresh home then boots like a user's: the boot step spawns the detached default-plugins
 installer, which clones every ``default: true`` catalog plugin from GitHub, installs its Python
-dependencies and provisions a toolchain under ``HERMES_HOME/tools``. That detached child outlives
+dependencies and provisions a toolchain under ``SANA_HOME/tools``. That detached child outlives
 the test and writes into the temp home while it is removed (``[Errno 39] Directory not empty``).
 
 Every ``subprocess.Popen`` (``run``, ``check_output`` and asyncio's subprocess transport go through

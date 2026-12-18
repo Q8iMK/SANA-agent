@@ -21,7 +21,7 @@ _RATE_LIMITED = {"message": "You are being rate limited.", "retry_after": 0.2, "
 
 @pytest.fixture
 def standin(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     st = DiscordStandin().start()
     monkeypatch.setattr(discord_adapter, "_rest_url", lambda path: f"{st.api_base}/{path.lstrip('/')}")
     try:

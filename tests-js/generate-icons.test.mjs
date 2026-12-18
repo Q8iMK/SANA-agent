@@ -7,7 +7,7 @@ import { generateIcons } from '../scripts/generate-icons.mjs'
 
 test('the real wrapper builds and checks native icon artifacts in an independent output', () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-icons-'))
-  const env = { ...process.env, HERMES_HOME: path.join(out, 'home'),
+  const env = { ...process.env, SANA_HOME: path.join(out, 'home'),
     HERMES_RUNTIME_DIR: path.join(out, 'tools'), HERMES_PAYLOAD_TAG: 'v1.2.3', HERMES_BUILD_COMMIT: '',
     PYTHONPATH: path.join(out, 'foreign-site'), PYTHONHOME: path.join(out, 'foreign-python') }
   try {

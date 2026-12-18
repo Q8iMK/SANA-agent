@@ -59,13 +59,13 @@ def _point_home(monkeypatch, home):
 def layout(tmp_path, monkeypatch):
     """A fake user home holding the Hermes root, with the active profile under it."""
     home = tmp_path / "home"
-    root = home / ".hermes"
+    root = home / ".sana"
     profile = root / "profiles" / "work"
     project = home / "projects" / "app"
     for path in (profile, project):
         path.mkdir(parents=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     return {"home": home, "root": root, "profile": profile, "project": project, "tmp": tmp_path}
 
 
@@ -123,13 +123,13 @@ def test_a_work_tree_typed_in_another_case_is_still_a_work_tree_on_windows(layou
 
 
 def test_the_user_home_is_refused_when_hermes_lives_elsewhere(docker_run_argv, tmp_path, monkeypatch):
-    """A service-style install: HERMES_HOME outside the user's home still never binds the home."""
+    """A service-style install: SANA_HOME outside the user's home still never binds the home."""
     home, service = tmp_path / "home", tmp_path / "srv" / "hermes"
     (home / "code").mkdir(parents=True)
     service.mkdir(parents=True)
     _point_home(monkeypatch, home)
     monkeypatch.setenv("HERMES_REAL_HOME", str(tmp_path))  # the account home differs from HOME here
-    monkeypatch.setenv("HERMES_HOME", str(service))
+    monkeypatch.setenv("SANA_HOME", str(service))
 
     assert _workspace_sources(docker_run_argv(home)[1]) == []
     assert _workspace_sources(docker_run_argv(home / "code")[1]) == [str(home / "code")]
@@ -162,7 +162,7 @@ def test_the_launch_root_is_refused_while_serving_a_routed_profile(docker_run_ar
 
 def test_a_sibling_of_a_pinned_launch_profile_is_refused(docker_run_argv, tmp_path, monkeypatch):
     """An embedding host (Hermes WebUI) pins its launch profile and mirrors the served one into
-    HERMES_HOME: the pinned profile's root, with its sibling profiles, stays protected."""
+    SANA_HOME: the pinned profile's root, with its sibling profiles, stays protected."""
     home, launch_root, routed_root = tmp_path / "home", tmp_path / "opt" / "hermes", tmp_path / "srv" / "hermes"
     launch, sibling = launch_root / "profiles" / "main", launch_root / "profiles" / "other"
     routed = routed_root / "profiles" / "ops"
@@ -171,7 +171,7 @@ def test_a_sibling_of_a_pinned_launch_profile_is_refused(docker_run_argv, tmp_pa
     for root in (launch_root, routed_root):
         (root / "config.yaml").write_text("{}\n")
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(routed))  # the host's mirror of the served profile
+    monkeypatch.setenv("SANA_HOME", str(routed))  # the host's mirror of the served profile
     pin_process_hermes_home(launch)
     token = set_hermes_home_override(routed)
     try:
@@ -185,16 +185,16 @@ def test_a_sibling_of_a_pinned_launch_profile_is_refused(docker_run_argv, tmp_pa
 
 @pytest.fixture
 def linked_profile(tmp_path, monkeypatch):
-    """A default-profile session (HERMES_HOME is the root) whose sibling profile ``profiles/work`` and
+    """A default-profile session (SANA_HOME is the root) whose sibling profile ``profiles/work`` and
     whose ``memories`` are links to directories outside the root. Marker files only."""
-    home, root, srv = tmp_path / "home", tmp_path / "home" / ".hermes", tmp_path / "srv"
+    home, root, srv = tmp_path / "home", tmp_path / "home" / ".sana", tmp_path / "srv"
     for path in (root / "profiles", srv / "work-home" / "workspace", srv / "memory-store", srv / "other"):
         path.mkdir(parents=True)
     (srv / "work-home" / "config.yaml").write_text("marker: true\n")
     (root / "profiles" / "work").symlink_to(srv / "work-home", target_is_directory=True)
     (root / "memories").symlink_to(srv / "memory-store", target_is_directory=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return {"root": root, "srv": srv}
 
 
@@ -277,14 +277,14 @@ def live_env_registry(monkeypatch):
 
 @pytest.fixture
 def service(tmp_path, monkeypatch):
-    """A service-style HERMES_HOME (``<tmp>/srv/hermes``): outside the user home and matching none of
+    """A service-style SANA_HOME (``<tmp>/srv/hermes``): outside the user home and matching none of
     the /home, /Users or drive prefixes, so only the refusal marks it as a host path."""
     home, service = tmp_path / "home", tmp_path / "srv" / "hermes"
     for path in (home, service / "sessions", service / "workspace" / "app", service.with_name("hermes2")):
         path.mkdir(parents=True)
     service.with_name("alias").symlink_to(service, target_is_directory=True)
     _point_home(monkeypatch, home)
-    monkeypatch.setenv("HERMES_HOME", str(service))
+    monkeypatch.setenv("SANA_HOME", str(service))
     return service
 
 

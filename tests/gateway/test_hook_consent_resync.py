@@ -35,10 +35,10 @@ def _approve(home: Path, command: str, approve: bool) -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("multiplex", [False, True])
 async def test_consent_change_registers_and_revokes_hook_without_restart(tmp_path, monkeypatch, multiplex):
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     profile = launch / "profiles" / "guarded"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.delenv("HERMES_ACCEPT_HOOKS", raising=False)
     shell_hooks.reset_for_tests()
     command = str(tmp_path / "guard.sh")

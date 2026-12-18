@@ -266,7 +266,7 @@ class WebhookAdapter(BasePlatformAdapter):
         self._global_secret: str = extra.get("secret", "")
         self._static_routes: dict[str, dict] = extra.get("routes", {})
         # Durable admission reloads routes under the target profile, and an embedding host may
-        # mirror a served profile into HERMES_HOME; the store belongs to the launch listener.
+        # mirror a served profile into SANA_HOME; the store belongs to the launch listener.
         self._subscriptions_path = get_routing_process_hermes_home() / _DYNAMIC_ROUTES_FILENAME
         self._dynamic_routes: dict[str, dict] = {}
         self._dynamic_routes_stat: Optional[tuple] = None

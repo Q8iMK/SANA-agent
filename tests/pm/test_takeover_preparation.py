@@ -41,7 +41,7 @@ def test_fresh_takeover_prepares_generation_and_runs_selected_python(tmp_path):
     assert uv
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("HERMES_", "PYTHON", "UV_"))}
-    env.update(HOME=str(home), HERMES_HOME=str(home), HERMES_RUNTIME_DIR=str(store), UV_PYTHON_DOWNLOADS="never")
+    env.update(HOME=str(home), SANA_HOME=str(home), HERMES_RUNTIME_DIR=str(store), UV_PYTHON_DOWNLOADS="never")
     subprocess.run([uv, "lock", "--offline", "--python", sys.executable], cwd=root, env=env, check=True, capture_output=True)
     # A main-era venv that carried a gated extra: the takeover interpreter
     # (-S, so no `packaging`) must still judge the gate and drop it.
@@ -84,7 +84,7 @@ def test_fresh_takeover_prepares_generation_and_runs_selected_python(tmp_path):
     output = json.loads(result.read_text())
     assert Path(output['python']).is_relative_to(store)
     assert Path(output['dep']).is_relative_to(home / "installs")
-    assert (root / ".hermes/bin/hermes").is_file()
+    assert (root / ".sana/bin/sana").is_file()
     assert not (root / "venv").exists()
     assert Facts(store / "facts.json").get("dmgbuild") is None
     venv_fact = json.loads(next((home / "installs").glob("*/facts.json")).read_text())["packages"]["venv"]

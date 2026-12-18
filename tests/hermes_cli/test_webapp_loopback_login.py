@@ -1,6 +1,6 @@
 """Loopback Webapp stays strictly launch-link-only (no browser login cookies).
 
-Regression suite for https://github.com/NousResearch/hermes-agent/issues/159500:
+Regression suite for https://github.com/Q8iMK/SANA-agent/issues/159500:
 Cookies on ``127.0.0.1`` are not isolated by port (RFC 6265 §8.5), so a loopback
 gateway-hosted Webapp (``ui_surface="webapp"``, ``auth_required=False``,
 ``withhold_session_token=True`` — i.e. ``private_launch(app.state)``) must NEVER mint or
@@ -58,7 +58,7 @@ def loopback_webapp(tmp_path, monkeypatch):
     monkeypatch.setattr(state, "auth_required", False, raising=False)
     monkeypatch.setattr(state, "withhold_session_token", True, raising=False)
     monkeypatch.setattr(state, "web_dist", dist, raising=False)
-    monkeypatch.setattr(state, "webapp_home", tmp_path / ".hermes", raising=False)
+    monkeypatch.setattr(state, "webapp_home", tmp_path / ".sana", raising=False)
     monkeypatch.setattr(state, "webapp_window_tickets", {}, raising=False)
     monkeypatch.setattr(state, "listener_public_url", "", raising=False)
     monkeypatch.setattr("hermes_cli.dashboard_auth.prefix.resolve_public_url", lambda *_a, **_kw: "")
@@ -323,7 +323,7 @@ def test_standalone_loopback_dashboard_is_launch_link_only(loopback_webapp, monk
     page = browser.get("/login")
     assert page.status_code == 200
     assert '<form class="provider-form"' not in page.text
-    assert "hermes dashboard" in page.text and "hermes webapp" not in page.text
+    assert "sana dashboard" in page.text and "hermes webapp" not in page.text
     token_headers = {"X-Hermes-Session-Token": _TOKEN}
     assert browser.get("/api/auth/providers", headers=token_headers).json()["providers"] == []
 

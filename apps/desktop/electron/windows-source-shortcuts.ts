@@ -23,7 +23,7 @@ import path from 'node:path'
 import type { ShortcutDetails } from 'electron'
 
 export const SOURCE_SHORTCUT_NAME = 'Hermes.lnk'
-export const SHORTCUT_DESCRIPTION = 'Hermes Agent'
+export const SHORTCUT_DESCRIPTION = 'SANA Agent'
 
 const win = path.win32
 
@@ -87,7 +87,7 @@ const INSTALLER_UNPACKED_DIRS = ['win-unpacked', 'win-ia32-unpacked', 'win-arm64
  * installer's (measured live on Windows x64).
  */
 const OFFICIAL_DESCRIPTIONS = new Set(['', 'Hermes', SHORTCUT_DESCRIPTION])
-const OFFICIAL_APP_USER_MODEL_IDS = new Set(['', 'com.nousresearch.hermes'])
+const OFFICIAL_APP_USER_MODEL_IDS = new Set(['', 'com.q8imk.sana'])
 
 function acceptedSourceRoot(root: string | null): string | null {
   return typeof root === 'string' && WIN_ABS_RE.test(root) ? root : null

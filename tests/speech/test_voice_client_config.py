@@ -1,6 +1,6 @@
 """E2E tests for speech.voice.client_config — the /api/audio/voice-config resolver.
 
-Real config files in a temp HERMES_HOME, real resolution chains (no mocked
+Real config files in a temp SANA_HOME, real resolution chains (no mocked
 resolvers): what the endpoint hands the desktop must be exactly what the
 gateway's own relay endpoints would resolve for the same profile.
 """
@@ -15,10 +15,10 @@ from hermes_cli.config_defaults import DEFAULT_CONFIG
 
 @pytest.fixture()
 def voice_home(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME + reloaded config modules; yields a config writer."""
-    home = tmp_path / ".hermes"
+    """Isolated SANA_HOME + reloaded config modules; yields a config writer."""
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     # Hermetic: no ambient provider keys may leak into resolution.
     for var in (
         "GROQ_API_KEY", "OPENAI_API_KEY", "VOICE_TOOLS_OPENAI_KEY",

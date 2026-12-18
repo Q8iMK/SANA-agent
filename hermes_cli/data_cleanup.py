@@ -17,7 +17,7 @@ class DataRemovalPlan:
 
 
 # State Hermes writes on purpose. Launching any ``hermes`` command seeds SOUL.md and the
-# skeleton dirs into whatever HERMES_HOME names, and ``.env`` is common in project dirs,
+# skeleton dirs into whatever SANA_HOME names, and ``.env`` is common in project dirs,
 # so neither proves a directory is a Hermes home. The marker names are common too (a project
 # keeps its own ``config.yaml``), so a marker must also carry Hermes's content.
 # Left by ``remove_data`` in the (already vetted) home it emptied: the markers are gone then,
@@ -128,7 +128,7 @@ def guard_whole_home_removal(home: Path, project: Path) -> Path:
     if entry.is_symlink() or is_junction(entry):
         raise ValueError(
             f"refusing to remove {entry}: it is a link to {entry.resolve()}. "
-            "Set HERMES_HOME to the real directory to remove it."
+            "Set SANA_HOME to the real directory to remove it."
         )
     return guard_data_removal_home(home, project)
 

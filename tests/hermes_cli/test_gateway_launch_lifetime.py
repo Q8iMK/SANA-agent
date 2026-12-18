@@ -100,7 +100,7 @@ def test_retained_tui_worktree_kept_while_any_session_in_it_resumes(tmp_path, mo
 
     home = tmp_path / ('Zoë "q" \\ home' if case == 'quoted_home' else 'home')
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     repo = tmp_path / 'repo'
     git = ['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid']
     subprocess.run(['git', 'init', '-q', '-b', 'main', str(repo)], check=True)

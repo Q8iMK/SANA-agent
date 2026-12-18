@@ -66,9 +66,9 @@ def test_already_exited_pid_counts_as_stopped_after_service_stop(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    unit_file = unit_dir / "hermes-gateway.service"
+    unit_file = unit_dir / "sana-gateway.service"
     unit_file.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={source_root}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={source_root}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -107,9 +107,9 @@ def test_sibling_checkout_prefix_does_not_match_source_root(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    sibling_unit = unit_dir / "hermes-gateway.service"
+    sibling_unit = unit_dir / "sana-gateway.service"
     sibling_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={sibling_root}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={sibling_root}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -160,7 +160,7 @@ def test_quoted_space_sibling_and_absolute_pm_install_key_matching(
     sha16 = install_key(source_root)
 
     # Quoted path with a space after "hermes-agent" MUST NOT match source_root (A8).
-    quoted_sibling = f'ExecStart="{source_root} dev/venv/bin/hermes" gateway run\n'
+    quoted_sibling = f'ExecStart="{source_root} dev/venv/bin/sana" gateway run\n'
     assert _text_references_source(quoted_sibling, source_root, hermes_home, platform="linux") is False
 
     # Absolute PM interpreter path referencing only installs/<sha16> (no literal checkout path) MUST match (A15).
@@ -238,9 +238,9 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
         81001: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
         81002: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
         81003: [str(source_root / ".venv" / "bin" / "python"), "-m", "hermes_cli.main", "gateway", "run"],
-        # A2/A7: Discrete argv token with mixed-case explicit HERMES_HOME= when env probes return None.
+        # A2/A7: Discrete argv token with mixed-case explicit SANA_HOME= when env probes return None.
         81004: [
-            f"HERMES_HOME={active_home}",
+            f"SANA_HOME={active_home}",
             str(source_root / ".venv" / "bin" / "python"),
             "-m",
             "hermes_cli.main",
@@ -249,7 +249,7 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
         ],
         # A1: Relative / tilde path must NOT expand using inspector's HOME.
         81005: [
-            "HERMES_HOME=~/ActiveHermes",
+            "SANA_HOME=~/ActiveHermes",
             str(source_root / ".venv" / "bin" / "python"),
             "-m",
             "hermes_cli.main",
@@ -288,9 +288,9 @@ def test_find_running_source_gateway_pids_excludes_foreign_and_unverifiable_home
     assert _is_absolute_target_path("C:\\Hermes", "win32") is True
     assert _is_absolute_target_path("\\\\server\\share\\hermes", "win32") is True
 
-    # A7: Discrete Windows argv token `HERMES_HOME=C:\Hermes Team` keeps full space-containing value
+    # A7: Discrete Windows argv token `SANA_HOME=C:\Hermes Team` keeps full space-containing value
     #     so it never truncates to `C:\Hermes`; empty/flattened argv returns None.
-    assert _argv_hermes_home(["HERMES_HOME=C:\\Hermes Team", "python.exe"], "win32") == Path("C:\\Hermes Team")
+    assert _argv_hermes_home(["SANA_HOME=C:\\Hermes Team", "python.exe"], "win32") == Path("C:\\Hermes Team")
     assert _argv_hermes_home([], "win32") is None
 
     # Exact _process_argv must be used on Windows/macOS too (not only Linux) so spaced paths match

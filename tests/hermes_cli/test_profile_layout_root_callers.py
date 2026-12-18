@@ -1,6 +1,6 @@
 """Callers that strip a ``profiles/<name>`` suffix agree with ``get_default_hermes_root()`` (#155595).
 
-``HERMES_HOME=<root>/profiles/x/../w`` and ``<root>/profiles/w/sub/..`` are the profile ``w`` of ``<root>``;
+``SANA_HOME=<root>/profiles/x/../w`` and ``<root>/profiles/w/sub/..`` are the profile ``w`` of ``<root>``;
 ``<root>/profiles/w`` and ``<root>`` itself pin that a home spelled without ``..`` reads as before.
 """
 
@@ -24,7 +24,7 @@ from tui_gateway.methods_bot_relay import _relay_root
 
 
 def _service_dir(monkeypatch, home, root):
-    monkeypatch.setenv("HERMES_HOME", home)
+    monkeypatch.setenv("SANA_HOME", home)
     return service_manager._profile_dir_for_gateway_service(f"{service_manager.S6_SERVICE_PREFIX}default"), root
 
 
@@ -51,7 +51,7 @@ def _bot_relay_mailbox(monkeypatch, home, root):
     message_agent queues in, the sender's own ``profile_dir``, for every spelling: they stay off the layout
     root, a plain ``profiles/w`` home included."""
     (root / "profiles" / "w" / "sub").mkdir()  # the OS opens <root>/profiles/w/sub/.. only when sub exists
-    monkeypatch.setenv("HERMES_HOME", home)
+    monkeypatch.setenv("SANA_HOME", home)
     monkeypatch.setattr(change_watcher, "_watcher_home", lambda: Path(home))
     monkeypatch.setattr(change_watcher, "_bot_relay_outbox_seen", 0)
     folder = profile_scope(home=Path(home)).profile_dir

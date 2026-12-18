@@ -384,7 +384,7 @@ exact names of the jobs that failed in the run's latest attempt (a waiver must
 quote them byte for byte; GitHub writes `->` in matrix names):
 
 ```bash
-gh run view <run-id> --repo NousResearch/hermes-agent --json jobs \
+gh run view <run-id> --repo Q8iMK/SANA-agent --json jobs \
   --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | .name'
 ```
 
@@ -765,7 +765,7 @@ subscription is published for them, and both the GUI and bundled CLI refuse
 update requests. They direct the recipient to ask the developer for a new
 build. Source checkouts are separate: an official-repository checkout follows
 `stable` and a fork or mirror follows `main`, until
-`hermes update --set-channel` picks another channel.
+`sana update --set-channel` picks another channel.
 
 ### Commit builds
 
@@ -865,7 +865,7 @@ channel's name, icon and package ID, so the build installs over the official
 app, shares its desktop settings, and later updates follow the channel. Branding is fixed when the channel is
 created; repeat the flag on every dispatch of that channel and use a new channel
 name to change it. `--branding` needs `--channel`, since a plain one-off commit
-build always carries its `Hermes Agent <sha>` identity.
+build always carries its `SANA Agent <sha>` identity.
 
 ```sh
 python scripts/release.py --channel my-commit --branding stable --build-commit SHA --remote origin --publish
@@ -940,7 +940,7 @@ claim tag object's immutable tagger timestamp (`year.hourOfYear.secondOfHour.0`)
 independently of the SemVer payload tag.
 Missing baseline
 artifacts are a blocker, not permission to fabricate or skip acceptance.
-See [the bundled update contract](https://github.com/NousResearch/hermes-agent/blob/main/tests/install/BUNDLED_UPDATES.md).
+See [the bundled update contract](https://github.com/Q8iMK/SANA-agent/blob/main/tests/install/BUNDLED_UPDATES.md).
 
 ## Explicit exclusions and policy
 

@@ -28,7 +28,7 @@ def runtime_environment() -> dict[str, str]:
     from pm.environment import _base_environment  # noqa: TID251
 
     env = _base_environment()
-    env["HERMES_HOME"] = str(get_hermes_home())
+    env["SANA_HOME"] = str(get_hermes_home())
     env["HERMES_RUNTIME_DIR"] = native(store_root())
     return env
 
@@ -45,7 +45,7 @@ def _inputs(project: Path, python: Path, *, as_spelled: bool = False) -> str:
         digest.update((project / name).read_bytes())
         digest.update(b"\0")
     # A different interpreter must not reuse a venv pointing at the old one, but
-    # the same one reached through a symlinked store (a per-task HERMES_HOME whose
+    # the same one reached through a symlinked store (a per-task SANA_HOME whose
     # tools/ links back) must. Only the directories resolve: the pinned
     # bin/python3 is itself a symlink, so resolving it would re-key every install.
     # A store spells its root extended-length on Windows; the identity must not.
@@ -178,7 +178,7 @@ def prepare_runtime(uv: Path, python: Path, root: Path, *, offline: bool = False
                 return _python(environment)
         if not bootstrap:
             raise InstallError("pm-runtime", "not installed or outdated and lazy installs are disabled",
-                               "run `hermes pm install` to prepare the independent PM runtime")
+                               "run `sana pm install` to prepare the independent PM runtime")
         generation = Path("generations") / uuid.uuid4().hex
         environment = root / generation
         try:
@@ -252,7 +252,7 @@ def runtime_python(*, bootstrap: bool = True, cache: Path | None = None) -> Path
     if tools is None:
         if not bootstrap:
             raise InstallError("pm-runtime", "not installed and lazy installs are disabled",
-                               "run `hermes pm install` to prepare the independent PM runtime")
+                               "run `sana pm install` to prepare the independent PM runtime")
         from pm.lock import Lockfile
         from pm.paths import lockfile_path, store_root
         from pm.registry import get_package

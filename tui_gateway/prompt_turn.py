@@ -1308,7 +1308,7 @@ def _run_prompt_submit(
             _recover_turn_exception(sid, session, st, e)
         finally:
             _release_turn_scopes(sid, session, st)
-            try:  # a raising settle step must not skip the trim / HERMES_HOME reset
+            try:  # a raising settle step must not skip the trim / SANA_HOME reset
                 _current_runtime_session_record.reset(runtime_session_token)
                 reset_transport(transport_token)
                 # A stale interim closure must not fire during a later turn.

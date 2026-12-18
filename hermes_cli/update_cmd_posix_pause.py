@@ -1,4 +1,4 @@
-"""Pre-swap gateway pause for ``hermes update`` on Linux and macOS.
+"""Pre-swap gateway pause for ``sana update`` on Linux and macOS.
 
 Windows pauses its gateways before the fetch (``update_cmd_windows``) because they lock venv
 files. On POSIX nothing is locked, but a gateway that keeps running while git rewrites the tree
@@ -11,7 +11,7 @@ are prepared and the launch files rewritten, before the product builds
 The set rides the Windows pause contract: one token in ``update_pause_record`` (identity = pid
 + start time; supervisor unit, or argv + home for bare processes), written before the first stop,
 resumed by ``_resume_windows_gateways_after_update`` (which dispatches here on
-``platform == "posix"``), adopted by the next ``hermes update`` and resumed by the next launch
+``platform == "posix"``), adopted by the next ``sana update`` and resumed by the next launch
 when this process dies.
 
 * every gateway is drained first: the control socket's ``pause-for-update`` runs the same
@@ -19,7 +19,7 @@ when this process dies.
   in-flight ones finish within ``agent.restart_after_turn_timeout``, then exit), waited for within
   that restart's budget. The request is recorded before it is sent, and carries no planned-stop
   marker (the gateway's marker watcher would take the immediate stop path instead).
-* systemd ``hermes-gateway*`` units and launchd ``ai.hermes.gateway*`` jobs are then stopped and
+* systemd ``sana-gateway*`` units and launchd ``ai.sana.gateway*`` jobs are then stopped and
   later started through their supervisor, so it cannot respawn them on old code mid-update; one
   that does not take the drain gets its supervisor's stop at once. One still doing live work when
   the wait runs out is never stopped: it keeps its pending restart and the update runs unpaused.
@@ -102,7 +102,7 @@ def arm_pause(*, no_gateway_restart: bool, force: bool = False) -> dict | None:
     except Exception as exc:  # health: allow BLE001 -- an unreadable record must not block the update; recovery retries it
         print(f"  ⚠ Could not adopt gateways an earlier update paused: {exc}")
     if force:
-        token["force"] = True  # ``hermes update --force``: stop at once, no drain (update_cmd_force_stop)
+        token["force"] = True  # ``sana update --force``: stop at once, no drain (update_cmd_force_stop)
     _RUN = token
     return token
 
@@ -142,7 +142,7 @@ def _inside(cgroup: str | None, unit_cgroup: str | None) -> bool:
 
 
 def _discover_systemd() -> list[dict]:
-    """Active ``hermes-gateway*`` units of this install, one per live MainPID."""
+    """Active ``sana-gateway*`` units of this install, one per live MainPID."""
     from hermes_cli.gateway import _ensure_user_systemd_env, supports_systemd_services
     from hermes_cli.update_cmd_fleet import (
         _for_each_systemd_gateway_unit, _systemd_gateway_unit_listings, _systemd_unit_owned_by_update,
@@ -159,7 +159,7 @@ def _discover_systemd() -> list[dict]:
         _for_each_systemd_gateway_unit(listing.stdout, process_unit=names.append,
                                        on_unit_timeout=lambda name, exc: None)
         for name in names:
-            if not name.startswith("hermes-gateway"):
+            if not name.startswith("sana-gateway"):
                 continue  # serve/dashboard units are not gateways: the post-commit restart owns them
             pid = _unit_main_pid(scope_cmd, name)
             if pid <= 0 or pid in seen_pids or not _systemd_unit_owned_by_update(scope_cmd, name):
@@ -171,7 +171,7 @@ def _discover_systemd() -> list[dict]:
 
 
 def _discover_launchd() -> list[dict]:
-    """Loaded ``ai.hermes.gateway*`` jobs of this install with a live process (macOS)."""
+    """Loaded ``ai.sana.gateway*`` jobs of this install with a live process (macOS)."""
     if sys.platform != "darwin":
         return []
     from hermes_cli.gateway import (
@@ -299,7 +299,7 @@ def _escape_cgroup(unit: dict) -> bool:
     cmd = ["busctl", bus, "call", "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
            "org.freedesktop.systemd1.Manager", "StartTransientUnit", "ssa(sv)a(sa(sv))",
            f"hermes-update-{os.getpid()}.scope", "fail", "2", "PIDs", "au", str(len(pids)), *map(str, pids),
-           "Description", "s", f"hermes update (outside {unit['unit']} while it is paused)", "0"]
+           "Description", "s", f"sana update (outside {unit['unit']} while it is paused)", "0"]
     with suppress(OSError, subprocess.SubprocessError):
         subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                    stdin=subprocess.DEVNULL, timeout=15, check=False)
@@ -341,7 +341,7 @@ def _manage_cmd(scope: str) -> list | None:
     cmd = cmd + ["--no-ask-password"]
     if scope == "system" and _needs_sudo(scope):
         sudo = ["sudo", "-n", *cmd]
-        return sudo if _sudo_noninteractive_ok(cmd + ["show", "-p", "Id", "hermes-gateway"]) else None
+        return sudo if _sudo_noninteractive_ok(cmd + ["show", "-p", "Id", "sana-gateway"]) else None
     return cmd
 
 
@@ -654,7 +654,7 @@ def _replay_env(home: str) -> dict:
     from terminal_backends.local import build_subprocess_env, gateway_child_env
     target = Path(home).resolve()
     if target != get_default_hermes_root().resolve() and target == get_routing_process_hermes_home().resolve():
-        return build_subprocess_env(scrub_secrets=False, inherit_profile_home=False, extra={"HERMES_HOME": home})
+        return build_subprocess_env(scrub_secrets=False, inherit_profile_home=False, extra={"SANA_HOME": home})
     return gateway_child_env(home)
 
 
@@ -797,7 +797,7 @@ def _pause(token: dict) -> str | None:
     # An adopted set an earlier ``--force`` left mid-stop: its unit reads MainPID 0, so discovery
     # skips it, and the swap plus the resume would start it behind that unfinished stop job.
     if held := [u for u in token.get("posix_units") or [] if u.get("stop_unsettled") and unit_stop_pending(u)]:
-        return _abort_unsettled(token, f"{_names(held)} is still stopping from an earlier `hermes update --force`")
+        return _abort_unsettled(token, f"{_names(held)} is still stopping from an earlier `sana update --force`")
     try:
         units, jobs = _discover_systemd(), _discover_launchd()
         units, jobs, notices = _left_running(units, jobs)
@@ -877,7 +877,7 @@ def _abort_unsettled(token: dict, why: str) -> str:
     pause_record.sync(token)
     return (f"--force could not finish stopping the gateways: {why}. The update stopped before "
             "changing the checkout; the stopped gateways restart at the next `hermes` command once "
-            "their stop has completed, then run `hermes update --force` again")
+            "their stop has completed, then run `sana update --force` again")
 
 
 # --------------------------------------------------------------------------- resume

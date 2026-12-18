@@ -108,7 +108,7 @@ class TestScopedLockTakeoverReapsChildren:
         target_home.mkdir(parents=True, exist_ok=True)
         record = {
             "pid": pid,
-            "kind": "hermes-gateway",
+            "kind": "sana-gateway",
             "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
             "start_time": start_time,
             "hermes_home": str(target_home),
@@ -120,7 +120,7 @@ class TestScopedLockTakeoverReapsChildren:
         replacer_home = tmp_path / "replacer"
         target_home = tmp_path / "target"
         replacer_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(replacer_home))
+        monkeypatch.setenv("SANA_HOME", str(replacer_home))
         record = self._owner_record(target_home)
         alive = iter(alive_polls)
         monkeypatch.setattr(status, "_pid_exists", lambda _pid: next(alive))
@@ -172,7 +172,7 @@ async def test_start_gateway_replace_reaps_old_gateway_children_posix(
 ):
     """--replace snapshots the old gateway's children before SIGTERM and
     reaps them after the main PID is confirmed dead (POSIX path)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     events = []
     kids = [_FakeChild(401, ppid=1)]
@@ -212,7 +212,7 @@ async def test_start_gateway_replace_reaps_old_gateway_children_posix(
         "gateway.status._read_pid_record",
         lambda path=None: {
             "pid": 42,
-            "kind": "hermes-gateway",
+            "kind": "sana-gateway",
             "argv": ["python", "-m", "hermes_cli.main", "gateway", "run"],
             "start_time": 0,
             "hermes_home": str(tmp_path),

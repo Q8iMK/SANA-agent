@@ -89,7 +89,7 @@ async def test_startup_connects_platforms_concurrently(monkeypatch, tmp_path):
     end can never precede the slow platform's end. Only parallel execution
     puts ``fast_end`` before ``slow_end``.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _OrderRecorder.reset()
 
     config = GatewayConfig(
@@ -155,7 +155,7 @@ async def test_startup_one_failing_platform_does_not_block_others(monkeypatch, t
         async def get_chat_info(self, chat_id):
             return {"id": chat_id}
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _OrderRecorder.reset()
 
     config = GatewayConfig(
@@ -231,7 +231,7 @@ class TestTelegramColdStartCap:
     ):
         """A wedged Telegram connect is abandoned at the capped budget and the
         platform lands in the reconnect queue instead of blocking startup."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         monkeypatch.delenv("HERMES_GATEWAY_PLATFORM_CONNECT_TIMEOUT", raising=False)
 
         class _WedgedAdapter(BasePlatformAdapter):

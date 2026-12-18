@@ -1,7 +1,7 @@
 """Post-commit outcomes (contract C3) on the real Windows hand-off script.
 
 A real ``windows.ps1`` drives a real published launcher whose ``hermes``
-application is a scripted stand-in: once ``hermes update`` exits 0 the install
+application is a scripted stand-in: once ``sana update`` exits 0 the install
 is on the new version, so nothing afterwards may report "still on the previous
 version", and the hand-off's own supervision (watchdog, probes, marker
 release) must not turn healthy work into a failure.
@@ -55,7 +55,7 @@ def main():
         k32.GetProcessTimes(handle, *[ctypes.byref(t) for t in times])
         k32.CloseHandle(handle)
         ct = times[0].value / 1e7 - 11644473600
-        marker = Path(os.environ['HERMES_HOME']) / '.hermes-update-in-progress'
+        marker = Path(os.environ['SANA_HOME']) / '.hermes-update-in-progress'
         head = marker.read_bytes().decode().split('\\n')[:3]
         marker.write_bytes(('\\n'.join(head) + '\\ndelegate:%d ct:%.3f\\n' % (child.pid, ct)).encode())
     if os.environ.get('HANDOFF_HANG'):
@@ -64,7 +64,7 @@ def main():
     receipt = os.environ.get('HANDOFF_RECEIPT')   # this run's finalized receipt: outcome[,correlation]
     if receipt:
         outcome, correlation = (receipt.split(',') + [''])[:2]
-        receipt_dir = Path(os.environ['HERMES_HOME']) / 'logs' / 'update_receipts'
+        receipt_dir = Path(os.environ['SANA_HOME']) / 'logs' / 'update_receipts'
         receipt_dir.mkdir(parents=True, exist_ok=True)
         record = json.dumps({'correlation_id': correlation or os.environ.get('HERMES_UPDATE_CORRELATION_ID'),
                              'outcome': outcome, 'finished_at': '2026-10-05T12:00:00+00:00'}, indent=2)
@@ -101,7 +101,7 @@ def _handoff(tmp_path: Path, *args: str, verify: str = 'pass\n', timeout: int = 
         ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(SCRIPT),
          '-InstallRoot', str(install), '-NoUi', *args],
         cwd=tmp_path, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        env={**os.environ, 'HERMES_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
+        env={**os.environ, 'SANA_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
              'HANDOFF_CALLS': str(calls), 'PYTHONIOENCODING': 'utf-8', **env},
     )
     try:
@@ -158,7 +158,7 @@ def test_a_result_that_cannot_be_published_leaves_no_tmp_file(tmp_path: Path) ->
 @pytest.mark.parametrize(('receipt', 'ok'), [('interrupted', True), ('partial', True), ('interrupted,another-run', False),
                                              ('failed', False)])
 def test_nonzero_exit_after_the_commit_point_is_installed_with_a_followup(tmp_path: Path, receipt: str, ok: bool) -> None:
-    # Contract C3: `hermes update` exits 130 / 1 AFTER its commit point (Ctrl-C after the code
+    # Contract C3: `sana update` exits 130 / 1 AFTER its commit point (Ctrl-C after the code
     # moved, a parked autostash). Its own receipt (matched by the correlation id) says so: the
     # result must report the update installed with an owed follow-up, never "update failed".
     code, out, argv, result, _ = _handoff(tmp_path, HANDOFF_RECEIPT=receipt, HANDOFF_EXIT='130')

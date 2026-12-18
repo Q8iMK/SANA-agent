@@ -1,6 +1,6 @@
 """The Bot Screen viewer (``/api/display/ws``) reaches a sandbox-hosted screen the way every ``display.*``
 RPC does: under the profile's whole scope, re-attaching to the recorded sandbox when this process has no
-environment registered for it. Before, the viewer bound HERMES_HOME alone and read only the process
+environment registered for it. Before, the viewer bound SANA_HOME alone and read only the process
 registry: a Docker bot served beside a local launch profile, or a sandbox this process had not
 registered, crashed the handler and left the pane black while the thumbnail kept working.
 
@@ -33,13 +33,13 @@ def served(tmp_path, monkeypatch):
     from tui_gateway import launch_profile_policy as lpp
     from tui_gateway import server
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     b = root / "profiles" / "b"
     b.mkdir(parents=True)
     (root / "config.yaml").write_text("terminal:\n  backend: local\n", encoding="utf-8")
     (b / "config.yaml").write_text("terminal:\n  backend: docker\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("TERMINAL_ENV", "local")  # the launch process bridged its own config at startup
     monkeypatch.setattr(server, "_hermes_home", root)
     monkeypatch.setattr(lpp, "_snapshot", None)

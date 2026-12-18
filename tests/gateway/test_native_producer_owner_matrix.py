@@ -14,9 +14,9 @@ from hermes_constants import get_hermes_home
 @pytest.fixture(params=[None, False, True, "override", "managed", "null"])
 def owners(request, tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     managed = tmp_path / "managed"
     managed.mkdir()
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))

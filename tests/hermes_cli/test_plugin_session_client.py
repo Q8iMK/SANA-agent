@@ -29,7 +29,7 @@ def register(ctx):
 def _turn_of(tmp_path, monkeypatch, **request):
     """The task-local state a local session's turn runs under (``policy_scope`` sets the same var)."""
     from gateway import session_policy
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     policy = session_policy.build_policy({'source': 'tui', 'cwd': str(tmp_path), **request}, {'model': {'default': 'm'}})
     token = session_policy._ACTIVE_POLICY.set(policy)
     try:
@@ -192,7 +192,7 @@ def test_turn_hooks_read_their_own_turn_s_client_and_viewers_while_two_sessions_
         'platform_toolsets': {'gui': []}, 'terminal': {'cwd': str(home)},
         'plugins': {'enabled': ['turnprobe']},
     }))
-    env = child_env() | dict(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env = child_env() | dict(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home),
         PYTHONPATH=str(root), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=base, PYTHONUNBUFFERED='1')
     reports = {'a': (DESKTOP, 'system', True), 'b': (WEBAPP, 'page', False)}
 

@@ -127,13 +127,13 @@ is ever typed as browser input.
 - **CLI**: `hermes vault list`, `hermes vault add`, `hermes vault rm <handle>`,
   `hermes vault sources`, `hermes vault key`.
 
-Items live encrypted under `~/.hermes/vault/`, scoped to the agent. Labels,
+Items live encrypted under `~/.sana/vault/`, scoped to the agent. Labels,
 site origins and login identifiers are visible metadata; passwords and card
 values never leave the vault except into the page.
 
 ## Where the vault key is kept
 
-By default the encryption key sits in `~/.hermes/vault/vault.key` (`0600`),
+By default the encryption key sits in `~/.sana/vault/vault.key` (`0600`),
 next to the encrypted `vault.json.enc`. You can keep it in your operating
 system's keychain instead (macOS Keychain, Windows Credential Manager, the
 Secret Service / KWallet on Linux):
@@ -157,8 +157,8 @@ vault:
 With `keychain` and no reachable keychain (a headless Linux server, an SSH
 session without a desktop keyring), a new vault's key goes to `vault.key` as
 before, with a warning in the log. Each agent gets its own keychain entry,
-named in `~/.hermes/vault/vault.keyref` (which holds no secret). An agent
-made with `hermes profile create --clone-all` gets an entry of its own while it
+named in `~/.sana/vault/vault.keyref` (which holds no secret). An agent
+made with `sana profile create --clone-all` gets an entry of its own while it
 is being created, so the original moving its key back to a file later cannot
 leave the copy without a key; if the keychain cannot be reached at that moment,
 the clone is refused with a message instead of sharing the original's entry. A
@@ -168,7 +168,7 @@ vault, and never deletes the entry it came from.
 What changes in keychain mode:
 
 - **Backups and copies hold the vault without its key.** `hermes backup`, a
-  synced or copied `~/.hermes`, or a disk image no longer carries everything
+  synced or copied `~/.sana`, or a disk image no longer carries everything
   needed to open the vault. Before moving an agent to another machine, run
   `hermes vault key migrate --to file`.
 - **The keychain may ask.** macOS can ask whether Hermes may use the entry
@@ -184,7 +184,7 @@ That is why keychain storage is opt-in rather than the default.
 
 ## Headless sessions
 
-Cron jobs, webhooks, the API server and `hermes chat -q` have nobody to answer a
+Cron jobs, webhooks, the API server and `sana chat -q` have nobody to answer a
 prompt. Saved local logins keep working there; a locked password manager reports
 `unavailable_in_this_session` and a missing login reports `prompt_unavailable`.
 Unlock or save from an interactive session first, or give 1Password a service
@@ -209,7 +209,7 @@ refused unless the page origin exactly matches the saved origin, checked again
 inside the page immediately before the write. With the Camofox browser plugin,
 which has no CDP endpoint, the same checks run and the fill goes to the Camofox
 tab through its REST evaluate endpoint, only when `CAMOFOX_URL` is loopback or
-HTTPS. In the Hermes Desktop in-app Browser the fill goes to that exact tab
+HTTPS. In the SANA Desktop in-app Browser the fill goes to that exact tab
 through the Desktop's authenticated preview request channel, with the same
 origin checks; saved authenticator codes are bound to the login's origins too.
 A browser with no CDP endpoint Hermes can attach to (a direct Browser Use Cloud
@@ -229,7 +229,7 @@ against a compromised right one.
 | Who | `vault.key` file (default) | Keychain storage |
 |---|---|---|
 | Other users on this computer (not administrators) | Blocked: both files are `0600` | Blocked |
-| Someone with a backup, sync copy or image of `~/.hermes` | Can decrypt: key and vault travel together | Gets ciphertext only |
+| Someone with a backup, sync copy or image of `~/.sana` | Can decrypt: key and vault travel together | Gets ciphertext only |
 | Someone with the powered-off disk and no full-disk encryption | Can decrypt | Needs whatever protects that keychain (on macOS and Windows, your login password; a Linux keyring left unencrypted protects nothing) |
 | A program running as you, or a plugin running inside Hermes | Can decrypt | Can still ask the keychain, or call the vault code directly |
 | An administrator / root, or malware with your privileges | Can decrypt | Can decrypt |

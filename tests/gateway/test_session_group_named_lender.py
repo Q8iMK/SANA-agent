@@ -50,7 +50,7 @@ def lender(tmp_path, monkeypatch):
     (root / '.env').write_text('ROOMLINK_PROBE_KEY=default-secret\n')
     (helper / 'config.yaml').write_text('approvals:\n  mode: manual\nagent:\n  max_turns: 17\n')
     (helper / '.env').write_text('ROOMLINK_PROBE_KEY=helper-secret\n')
-    monkeypatch.setenv('HERMES_HOME', str(root))
+    monkeypatch.setenv('SANA_HOME', str(root))
     monkeypatch.delenv('HERMES_ROOM_LINK_URL', raising=False)
     monkeypatch.delenv('ROOMLINK_PROBE_KEY', raising=False)
     adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={'key': 'lender-gateway-api-key'}))
@@ -119,10 +119,10 @@ def test_a_named_profile_is_lent_through_its_own_mirror_and_mints_its_own_grants
 
 
 def test_a_single_profile_gateway_never_advertises_the_root_gateways_listener(lender, monkeypatch):
-    # `hermes -p helper gateway run`: its own process. The root gateway's listener neither serves
+    # `sana -p helper gateway run`: its own process. The root gateway's listener neither serves
     # helper nor holds this process's grant secret, so its /p/helper mirror would never answer.
     secret_scope.set_multiplex_active(False)
-    monkeypatch.setenv('HERMES_HOME', str(lender.helper))
+    monkeypatch.setenv('SANA_HOME', str(lender.helper))
     (lender.root / 'config.yaml').write_text(
         'approvals:\n  mode: manual\ngateway:\n  room_link_url: https://root.example.test/link\n')
     assert lender.link(lender.helper) == {'enabled': False, 'reason': 'endpoint_required'}

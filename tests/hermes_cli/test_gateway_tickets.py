@@ -1,4 +1,4 @@
-"""`hermes gateway tickets`: HTTP and WebSocket tickets for a client that reaches the gateway over SSH.
+"""`sana gateway tickets`: HTTP and WebSocket tickets for a client that reaches the gateway over SSH.
 
 The real CLI runs as a subprocess, as an SSH exec would run it: `--probe` against nothing, and
 `--serve` against a real control socket with a real ticket store, then against a real gateway
@@ -38,7 +38,7 @@ def home(request):
 
 
 def _command(home, mode):
-    env = {**os.environ, "HERMES_HOME": str(home), "PYTHONPATH": str(REPO)}
+    env = {**os.environ, "SANA_HOME": str(home), "PYTHONPATH": str(REPO)}
     return [sys.executable, "-m", "hermes_cli.main", "gateway", "tickets", mode, "--json"], env
 
 
@@ -428,7 +428,7 @@ def _multiplexing_daemon(tmp_path, names):
         (home / "profiles" / name).mkdir(parents=True)
         (home / "profiles" / name / "config.yaml").write_text(json.dumps(model))
     env = hermes_child_env(("PATH", "LANG", "TZ", "TIRITH_ENABLED"))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(REPO),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=str(REPO),
                PYTHONUNBUFFERED="1")
     with (tmp_path / "gateway.log").open("w+") as log:
         process = subprocess.Popen([sys.executable, "-m", "gateway.run"], cwd=REPO, env=env,

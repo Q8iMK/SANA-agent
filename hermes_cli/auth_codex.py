@@ -1,6 +1,6 @@
 """OpenAI Codex OAuth: token store, refresh, quota probe, device-code login.
 
-Tokens live in ~/.hermes/auth.json, NOT ~/.codex/: Hermes keeps its own Codex OAuth session
+Tokens live in ~/.sana/auth.json, NOT ~/.codex/: Hermes keeps its own Codex OAuth session
 separate from the Codex CLI / VS Code extension so one app's refresh-token rotation cannot
 invalidate the other's session.
 
@@ -144,7 +144,7 @@ def _load_auth_store_maybe_locked(lock: bool) -> dict[str, Any]:
 
 
 def _read_codex_tokens(*, _lock: bool = True) -> dict[str, Any]:
-    """Read Codex OAuth tokens from Hermes auth store (~/.hermes/auth.json)."""
+    """Read Codex OAuth tokens from Hermes auth store (~/.sana/auth.json)."""
     from hermes_cli.auth import _load_provider_state, _nonempty_str
     auth_store = _load_auth_store_maybe_locked(_lock)
     state = _load_provider_state(auth_store, "openai-codex")
@@ -170,7 +170,7 @@ def _sync_codex_pool_entries(
     previous_singleton_tokens: Optional[dict[str, str]] = None) -> None:
     """Mirror a fresh Codex re-auth into the credential_pool OAuth entries.
 
-    ``device_code`` (the singleton-seeded entry from ``hermes setup`` / the model picker) is always
+    ``device_code`` (the singleton-seeded entry from ``sana setup`` / the model picker) is always
     synced. ``manual:device_code`` (``hermes auth add openai-codex``) is synced only when its
     access_token equals the PREVIOUS singleton token — a legacy alias of the singleton; an entry
     with its own token material is an independent account and must be left alone. ``manual:api_key``
@@ -1232,7 +1232,7 @@ def resolve_codex_catalog_credentials() -> tuple[str, str]:
 
 def _login_openai_codex(args, pconfig: ProviderConfig, *, force_new_login: bool = False) -> None:
     """OpenAI Codex login: device code by default, browser PKCE when opted in (``--browser`` /
-    ``auth.codex_login_flow``). Tokens stored in ~/.hermes/auth.json."""
+    ``auth.codex_login_flow``). Tokens stored in ~/.sana/auth.json."""
     from hermes_cli.auth import (
         _codex_access_token_is_expiring, _import_codex_cli_tokens,
         _offer_existing_oauth_credentials, _print_login_success, _prompt_yes_no, _save_codex_tokens,

@@ -5,7 +5,7 @@ Does the model still reach `text_to_speech` and `manage_connections` when their 
 
 ## Layout
 
-- `worker.py`: one (arm, model, task, rep) cell in its own process: temp `HERMES_HOME`, `isolate_host`,
+- `worker.py`: one (arm, model, task, rep) cell in its own process: temp `SANA_HOME`, `isolate_host`,
   a real `AIAgent` loop on a real model. Both tools, the hosted connector search/describe legs and the
   hosted connector call are deterministic stubs, so a cell measures tool selection and arguments.
 - `run.py`: battery runner (resume-safe) and the readout (`--report`).
@@ -23,7 +23,7 @@ TCD_... python3 run.py qwen/qwen3.8-27b 3
 python3 run.py --report
 ```
 
-Inference defaults to the Nous Portal agent key, read fresh from `$HERMES_HOME/auth.json` for every
+Inference defaults to the Nous Portal agent key, read fresh from `$SANA_HOME/auth.json` for every
 cell and passed as a `custom` provider; set `TCD_INFERENCE_URL` + `TCD_INFERENCE_KEY` for another endpoint.
 
 ## Sandboxed multi-arm battery (manage_connections only)
@@ -72,5 +72,5 @@ up by at most 0.2, total tokens per task not higher.
   when the bridge refused the arguments before the stub ran.
 - A model that cannot see `manage_connections` reaches for the host's `hermes` CLI, and absolute paths
   lead out of the temp home. The worker puts a refusing `hermes` shim first on PATH; reads of the
-  operator's real `~/.hermes` by absolute path are still possible, so run this on a machine where that
+  operator's real `~/.sana` by absolute path are still possible, so run this on a machine where that
   is acceptable and audit transcripts for `hermes ` commands after a battery.

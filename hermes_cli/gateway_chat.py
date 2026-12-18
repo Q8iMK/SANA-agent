@@ -26,16 +26,16 @@ _POLICY = ("model", "provider", "reasoning", "toolsets", "max_turns", "base_url"
            "yolo", "safe_mode", "ignore_user_config", "skills", "checkpoints", "accept_hooks", "pass_session_id")
 # Where each refused option lives now; the refusal names it so the user is not left guessing.
 _RELOCATED = {
-    "image": "`hermes --tui` or the Desktop app to attach the image",
-    "worktree": "`hermes --tui -w`",
-    "w": "`hermes --tui -w`",
+    "image": "`sana --tui` or the Desktop app to attach the image",
+    "worktree": "`sana --tui -w`",
+    "w": "`sana --tui -w`",
     "no_restore_cwd": "`--in <dir>` (the gateway keeps the session's frozen cwd)",
     "run_budget": "`agent.run_budget_seconds` in config.yaml",
-    "verbose": "`hermes logs --follow`, or `hermes chat --tui -v`",
+    "verbose": "`sana logs --follow`, or `sana chat --tui -v`",
     "compact": "`display.compact: true` in config.yaml",
     "create-if-missing without -c <name>": "`-c <name> --create-if-missing`",
 }
-_SAFE_MODE_EXAMPLE = 'hermes chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"'
+_SAFE_MODE_EXAMPLE = 'sana chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"'
 
 
 # The documented environment equivalents of creation flags (the set Ink's localCreationOptions
@@ -351,7 +351,7 @@ def check_resume_policy(args, snapshot):
 
 
 def _register_terminal_process() -> None:
-    """The chat client is still a terminal on this HERMES_HOME: record it in the process ledger
+    """The chat client is still a terminal on this SANA_HOME: record it in the process ledger
     (purpose ``cli`` is never update-reapable)."""
     from hermes_cli.process_identity import register_self
 

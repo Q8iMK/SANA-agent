@@ -50,11 +50,11 @@ def _install_telegram_mock(monkeypatch: pytest.MonkeyPatch, bot) -> None:
 
 @pytest.fixture
 def standalone(monkeypatch: pytest.MonkeyPatch, tmp_path):
-    """A temp HERMES_HOME with ``config.yaml`` content of the test's choosing, plus a recording bot."""
+    """A temp SANA_HOME with ``config.yaml`` content of the test's choosing, plus a recording bot."""
     for var in ("TELEGRAM_PROXY", "HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY",
                 "all_proxy", "HERMES_TELEGRAM_NOTIFICATIONS"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("gateway.run._gateway_runner_ref", lambda: None)
     monkeypatch.setattr("gateway.platforms.base._detect_macos_system_proxy", lambda: None)
     bot = MagicMock()

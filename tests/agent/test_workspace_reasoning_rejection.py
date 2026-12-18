@@ -42,8 +42,8 @@ def test_main_failure_keeps_settings_and_configured_fallback_unused(tmp_path, mo
     config = {"enabled": enabled, "effort": "high" if enabled else "none"}
     with FakeLLMServer([Raw(body=json.dumps(BODY), status=403), Text("configured level works")]) as primary, \
          FakeLLMServer([Text("must not fall back")]) as fallback:
-        home = write_hermes_home(tmp_path / ".hermes", primary.base_url)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_hermes_home(tmp_path / ".sana", primary.base_url)
+        monkeypatch.setenv("SANA_HOME", str(home))
         agent = AIAgent(model="test-model", provider="custom", base_url=primary.base_url, api_key="fake-key",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"],
                         reasoning_config=config, fallback_model={"provider": "custom", "model": "fallback-model",

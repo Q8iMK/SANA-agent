@@ -7,8 +7,8 @@ non-default value. Two kinds of value land in config.yaml without the user choos
 * every default of the build that wrote the file: before 98488c4be49e ("prevent save_config from
   materialising schema defaults") ``save_config`` dumped the whole ``DEFAULT_CONFIG``, so a profile
   last saved by such a build carries that build's defaults, including ones that changed since;
-* the values ``cli-config.yaml.example`` seeds (installers, ``hermes doctor --fix``,
-  ``hermes config edit`` copy it in).
+* the values ``cli-config.yaml.example`` seeds (installers, ``sana doctor --fix``,
+  ``sana config edit`` copy it in).
 
 This script reads both from every stable tag released without that fix, from the fix's parent
 commit and from the working tree's template, and writes, per current DEFAULT_CONFIG leaf path,
@@ -73,7 +73,7 @@ def _defaults_at(ref: str, scratch: Path) -> dict:
         tar.extractall(tree, filter="data")
     result = subprocess.run(
         [sys.executable, "-c", _DUMP], cwd=tree, capture_output=True, text=True, encoding="utf-8", check=False, timeout=120,
-        env={"PYTHONPATH": f"{tree}:{stub}", "HERMES_HOME": str(scratch / "home"), "PATH": "/usr/bin:/bin"},
+        env={"PYTHONPATH": f"{tree}:{stub}", "SANA_HOME": str(scratch / "home"), "PATH": "/usr/bin:/bin"},
     )
     if result.returncode != 0:
         raise SystemExit(f"{ref}: DEFAULT_CONFIG did not load:\n{result.stderr[-2000:]}")

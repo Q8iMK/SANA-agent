@@ -10,7 +10,7 @@ tier: community
 category: tools
 docs_url: https://github.com/loop2zero/hermes-ego/tree/main/plugins/hermes-ego
 # plugin.json has no requires_hermes field (catalog rule 14). This entry is
-# the only floor. Live installer that will run validate: Hermes Agent v0.23.0
+# the only floor. Live installer that will run validate: SANA Agent v0.23.0
 # (2026.9.24). Do not raise this above 0.23.0 until a newer Hermes is confirmed.
 requires_hermes: ">=0.23.0"
 readme: true

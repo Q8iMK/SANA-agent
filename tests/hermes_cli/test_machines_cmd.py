@@ -47,7 +47,7 @@ def test_parse_ssh_target_handles_url_alias_and_rejects_bad_inputs():
 
 
 def test_machines_add_list_allow_deny_remove_roundtrip(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     rc, out, _ = _run_cli(["add", "Devbox", "ssh://alice@devbox.lan:2222", "--no-test", "--json"], capsys)
     assert rc == 0
@@ -84,7 +84,7 @@ def test_machines_add_list_allow_deny_remove_roundtrip(monkeypatch, tmp_path, ca
 
 
 def test_machines_rejects_reserved_device_id_and_local_removal(monkeypatch, tmp_path, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     rc, out, _ = _run_cli(["add", "user", "ssh://devbox.lan", "--no-test", "--json"], capsys)
     assert rc == 1
@@ -102,7 +102,7 @@ def test_probe_ssh_machine_classifies_success_and_auth_failure(monkeypatch):
 
     monkeypatch.setattr(
         "hermes_cli.machines_cmd.run_ssh",
-        lambda *_a, **_kw: SshResult(0, "Linux\nx86_64\ndevbox\n/usr/local/bin/hermes\n", ""),
+        lambda *_a, **_kw: SshResult(0, "Linux\nx86_64\ndevbox\n/usr/local/bin/sana\n", ""),
     )
     ok = probe_ssh_machine(entry)
     assert ok["ok"] is True
@@ -124,7 +124,7 @@ def test_probe_ssh_machine_classifies_success_and_auth_failure(monkeypatch):
 def test_cli_entrypoint_saves_remote_profile_without_global_profile_collision(monkeypatch, tmp_path, capsys):
     from hermes_cli import main as cli_main
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("sys.argv", [
         "hermes", "machines", "add", "Devbox", "ssh://alice@devbox.lan",
         "--remote-profile", "work", "--no-test", "--json",

@@ -30,7 +30,7 @@ def two_profiles(tmp_path, monkeypatch):
     (b / ".env").write_text(f"XAI_API_KEY={B_XAI}\n", encoding="utf-8")
     (root / "config.yaml").write_text("voice:\n  voice_chat_mode: auto\n", encoding="utf-8")
     (b / "config.yaml").write_text("voice:\n  voice_chat_mode: auto\n  greeting: false\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     for name in _VENDOR_KEYS:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", DEFAULT_OPENAI)  # the server process loaded its own .env

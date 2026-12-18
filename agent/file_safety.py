@@ -22,7 +22,7 @@ from hermes_cli.home_data_layout import (
 from hermes_platform.host.facts import os_family
 
 
-# The google-workspace skill's OAuth stores at the HERMES_HOME root: the live refresh token,
+# The google-workspace skill's OAuth stores at the SANA_HOME root: the live refresh token,
 # the OAuth client secret and the in-flight PKCE exchange state. Only the skill's own scripts touch
 # them (direct file I/O, never through these guards); terminal_backends.credential_files still mounts the two
 # the skill declares in required_credential_files.
@@ -30,17 +30,17 @@ GOOGLE_WORKSPACE_CREDENTIAL_FILES = ("google_token.json", "google_client_secret.
 
 
 def _constants_path(getter_name: str) -> Path:
-    """Call ``hermes_constants.<getter_name>()`` (local import avoids cycles); ``~/.hermes`` on any failure."""
+    """Call ``hermes_constants.<getter_name>()`` (local import avoids cycles); ``~/.sana`` on any failure."""
     try:
         import hermes_constants
 
         return getattr(hermes_constants, getter_name)()
     except Exception:
-        return Path(os.path.expanduser("~/.hermes"))
+        return Path(os.path.expanduser("~/.sana"))
 
 
 def _hermes_home_path() -> Path:
-    """Active HERMES_HOME (profile-aware). Tests monkeypatch this name."""
+    """Active SANA_HOME (profile-aware). Tests monkeypatch this name."""
     return _constants_path("get_hermes_home")
 
 
@@ -50,10 +50,10 @@ def _hermes_root_path() -> Path:
 
 
 def _hermes_dirs() -> list[Path]:
-    """Resolved active HERMES_HOME and global root, deduplicated.
+    """Resolved active SANA_HOME and global root, deduplicated.
 
     Both are checked so credential stores at <root>/... stay guarded when
-    running under a profile (HERMES_HOME = <root>/profiles/<name>).
+    running under a profile (SANA_HOME = <root>/profiles/<name>).
     """
     return list(dict.fromkeys(_resolve_each((_hermes_home_path(), _hermes_root_path()))))
 
@@ -142,7 +142,7 @@ def _resolve_target(path: str) -> Optional[Path]:
 def _guard_homes(path: str = "") -> set[str]:
     """Every home the write guards must cover. Process ``~`` alone is wrong whenever the
     process HOME is not the OS user's real home — ``TERMINAL_HOME_MODE=profile``,
-    containers, and spawned workers pin ``HOME`` to ``{HERMES_HOME}/home``, which leaves
+    containers, and spawned workers pin ``HOME`` to ``{SANA_HOME}/home``, which leaves
     the real home's credential paths unguarded against absolute-path writes while file
     tools happily write there (and ``_expand_tilde`` may route ``~`` to yet another
     home). Deny/approval lists are built over the union: process home, real home,
@@ -295,7 +295,7 @@ def build_write_denied_paths(home: str) -> set[str]:
         (".ssh", "authorized_keys"), (".ssh", "id_rsa"), (".ssh", "id_ed25519"),
         *((name,) for name in HOME_CREDENTIAL_FILES),
     )
-    # Secret material under HERMES_HOME, on the active profile, every sibling profile
+    # Secret material under SANA_HOME, on the active profile, every sibling profile
     # and the global root: overwriting the root .env leaks credentials across every profile that
     # inherits it, and the root Anthropic PKCE store is still read by default /
     # non-profile sessions when a profile is active. google_oauth.json is an OAuth
@@ -524,7 +524,7 @@ _DID_SUFFIX = (
     " (Defense-in-depth — not a security boundary; the terminal tool can still bypass.)"
 )
 
-# Exact-file credential stores under HERMES_HOME / <root>. The agent never
+# Exact-file credential stores under SANA_HOME / <root>. The agent never
 # needs these directly — provider tools consume them through internal channels.
 _CREDENTIAL_FILE_NAMES = (
     "auth.json", "auth.json.corrupt", "auth.lock", ".anthropic_oauth.json", *HOME_ENV_FILES,
@@ -533,7 +533,7 @@ _CREDENTIAL_FILE_NAMES = (
     *GOOGLE_WORKSPACE_CREDENTIAL_FILES,
 )
 
-# Directory-prefix read denies under HERMES_HOME / <root>: (subdir, message for
+# Directory-prefix read denies under SANA_HOME / <root>: (subdir, message for
 # the directory itself, message for a file inside). browser-profile/ is a copy
 # of the user's Cookies / Login Data — the same credential class as auth.json.
 _READ_DENIED_DIRS = (
@@ -603,7 +603,7 @@ def get_read_block_error(path: str) -> Optional[str]:
 
     Blocked: device/fd/proc files that hang reads or leak process state (``/dev/zero``,
     ``/proc/<pid>/environ``; the literal path and the one it resolves to), internal skill-hub
-    caches (prompt-injection carriers), credential stores under HERMES_HOME, every profile home and
+    caches (prompt-injection carriers), credential stores under SANA_HOME, every profile home and
     the global root (exact files, plus anything under ``mcp-tokens/``, ``browser-profile/``,
     ``vault/`` and ``webapp/``), and project-local ``.env`` files anywhere on disk (``.env.example`` is the documented-shape substitute).
 
@@ -673,8 +673,8 @@ def raise_if_read_blocked(path: str) -> None:
 
 
 def _resolve_active_profile_name() -> str:
-    """Active profile name from HERMES_HOME: ``~/.hermes`` -> ``"default"``,
-    ``~/.hermes/profiles/X`` -> ``"X"``; ``"default"`` on any resolution failure."""
+    """Active profile name from SANA_HOME: ``~/.sana`` -> ``"default"``,
+    ``~/.sana/profiles/X`` -> ``"X"``; ``"default"`` on any resolution failure."""
     try:
         parts = _hermes_home_path().resolve().relative_to(_hermes_root_path().resolve() / "profiles").parts
     except (OSError, RuntimeError, ValueError):
@@ -684,7 +684,7 @@ def _resolve_active_profile_name() -> str:
 
 # --- Sandbox-mirror write guard ---
 # Non-local terminal backends bind a sandbox-local dir to the container's $HOME:
-#   <HERMES_HOME>/profiles/<name>/sandboxes/<backend>/<task>/home/.hermes/...
+#   <SANA_HOME>/profiles/<name>/sandboxes/<backend>/<task>/home/.sana/...
 # A host-side write there lands on a mirror the host never reads: silent success,
 # divergent copies. Path-shape-only detection, independent of the active profile;
 # the inner-container case (bind mount strips the prefix) is classify_container_mirror_target.
@@ -706,13 +706,13 @@ def _mirror_info(target: Path, mirror_root: Path, inner_path: str) -> dict:
 def classify_sandbox_mirror_target(path: str) -> Optional[dict]:
     """Classify a write target as a sandbox-mirror of authoritative Hermes state: ``None``
     for non-mirror paths, else ``target_path`` (resolved), ``mirror_root`` (the
-    ``…/home/.hermes`` prefix) and ``inner_path`` (what the agent meant on the host)."""
+    ``…/home/.sana`` prefix) and ``inner_path`` (what the agent meant on the host)."""
     target = _resolve_target(path)
     parts = target.parts if target is not None else ()
-    # Need at least: sandboxes / <backend> / <task> / home / .hermes / <thing>; inner_idx = the .hermes part.
+    # Need at least: sandboxes / <backend> / <task> / home / .sana / <thing>; inner_idx = the .sana part.
     inner_idx = next(
         (i + 4 for i, part in enumerate(parts)
-         if part == "sandboxes" and i + 5 < len(parts) and parts[i + 3] == "home" and parts[i + 4] == ".hermes"),
+         if part == "sandboxes" and i + 5 < len(parts) and parts[i + 3] == "home" and parts[i + 4] == ".sana"),
         None,
     )
     if inner_idx is None:
@@ -735,14 +735,14 @@ def get_sandbox_mirror_warning(path: str) -> Optional[str]:
         classify_sandbox_mirror_target(path),
         "a per-task mirror created by a non-local terminal backend (docker/daytona/etc.). "
         "Writes here land on a copy that the host Hermes process never reads — the "
-        "authoritative file is likely {inner_path!r} under the real HERMES_HOME.",
+        "authoritative file is likely {inner_path!r} under the real SANA_HOME.",
         "this guard after explicit user direction, retry the call",
     )
 
 
 def classify_container_mirror_target(path: str, mirror_prefix: str | None = None) -> Optional[dict]:
     """Classify a write target as a container-side sandbox mirror. Inside the container
-    the bind mount strips the ``sandboxes/`` prefix (the agent sees plain ``/root/.hermes/…``),
+    the bind mount strips the ``sandboxes/`` prefix (the agent sees plain ``/root/.sana/…``),
     so the caller supplies ``mirror_prefix`` once it knows file tools run in a docker sandbox.
     ``None`` without a prefix or outside it, else ``target_path``/``mirror_root``/``inner_path``."""
     target, mirror = _resolve_target(path), _resolve_target(mirror_prefix) if mirror_prefix else None
@@ -757,6 +757,6 @@ def get_container_mirror_warning(path: str, mirror_prefix: str | None = None) ->
         classify_container_mirror_target(path, mirror_prefix),
         "the container's bind-mounted home — a per-task mirror that the host Hermes "
         "process never reads. The authoritative file is {inner_path!r} under "
-        "the real HERMES_HOME.",
+        "the real SANA_HOME.",
         "after explicit user direction, retry",
     )

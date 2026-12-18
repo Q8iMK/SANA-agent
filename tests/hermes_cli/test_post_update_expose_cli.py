@@ -1,6 +1,6 @@
 """expose_cli — the launcher owner repairs PATH conveniences.
 
-The installers write ~/.local/bin/hermes* once, at install time. This
+The installers write ~/.local/bin/sana* once, at install time. This
 step rewrites them when they drift (moved checkout, recreated venv,
 deleted by hand) and — just as load-bearing — REFUSES to touch a
 launcher that belongs to a different install sharing the link dir.
@@ -44,7 +44,7 @@ def fake_install(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", staticmethod(lambda: home))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     root = tmp_path / "checkout"
     (root / "venv" / "bin").mkdir(parents=True)
@@ -65,7 +65,7 @@ def fake_install(tmp_path, monkeypatch):
 @pytest.mark.platforms("windows")
 @pytest.mark.parametrize("create", [True, False])
 def test_windows_converges_on_the_installer_user_bin(create, monkeypatch, tmp_path):
-    """Windows converges on the installer's convention ($HERMES_HOME\\bin + User PATH); an update
+    """Windows converges on the installer's convention ($SANA_HOME\\bin + User PATH); an update
     no longer skips as "installer-owned" and leaves a venv\\Scripts machine behind."""
     calls = []
     monkeypatch.setattr(_launchers, "_expose_windows_user_bin",
@@ -91,12 +91,12 @@ def user_path_writes(monkeypatch):
 
 @pytest.mark.platforms("windows")
 def test_sandbox_home_keeps_its_launchers_off_the_user_path(user_path_writes, tmp_path, monkeypatch):
-    """A review sandbox's HERMES_HOME publishes into its own bin and never reaches the User PATH.
+    """A review sandbox's SANA_HOME publishes into its own bin and never reaches the User PATH.
 
     The console environment is not stubbed: Windows builds it from the user's
     stored variables, so these overrides are exactly what a sandbox sets."""
     box = tmp_path / "box"
-    monkeypatch.setenv("HERMES_HOME", str(box / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(box / "hermes"))
     monkeypatch.setenv("LOCALAPPDATA", str(box / "local"))
     monkeypatch.setenv("USERPROFILE", str(box / "user"))
 
@@ -113,9 +113,9 @@ def test_the_home_new_consoles_use_registers_its_bin(user_path_writes, hermes_ho
     local = tmp_path / "local"
     monkeypatch.setenv("LOCALAPPDATA", str(local))
     if hermes_home is None:
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("SANA_HOME", raising=False)
     else:
-        monkeypatch.setenv("HERMES_HOME", str(local.joinpath(*hermes_home)))
+        monkeypatch.setenv("SANA_HOME", str(local.joinpath(*hermes_home)))
     monkeypatch.setattr(_launchers, "_new_console_environment", lambda: {"LOCALAPPDATA": str(local)})
 
     result = _launchers._expose_windows_user_bin(tmp_path / "checkout", create=True)
@@ -131,14 +131,14 @@ def test_the_home_new_consoles_use_registers_its_bin(user_path_writes, hermes_ho
 ])
 def test_inherited_home_reference_expands_from_the_console_environment(
         user_path_writes, stored_home, override, tmp_path, monkeypatch):
-    """A sandbox that inherits a stored HERMES_HOME such as %LOCALAPPDATA%\\x and overrides
+    """A sandbox that inherits a stored SANA_HOME such as %LOCALAPPDATA%\\x and overrides
     LOCALAPPDATA resolves a different root from a new console, so it must not match."""
     real = tmp_path / "real"
-    console = {"LOCALAPPDATA": str(real / "local"), "USERPROFILE": str(real / "user"), "HERMES_HOME": stored_home}
+    console = {"LOCALAPPDATA": str(real / "local"), "USERPROFILE": str(real / "user"), "SANA_HOME": stored_home}
     monkeypatch.setattr(_launchers, "_new_console_environment", lambda: dict(console))
     monkeypatch.setenv("LOCALAPPDATA", console["LOCALAPPDATA"])
     monkeypatch.setenv("USERPROFILE", console["USERPROFILE"])
-    monkeypatch.setenv("HERMES_HOME", stored_home)
+    monkeypatch.setenv("SANA_HOME", stored_home)
     monkeypatch.setenv(override, str(tmp_path / "box" / override.lower()))
 
     result = _launchers._expose_windows_user_bin(tmp_path / "checkout", create=True)
@@ -150,7 +150,7 @@ def test_inherited_home_reference_expands_from_the_console_environment(
 @pytest.mark.platforms("windows")
 def test_unknown_console_environment_leaves_the_user_path(user_path_writes, tmp_path, monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SANA_HOME", raising=False)
     monkeypatch.setattr(_launchers, "_new_console_environment", lambda: None)
 
     assert _launchers._expose_windows_user_bin(tmp_path / "checkout", create=True)["skipped"]
@@ -161,7 +161,7 @@ def test_unknown_console_environment_leaves_the_user_path(user_path_writes, tmp_
 def test_new_console_environment_ignores_this_process(tmp_path, monkeypatch):
     """The real Win32 read: variables set only in this process are absent from a new console's environment."""
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setenv("HERMES_TEST_ONLY_IN_THIS_PROCESS", "1")
 
     environ = _launchers._new_console_environment()
@@ -170,7 +170,7 @@ def test_new_console_environment_ignores_this_process(tmp_path, monkeypatch):
     assert "HERMES_TEST_ONLY_IN_THIS_PROCESS" not in environ
     assert environ.get("LOCALAPPDATA")
     assert Path(environ["LOCALAPPDATA"]) != tmp_path / "local"
-    assert environ.get("HERMES_HOME") != str(tmp_path / "hermes")
+    assert environ.get("SANA_HOME") != str(tmp_path / "hermes")
 
 
 @pytest.mark.platforms("windows")
@@ -178,10 +178,10 @@ def test_environment_block_reader_counts_utf16_units():
     """An emoji takes two UTF-16 units but one Python character; the variables after it must survive."""
     import ctypes
 
-    block = ctypes.create_unicode_buffer("A=1\0MOOD=\U0001F600\0HERMES_HOME=C:\\h\0=C:=C:\\\0\0")
+    block = ctypes.create_unicode_buffer("A=1\0MOOD=\U0001F600\0SANA_HOME=C:\\h\0=C:=C:\\\0\0")
 
     assert _launchers._read_environment_block(ctypes.addressof(block)) == {
-        "A": "1", "MOOD": "\U0001F600", "HERMES_HOME": "C:\\h"}
+        "A": "1", "MOOD": "\U0001F600", "SANA_HOME": "C:\\h"}
 
 
 def _windows_home(tmp_path, monkeypatch) -> Path:
@@ -190,7 +190,7 @@ def _windows_home(tmp_path, monkeypatch) -> Path:
     distlib is switched off, so publication writes the ``.cmd`` form on every test host."""
     local = tmp_path / "local"
     monkeypatch.setenv("LOCALAPPDATA", str(local))
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SANA_HOME", raising=False)
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
     monkeypatch.setattr(_launchers, "_new_console_environment", lambda: {"LOCALAPPDATA": str(local)})
     monkeypatch.setattr(_launchers, "_load_script_maker", lambda: None)
@@ -224,8 +224,8 @@ def _write_exe_launcher(target: Path, python: Path, root: Path) -> None:
 
 def _command(home: Path) -> Path:
     """The ``hermes`` a console runs: PATHEXT resolves .exe before .cmd."""
-    exe = home / "bin" / "hermes.exe"
-    return exe if exe.exists() else home / "bin" / "hermes.cmd"
+    exe = home / "bin" / "sana.exe"
+    return exe if exe.exists() else home / "bin" / "sana.cmd"
 
 
 @pytest.fixture
@@ -300,7 +300,7 @@ class TestExposeCli:
         assert _launchers.expose_cli(create=False) == {"ok": True, "written": []}
         assert not wrapper_dir.exists()
         assert not extra.exists()
-        assert {p.name for p in (root / ".hermes/bin").iterdir()} == set(_launchers.ENTRY_POINTS)
+        assert {p.name for p in (root / ".sana/bin").iterdir()} == set(_launchers.ENTRY_POINTS)
 
         # An owned ACP entry must be repaired even without an owned hermes
         # sibling admitting this directory. Its old target is already gone.
@@ -343,7 +343,7 @@ class TestExposeCli:
             wrapper = home / ".local" / "bin" / name
             body = wrapper.read_text(encoding="utf-8-sig")
             assert str(root) in body
-            assert str(root / ".hermes" / "bin") in body
+            assert str(root / ".sana" / "bin") in body
             assert os.access(wrapper, os.X_OK)
 
 
@@ -408,7 +408,7 @@ class TestExposeCli:
     ):
         """The stamp is the shape authority. A venv-less checkout whose
         PARENT happens to carry a bin/hermes (the installers' launcher
-        dir shares ~/.hermes with the checkout) must skip, not enter the
+        dir shares ~/.sana with the checkout) must skip, not enter the
         sealed branch — on every platform."""
         (tmp_path / "tools" / "facts.json").unlink()
         parent = tmp_path / "hermes-home"
@@ -459,7 +459,7 @@ def test_direct_packaged_cli_exposes_shims_before_electron(tmp_path):
         shim = bin_dir / name
         shim.write_text(f'#!/bin/sh\nexec {shlex.join([sys.executable, "-I", "-c", code])} "$@"\n', encoding="utf-8")
         shim.chmod(0o755)
-    env = dict(os.environ, HOME=str(home), HERMES_HOME=str(home / ".hermes"),
+    env = dict(os.environ, HOME=str(home), SANA_HOME=str(home / ".sana"),
                HERMES_INSTALL_ROOT=str(repo), HERMES_RUNTIME_DIR=str(tmp_path / "tools"))
     # Execute the package CLI directly. No Electron process or linking helper runs.
     # `--help` reaches main()'s boot bootstrap (which owns expose_cli) before argparse

@@ -253,7 +253,7 @@ function launchFresh() {
   env.HERMES_DESKTOP_IGNORE_EXISTING = '1'
   env.HERMES_DESKTOP_TEST_MODE = 'fresh-install'
   env.HERMES_DESKTOP_USER_DATA_DIR = userDataDir
-  env.HERMES_HOME = hermesHome
+  env.SANA_HOME = hermesHome
   delete env.HERMES_DESKTOP_HERMES
   delete env.HERMES_DESKTOP_HERMES_ROOT
 
@@ -268,7 +268,7 @@ function launchFresh() {
   console.log('\nFresh install sandbox:')
   console.log(`  root: ${sandbox}`)
   console.log(`  electron userData: ${userDataDir}`)
-  console.log(`  HERMES_HOME: ${hermesHome}`)
+  console.log(`  SANA_HOME: ${hermesHome}`)
   console.log(`  cwd: ${cwd}`)
 
 }
@@ -277,7 +277,7 @@ function launchFresh() {
 // (launch / firstWindow / app.close() — the app's own exact quit path, backend
 // teardown included), so the harness never kills a process itself. Isolation
 // and identity come from the flags main.ts already honors: sandboxed Electron
-// userData (own single-instance lock) + sandboxed HERMES_HOME + an explicit
+// userData (own single-instance lock) + sandboxed SANA_HOME + an explicit
 // backend root (main.ts backend-resolution rung 1). Readiness is the serve
 // protocol — a python backend child LISTENING on 127.0.0.1 answering
 // GET /api/health — never gateway.pid (that file is the messaging gateway's
@@ -299,7 +299,7 @@ function lifecycleEnv(sandbox) {
   }
   env.HERMES_DESKTOP_CWD = cwd
   env.HERMES_DESKTOP_USER_DATA_DIR = userDataDir
-  env.HERMES_HOME = hermesHome
+  env.SANA_HOME = hermesHome
   env.HERMES_DESKTOP_SKIP_QUIT_CONFIRM = '1'
   // Window-title label only — NOT package identity; package identity is build-
   // time. Identity isolation here is the sandboxed userData (single-instance
@@ -319,7 +319,7 @@ function lifecycleEnv(sandbox) {
 
 // Readiness, the app's own way: the Electron main logs
 // `HERMES_BACKEND_READY port=<N>` (backend-ready.ts's announcement contract)
-// into <HERMES_HOME>/logs/desktop.log once uvicorn has bound the serve socket.
+// into <SANA_HOME>/logs/desktop.log once uvicorn has bound the serve socket.
 // Parse that, then confirm externally that the announced port answers
 // GET /api/health with 200 — the same anonymous health route the app probes.
 // No process enumeration, no kills.
@@ -440,7 +440,7 @@ function validateBundle() {
   }
 
   // The payload may be the real pm bundle (staged by scripts/bundles/desktop.py /
-  // `hermes pm bundle --out build/agent-payload`) or the external stub
+  // `sana pm bundle --out build/agent-payload`) or the external stub
   // (plain `pnpm run pack` in the PR/JS lane — the app fetches the runtime at
   // first launch via the stage protocol). Validate the payload only when a
   // real one is present; the stub is the thin-installer contract.
@@ -470,7 +470,7 @@ function validateBundle() {
       die(`Missing bundled payload Python: ${payloadPython}`)
     }
     if (PLATFORM === 'win32') {
-      const payloadShim = path.join(payloadRoot, payloadManifest.venv, 'Scripts', 'hermes.exe')
+      const payloadShim = path.join(payloadRoot, payloadManifest.venv, 'Scripts', 'sana.exe')
       if (!exists(payloadShim)) {
         die(`Missing bundled payload shim: ${payloadShim}`)
       }
@@ -552,7 +552,7 @@ function printArtifacts(options = {}) {
 function help() {
   console.log(`Usage:
   pnpm run test:desktop:existing # build packaged app, launch with normal PATH/existing Hermes
-  pnpm run test:desktop:fresh    # build packaged app, launch with temp userData + HERMES_HOME
+  pnpm run test:desktop:fresh    # build packaged app, launch with temp userData + SANA_HOME
   pnpm run test:desktop:dmg      # (macOS only) build DMG and open it
   pnpm run test:desktop:msix     # (win32 only) build MSIX package
   pnpm run test:desktop:all      # build the platform package and validate the payload
@@ -560,7 +560,7 @@ function help() {
 Fast rerun (skip rebuild if the packaged app already exists):
   HERMES_DESKTOP_SKIP_BUILD=1 pnpm run test:desktop:fresh
 
-Automated packaged lifecycle (no host side effects; isolated userData + HERMES_HOME):
+Automated packaged lifecycle (no host side effects; isolated userData + SANA_HOME):
   pnpm run test:desktop:lifecycle
   # start packaged app → real serve backend ready (/api/health 200) → graceful
   # quit → relaunch → preserved-home check → full teardown of our own processes.

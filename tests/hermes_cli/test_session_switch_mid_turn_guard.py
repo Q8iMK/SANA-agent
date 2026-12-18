@@ -34,7 +34,7 @@ class _Agent:
 
 @pytest.fixture
 def cli(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     owner = GatewayOwner(tmp_path, monkeypatch)
     obj = object.__new__(HermesCLI)
     obj._session_db, obj.model, obj.max_turns = owner.client(), "m", 5

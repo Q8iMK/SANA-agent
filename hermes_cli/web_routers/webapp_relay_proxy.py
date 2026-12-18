@@ -50,7 +50,7 @@ _HOP_BY_HOP = frozenset({"connection", "keep-alive", "proxy-authenticate", "prox
 #: provenance. The saved connection's credential replaces them.
 _DROP_REQUEST = _HOP_BY_HOP | frozenset({
     _TRANSFER_PIN, "host", "cookie", "authorization", "origin", "referer", "x-hermes-session-token", "forwarded",
-    "x-real-ip", "x-hermes-gateway-ticket", "x-hermes-window-ticket", "x-hermes-background"})
+    "x-real-ip", "x-sana-gateway-ticket", "x-hermes-window-ticket", "x-hermes-background"})
 #: Response headers that cross back from the gateway: what describes the body. Anything else would
 #: let the gateway act on this one's origin (cookies, CORS, HSTS, service workers, site-data
 #: clearing, refreshes, its own content policy, or caching that outlives the grant).

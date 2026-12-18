@@ -450,7 +450,7 @@ def _validate_backup_zip(zf: zipfile.ZipFile) -> tuple[bool, str]:
 def _detect_prefix(zf: zipfile.ZipFile) -> str:
     """Detect if the zip has a common directory prefix wrapping all entries.
 
-    Some tools zip as `.hermes/config.yaml` instead of `config.yaml`.
+    Some tools zip as `.sana/config.yaml` instead of `config.yaml`.
     Returns the prefix to strip (empty string if none).
     """
     names = [n for n in zf.namelist() if not n.endswith("/")]
@@ -465,7 +465,7 @@ def _detect_prefix(zf: zipfile.ZipFile) -> str:
     if len(first_parts) == 1:
         prefix = first_parts.pop()
         # Only strip if it looks like a hermes dir name
-        if prefix in {".hermes", "hermes"}:
+        if prefix in {".sana", "hermes"}:
             return prefix + "/"
 
     return ""
@@ -492,7 +492,7 @@ def display_text(text: str) -> str:
 
 
 def _profile_reproduces(home: Path) -> bool:
-    """Whether a profile name alone reaches ``home`` from a shell that sets no ``HERMES_HOME``: its
+    """Whether a profile name alone reaches ``home`` from a shell that sets no ``SANA_HOME``: its
     root is the platform default (``home=""`` asks for the root without that variable)."""
     return get_default_hermes_root(home=home).resolve() == get_default_hermes_root(home="").resolve()
 
@@ -501,7 +501,7 @@ def rerun_lines(args: Any, archive: Path) -> list[str]:
     """How to run this import again: a POSIX command naming the home it restored into by profile
     (``default`` too, so a saved profile choice cannot redirect it), its flags, and the archive by
     absolute path after ``--``. On Windows, for a home a profile name alone does not reach (under a
-    root ``HERMES_HOME`` set), or when an operand would not show as typed, the instruction and the
+    root ``SANA_HOME`` set), or when an operand would not show as typed, the instruction and the
     archive path instead."""
     from hermes_platform.host.facts import os_family
     home = get_hermes_home()

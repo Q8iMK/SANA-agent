@@ -206,7 +206,7 @@ def test_setup_runtime_check_scopes_launch_profile_in_multiplex_backend(monkeypa
     from agent import secret_scope
     from tui_gateway import launch_profile_policy
 
-    launch_home = tmp_path / ".hermes"
+    launch_home = tmp_path / ".sana"
     launch_home.mkdir()
     monkeypatch.setenv("HERMES_CODEX_BASE_URL", "https://codex.launch.test/v1")
     monkeypatch.setattr(server, "_hermes_home", launch_home)
@@ -845,7 +845,7 @@ def test_config_set_model_recovers_failed_profile_resume_after_build_completes(
     (profile_home / ".env").write_text(
         "PROFILE_API_KEY=profile-secret\n", encoding="utf-8"
     )
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("SANA_HOME", str(launch_home))
     monkeypatch.delenv("HERMES_MODEL", raising=False)
     monkeypatch.delenv("HERMES_INFERENCE_MODEL", raising=False)
 

@@ -43,7 +43,7 @@ automatically.
 
 - A Photon account — sign up at [app.photon.codes][app]
 - Node.js 24 or later: Hermes uses its managed Node when available.
-  `hermes pm install node` provisions the pin; the adapter can fall back to PATH.
+  `sana pm install node` provisions the pin; the adapter can fall back to PATH.
 - A phone number that can receive iMessage (used to bind your account)
 
 That's it — there is no public URL or tunnel to set up.
@@ -53,7 +53,7 @@ That's it — there is no public URL or tunnel to set up.
 Either run the unified gateway wizard and pick **Photon iMessage**:
 
 ```bash
-hermes gateway setup
+sana gateway setup
 ```
 
 …or run the Photon setup directly (the wizard calls the same flow):
@@ -67,7 +67,7 @@ The setup, in order:
 
 1. **Device login** (`client_id=photon-cli`) — opens
    `https://app.photon.codes/` for approval and stores the bearer token.
-2. **Finds or creates** the `Hermes Agent` project on your account.
+2. **Finds or creates** the `SANA Agent` project on your account.
 3. **Enables Spectrum**, reads the project's Spectrum id, and rotates
    the project secret.
 4. **Registers your phone number** as a Spectrum user — skipped if a
@@ -77,13 +77,13 @@ The setup, in order:
 6. **Runs `npm install`** inside the plugin's sidecar directory. On
    read-only / immutable install trees (hosted Docker images, Podman,
    Nix) the sidecar automatically falls back to a writable mirror under
-   `~/.hermes/photon/sidecar`; set `PHOTON_SIDECAR_DIR` to pin an
+   `~/.sana/photon/sidecar`; set `PHOTON_SIDECAR_DIR` to pin an
    explicit location.
 
-Runtime credentials are written to `~/.hermes/.env`
+Runtime credentials are written to `~/.sana/.env`
 (`PHOTON_PROJECT_ID` = the Spectrum project id, `PHOTON_PROJECT_SECRET`),
 the same place every other channel keeps its token. Management metadata
-(device token, dashboard project id) lives in `~/.hermes/auth.json` under
+(device token, dashboard project id) lives in `~/.sana/auth.json` under
 `credential_pool.photon` / `credential_pool.photon_project`.
 
 ## Authorizing users
@@ -100,13 +100,13 @@ hermes pairing approve photon <CODE>
 
 Use `hermes pairing list` to see pending codes and approved users.
 
-**Pre-authorize specific numbers** (in `~/.hermes/.env`):
+**Pre-authorize specific numbers** (in `~/.sana/.env`):
 
 ```bash
 PHOTON_ALLOWED_USERS=+15551234567,+15559876543
 ```
 
-**Open access** (dev only, in `~/.hermes/.env`):
+**Open access** (dev only, in `~/.sana/.env`):
 
 ```bash
 PHOTON_ALLOW_ALL_USERS=true
@@ -150,7 +150,7 @@ BlueBubbles iMessage channel uses.
 ## Start the gateway
 
 ```bash
-hermes gateway start
+sana gateway start
 ```
 
 You'll see something like:

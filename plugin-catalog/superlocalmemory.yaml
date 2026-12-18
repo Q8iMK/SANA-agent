@@ -11,7 +11,7 @@ docs_url: https://github.com/qualixar/superlocalmemory/blob/main/docs/hermes.md
 version: "4.2.6"
 title: SuperLocalMemory
 known_issues:
-  - "Grant the plugin its memory server after install: slm upgrade-hosts --host hermes --apply (adds mcp_allowlist: [superlocalmemory])."
+  - "Grant the plugin its memory server after install: slm upgrade-hosts --host sana --apply (adds mcp_allowlist: [superlocalmemory])."
 capabilities:
   provides_tools: [slm_agent, slm_agent_status, slm_agent_cancel, slm_agent_result]
   provides_hooks: [on_session_start, pre_llm_call, post_tool_call, post_llm_call, on_session_end, on_session_finalize, on_session_reset, on_skill_lifecycle, subagent_start, subagent_stop]

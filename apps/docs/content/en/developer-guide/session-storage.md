@@ -1,10 +1,10 @@
 # Session Storage
 
-Hermes Agent uses a SQLite database (`~/.hermes/state.db`) to persist session
+SANA Agent uses a SQLite database (`~/.sana/state.db`) to persist session
 metadata, full message history, and model configuration across CLI and gateway
 sessions. This replaces the earlier per-session JSONL file approach.
 
-The agent's gateway is the **only writer of canonical sessions**: `hermes chat`,
+The agent's gateway is the **only writer of canonical sessions**: `sana chat`,
 the TUI, Desktop (local), the API server, ACP, cron, Bot Chat and Kanban workers are
 clients that admit input to its session authority over `/api/ws` (see
 [Gateway local sessions](./gateway-local-sessions.md)). Out-of-process managed
@@ -16,37 +16,37 @@ Source files: the storage contracts in `persistence/`, the entry point `persiste
 ## Hermes home and agent isolation [#hermes-home-and-profile-isolation]
 
 `get_hermes_home()` is the authoritative filesystem resolver for state and
-configuration. It uses a context-local override first, then the `HERMES_HOME`
-environment variable, and finally the platform default (`~/.hermes` on macOS
+configuration. It uses a context-local override first, then the `SANA_HOME`
+environment variable, and finally the platform default (`~/.sana` on macOS
 and Linux; `%LOCALAPPDATA%/hermes` on Windows). Consequently, the default
 database is always `get_hermes_home() / "state.db"`, not a path that callers
-should hard-code as `~/.hermes/state.db`.
+should hard-code as `~/.sana/state.db`.
 
 Named agents are isolated directories: an agent named `coder`, for example,
 uses `<default Hermes root>/profiles/coder/` and therefore has its own
 `state.db`, configuration, logs, and other agent-scoped state. A process that
 creates a database, reads configuration, or starts a child process for a
-agent must retain or pass that agent's `HERMES_HOME`; falling back to the
+agent must retain or pass that agent's `SANA_HOME`; falling back to the
 default root mixes the wrong agent's state into the operation.
 
 The CLI bootstrap calls `_apply_profile_override()` before importing the rest
 of Hermes. An explicit `--profile`/`-p` resolves that agent and writes the
-resolved directory to `HERMES_HOME`. Without an explicit selector, a
-agent-specific `HERMES_HOME` is preserved; otherwise the bootstrap can use
+resolved directory to `SANA_HOME`. Without an explicit selector, a
+agent-specific `SANA_HOME` is preserved; otherwise the bootstrap can use
 the default root's active-agent selection. `HOME` only determines the
-platform default used when no context override or `HERMES_HOME` is available.
+platform default used when no context override or `SANA_HOME` is available.
 Changing `HOME` is not a safe way to select a named agent. In particular, a
-subprocess that drops `HERMES_HOME` can fall back to the default agent even
+subprocess that drops `SANA_HOME` can fall back to the default agent even
 when another agent is active, so subprocess spawners should pass
-`HERMES_HOME` explicitly.
+`SANA_HOME` explicitly.
 
 Use `display_hermes_home()` only for user-facing text. It formats the resolved
 home relative to the user's home directory when possible (for example,
-`~/.hermes/profiles/coder`); it does not provide a separate resolution rule.
+`~/.sana/profiles/coder`); it does not provide a separate resolution rule.
 
 ### Test isolation guard
 
-Tests must use a temporary `HERMES_HOME` or an explicit temporary database
+Tests must use a temporary `SANA_HOME` or an explicit temporary database
 path. The live-system guard raises before a test-context process opens a
 production `state.db` under the real default Hermes root or a real named
 agent, preventing fixture data or SQLite side effects from reaching a live
@@ -62,7 +62,7 @@ pytest run.
 
 ### Desktop agent isolation and compaction generations [#desktop-profile-isolation-and-compaction-generations]
 
-Each named agent stores its transcript in its own `$HERMES_HOME/state.db`,
+Each named agent stores its transcript in its own `$SANA_HOME/state.db`,
 including when one process (the multiplex gateway, or a `hermes serve`) serves several agents. In-session
 agent rebuilds (Bot Chat capability refresh and `tools.configure`) must retain
 that session's database handle and bind its agent home during construction.
@@ -122,7 +122,7 @@ ownership for a redelivered event.
 ## Architecture Overview
 
 ```
-~/.hermes/state.db (SQLite, WAL mode)
+~/.sana/state.db (SQLite, WAL mode)
 ├── sessions              — Session metadata, token counts, billing
 ├── messages              — Full message history per session
 ├── session_model_usage   — Per-model/per-task usage attribution rows
@@ -407,13 +407,13 @@ _CHECKPOINT_EVERY_N_WRITES = 50
 When a writer exhausts its budget the turn ends with
 `session_persistence_failed:locked` and, on Linux, `persistence/sqlite/_state/lockowners.py`
 logs a WARNING naming the process that held the lock at that moment
-(`PID 594094 (hermes --worktree --yolo) holds WAL write lock on state.db-shm`),
+(`PID 594094 (sana --worktree --yolo) holds WAL write lock on state.db-shm`),
 read from `/proc/locks` — SQLite's byte-range `fcntl` locks encode the lock kind
 in their offset (`state.db-shm` byte 120 = WAL write, 121 = checkpoint,
 123-127 = read slots; the 1 GiB pending-byte page on `state.db` = rollback-journal
 PENDING/RESERVED/SHARED). The open-descriptor scan cannot make this distinction
 because every Hermes process has the DB open. Look for that line in
-`~/.hermes/logs/errors.log` next to the `database is locked` failure.
+`~/.sana/logs/errors.log` next to the `database is locked` failure.
 
 Lock contention is recognised by SQLite result code (`SQLITE_BUSY` /
 `SQLITE_LOCKED`, `storage_errors.is_sqlite_lock_error`), not by message
@@ -437,7 +437,7 @@ from persistence_assembly import open_persistence, open_persistence_reader, prof
 
 store = open_persistence(profile_scope())          # Default: get_hermes_home() / "state.db"
 store = open_persistence(profile_scope("coder"))   # A named profile's store
-store = open_persistence(profile_scope(home=Path("~/.hermes/cache/scratch/test-home").expanduser()))  # <home>/state.db
+store = open_persistence(profile_scope(home=Path("~/.sana/cache/scratch/test-home").expanduser()))  # <home>/state.db
 store.close()                                      # Each handle releases its reference once
 
 # Read-only access never creates, migrates or repairs a store
@@ -657,9 +657,9 @@ store.sessions.delete("sess_abc123", media_root=media_root)
 
 ## Database Location
 
-Default path: `get_hermes_home() / "state.db"` — `~/.hermes/state.db` for the
-default agent, `~/.hermes/profiles/<name>/state.db` for a named agent, or
-wherever `HERMES_HOME` points (see [Hermes home and agent isolation](#hermes-home-and-profile-isolation)).
+Default path: `get_hermes_home() / "state.db"` — `~/.sana/state.db` for the
+default agent, `~/.sana/profiles/<name>/state.db` for a named agent, or
+wherever `SANA_HOME` points (see [Hermes home and agent isolation](#hermes-home-and-profile-isolation)).
 
 The database file, WAL file (`state.db-wal`), and shared-memory file
 (`state.db-shm`) are all created in the same directory.

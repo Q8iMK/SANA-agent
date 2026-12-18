@@ -53,14 +53,14 @@ def _register_fake_source(values: dict[str, str], *, override_existing: bool):
 
 
 def _make_home(tmp_path: Path, monkeypatch, env_text: str, *, preserve: str = "") -> Path:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     secrets = "secrets:\n  fakebulk:\n    enabled: true\n"
     if preserve:
         secrets += f"  preserve_existing: [{preserve}]\n"
     (home / "config.yaml").write_text(secrets, encoding="utf-8")
     (home / ".env").write_text(env_text, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("GLM_API_KEY", raising=False)
     return home
 

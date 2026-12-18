@@ -168,7 +168,7 @@ def main():
     os.environ["HERMES_INTERACTIVE"] = "1"
     # Before the heavy cli import, so a legacy parent dying during startup is still noticed.
     _start_legacy_parent_watchdog(args.parent_pid)
-    # Import cli ahead of MCP discovery: importing it loads ~/.hermes/.env and sets HERMES_QUIET,
+    # Import cli ahead of MCP discovery: importing it loads ~/.sana/.env and sets HERMES_QUIET,
     # which MCP ``${VAR}`` interpolation in the runtime prep depends on.
     from cli import HermesCLI
     _prepare_slash_worker_runtime()

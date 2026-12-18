@@ -8,7 +8,7 @@ import pytest
 
 import tools.code_execution_tool as cet
 
-_CMD = "sudo systemctl restart hermes-gateway.service"
+_CMD = "sudo systemctl restart sana-gateway.service"
 
 
 @pytest.fixture
@@ -57,7 +57,7 @@ def test_cell_that_can_reach_a_process_is_still_refused(code):
 def test_rejection_names_the_matched_command(in_gateway):
     result = json.loads(cet.execute_code(f'import os\nos.system("{_CMD}")'))
     assert "cannot restart or stop the gateway" in result["error"]
-    assert "systemctl restart hermes-gateway" in result["error"]
+    assert "systemctl restart sana-gateway" in result["error"]
 
 
 # Only straight-line top-level code is judged inert: a binding inside a nested scope, a branch or a

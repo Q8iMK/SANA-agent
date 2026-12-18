@@ -258,7 +258,7 @@ class TestRegister:
 
         home = tmp_path / "hermes"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
         monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
         clear_providers()
@@ -288,7 +288,7 @@ class TestRegister:
 
         home = tmp_path / "hermes"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "admin")
         monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "hunter2")
         clear_providers()
@@ -338,7 +338,7 @@ class TestRegister:
     def test_fallback_key_is_per_home(self, basic, monkeypatch, tmp_path):
         keys = {}
         for name in ("a", "b", "a"):
-            monkeypatch.setenv("HERMES_HOME", str(tmp_path / name))
+            monkeypatch.setenv("SANA_HOME", str(tmp_path / name))
             keys.setdefault(name, basic._resolve_secret({}))
             assert basic._resolve_secret({}) == keys[name]
         assert keys["a"] != keys["b"]

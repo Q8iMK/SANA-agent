@@ -32,7 +32,7 @@ const fleetCheck = (_force: boolean, owner?: { connectionId: null | string }) =>
     message: null,
     source_version: '1.0.3',
     update_available: owner?.connectionId === 'homelab',
-    update_command: 'hermes update'
+    update_command: 'sana update'
   })
 
 const checkHermesUpdate = vi.fn(fleetCheck)
@@ -295,7 +295,7 @@ describe('ConnectionsRegistrySection', () => {
     fireEvent.change(screen.getByPlaceholderText('Homelab'), { target: { value: 'Build host' } })
     fireEvent.change(screen.getByPlaceholderText('user@host:22'), { target: { value: 'dev@build.test:2222' } })
     fireEvent.change(screen.getByPlaceholderText('auto-detect'), {
-      target: { value: '/opt/hermes/bin/hermes' }
+      target: { value: '/opt/hermes/bin/sana' }
     })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
@@ -304,7 +304,7 @@ describe('ConnectionsRegistrySection', () => {
       host: 'dev@build.test:2222',
       kind: 'ssh',
       label: 'Build host',
-      remoteHermesPath: '/opt/hermes/bin/hermes'
+      remoteHermesPath: '/opt/hermes/bin/sana'
     })
   })
 
@@ -318,7 +318,7 @@ describe('ConnectionsRegistrySection', () => {
           id: 'build-host',
           kind: 'ssh',
           label: 'Build host',
-          remoteHermesPath: '/opt/hermes/bin/hermes',
+          remoteHermesPath: '/opt/hermes/bin/sana',
           tokenPreview: null,
           tokenSet: false,
           user: 'dev'
@@ -332,7 +332,7 @@ describe('ConnectionsRegistrySection', () => {
     await screen.findByText('Build host')
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
     const pathInput = screen.getByPlaceholderText('auto-detect') as HTMLInputElement
-    expect(pathInput.value).toBe('/opt/hermes/bin/hermes')
+    expect(pathInput.value).toBe('/opt/hermes/bin/sana')
     fireEvent.change(pathInput, { target: { value: '   ' } })
     fireEvent.click(screen.getByText('Save connection').closest('button')!)
 
@@ -596,7 +596,7 @@ describe.each([
         message: null,
         source_version: '1.0.3',
         update_available: false,
-        update_command: 'hermes update'
+        update_command: 'sana update'
       })
     )
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })

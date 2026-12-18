@@ -47,5 +47,5 @@ capabilities:
     - llm_execution
   requires_env: []
 known_issues:
-  - "Hermes v0.22/v0.23 log 'unknown manifest field: provides_middleware' when loading; it is required by `hermes plugins validate` and harmless."
+  - "Hermes v0.22/v0.23 log 'unknown manifest field: provides_middleware' when loading; it is required by `sana plugins validate` and harmless."
   - "Live routing supports chat_completions and anthropic_messages providers; Responses API sessions are captured but not routed."

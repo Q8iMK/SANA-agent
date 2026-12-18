@@ -55,7 +55,7 @@ def homes(tmp_path, monkeypatch):
     b = a / "profiles" / "B"
     for home in (a, b):
         (home / "cache").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("SANA_HOME", str(a))
     for var in ("DEEPINFRA_API_KEY", "DEEPINFRA_BASE_URL", "NOUS_INFERENCE_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     return a, b

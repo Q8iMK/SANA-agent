@@ -69,7 +69,7 @@ def _start_other_sender(tmp_path):
     other_root = tmp_path / "other-root"
     other_root.mkdir(exist_ok=True)
     process = subprocess.Popen(
-        [sys.executable, "-c", _FIRST_SENDER, str(ROOT)], env={**os.environ, "HERMES_HOME": str(other_root)},
+        [sys.executable, "-c", _FIRST_SENDER, str(ROOT)], env={**os.environ, "SANA_HOME": str(other_root)},
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     assert process.stdout.readline().strip() == "reported", process.stderr.read()
     return process

@@ -1,6 +1,6 @@
 """The passive update check bounds the downgrade guard's git probes as a set (#148759, #155862).
 
-Each probe used to get its own 20 s timeout, so two stalled probes outlived both `hermes --version`'s
+Each probe used to get its own 20 s timeout, so two stalled probes outlived both `sana --version`'s
 15 s Desktop budget and `hermes:api`'s 30 s. What the probes cannot answer inside one shared budget
 stays unknown, which the guard treats as never a reason to refuse: the GitHub verdict decides.
 """
@@ -31,8 +31,8 @@ def test_stalled_guard_probes_share_one_budget_and_defer_to_github(tmp_path, mon
     monkeypatch.setattr(sc, "_github_predates_runtime", lambda repository, sha, cache: asked.append(sha) or True)
     monkeypatch.setattr(guard, "_ledgered_profiles", lambda home: [("", tmp_path)])
     co = sc._Checkout(root=root, git=str(stalling_git), embedded=None, head="a" * 40, current_branch="main",
-                      origin="https://github.com/NousResearch/hermes-agent.git",
-                      repository="NousResearch/hermes-agent", dirty=False)
+                      origin="https://github.com/Q8iMK/SANA-agent.git",
+                      repository="Q8iMK/SANA-agent", dirty=False)
 
     started = time.monotonic()
     assert sc._update_refuses(co, release, tmp_path / "home") is True

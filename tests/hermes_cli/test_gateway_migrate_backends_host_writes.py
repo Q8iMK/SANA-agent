@@ -178,8 +178,8 @@ def test_a_detached_run_uses_the_managed_systemd_run_and_the_shared_child_env(tm
 
     assert out["unit"].startswith("hermes-backend-migration-")
     assert ran[0][0] == "/opt/managed/bin/systemd-run"
-    assert f"--setenv=HERMES_HOME={tmp_path}" in ran[0]
-    assert built == [{"scrub_secrets": False, "inherit_profile_home": False, "extra": {"HERMES_HOME": str(tmp_path)}}]
+    assert f"--setenv=SANA_HOME={tmp_path}" in ran[0]
+    assert built == [{"scrub_secrets": False, "inherit_profile_home": False, "extra": {"SANA_HOME": str(tmp_path)}}]
 
 
 @pytest.mark.platforms("posix")
@@ -203,13 +203,13 @@ def test_a_detached_run_starts_the_real_located_systemd_run_with_a_string_argv(t
     assert out["unit"].startswith("hermes-backend-migration-") and out["unit"].endswith(".service")
     assert argv[0] == str(fake)
     assert argv[1:3] == ["--user", "--collect"] and f"--unit={out['unit'].removesuffix('.service')}" in argv
-    assert f"--setenv=HERMES_HOME={home}" in argv
+    assert f"--setenv=SANA_HOME={home}" in argv
     assert argv[-5:] == ["/opt/h/hermes", "gateway", "migrate", "--backends", "--apply"]
 
 
 def test_existing_env_is_private_before_the_first_secret_is_written(tmp_path, monkeypatch):
     from hermes_cli import config
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     env = tmp_path / ".env"
     env.write_text("OPENAI_API_KEY=x\n", encoding="utf-8")
     os.chmod(env, 0o644)
@@ -234,7 +234,7 @@ def test_the_staged_env_copy_is_private_from_creation_to_rename_over_a_world_rea
     signing key is never readable by group or others, from its first byte to its rename into place."""
     import hashlib
     from hermes_cli import config
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     env = tmp_path / ".env"
     env.write_text("OPENAI_API_KEY=x\n", encoding="utf-8")
     os.chmod(env, 0o644)
@@ -269,9 +269,9 @@ def test_a_live_hand_started_backend_is_found_only_by_a_backend_command_line_on_
 
     host = SystemHost(tmp_path)
     monkeypatch.setattr(host, "backends", lambda: [
-        item(11, ["/venv/bin/hermes", "chat"]),  # not a backend: no address at all
-        item(12, ["/venv/bin/hermes", "dashboard", "--port", "9200"]),
-        item(13, ["/venv/bin/hermes", "dashboard", "--no-open", "--port", "9119"])])
+        item(11, ["/venv/bin/sana", "chat"]),  # not a backend: no address at all
+        item(12, ["/venv/bin/sana", "dashboard", "--port", "9200"]),
+        item(13, ["/venv/bin/sana", "dashboard", "--no-open", "--port", "9119"])])
     monkeypatch.setattr(host, "pid_listens_on", lambda pid, port: True)
     monkeypatch.setattr(host, "start_time", lambda pid: 100 + pid)
 
@@ -289,7 +289,7 @@ def test_a_hand_started_backend_is_started_again_from_its_raw_command_line(tmp_p
 
     monkeypatch.setattr(host_module.subprocess, "Popen", Child)
     monkeypatch.setattr(host_module, "profile_args", lambda home: [])
-    raw = ["/venv/bin/hermes", "dashboard", "--no-open", "--port", "9119", "--auth-token", "tok-raw"]
+    raw = ["/venv/bin/sana", "dashboard", "--no-open", "--port", "9119", "--auth-token", "tok-raw"]
     rec = {"supervisor": "manual", "argv": [*raw[:-1], "<redacted>"]}  # what the report and manifest show
 
     assert SystemHost(tmp_path).old_start(rec, {"PATH": "/usr/bin"}, raw) == 4321
@@ -300,10 +300,10 @@ def test_a_hand_started_backend_is_started_again_from_its_raw_command_line(tmp_p
 
 def test_a_hand_started_backend_is_never_started_with_the_callers_environment(tmp_path, monkeypatch):
     monkeypatch.setattr(host_module.subprocess, "Popen", lambda *a, **k: pytest.fail("started"))
-    rec = {"supervisor": "manual", "argv": ["/venv/bin/hermes", "dashboard"]}
+    rec = {"supervisor": "manual", "argv": ["/venv/bin/sana", "dashboard"]}
 
     with pytest.raises(RuntimeError, match="environment was not recorded"):
-        SystemHost(tmp_path).old_start(rec, None, ["/venv/bin/hermes", "dashboard"])
+        SystemHost(tmp_path).old_start(rec, None, ["/venv/bin/sana", "dashboard"])
 
 
 def test_no_gateway_identity_is_unknown_not_absent(tmp_path, monkeypatch):
@@ -355,9 +355,9 @@ def test_the_working_directory_is_read_without_proc(tmp_path, monkeypatch):
         raise FileNotFoundError(path)
 
     monkeypatch.setattr(host_module.os, "readlink", no_proc)
-    monkeypatch.setattr(psutil.Process, "cwd", lambda self: "/Users/u/.hermes/hermes-agent")
+    monkeypatch.setattr(psutil.Process, "cwd", lambda self: "/Users/u/.sana/hermes-agent")
 
-    assert SystemHost(tmp_path).process_cwd(os.getpid()) == "/Users/u/.hermes/hermes-agent"
+    assert SystemHost(tmp_path).process_cwd(os.getpid()) == "/Users/u/.sana/hermes-agent"
 
 
 
@@ -385,7 +385,7 @@ def test_the_backend_a_rollback_started_again_is_hand_started_for_this_home(tmp_
 
 @pytest.mark.parametrize("case", ["cloned-manifest", "scan-says-another-home"])
 def test_a_respawned_backend_is_never_claimed_for_another_home(tmp_path, monkeypatch, case):
-    """`hermes profile create --clone-all` copies backend_migration.json: the clone must not claim (and so
+    """`sana profile create --clone-all` copies backend_migration.json: the clone must not claim (and so
     later stop) the source profile's backend; and a backend the scan placed in another home stays there."""
     import json
 
@@ -412,22 +412,22 @@ def test_a_respawned_backend_is_never_claimed_for_another_home(tmp_path, monkeyp
 
 
 def _foreign_same_named_unit(tmp_path, monkeypatch):
-    """A custom root's ``profiles/work`` beside a user unit ``hermes-gateway-work`` that pins the account's
-    own ``~/.hermes/profiles/work``: same unit name, another home."""
+    """A custom root's ``profiles/work`` beside a user unit ``sana-gateway-work`` that pins the account's
+    own ``~/.sana/profiles/work``: same unit name, another home."""
     from hermes_cli import gateway as gw
     account = tmp_path / "account"
     mine = tmp_path / "srv" / "team" / "profiles" / "work"
-    other = account / ".hermes" / "profiles" / "work"
+    other = account / ".sana" / "profiles" / "work"
     for d in (mine, other):
         d.mkdir(parents=True)
-    unit = tmp_path / "units" / "hermes-gateway-work.service"
+    unit = tmp_path / "units" / "sana-gateway-work.service"
     unit.parent.mkdir()
-    unit.write_text(f"[Service]\nEnvironment=HERMES_HOME={other}\nExecStart=/usr/bin/hermes gateway run\n",
+    unit.write_text(f"[Service]\nEnvironment=SANA_HOME={other}\nExecStart=/usr/bin/sana gateway run\n",
                     encoding="utf-8")
     monkeypatch.setenv("HOME", str(account))
-    monkeypatch.setenv("HERMES_HOME", str(mine))
+    monkeypatch.setenv("SANA_HOME", str(mine))
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
-    monkeypatch.setattr(gw, "get_service_name", lambda: "hermes-gateway-work")
+    monkeypatch.setattr(gw, "get_service_name", lambda: "sana-gateway-work")
     calls: list = []
     monkeypatch.setattr(host_module, "_systemctl", lambda *a, **kw: calls.append(a) or subprocess.CompletedProcess(a, 0, "", ""))
     monkeypatch.setattr(gw, "systemd_uninstall", lambda **kw: calls.append(("uninstall", kw)))
@@ -454,22 +454,22 @@ def test_a_same_named_unit_of_another_home_is_found_and_never_driven(tmp_path, m
 def test_the_unit_of_this_home_is_driven(tmp_path, monkeypatch):
     host, _other, calls = _foreign_same_named_unit(tmp_path, monkeypatch)
     from hermes_cli import gateway as gw
-    gw.get_systemd_unit_path().write_text(f"[Service]\nEnvironment=HERMES_HOME={host.home}\n", encoding="utf-8")
+    gw.get_systemd_unit_path().write_text(f"[Service]\nEnvironment=SANA_HOME={host.home}\n", encoding="utf-8")
 
     assert host.foreign_gateway_home() is None
     host.gateway_verb("restart")
-    assert calls and calls[0][1] == ["restart", "hermes-gateway-work"]
+    assert calls and calls[0][1] == ["restart", "sana-gateway-work"]
 
 
 def test_a_launchagent_of_another_home_is_found_and_never_driven(tmp_path, monkeypatch):
     from hermes_cli import gateway as gw
-    mine, other = tmp_path / "srv" / "team" / "profiles" / "work", tmp_path / "account" / ".hermes" / "profiles" / "work"
+    mine, other = tmp_path / "srv" / "team" / "profiles" / "work", tmp_path / "account" / ".sana" / "profiles" / "work"
     for d in (mine, other):
         d.mkdir(parents=True)
-    plist = tmp_path / "ai.hermes.gateway-work.plist"
-    plist.write_text(f"<plist><dict><key>EnvironmentVariables</key><dict><key>HERMES_HOME</key>"
+    plist = tmp_path / "ai.sana.gateway-work.plist"
+    plist.write_text(f"<plist><dict><key>EnvironmentVariables</key><dict><key>SANA_HOME</key>"
                      f"<string>{other}</string></dict></dict></plist>", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(mine))
+    monkeypatch.setenv("SANA_HOME", str(mine))
     monkeypatch.setattr(gw, "get_launchd_plist_path", lambda: plist)
     called: list = []
     monkeypatch.setattr(gw, "_service_call", lambda *a: called.append(a))
@@ -511,7 +511,7 @@ def test_the_staged_copy_is_made_in_the_guarded_backup_folder_and_renamed_into_p
     it is missing), never beside the file in the home, and the same inode is then renamed over the file: the
     publish is one rename on one filesystem, not a copy."""
     import hashlib
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     target = tmp_path / name
     target.write_text("OPENAI_API_KEY=x\n" if name == ".env" else "model:\n  default: m\n", encoding="utf-8")
     seen: dict = {}

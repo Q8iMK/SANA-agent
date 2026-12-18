@@ -281,7 +281,7 @@ describe('mountFreeEnv', () => {
 
   it('keeps the env whole for a command that still runs from the mount', () => {
     expect(
-      mountFreeEnv(env, '/tmp/.mount_HermesAb12/resources/agent-payload/bin/hermes', '/tmp/.mount_HermesAb12/hermes')
+      mountFreeEnv(env, '/tmp/.mount_HermesAb12/resources/agent-payload/bin/sana', '/tmp/.mount_HermesAb12/hermes')
     ).toBe(env)
   })
 
@@ -289,7 +289,7 @@ describe('mountFreeEnv', () => {
     expect(
       mountFreeEnv(
         env,
-        '/home/x/.local/share/hermes/bundles/k/agent-payload/bin/hermes',
+        '/home/x/.local/share/hermes/bundles/k/agent-payload/bin/sana',
         '/tmp/.mount_HermesAb12/hermes'
       )
     ).toEqual({
@@ -307,7 +307,7 @@ describe('mountFreeEnv', () => {
       EDITOR: '/tmp/.mount_TermCd34/usr/bin/nvim'
     }
 
-    expect(mountFreeEnv(terminal, '/opt/Hermes/resources/agent-payload/bin/hermes', '/opt/Hermes/hermes')).toBe(
+    expect(mountFreeEnv(terminal, '/opt/Hermes/resources/agent-payload/bin/sana', '/opt/Hermes/hermes')).toBe(
       terminal
     )
   })
@@ -315,6 +315,6 @@ describe('mountFreeEnv', () => {
   it('keeps the env whole outside an AppImage', () => {
     const plain = { PATH: '/tmp/.mount_x:/usr/bin', LD_LIBRARY_PATH: '/opt/lib' }
 
-    expect(mountFreeEnv(plain, '/home/x/.local/share/hermes/bundles/k/agent-payload/bin/hermes')).toBe(plain)
+    expect(mountFreeEnv(plain, '/home/x/.local/share/hermes/bundles/k/agent-payload/bin/sana')).toBe(plain)
   })
 })

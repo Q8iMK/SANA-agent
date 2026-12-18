@@ -1,6 +1,6 @@
 """Plugin-registered auxiliary tasks reach the dashboard/Desktop Models settings.
 
-``PluginContext.register_auxiliary_task`` already puts a plugin task in the ``hermes model``
+``PluginContext.register_auxiliary_task`` already puts a plugin task in the ``sana model``
 picker (``main_provider_setup._all_aux_tasks``), but the REST surface behind the Desktop
 Settings → Models page enumerated only the built-in ``_AUX_TASK_SLOTS``: ``GET
 /api/model/auxiliary`` never listed the task, ``POST /api/model/set`` rejected it with
@@ -59,12 +59,12 @@ _ALPHA = ("register_auxiliary_task('alpha_task', display_name='Alpha side model'
 def two_profile_homes(tmp_path, monkeypatch):
     """Process home ``a`` (plugins side + alpha) and named profile ``b`` (plugin side only), each
     with its own ``auxiliary.compression`` model."""
-    home_a = tmp_path / ".hermes"
+    home_a = tmp_path / ".sana"
     home_b = home_a / "profiles" / "b"
     _write_home(home_a, {"side": _SIDE, "alpha_plugin": _ALPHA}, "vendor/model-a")
     _write_home(home_b, {"side": _SIDE}, "vendor/model-b")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: tmp_path / "empty-bundled")
     monkeypatch.setattr(PluginManager, "_scan_entry_points", lambda self: [])
     plugins_mod._reset_plugin_managers_for_tests()

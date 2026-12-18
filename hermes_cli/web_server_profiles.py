@@ -35,7 +35,7 @@ def _is_current_profile(profile: Optional[str]) -> bool:
 @contextmanager
 def _hermes_home_scope(path) -> Any:
     """Scope ``load_config``/``save_config`` (anything resolving ``get_hermes_home()`` at call
-    time) to ``path`` for the block via the context-local HERMES_HOME override."""
+    time) to ``path`` for the block via the context-local SANA_HOME override."""
     from hermes_constants import set_hermes_home_override, reset_hermes_home_override
     token = set_hermes_home_override(str(path))
     try:
@@ -52,7 +52,7 @@ def serving_profile_name() -> str:
     switcher has resolved: a destructive route now 400s on an unnamed profile as soon as
     the host serves more than one, and "" would otherwise mean "whichever home this
     process launched with" anyway. Naming it is only safe if the name cannot resolve
-    ELSEWHERE, so a custom HERMES_HOME outside ``profiles/`` (``get_active_profile_name()``
+    ELSEWHERE, so a custom SANA_HOME outside ``profiles/`` (``get_active_profile_name()``
     answers ``"custom"``) returns "" and keeps the old unnamed behaviour rather than
     risking a wrong-profile write.
     """
@@ -222,7 +222,7 @@ def _profile_scope(profile: Optional[str]):
 
 @contextmanager
 def _config_profile_scope(profile: Optional[str], *, named: bool = False):
-    """Await-safe profile scope: the task-local HERMES_HOME contextvar PLUS the profile's secret
+    """Await-safe profile scope: the task-local SANA_HOME contextvar PLUS the profile's secret
     scope, without the process-wide lock ``_profile_scope`` adds. None/""/"current" = no override.
 
     Home alone left ``get_secret`` on the dashboard process's ``os.environ`` - the DEFAULT
@@ -370,7 +370,7 @@ def _profile_cli_args(profile: Optional[str]) -> list[str]:
     a fresh ``hermes`` subprocess whose ``_apply_profile_override()`` reads ``-p`` from argv —
     the only mechanism that reaches import-time-bound globals like ``skills_hub.SKILLS_DIR``.
     ``default`` is a real named target, not an alias for the dashboard's own profile:
-    selector-less argv would make the child resolve the ambient ``HERMES_HOME`` (the launch
+    selector-less argv would make the child resolve the ambient ``SANA_HOME`` (the launch
     profile under a pooled ``-p X serve``), not the default home."""
     requested = (profile or "").strip()
     if not requested or requested.lower() == "current":

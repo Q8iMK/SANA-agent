@@ -29,7 +29,7 @@ function request(sequence: number = 65536, token: string = 'ab12cd34ef56ab78'): 
     identity: {
       token,
       displayName: 'Hermes no-registry-needed',
-      appId: `com.nousresearch.hermes-channel-${token}`,
+      appId: `com.q8imk.sana-channel-${token}`,
       appNamePascal: `HermesChannel${token}`,
       artifactNamePascal: `HermesChannel${token}`,
       cliName: 'hermes-no-registry-needed',

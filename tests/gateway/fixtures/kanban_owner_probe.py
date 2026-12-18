@@ -60,7 +60,7 @@ class Model(BaseHTTPRequestHandler):
 
 def main():
     root = Path(__file__).resolve().parents[3]
-    home = Path(os.environ['HERMES_HOME'])
+    home = Path(os.environ['SANA_HOME'])
     home.mkdir(parents=True, exist_ok=True)
     Path(os.environ['HOME']).mkdir(parents=True, exist_ok=True)
     os.environ['HERMES_KANBAN_HOME'] = str(home)

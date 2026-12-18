@@ -49,12 +49,12 @@ def test_activation_real_setup_pm_lifecycle(tmp_path, served):
     core.mkdir()
     home = tmp_path / "home"
     home.mkdir()
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     runtime = tmp_path / "runtime"
     scratch = tmp_path / "tmp"
     scratch.mkdir()
     env = {
-        "PATH": os.environ["PATH"], "HOME": str(home), "HERMES_HOME": str(hermes_home),
+        "PATH": os.environ["PATH"], "HOME": str(home), "SANA_HOME": str(hermes_home),
         "HERMES_RUNTIME_DIR": str(runtime), "SHELL": bash, "TMPDIR": str(scratch),
         "XDG_CONFIG_HOME": str(home / ".config"), "XDG_CACHE_HOME": str(home / ".cache"),
         "LANG": "C.UTF-8", "PYTHONNOUSERSITE": "1", "UV_OFFLINE": "1",

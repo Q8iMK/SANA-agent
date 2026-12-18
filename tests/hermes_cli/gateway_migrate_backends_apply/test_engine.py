@@ -164,9 +164,9 @@ def test_the_engines_own_steps_pin_a_hermes_root_that_is_not_the_standard_one(ho
     assert engine.cmd_apply(host, _args()) == engine.EXIT_ROLLBACK_INCOMPLETE
 
     steps = engine.status_payload(host)["manual_steps"]
-    assert steps[0].startswith("HERMES_HOME=") and steps[0].endswith(" gateway stop")
+    assert steps[0].startswith("SANA_HOME=") and steps[0].endswith(" gateway stop")
     from hermes_cli.gateway_migrate_backends_lock import status_command
-    assert status_command(home).startswith("HERMES_HOME=")
+    assert status_command(home).startswith("SANA_HOME=")
 
 
 def test_the_gateway_install_output_is_shown_only_when_it_fails(capfd):
@@ -176,7 +176,7 @@ def test_the_gateway_install_output_is_shown_only_when_it_fails(capfd):
     from hermes_cli.gateway_migrate_backends_host import run_quietly
 
     def noisy(fail):
-        print("Next steps: hermes gateway start")
+        print("Next steps: sana gateway start")
         subprocess.run([sys.executable, "-c", "print('Created symlink from a child')"], check=True)
         if fail:
             raise RuntimeError("install failed")
@@ -232,7 +232,7 @@ def test_detach_hands_restore_and_an_interrupted_rollback_to_the_background_run(
     assert engine.cmd_apply(host, _args(detach=True, json=True)) == engine.EXIT_OK
     assert engine.cmd_restore(host, _args(apply=False, restore=True, detach=True)) == engine.EXIT_OK
 
-    # Each background run names this home's profile: a sticky `hermes profile use` cannot redirect it.
+    # Each background run names this home's profile: a sticky `sana profile use` cannot redirect it.
     assert host.spawned == [["-p", "default", "gateway", "migrate", "--backends", "--apply", "--yes", "--detached-run"],
                             ["-p", "default", "gateway", "migrate", "--backends", "--restore", "--yes",
                              "--detached-run"]]
@@ -393,7 +393,7 @@ def test_the_old_unit_gets_a_restart_guard_and_the_update_marker_follows_every_s
     manifest = json.loads(engine.manifest_path(home).read_text(encoding="utf-8"))
     dropin = Path(manifest["old_unit_dropin"])
     assert dropin.parent == host.user_unit_dir() / "hermes-dashboard.service.d"
-    if ending == "restore":  # migrated: the guard is in place and `hermes update` keeps the unit down
+    if ending == "restore":  # migrated: the guard is in place and `sana update` keeps the unit down
         assert "[Service]\nRestartPreventExitStatus=78\n" in dropin.read_text(encoding="utf-8")
         assert "daemon_reload_user" in host.calls
         assert manifest["state"] == "done" and backend_retired_by_migration(home) is True
@@ -728,15 +728,15 @@ def test_a_background_run_that_landed_inside_the_old_unit_refuses(home):
 
 def test_a_run_inside_the_gateway_unit_is_refused_before_any_change(home, capsys):
     host = FakeHost(home, gateway_installed=True, gateway_active=True)
-    host.caller_unit = "hermes-gateway.service"
+    host.caller_unit = "sana-gateway.service"
 
     assert engine.cmd_apply(host, _args()) == engine.EXIT_BLOCKED
-    assert host.calls == [] and "runs inside hermes-gateway.service" in capsys.readouterr().out
+    assert host.calls == [] and "runs inside sana-gateway.service" in capsys.readouterr().out
 
     host.caller_unit = None
     assert engine.cmd_apply(host, _args()) == engine.EXIT_OK
     host.calls.clear()
-    host.caller_unit = "hermes-gateway.service"
+    host.caller_unit = "sana-gateway.service"
     assert engine.cmd_restore(host, _args(apply=False, restore=True)) == engine.EXIT_BLOCKED
     assert host.calls == [] and engine.status_payload(host)["state"] == "done"
 
@@ -791,8 +791,8 @@ def test_the_background_run_keeps_this_profile_over_a_sticky_one(tmp_path, monke
     root = tmp_path / "root"
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
-    (root / "active_profile").write_text("coder\n", encoding="utf-8")  # `hermes profile use coder`
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    (root / "active_profile").write_text("coder\n", encoding="utf-8")  # `sana profile use coder`
+    monkeypatch.setenv("SANA_HOME", str(root))
     launched: list[list[str]] = []
 
     def ack(argv):
@@ -925,7 +925,7 @@ def test_recovering_an_unfinished_run_inside_the_gateway_unit_is_refused(home, c
     host = FakeHost(home)
     _interrupt(host)
     host.calls.clear()
-    host.caller_unit = "hermes-gateway.service"
+    host.caller_unit = "sana-gateway.service"
 
     assert engine.cmd_apply(host, _args()) == engine.EXIT_BLOCKED
 
@@ -1004,7 +1004,7 @@ def test_a_restarted_hand_started_backend_names_this_profile(tmp_path, monkeypat
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "config.yaml").write_text("x: 1\n", encoding="utf-8")
     (root / "active_profile").write_text("coder\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     started: list[list[str]] = []
 
     class Child:
@@ -1013,7 +1013,7 @@ def test_a_restarted_hand_started_backend_names_this_profile(tmp_path, monkeypat
             self.pid = 4321
 
     monkeypatch.setattr(host_module.subprocess, "Popen", Child)
-    raw = ["/venv/bin/hermes", "dashboard", "--no-open", "--port", "9119", "--auth-token", "tok-raw"]
+    raw = ["/venv/bin/sana", "dashboard", "--no-open", "--port", "9119", "--auth-token", "tok-raw"]
     rec = {"supervisor": "manual", "argv": [*raw[:-1], "<redacted>"]}  # the report's argv is redacted
 
     SystemHost(root)._respawn_manual(rec, {"PATH": "/usr/bin"}, raw)
@@ -1402,14 +1402,14 @@ def test_unknown_running_turns_block_like_a_running_turn(home, monkeypatch, forc
 
 @pytest.mark.parametrize("dry_run", [False, True])
 def test_a_gateway_unit_of_another_home_is_refused_before_any_change(home, capsys, dry_run):
-    """``~/.hermes/profiles/work`` and ``/srv/team/profiles/work`` both map to ``hermes-gateway-work``."""
+    """``~/.sana/profiles/work`` and ``/srv/team/profiles/work`` both map to ``sana-gateway-work``."""
     host = FakeHost(home)
     host.foreign_home = "/srv/team/profiles/work"
     before = _config_files(home)
 
     assert engine.cmd_apply(host, _args(dry_run=dry_run)) == engine.EXIT_BLOCKED
 
-    assert "belongs to another Hermes home (it runs HERMES_HOME=/srv/team/profiles/work)" in capsys.readouterr().out
+    assert "belongs to another Hermes home (it runs SANA_HOME=/srv/team/profiles/work)" in capsys.readouterr().out
     _nothing_applied(host, home, before)
 
 

@@ -33,7 +33,7 @@ hermes_path="${hermes_path%:}"
 PATH=/command:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 
-HERMES_HOME="${HERMES_HOME:-/opt/data}"
+SANA_HOME="${SANA_HOME:-/opt/data}"
 INSTALL_DIR="/opt/hermes"
 
 # Run "$@" as hermes: the drop tool by absolute path, the command looked up after the drop
@@ -51,7 +51,7 @@ as_hermes() { [ "$(/usr/bin/id -u)" = 0 ] || { (PATH="$hermes_path"; exec "$@");
 # ownership, config seeding) requires root, and it is skipped when the container
 # starts non-root. The baked install tree under /opt/hermes is intentionally
 # root-owned and non-writable; mutable runtime state must live under
-# $HERMES_HOME. An arbitrary `--user` UID therefore cannot repair or populate
+# $SANA_HOME. An arbitrary `--user` UID therefore cannot repair or populate
 # the data volume, and startup fails with EACCES. See #34837 for the
 # supervision-tree side of this.
 #
@@ -92,17 +92,17 @@ EOF
     exit 1
 fi
 
-# --- Bootstrap HERMES_HOME as root ---
+# --- Bootstrap SANA_HOME as root ---
 # Create the directory (and any missing parents) while we still have root
 # privileges so the chown checks below see real metadata and the later
 # `s6-setuidgid hermes mkdir -p` block doesn't EACCES on root-owned
-# ancestors. Without this, custom HERMES_HOME paths whose parents only
-# root can create (e.g. `HERMES_HOME=/home/hermes/.hermes` in a Compose
+# ancestors. Without this, custom SANA_HOME paths whose parents only
+# root can create (e.g. `SANA_HOME=/home/hermes/.sana` in a Compose
 # file, or any path under a fresh / not pre-populated by the image)
 # fail on first boot with `mkdir: cannot create directory '/...': Permission
 # denied` and the cont-init hook exits non-zero. Idempotent — `mkdir -p`
 # is a no-op if the dir already exists. (#18482, salvages #18488)
-mkdir -p "$HERMES_HOME"
+mkdir -p "$SANA_HOME"
 
 # Numeric UID/GID validation: must be digits only, non-root, 1-65534.
 # NAS hosts such as Unraid commonly use low non-root IDs (99:100).
@@ -133,10 +133,10 @@ HERMES_GID="${HERMES_GID:-${PGID:-}}"
 remap_hermes_uid() {
     new_uid="$1"
     original_home=$(getent passwd hermes | cut -d: -f6)
-    [ -n "$original_home" ] || original_home="${HERMES_HOME:-/opt/data}"
+    [ -n "$original_home" ] || original_home="${SANA_HOME:-/opt/data}"
     # Private, unpredictable scratch. Do not fall back to a fixed
     # /tmp/hermes-uid-remap path — that name can already be a symlink
-    # into $HERMES_HOME / FUSE mounts (#77072).
+    # into $SANA_HOME / FUSE mounts (#77072).
     staging=$(mktemp -d /tmp/hermes-uid-remap.XXXXXX) || {
         echo "[stage2] ERROR: failed to create private UID-remap staging directory" >&2
         return 1
@@ -265,9 +265,9 @@ for sock in /var/run/docker.sock /run/docker.sock; do
 done
 
 # --- Fix ownership of data volume ---
-# When HERMES_UID is remapped or the top-level $HERMES_HOME isn't owned by
+# When HERMES_UID is remapped or the top-level $SANA_HOME isn't owned by
 # the runtime hermes UID, restore ownership to hermes — but ONLY for the
-# directories hermes actually writes to. The full $HERMES_HOME may be a
+# directories hermes actually writes to. The full $SANA_HOME may be a
 # host-mounted bind containing unrelated user files; `chown -R` would
 # silently destroy host ownership of those (see issue #19788).
 #
@@ -277,7 +277,7 @@ actual_hermes_uid=$(/usr/bin/id -u hermes)
 
 path_has_symlink_component() {
     path="$1"
-    root="${2:-$HERMES_HOME}"
+    root="${2:-$SANA_HOME}"
     while [ -n "$path" ] && [ "$path" != "/" ]; do
         if [ -L "$path" ]; then
             return 0
@@ -315,34 +315,34 @@ chown_hermes_tree() {
 
 tree_has_non_hermes_owner() {
     target="$1"
-    find "$target" \( ! -user hermes -o ! -group hermes \) -print -quit 2>/dev/null | grep -q .
+    find "$target" \( ! -user sana -o ! -group hermes \) -print -quit 2>/dev/null | grep -q .
 }
 
 needs_chown=false
-if [ "$(stat -c %u "$HERMES_HOME" 2>/dev/null)" != "$actual_hermes_uid" ]; then
+if [ "$(stat -c %u "$SANA_HOME" 2>/dev/null)" != "$actual_hermes_uid" ]; then
     needs_chown=true
 fi
 if [ "$needs_chown" = true ]; then
-    echo "[stage2] Fixing ownership of $HERMES_HOME (targeted) to hermes ($actual_hermes_uid)"
+    echo "[stage2] Fixing ownership of $SANA_HOME (targeted) to hermes ($actual_hermes_uid)"
     # In rootless Podman the container's "root" is mapped to an
     # unprivileged host UID — chown will fail. That's fine: the volume
     # is already owned by the mapped user on the host side.
     #
-    # Top-level $HERMES_HOME: chown the directory itself (not its contents)
+    # Top-level $SANA_HOME: chown the directory itself (not its contents)
     # so hermes can mkdir new subdirs but bind-mounted host files keep
     # their existing ownership.
-    if refuse_symlinked_path "chown" "$HERMES_HOME"; then
+    if refuse_symlinked_path "chown" "$SANA_HOME"; then
         :
     else
-        chown hermes:hermes "$HERMES_HOME" 2>/dev/null || \
-            echo "[stage2] Warning: chown $HERMES_HOME failed (rootless container?) — continuing"
+        chown hermes:hermes "$SANA_HOME" 2>/dev/null || \
+            echo "[stage2] Warning: chown $SANA_HOME failed (rootless container?) — continuing"
     fi
     # Hermes-owned subdirs: recursive chown is safe here because these are
     # created and managed exclusively by hermes (see the s6-setuidgid mkdir
     # -p block below for the canonical list).
     for sub in cron sessions logs hooks memories skills skins plans workspace home profiles pairing platforms/pairing; do
-        if [ -e "$HERMES_HOME/$sub" ] && tree_has_non_hermes_owner "$HERMES_HOME/$sub"; then
-            chown_hermes_tree "$HERMES_HOME/$sub"
+        if [ -e "$SANA_HOME/$sub" ] && tree_has_non_hermes_owner "$SANA_HOME/$sub"; then
+            chown_hermes_tree "$SANA_HOME/$sub"
         fi
     done
 fi
@@ -350,15 +350,15 @@ fi
 # --- Immutable install tree ---
 # Do not chown runtime code or dependency trees under $INSTALL_DIR back to the
 # hermes user. Hosted/container instances keep mutable state under
-# $HERMES_HOME (/opt/data) and run with PYTHONDONTWRITEBYTECODE. Keeping
+# $SANA_HOME (/opt/data) and run with PYTHONDONTWRITEBYTECODE. Keeping
 # /opt/hermes root-owned and non-writable prevents an agent session from
 # self-modifying the installed source, venv, TUI bundle, or node_modules and
 # bricking the gateway. On-demand dependency installs go to PM generations
-# under $HERMES_HOME/installs, never into this tree.
+# under $SANA_HOME/installs, never into this tree.
 
 # Trees the uid-hermes runtime must write that a root-run Hermes command leaves root-owned
 # (`docker exec` with HERMES_DOCKER_EXEC_AS_ROOT=1, `docker run --entrypoint` naming the venv
-# binary). Healed on every boot, not only when $HERMES_HOME itself is mis-owned (needs_chown
+# binary). Healed on every boot, not only when $SANA_HOME itself is mis-owned (needs_chown
 # above), so a restart self-heals:
 #   profiles           the hermes-run reconciler (02-reconcile-profiles) walks it
 #   cron               the scheduler reads and rewrites jobs.json
@@ -370,29 +370,29 @@ fi
 #   pairing            the legacy pairing location
 # A correctly owned tree costs one read-only walk; rootless containers warn and continue.
 for sub in profiles cron installs cache/uv platforms/pairing pairing; do
-    if [ -d "$HERMES_HOME/$sub" ] && tree_has_non_hermes_owner "$HERMES_HOME/$sub"; then
-        chown_hermes_tree "$HERMES_HOME/$sub"
+    if [ -d "$SANA_HOME/$sub" ] && tree_has_non_hermes_owner "$SANA_HOME/$sub"; then
+        chown_hermes_tree "$SANA_HOME/$sub"
     fi
 done
 
 # Always ensure logs/gateways is hermes-owned (#45258). Formerly healed by
 # restartable gateway log/run chown — removed due to symlink TOCTOU
 # (CWE-59/367). The targeted data-volume chown above only runs when the
-# top-level $HERMES_HOME is mis-owned, so a warm volume with hermes-owned
-# HERMES_HOME but root-owned logs/gateways would otherwise leave
+# top-level $SANA_HOME is mis-owned, so a warm volume with hermes-owned
+# SANA_HOME but root-owned logs/gateways would otherwise leave
 # s6-setuidgid hermes mkdir failing with Permission denied. Non-recursive:
 # profile leaf dirs are each created/owned by their own log/run as hermes.
-if [ -d "$HERMES_HOME/logs/gateways" ]; then
-    if refuse_symlinked_path "chown" "$HERMES_HOME/logs/gateways"; then
+if [ -d "$SANA_HOME/logs/gateways" ]; then
+    if refuse_symlinked_path "chown" "$SANA_HOME/logs/gateways"; then
         :
     else
-        chown hermes:hermes "$HERMES_HOME/logs/gateways" 2>/dev/null || true
+        chown hermes:hermes "$SANA_HOME/logs/gateways" 2>/dev/null || true
     fi
 fi
 
 # Reset ownership of hermes-owned top-level state files on every boot.
 # The targeted data-volume chown above only covers hermes-owned
-# *subdirectories*; loose state files living directly under $HERMES_HOME
+# *subdirectories*; loose state files living directly under $SANA_HOME
 # are missed. When those files are created or rewritten by
 # `docker exec <container> hermes …` (root unless `-u` is passed) they
 # land root-owned, and the unprivileged hermes runtime then hits
@@ -400,7 +400,7 @@ fi
 # auth.json), producing a gateway restart loop.
 #
 # We use an explicit allowlist rather than a blanket `find -user root`
-# sweep so host-owned files in a bind-mounted $HERMES_HOME are never
+# sweep so host-owned files in a bind-mounted $SANA_HOME are never
 # touched — same targeted-ownership contract as the subdir chown above
 # (issue #19788, PR #19795). The list mirrors the top-level *file*
 # entries of hermes_cli.profile_distribution.USER_OWNED_EXCLUDE plus the
@@ -412,11 +412,11 @@ for f in \
     response_store.db response_store.db-shm response_store.db-wal \
     gateway.pid gateway.lock gateway_state.json processes.json \
     active_profile; do
-    if [ -e "$HERMES_HOME/$f" ]; then
-        if refuse_symlinked_path "chown" "$HERMES_HOME/$f"; then
+    if [ -e "$SANA_HOME/$f" ]; then
+        if refuse_symlinked_path "chown" "$SANA_HOME/$f"; then
             :
         else
-            chown hermes:hermes "$HERMES_HOME/$f" 2>/dev/null || true
+            chown hermes:hermes "$SANA_HOME/$f" 2>/dev/null || true
         fi
     fi
 done
@@ -424,12 +424,12 @@ done
 # --- config.yaml permissions ---
 # Ensure config.yaml is readable by the hermes runtime user even if it
 # was edited on the host after initial ownership setup.
-if [ -f "$HERMES_HOME/config.yaml" ]; then
-    if refuse_symlinked_path "chown/chmod" "$HERMES_HOME/config.yaml"; then
+if [ -f "$SANA_HOME/config.yaml" ]; then
+    if refuse_symlinked_path "chown/chmod" "$SANA_HOME/config.yaml"; then
         :
     else
-        chown hermes:hermes "$HERMES_HOME/config.yaml" 2>/dev/null || true
-        chmod 640 "$HERMES_HOME/config.yaml" 2>/dev/null || true
+        chown hermes:hermes "$SANA_HOME/config.yaml" 2>/dev/null || true
+        chmod 640 "$SANA_HOME/config.yaml" 2>/dev/null || true
     fi
 fi
 
@@ -438,23 +438,23 @@ fi
 # under rootless Podman where chown back to root would fail).
 #
 # Use direct `mkdir -p` invocation (no `sh -c "..."` wrapper) so the
-# shell isn't a second interpreter — defends against $HERMES_HOME values
+# shell isn't a second interpreter — defends against $SANA_HOME values
 # containing shell metacharacters. PR #30136 review item O2.
 as_hermes mkdir -p \
-    "$HERMES_HOME/backups" \
-    "$HERMES_HOME/cron" \
-    "$HERMES_HOME/sessions" \
-    "$HERMES_HOME/logs" \
-    "$HERMES_HOME/logs/gateways" \
-    "$HERMES_HOME/hooks" \
-    "$HERMES_HOME/memories" \
-    "$HERMES_HOME/skills" \
-    "$HERMES_HOME/skins" \
-    "$HERMES_HOME/plans" \
-    "$HERMES_HOME/workspace" \
-    "$HERMES_HOME/home" \
-    "$HERMES_HOME/pairing" \
-    "$HERMES_HOME/platforms/pairing"
+    "$SANA_HOME/backups" \
+    "$SANA_HOME/cron" \
+    "$SANA_HOME/sessions" \
+    "$SANA_HOME/logs" \
+    "$SANA_HOME/logs/gateways" \
+    "$SANA_HOME/hooks" \
+    "$SANA_HOME/memories" \
+    "$SANA_HOME/skills" \
+    "$SANA_HOME/skins" \
+    "$SANA_HOME/plans" \
+    "$SANA_HOME/workspace" \
+    "$SANA_HOME/home" \
+    "$SANA_HOME/pairing" \
+    "$SANA_HOME/platforms/pairing"
 
 # --- XDG_RUNTIME_DIR ---
 # 0700 as dbus requires. It lives in world-writable /tmp under a predictable name
@@ -484,20 +484,20 @@ fi
 # --- Install-method stamp ---
 # The 'docker' stamp is baked into the immutable install tree at
 # /opt/hermes/.install_method (see Dockerfile), NOT written here into
-# $HERMES_HOME. detect_install_method() reads the code-scoped stamp first.
+# $SANA_HOME. detect_install_method() reads the code-scoped stamp first.
 #
-# Why we no longer stamp $HERMES_HOME: it is a shared DATA volume, commonly
-# bind-mounted from the host (~/.hermes:/opt/data) and sometimes shared with a
+# Why we no longer stamp $SANA_HOME: it is a shared DATA volume, commonly
+# bind-mounted from the host (~/.sana:/opt/data) and sometimes shared with a
 # host-side Desktop/CLI install. Stamping 'docker' here clobbered that host
 # install's marker, so its in-app updater read 'docker' and refused to run
-# 'hermes update'. To heal homes already poisoned by older images, remove a
-# stale 'docker' stamp from $HERMES_HOME if one is present (the host install's
+# 'sana update'. To heal homes already poisoned by older images, remove a
+# stale 'docker' stamp from $SANA_HOME if one is present (the host install's
 # own installer re-creates its code-scoped stamp; a genuine container relies on
 # the baked /opt/hermes stamp, so deleting the data-dir copy is safe).
-if [ -f "$HERMES_HOME/.install_method" ]; then
-    stamped="$(tr -d '[:space:]' < "$HERMES_HOME/.install_method" 2>/dev/null || true)"
+if [ -f "$SANA_HOME/.install_method" ]; then
+    stamped="$(tr -d '[:space:]' < "$SANA_HOME/.install_method" 2>/dev/null || true)"
     if [ "$stamped" = "docker" ]; then
-        rm -f "$HERMES_HOME/.install_method" 2>/dev/null || true
+        rm -f "$SANA_HOME/.install_method" 2>/dev/null || true
     fi
 fi
 
@@ -505,11 +505,11 @@ fi
 seed_one() {
     dest=$1
     src=$2
-    if [ ! -f "$HERMES_HOME/$dest" ] && [ -f "$INSTALL_DIR/$src" ]; then
-        if refuse_symlinked_path "seed" "$HERMES_HOME/$dest"; then
+    if [ ! -f "$SANA_HOME/$dest" ] && [ -f "$INSTALL_DIR/$src" ]; then
+        if refuse_symlinked_path "seed" "$SANA_HOME/$dest"; then
             :
         else
-            as_hermes cp "$INSTALL_DIR/$src" "$HERMES_HOME/$dest"
+            as_hermes cp "$INSTALL_DIR/$src" "$SANA_HOME/$dest"
         fi
     fi
 }
@@ -541,12 +541,12 @@ seed_one "SOUL.md" "docker/SOUL.md"
 #
 # OPERATOR-PROVIDED KEYS WIN: if the container environment already carries
 # API_SERVER_KEY (documented `docker run -e API_SERVER_KEY=...` flow), do
-# not generate one. Hermes loads $HERMES_HOME/.env with override=True, so
+# not generate one. Hermes loads $SANA_HOME/.env with override=True, so
 # a generated key written here would silently SHADOW the operator's env
 # key and 401 every client still using the supplied credential.
 if [ -n "${API_SERVER_KEY:-}" ]; then
-    if [ -f "$HERMES_HOME/.env" ] && grep -q '^API_SERVER_KEY=..*' "$HERMES_HOME/.env" 2>/dev/null; then
-        echo "[stage2] Warning: API_SERVER_KEY is set in both the container environment and $HERMES_HOME/.env — the .env value wins at runtime (loaded with override=True)"
+    if [ -f "$SANA_HOME/.env" ] && grep -q '^API_SERVER_KEY=..*' "$SANA_HOME/.env" 2>/dev/null; then
+        echo "[stage2] Warning: API_SERVER_KEY is set in both the container environment and $SANA_HOME/.env — the .env value wins at runtime (loaded with override=True)"
     else
         # The env key is the effective key on this boot (no .env key wins
         # over it). The api_server startup guard refuses keys shorter than
@@ -563,41 +563,41 @@ if [ -n "${API_SERVER_KEY:-}" ]; then
         # override=True and python-dotenv sets the empty string, which fails
         # the api_server's startup guard — the exact silent-cron-loss symptom
         # this hook exists to prevent. Drop it so the operator key wins.
-        if [ -f "$HERMES_HOME/.env" ] && ! refuse_symlinked_path "clean" "$HERMES_HOME/.env"; then
-            sed -i '/^API_SERVER_KEY=$/d' "$HERMES_HOME/.env" 2>/dev/null || true
+        if [ -f "$SANA_HOME/.env" ] && ! refuse_symlinked_path "clean" "$SANA_HOME/.env"; then
+            sed -i '/^API_SERVER_KEY=$/d' "$SANA_HOME/.env" 2>/dev/null || true
         fi
         echo "[stage2] API_SERVER_KEY provided via container environment — skipping generation"
     fi
-elif ! grep -q '^API_SERVER_KEY=..*' "$HERMES_HOME/.env" 2>/dev/null; then
-    if refuse_symlinked_path "append" "$HERMES_HOME/.env"; then
+elif ! grep -q '^API_SERVER_KEY=..*' "$SANA_HOME/.env" 2>/dev/null; then
+    if refuse_symlinked_path "append" "$SANA_HOME/.env"; then
         :
     else
-        if [ ! -f "$HERMES_HOME/.env" ]; then
+        if [ ! -f "$SANA_HOME/.env" ]; then
             # Create an empty, owner-only .env so the append below (and any
             # later runtime save_env_value writes) have a durable target.
             # Created under a restrictive umask so the file is 0600 from the
             # first instant — no touch→chmod window, and no dependence on a
             # silenced chmod succeeding. The chown/chmod block below still
             # re-tightens perms every boot.
-            (umask 077 && as_hermes touch "$HERMES_HOME/.env") 2>/dev/null || true
+            (umask 077 && as_hermes touch "$SANA_HOME/.env") 2>/dev/null || true
         fi
-        if [ -f "$HERMES_HOME/.env" ]; then
+        if [ -f "$SANA_HOME/.env" ]; then
             _gen_key=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
             if [ -n "$_gen_key" ]; then
                 # Drop an empty assignment line if the seed left one behind,
                 # then append the generated key. The append is guarded: on a
                 # read-only volume / full disk it must degrade to the warning
                 # below, not abort the whole stage2 hook under `set -e`.
-                sed -i '/^API_SERVER_KEY=$/d' "$HERMES_HOME/.env" 2>/dev/null || true
-                if printf 'API_SERVER_KEY=%s\n' "$_gen_key" >> "$HERMES_HOME/.env" 2>/dev/null; then
+                sed -i '/^API_SERVER_KEY=$/d' "$SANA_HOME/.env" 2>/dev/null || true
+                if printf 'API_SERVER_KEY=%s\n' "$_gen_key" >> "$SANA_HOME/.env" 2>/dev/null; then
                     echo "[stage2] Generated API_SERVER_KEY for the loopback gateway api_server"
                 else
-                    echo "[stage2] Warning: could not write API_SERVER_KEY to $HERMES_HOME/.env (read-only volume?) — gateway api_server (cron fires) will be unavailable"
+                    echo "[stage2] Warning: could not write API_SERVER_KEY to $SANA_HOME/.env (read-only volume?) — gateway api_server (cron fires) will be unavailable"
                 fi
             fi
             unset _gen_key
         else
-            echo "[stage2] Warning: could not create $HERMES_HOME/.env — gateway api_server (cron fires) will be unavailable"
+            echo "[stage2] Warning: could not create $SANA_HOME/.env — gateway api_server (cron fires) will be unavailable"
         fi
     fi
 fi
@@ -609,7 +609,7 @@ fi
 # <profile>/.env with no os.environ fallback — a value that lives only in the
 # container env is invisible on every routed turn, the Portal URL heals to
 # production and a non-production login is quarantined. The deploy therefore
-# carries the value into $HERMES_HOME/.env and every profiles/*/.env: the
+# carries the value into $SANA_HOME/.env and every profiles/*/.env: the
 # container wins over a stale line, an already-correct line is left alone, and
 # lines written here carry a marker so a boot WITHOUT the variable removes them
 # again (a hand-set line is never touched). Known gap: a profile created while the container
@@ -666,8 +666,8 @@ sync_routing_overrides() {
         fi
     done
 }
-sync_routing_overrides "$HERMES_HOME/.env"
-for _profile_dir in "$HERMES_HOME"/profiles/*/; do
+sync_routing_overrides "$SANA_HOME/.env"
+for _profile_dir in "$SANA_HOME"/profiles/*/; do
     [ -d "$_profile_dir" ] || continue
     sync_routing_overrides "${_profile_dir}.env"
 done
@@ -676,12 +676,12 @@ unset _profile_dir _file _name _value _managed _line _rest _rc
 # .env holds API keys and secrets — restrict to owner-only access. Applied
 # unconditionally (not only on first-seed) so a host-mounted .env that was
 # created with a permissive umask gets tightened on every container start.
-if [ -f "$HERMES_HOME/.env" ]; then
-    if refuse_symlinked_path "chown/chmod" "$HERMES_HOME/.env"; then
+if [ -f "$SANA_HOME/.env" ]; then
+    if refuse_symlinked_path "chown/chmod" "$SANA_HOME/.env"; then
         :
     else
-        chown hermes:hermes "$HERMES_HOME/.env" 2>/dev/null || true
-        chmod 600 "$HERMES_HOME/.env" 2>/dev/null || true
+        chown hermes:hermes "$SANA_HOME/.env" 2>/dev/null || true
+        chmod 600 "$SANA_HOME/.env" 2>/dev/null || true
     fi
 fi
 
@@ -710,14 +710,14 @@ fi
 
 # --- Migrate persisted config schema ---
 # Docker image upgrades replace the code under $INSTALL_DIR but preserve
-# $HERMES_HOME on the mounted volume. Run the same safe, non-interactive
-# config-schema migrations that `hermes update` runs for non-Docker installs,
+# $SANA_HOME on the mounted volume. Run the same safe, non-interactive
+# config-schema migrations that `sana update` runs for non-Docker installs,
 # after first-boot seeding and before supervised gateway services start.
 # Set HERMES_SKIP_CONFIG_MIGRATION=1 for controlled/manual migrations.
 # Remote config mode (HERMES_CONFIG_BACKEND=remote) has no local config to migrate: the agent
 # migrates the fetched document in memory and never writes it back, so a leftover config.yaml must
 # not be migrated or treated as live. The backend is decided by the agent's own selection (same
-# dotenv parser and precedence as at boot: container env, $HERMES_HOME/.env, managed .env), never
+# dotenv parser and precedence as at boot: container env, $SANA_HOME/.env, managed .env), never
 # by a second grammar here. If it cannot be decided, nothing is migrated: the agent still decides
 # at boot, and a file-mode migration simply waits for the next boot.
 _config_backend=$(drop_to_hermes "$INSTALL_DIR/.venv/bin/python" -c '
@@ -725,19 +725,19 @@ import sys
 from pathlib import Path
 from hermes_cli.env_loader import selected_config_backend_name
 print(selected_config_backend_name(Path(sys.argv[1])))
-' "$HERMES_HOME" 2>/dev/null) || _config_backend=""
+' "$SANA_HOME" 2>/dev/null) || _config_backend=""
 if [ "$_config_backend" = "remote" ]; then
     echo "[stage2] HERMES_CONFIG_BACKEND=remote: skipping docker_config_migrate.py"
 elif [ -z "$_config_backend" ]; then
     echo "[stage2] Warning: could not determine the config backend; skipping docker_config_migrate.py"
-elif [ -f "$HERMES_HOME/config.yaml" ]; then
+elif [ -f "$SANA_HOME/config.yaml" ]; then
     drop_to_hermes "$INSTALL_DIR/.venv/bin/python" "$INSTALL_DIR/scripts/docker_config_migrate.py" \
         || echo "[stage2] Warning: docker_config_migrate.py failed; continuing"
 fi
 
 # --- Refresh the dependency generation for this image ---
 # Opt-in dependencies (lazy extras, plugin deps) live in PM generations on the
-# volume, selected by $HERMES_HOME/installs/*/facts.json. An image upgrade
+# volume, selected by $SANA_HOME/installs/*/facts.json. An image upgrade
 # replaces uv.lock under that durable selection, so re-resolve it here, before
 # any supervised service boots onto a generation built for the previous image.
 # A selection the image's own environment already is boots that environment
@@ -780,8 +780,8 @@ fi
 # auth.json: bootstrap from env on first boot only. Same semantics as the
 # pre-s6 entrypoint — the [ ! -f ] guard is critical to avoid clobbering
 # rotated refresh tokens on container restart.
-if [ ! -f "$HERMES_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_BOOTSTRAP:-}" ]; then
-    if refuse_symlinked_path "seed" "$HERMES_HOME/auth.json"; then
+if [ ! -f "$SANA_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_BOOTSTRAP:-}" ]; then
+    if refuse_symlinked_path "seed" "$SANA_HOME/auth.json"; then
         :
     else
         # Seed under a restrictive umask so the credential is 0600 from the
@@ -791,9 +791,9 @@ if [ ! -f "$HERMES_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_BOOTSTRAP:-}" ]
         # against above). The re-tighten is best-effort: under `set -eu` an
         # aborting chmod would leave the seeded credential behind with the
         # boot dead partway.
-        (umask 077 && printf '%s' "$HERMES_AUTH_JSON_BOOTSTRAP" > "$HERMES_HOME/auth.json")
-        chown hermes:hermes "$HERMES_HOME/auth.json" 2>/dev/null || true
-        chmod 600 "$HERMES_HOME/auth.json" 2>/dev/null \
+        (umask 077 && printf '%s' "$HERMES_AUTH_JSON_BOOTSTRAP" > "$SANA_HOME/auth.json")
+        chown hermes:hermes "$SANA_HOME/auth.json" 2>/dev/null || true
+        chmod 600 "$SANA_HOME/auth.json" 2>/dev/null \
             || echo "[stage2] Warning: could not tighten auth.json permissions" >&2
     fi
 fi
@@ -813,13 +813,13 @@ fi
 # local session. Older/incomparable seeds remain no-ops, so leaving the env set
 # cannot roll a healthy rotated token backward. Runs as its own stdlib-only
 # subprocess (no app imports) and always exits 0.
-if [ -f "$HERMES_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_REBOOTSTRAP:-}" ]; then
-    if refuse_symlinked_path "reseed" "$HERMES_HOME/auth.json"; then
+if [ -f "$SANA_HOME/auth.json" ] && [ -n "${HERMES_AUTH_JSON_REBOOTSTRAP:-}" ]; then
+    if refuse_symlinked_path "reseed" "$SANA_HOME/auth.json"; then
         :
     else
         drop_to_hermes "$INSTALL_DIR/.venv/bin/python" \
             "$INSTALL_DIR/scripts/docker_rebootstrap_nous_session.py" \
-            "$HERMES_HOME/auth.json" \
+            "$SANA_HOME/auth.json" \
             || echo "[stage2] Warning: docker_rebootstrap_nous_session.py failed; continuing"
     fi
 fi
@@ -849,16 +849,16 @@ fi
 # Only a literal "running" is honoured (the sole value in the reconciler's
 # _AUTOSTART_STATES); any other value is ignored so a typo can't write a
 # bogus state the reconciler would treat as "no prior state" anyway.
-if [ ! -f "$HERMES_HOME/gateway_state.json" ] && \
+if [ ! -f "$SANA_HOME/gateway_state.json" ] && \
         [ "${HERMES_GATEWAY_BOOTSTRAP_STATE:-}" = "running" ]; then
-    if refuse_symlinked_path "seed" "$HERMES_HOME/gateway_state.json"; then
+    if refuse_symlinked_path "seed" "$SANA_HOME/gateway_state.json"; then
         :
     else
-        printf '{"gateway_state":"running"}\n' > "$HERMES_HOME/gateway_state.json"
-        chown hermes:hermes "$HERMES_HOME/gateway_state.json" 2>/dev/null || true
+        printf '{"gateway_state":"running"}\n' > "$SANA_HOME/gateway_state.json"
+        chown hermes:hermes "$SANA_HOME/gateway_state.json" 2>/dev/null || true
         # Best-effort like the auth.json seed: under `set -eu` a failing chmod
         # on this non-secret file would otherwise abort the whole boot.
-        chmod 644 "$HERMES_HOME/gateway_state.json" 2>/dev/null \
+        chmod 644 "$SANA_HOME/gateway_state.json" 2>/dev/null \
             || echo "[stage2] Warning: could not set gateway_state.json permissions" >&2
     fi
 fi

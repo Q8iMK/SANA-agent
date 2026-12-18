@@ -23,7 +23,7 @@ def test_the_scope_and_the_environment_read_one_file_alike(tmp_path, monkeypatch
     (home / ".env").write_bytes(
         f'OPENAI_API_KEY=sk-test-123\nCERT_PEM="{PEM}"\nESCAPED="line1\\nline2"\nAFTER=still-parsed\n'.encode()
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("CERT_PEM", "ESCAPED", "AFTER"):
         monkeypatch.delenv(name, raising=False)
     profile_env.invalidate_env_file_cache()

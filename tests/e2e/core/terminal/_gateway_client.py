@@ -2,7 +2,7 @@
 
 One backend per test module: a real ``python -m hermes_cli.main serve --port 0`` subprocess (the
 exact argv Desktop spawns, see ``apps/desktop/electron/backend-command.ts``) with an isolated
-HOME/HERMES_HOME, no inherited provider credentials, and only the recording fake LLM provider
+HOME/SANA_HOME, no inherited provider credentials, and only the recording fake LLM provider
 configured. Clients speak the Desktop wire protocol over ``/api/ws`` (newline JSON-RPC,
 ``gateway.ready`` on accept, ``client.capabilities`` to answer server→client requests), so every
 event, lease, reaper and approval path is the production one.
@@ -76,10 +76,10 @@ def _minimal_env(home: Path, hermes_home: Path, token: str, extra: dict[str, str
     tmpdir = home.parent / "tmp"
     tmpdir.mkdir(parents=True, exist_ok=True)
     env.update(
-        HOME=str(home), HERMES_HOME=str(hermes_home), PYTHONPATH=str(REPO_ROOT),
+        HOME=str(home), SANA_HOME=str(hermes_home), PYTHONPATH=str(REPO_ROOT),
         TMPDIR=str(tmpdir), HERMES_DASHBOARD_SESSION_TOKEN=token, PYTHONUNBUFFERED="1",
         NO_COLOR="1",
-        # The child's HOME *is* the sandbox, so its "real" root (expanduser('~')/.hermes) is the tmp
+        # The child's HOME *is* the sandbox, so its "real" root (expanduser('~')/.sana) is the tmp
         # home and the pytest-ancestry live-DB guard would refuse every open. The guard exists to keep
         # tests off the operator's state.db; Backend.start() asserts the sandbox is outside it.
         HERMES_STATE_DB_GUARD_BYPASS="1",
@@ -95,7 +95,7 @@ class Backend:
                  aux=None) -> None:
         self.root = root
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
+        self.hermes_home = self.home / ".sana"
         self.llm = FakeLLMServer(responder, aux=aux)
         self.extra_config = extra_config
         self.extra_env = env or {}
@@ -105,7 +105,7 @@ class Backend:
         self.clients: list[WSClient] = []
 
     def start(self, *, timeout: float = 90.0) -> Backend:
-        operator_root = (Path(_operator_home()) / ".hermes").resolve()
+        operator_root = (Path(_operator_home()) / ".sana").resolve()
         assert operator_root not in (self.hermes_home.resolve(), *self.hermes_home.resolve().parents), (
             f"sandbox {self.hermes_home} sits inside the operator's Hermes home {operator_root}")
         self.llm.start()

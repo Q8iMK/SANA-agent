@@ -94,7 +94,7 @@ function makeProfile(name: string, isDefault = false): ProfileInfo {
     is_default: isDefault,
     model: null,
     name,
-    path: `/home/user/.hermes/profiles/${name}`,
+    path: `/home/user/.sana/profiles/${name}`,
     provider: null,
     skill_count: 0
   }
@@ -174,11 +174,11 @@ describe('ProfilesView', () => {
 
   it('names a profile whose delete did not finish, with the commands that finish or keep it', async () => {
     const message =
-      "Deletion of profile 'gone' did not finish: /home/user/.hermes/profiles/gone still holds its files. " +
-      'Finish it with `hermes profile delete gone`, or keep it with `hermes profile rename gone <new-name>`.'
+      "Deletion of profile 'gone' did not finish: /home/user/.sana/profiles/gone still holds its files. " +
+      'Finish it with `sana profile delete gone`, or keep it with `sana profile rename gone <new-name>`.'
 
     vi.mocked(refreshProfiles).mockResolvedValue([makeProfile('default', true)])
-    $unfinishedProfileDeletes.set([{ message, name: 'gone', path: '/home/user/.hermes/profiles/gone' }])
+    $unfinishedProfileDeletes.set([{ message, name: 'gone', path: '/home/user/.sana/profiles/gone' }])
 
     try {
       await renderProfilesView()
@@ -193,11 +193,11 @@ describe('ProfilesView', () => {
   })
 
   it('keeps the unfinished-delete notice on an empty profile list', async () => {
-    const message = "Deletion of profile 'worker' did not finish. Finish it with `hermes profile delete worker`."
+    const message = "Deletion of profile 'worker' did not finish. Finish it with `sana profile delete worker`."
 
     // An isolated `-p worker serve` backend lists no profiles but still reports the tombstone.
     vi.mocked(refreshProfiles).mockResolvedValue([])
-    $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.hermes/profiles/worker' }])
+    $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.sana/profiles/worker' }])
 
     try {
       await renderProfilesView()

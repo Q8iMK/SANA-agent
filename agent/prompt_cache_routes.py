@@ -26,7 +26,7 @@ prefix is never a sample, see ``prompt_cache_clock.response_upstream``):
   markers for the model.
 
 Facts expire 7 days after their last update and are learned again. One small JSON file per profile
-(``<HERMES_HOME>/cache/prompt_cache_routes.json``), resolved at call time, written atomically, at most
+(``<SANA_HOME>/cache/prompt_cache_routes.json``), resolved at call time, written atomically, at most
 :data:`MAX_ENTRIES` keys (least recently updated dropped first).
 """
 

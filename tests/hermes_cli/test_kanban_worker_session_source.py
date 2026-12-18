@@ -1,6 +1,6 @@
 """Kanban worker runs must not surface as user conversations.
 
-Workers spawn as `hermes chat -q "work kanban task <id>"`, which used to land in
+Workers spawn as `sana chat -q "work kanban task <id>"`, which used to land in
 state.db as an untitled `cli` row — the desktop sidebar then rendered one entry
 per attempt, labeled with the worker's own prompt.
 """
@@ -17,7 +17,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 
 @pytest.fixture()
 def db(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     with open_persistence(profile_scope(home=tmp_path)) as store:
         yield store
 

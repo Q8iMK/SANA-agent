@@ -36,7 +36,7 @@ def daemon(tmp_path):
     }))
     root = Path(__file__).resolve().parents[2]
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1',
                HERMES_DASHBOARD_SESSION_TOKEN='normal-http-owner')
     with (tmp_path / 'gateway.log').open('w+') as log:
@@ -88,7 +88,7 @@ def headers(token):
 async def reject_ws(origin, token):
     with pytest.raises(InvalidStatus):
         async with connect(origin.replace('http:', 'ws:') + '/api/ws', subprotocols=[
-                'hermes-gateway-v1', 'hermes-gateway-ticket.' + token]):
+                'sana-gateway-v1', 'sana-gateway-ticket.' + token]):
             pass
 
 

@@ -291,7 +291,7 @@ test('remote backends and bootstrap-needed skip preflight without spawning', asy
     null,
     undefined,
     { kind: 'python', command: '/usr/bin/python3', mode: 'remote', env: {}, shell: false },
-    { kind: 'command', command: '/usr/bin/hermes', mode: 'ssh', env: {}, shell: false },
+    { kind: 'command', command: '/usr/bin/sana', mode: 'ssh', env: {}, shell: false },
     { kind: 'bootstrap-needed', command: null, env: {}, shell: false }
   ]) {
     expect(buildDefaultPluginsPreflightInvocation(backend, { home: tmpDir, parentEnv: {} })).toBeNull()
@@ -551,7 +551,7 @@ test('bundled payload uses storePython + ticketEnv and keeps backend env parity'
   expect(inv.command).toBe(payload.storePython)
   expect(inv.shell).toBe(false)
   expect(inv.args).toEqual(['-P', '-m', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '180'])
-  expect(inv.env.HERMES_HOME).toBe(path.join(tmpDir, 'hermes-home'))
+  expect(inv.env.SANA_HOME).toBe(path.join(tmpDir, 'hermes-home'))
   expect(inv.env.HERMES_RUNTIME_DIR).toBe(payload.toolsDir)
   expect(inv.env.PYTHONPATH).toBe(payloadPythonPath(payload))
   expect(inv.env.PYTHONPYCACHEPREFIX).toBe(path.posix.join(userHome, '.cache', 'hermes-pycache'))
@@ -579,7 +579,7 @@ test('source checkout backend uses its python interpreter and exact PYTHONPATH/e
   expect(inv.command).toBe('/opt/python/bin/python3')
   expect(inv.shell).toBe(false)
   expect(inv.args).toEqual(['-P', '-m', 'hermes_cli.default_plugins', 'ensure', '--json', '--timeout', '120'])
-  expect(inv.env.HERMES_HOME).toBe(path.join(tmpDir, 'home'))
+  expect(inv.env.SANA_HOME).toBe(path.join(tmpDir, 'home'))
   expect(inv.env.PYTHONPATH).toBe(root)
   expect(inv.env.PATH).toContain('/dev/bin')
   expect(inv.env.CUSTOM_FLAG).toBe('yes')
@@ -588,11 +588,11 @@ test('source checkout backend uses its python interpreter and exact PYTHONPATH/e
 })
 
 test('installed launcher backend uses --run-module and quotes Windows .cmd commands', () => {
-  const cmdPath = 'C:\\Users\\John Doe\\AppData\\Local\\hermes\\bin\\hermes.cmd'
+  const cmdPath = 'C:\\Users\\John Doe\\AppData\\Local\\sana\\bin\\sana.cmd'
 
   const inv = buildDefaultPluginsPreflightInvocation(
     { kind: 'command', command: cmdPath, shell: true, env: { HERMES_RUNTIME_DIR: 'C:\\tools' } },
-    { home: 'C:\\Users\\John Doe\\.hermes', parentEnv: {}, isWindows: true }
+    { home: 'C:\\Users\\John Doe\\.sana', parentEnv: {}, isWindows: true }
   )!
 
   expect(inv.command).toBe(`"${cmdPath}"`)
@@ -605,7 +605,7 @@ test('installed launcher backend uses --run-module and quotes Windows .cmd comma
     '--timeout',
     '120'
   ])
-  expect(inv.env.HERMES_HOME).toBe('C:\\Users\\John Doe\\.hermes')
+  expect(inv.env.SANA_HOME).toBe('C:\\Users\\John Doe\\.sana')
   expect(inv.env.HERMES_RUNTIME_DIR).toBe('C:\\tools')
 })
 
@@ -615,7 +615,7 @@ test('preflight child observes the exact same env as runGatewayEnsure', async ()
     `#!${process.execPath}
 const out = {
   argv: process.argv.slice(2),
-  HERMES_HOME: process.env.HERMES_HOME,
+  SANA_HOME: process.env.SANA_HOME,
   HERMES_RUNTIME_DIR: process.env.HERMES_RUNTIME_DIR,
   PATH: process.env.PATH,
   PYTHONUTF8: process.env.PYTHONUTF8,
@@ -638,7 +638,7 @@ console.log(JSON.stringify(out))
     PATH: process.env.PATH,
     CUSTOM_VAR: 'preserved',
     HERMES_DESKTOP_DEV_SERVER: 'http://127.0.0.1:5174',
-    HERMES_HOME: '/wrong-inherited-home'
+    SANA_HOME: '/wrong-inherited-home'
   }
 
   const backend = { kind: 'command', command: dumpBin, args: ['gateway', 'ensure', '--json'], env: backendEnv, shell: false }
@@ -809,7 +809,7 @@ test('a settled preflight is not paid again by later starts in the same app run 
   await boot() // owed (offline): the next start retries
   await boot() // settles
   await boot() // a reconnect re-running the boot: no second preflight
-  await boot(true) // a gateway that outlived `hermes update` is restarted
+  await boot(true) // a gateway that outlived `sana update` is restarted
 
   expect(order).toEqual([
     'before', 'preflight:2', 'after', 'ensure',

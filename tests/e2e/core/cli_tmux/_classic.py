@@ -1,10 +1,10 @@
 """Shared harness for the classic-CLI tmux suites (``display.interface: cli``).
 
 A real ``python -m hermes_cli.main`` runs in a private tmux server (own ``-L`` socket) with a
-hermetic fake HOME / HERMES_HOME and a config that routes the model to a loopback
+hermetic fake HOME / SANA_HOME and a config that routes the model to a loopback
 ``FakeLLMServer``. The CLI is a thin client of the profile's gateway daemon, which it spawns on
 first connect; cleanup stops that daemon and then kills anything left whose environ carries this
-run's exact ``HERMES_HOME`` (never a pattern kill).
+run's exact ``SANA_HOME`` (never a pattern kill).
 
 Driver rule (the CLI reads an Enter processed within 50 ms of the last buffer change as a pasted
 newline): type with ``send-keys -l``, wait until the composer shows the text, pause, then send
@@ -78,8 +78,8 @@ def new_needle(needles: list[str], before: str, after: str) -> str | None:
 
 
 def home_pids(hermes_home: Path) -> set[int]:
-    """PIDs (never this one) whose environ carries exactly ``HERMES_HOME=<hermes_home>``."""
-    needle = f"HERMES_HOME={hermes_home}".encode()
+    """PIDs (never this one) whose environ carries exactly ``SANA_HOME=<hermes_home>``."""
+    needle = f"SANA_HOME={hermes_home}".encode()
     found: set[int] = set()
     for entry in os.listdir("/proc"):
         if not entry.isdigit() or int(entry) == os.getpid():
@@ -264,7 +264,7 @@ class ClassicHome:
 
     @property
     def hermes_home(self) -> Path:
-        return self.home / ".hermes"
+        return self.home / ".sana"
 
     @property
     def work(self) -> Path:
@@ -288,7 +288,7 @@ class ClassicHome:
         env = hermes_child_env(keep)
         env.update({
             "LC_ALL": "C.UTF-8", "LANG": "C.UTF-8", "TERM": "xterm-256color", "TZ": "UTC",
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
+            "HOME": str(self.home), "SANA_HOME": str(self.hermes_home), "PYTHONPATH": str(REPO_ROOT),
             # The child's state.db IS this tmp home's db; the live-DB guard would refuse it under pytest.
             "HERMES_STATE_DB_GUARD_BYPASS": "1", "PYTHONFAULTHANDLER": "1", "NO_GCE_CHECK": "True",
         })

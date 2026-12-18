@@ -6,7 +6,7 @@ live in the core repo under `terminal_backends/`. The official
 [Singularity/Apptainer plugin](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)
 is a complete worked example of this page. Third-party
 sandbox vendors integrate as **plugins** instead — a standalone plugin repo
-installed under `~/.hermes/plugins/`, registering a backend the user selects
+installed under `~/.sana/plugins/`, registering a backend the user selects
 exactly like a built-in one via `terminal.backend` in `config.yaml`.
 
 This page mirrors the [Browser Provider Plugins](./browser-provider-plugin.md)
@@ -19,9 +19,9 @@ A registered backend automatically participates in every core surface:
 | Surface | Driven by |
 |---|---|
 | Command dispatch (`terminal`, `execute_code`, file tools) | `create_environment()` |
-| `hermes setup` backend picker | `display_name`, `description`, `setup_instructions()`, `post_setup()` |
+| `sana setup` backend picker | `display_name`, `description`, `setup_instructions()`, `post_setup()` |
 | Dashboard terminal-backend picker (probe status) | `probe()` |
-| `hermes status` / `hermes doctor` | `doctor_checks()` |
+| `sana status` / `sana doctor` | `doctor_checks()` |
 | System-prompt environment hints | `is_remote`, `env_description` |
 | Dangerous-command approval skipping | `skip_container_guards` |
 | Container path/cwd handling | `is_container` |
@@ -37,7 +37,7 @@ site instead of a hardcoded list of names.
 
 ## Minimal provider
 
-```python title="~/.hermes/plugins/acmebox/__init__.py"
+```python title="~/.sana/plugins/acmebox/__init__.py"
 from agent.terminal_env_provider import TerminalEnvironmentProvider
 
 
@@ -67,7 +67,7 @@ class AcmeBoxProvider(TerminalEnvironmentProvider):
 
     @property
     def cache_path_base(self):
-        return "~/.hermes"    # where synced cache files land, or None
+        return "~/.sana"    # where synced cache files land, or None
 
     @property
     def strip_env_keys(self):
@@ -89,7 +89,7 @@ def register(ctx):
     ctx.register_terminal_environment_provider(AcmeBoxProvider())
 ```
 
-```yaml title="~/.hermes/plugins/acmebox/plugin.yaml"
+```yaml title="~/.sana/plugins/acmebox/plugin.yaml"
 name: acmebox
 version: 0.1.0
 description: AcmeBox cloud sandbox terminal backend
@@ -99,8 +99,8 @@ kind: backend
 Enable it, select it, run:
 
 ```bash
-hermes plugins enable acmebox
-hermes config set terminal.backend acmebox
+sana plugins enable acmebox
+sana config set terminal.backend acmebox
 ```
 
 ## Rules
@@ -169,7 +169,7 @@ The one exception is an environment that declares
 `uses_host_filesystem = True` (only the built-in `LocalEnvironment` does): there
 the file tools read, write and search the host directly, run the bundled
 ripgrep, stat paths on the host, write oversized tool output straight to
-`~/.hermes/cache/spillover` and enable LSP diagnostics.
+`~/.sana/cache/spillover` and enable LSP diagnostics.
 
 For a new sandbox backend, implement the environment contract above and leave
 `uses_host_filesystem` unset (the default is `False`). File tools then run
@@ -180,7 +180,7 @@ paths, mount them read-only or give commands their own `$TMPDIR`, explicitly
 set `uses_host_filesystem = False` on the subclass. Otherwise it inherits `True`
 and file tools bypass the sandbox. `terminal_backends.local.LocalEnvironment`
 (formerly `tools.environments.local.LocalEnvironment`) is an internal class,
-not part of the [published plugin API](plugins/public-api.md). `hermes plugins validate`
+not part of the [published plugin API](plugins/public-api.md). `sana plugins validate`
 warns about importing it. Pin `requires_hermes` tightly if you depend on it.
 
 Hermes v0.22.5 and earlier ignore the attribute and use the host

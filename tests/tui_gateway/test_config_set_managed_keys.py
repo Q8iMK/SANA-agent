@@ -1,4 +1,4 @@
-"""``config.set`` refuses a key the administrator's managed scope pins, like ``hermes config set``.
+"""``config.set`` refuses a key the administrator's managed scope pins, like ``sana config set``.
 
 Before, both TUI paths wrote the pinned key and answered success while the managed value kept
 winning on every read. A managed scope that pins something else must not block other keys.
@@ -64,7 +64,7 @@ def test_tui_persisting_model_pick_is_refused_before_anything_changes(homes, mon
         (homes.parent / "managed" / "config.yaml").write_text(managed)
         managed_scope.invalidate_managed_cache()
     (homes / "config.yaml").write_text("model:\n  default: old/model\n  provider: nous\n  context_length: 4096\n")
-    monkeypatch.setenv("HERMES_HOME", str(homes))
+    monkeypatch.setenv("SANA_HOME", str(homes))
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **kw: ModelSwitchResult(
         success=True, new_model="other/model", target_provider="openrouter", is_global=True))
     agent = SimpleNamespace(model="old/model", provider="nous", reasoning_config=None)  # no switch_model: never swapped
@@ -92,7 +92,7 @@ def _queue_then_apply(homes, monkeypatch, raw_model, pick, resolved):
     (homes.parent / "managed" / "config.yaml").write_text("model:\n  context_length: 8192\n")
     managed_scope.invalidate_managed_cache()
     (homes / "config.yaml").write_text(raw_model)
-    monkeypatch.setenv("HERMES_HOME", str(homes))
+    monkeypatch.setenv("SANA_HOME", str(homes))
     monkeypatch.setattr("hermes_cli.model_switch.switch_model", lambda **kw: ModelSwitchResult(
         success=True, is_global=True, **resolved))
     swaps, notices = [], []

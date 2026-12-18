@@ -13,7 +13,7 @@ from hermes_cli.model_switch import ModelSwitchResult
 
 
 def _runner(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     # Default-route fallback is an external dependency of this invariant, not its subject.
     monkeypatch.setattr("gateway.run._resolve_gateway_model", lambda *_: "default-model")

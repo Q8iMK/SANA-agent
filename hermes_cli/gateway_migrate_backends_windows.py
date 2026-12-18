@@ -1,10 +1,10 @@
-"""Windows facts and changes for ``hermes gateway migrate --backends``: find the old backend, name what
+"""Windows facts and changes for ``sana gateway migrate --backends``: find the old backend, name what
 starts it, move it to the gateway (apply, rollback, ``--restore``), and the steps that move it by hand.
 
-Hermes never starts ``hermes dashboard`` / ``hermes serve`` at sign-in itself, so a Windows user who
+Hermes never starts ``sana dashboard`` / ``hermes serve`` at sign-in itself, so a Windows user who
 keeps one running made a Task Scheduler task (``At log on``) or put a shortcut/script in the Startup
 folder. The process scan has to work without ``wmic`` (Windows 11 24H2 and later ship without it):
-psutil reads the same command lines. The ``hermes.exe`` launcher runs the real backend as a child with
+psutil reads the same command lines. The ``sana.exe`` launcher runs the real backend as a child with
 the same arguments; only the child (the one that listens) is the backend.
 
 The engine drives the three shapes the scan names (:func:`drive_kind`): a Task Scheduler task is ended
@@ -19,8 +19,8 @@ elevated or in session 0, a task this user may not change, several matching Star
 
 The gateway side never rewrites a gateway task that is already registered (an old ``.cmd`` task, or one
 an administrator registered, which this user could not put back): it starts the gateway process itself,
-as ``hermes gateway start`` does after its task check. Only a home with no gateway autostart gets one,
-the Startup-folder login item ``hermes gateway install`` writes without administrator rights.
+as ``sana gateway start`` does after its task check. Only a home with no gateway autostart gets one,
+the Startup-folder login item ``sana gateway install`` writes without administrator rights.
 """
 
 from __future__ import annotations
@@ -133,7 +133,7 @@ def _ppid(pid: int) -> Optional[int]:
 
 
 def drop_launchers(rows: list[tuple[int, str]], ppid_of=_ppid) -> list[tuple[int, str]]:
-    """*rows* without a backend whose own child is a backend too (the ``hermes.exe`` launcher)."""
+    """*rows* without a backend whose own child is a backend too (the ``sana.exe`` launcher)."""
     pids = {pid for pid, _ in rows}
     parents = {ppid_of(pid) for pid in pids} & pids
     return [(pid, cmd) for pid, cmd in rows if pid not in parents]
@@ -184,23 +184,23 @@ def _schedule_service_pid() -> Optional[int]:
 
 
 def _entry_index(argv: list[str]) -> Optional[int]:
-    """Index of the ``hermes`` / ``hermes.exe`` / ``hermes_cli.main`` entry token, or None."""
+    """Index of the ``hermes`` / ``sana.exe`` / ``hermes_cli.main`` entry token, or None."""
     for i, token in enumerate(argv):
         low = token.strip("\"'").replace("\\", "/").lower()
-        if low.rsplit("/", 1)[-1] in ("hermes", "hermes.exe") or low.endswith("hermes_cli.main") \
+        if low.rsplit("/", 1)[-1] in ("hermes", "sana.exe") or low.endswith("hermes_cli.main") \
                 or low.endswith("hermes_cli/main.py"):
             return i
     return None
 
 
 def _hermes_args(argv: list[str]) -> list[str]:
-    """The arguments after the ``hermes`` / ``hermes.exe`` / ``hermes_cli.main`` entry token."""
+    """The arguments after the ``hermes`` / ``sana.exe`` / ``hermes_cli.main`` entry token."""
     i = _entry_index(argv)
     return argv[i + 1:] if i is not None else []
 
 
 def _install(argv: list[str]) -> Optional[str]:
-    """Which install *argv* runs: the entry's full path (``...\\bin\\hermes.exe``), or for
+    """Which install *argv* runs: the entry's full path (``...\\bin\\sana.exe``), or for
     ``python -m hermes_cli.main`` the interpreter's. None for a bare name, whose install is not known."""
     i = _entry_index(argv)
     if i is None:
@@ -228,9 +228,9 @@ def _on_path(name: str) -> Optional[str]:
 
 
 def _runs_hermes(command: list[str]) -> bool:
-    """The command line's program IS the ``hermes`` entry (``hermes.exe ...``), or a Python that runs it with
-    nothing but interpreter options before it (``python -I hermes.exe ...``, ``python -m hermes_cli.main``):
-    a program that only mentions it in its arguments (``cmd /c echo hermes.exe dashboard``) is not."""
+    """The command line's program IS the ``hermes`` entry (``sana.exe ...``), or a Python that runs it with
+    nothing but interpreter options before it (``python -I sana.exe ...``, ``python -m hermes_cli.main``):
+    a program that only mentions it in its arguments (``cmd /c echo sana.exe dashboard``) is not."""
     i = _entry_index(command)
     if i == 0:
         return True
@@ -240,8 +240,8 @@ def _runs_hermes(command: list[str]) -> bool:
 
 def backend_argv(argv: list[str]) -> list[str]:
     """*argv* as the ``hermes`` command it runs: a relaunch through an inline launcher (``python -I -I -c
-    <source>``, ``venv_sync.relaunch_command`` after ``hermes update`` changed the interpreter) unwrapped
-    into ``python <hermes.exe> dashboard ...``, so it is matched like the command a sign-in starter runs."""
+    <source>``, ``venv_sync.relaunch_command`` after ``sana update`` changed the interpreter) unwrapped
+    into ``python <sana.exe> dashboard ...``, so it is matched like the command a sign-in starter runs."""
     from gateway.status_inline_source import inline_bootstrap_argv
     with contextlib.suppress(Exception):
         if unwrapped := inline_bootstrap_argv(list(argv)):
@@ -258,7 +258,7 @@ def _profile_of(args: list[str]) -> Optional[str]:
     return None
 
 
-#: The ``hermes dashboard`` / ``hermes serve`` options and sub-actions that print or act and exit (their
+#: The ``sana dashboard`` / ``hermes serve`` options and sub-actions that print or act and exit (their
 #: parsers: ``hermes_cli/subcommands/dashboard.py``). A command line with one starts no server.
 _EXITS_WITHOUT_SERVING = ("--status", "--stop", "--help", "-h")
 _ACTIONS_WITHOUT_SERVING = ("register", "password")
@@ -316,8 +316,8 @@ def _serves(args: list[str]) -> Optional[bool]:
 
 def _exits_without_serving(args: list[str]) -> bool:
     """*args* (what follows the ``hermes`` entry on a command line) make that ``hermes`` command exit
-    without starting a server, and no later command on the line is a ``hermes dashboard`` / ``serve`` that
-    starts one (``hermes dashboard --stop & hermes dashboard``). Only each command's own arguments are
+    without starting a server, and no later command on the line is a ``sana dashboard`` / ``serve`` that
+    starts one (``sana dashboard --stop & sana dashboard``). Only each command's own arguments are
     judged: not a comment, a redirection or another program's words."""
     first, *later = _shell_commands([a.strip("\"'") for a in args])
     return _serves(first) is False and not any(_runs_hermes(c) and _serves(_hermes_args(c)) for c in later)
@@ -343,7 +343,7 @@ def _starts_backend(command: list[str], argv: list[str]) -> bool:
 
 def tasks_running(xml_text: str, argv: list[str], *, unread: Optional[list[str]] = None) -> list[tuple[str, bool]]:
     """``(task path, enabled)`` of every task in a ``schtasks /Query /XML`` dump whose action runs the
-    backend's own install (the same ``hermes.exe`` or interpreter path) with exactly its arguments. A task
+    backend's own install (the same ``sana.exe`` or interpreter path) with exactly its arguments. A task
     whose definition does not parse goes to *unread* (when given): it may run the backend too. So does a
     marker when the dump is cut short (no closing ``</Tasks>``, or text that is no complete named task):
     the tasks it does not show may run the backend as well."""
@@ -459,7 +459,7 @@ def lnk_command(raw: bytes) -> Optional[list[str]]:
 
 def _script_commands(text: str) -> list[list[str]]:
     """The command lines a ``.cmd`` / ``.bat`` / ``.ps1`` / ``.vbs`` script may run: each line, and each
-    double-quoted string in it (``WScript.Shell``'s ``Run "hermes dashboard", 0``)."""
+    double-quoted string in it (``WScript.Shell``'s ``Run "sana dashboard", 0``)."""
     found = []
     for line in text.splitlines():
         for candidate in (line, *re.findall(r'"([^"]*)"', line)):
@@ -497,7 +497,7 @@ def _startup_entry(entry: Path) -> tuple[str, list[list[str]]]:
 def startup_entries_running(argv: list[str], dirs: Optional[list[Path]] = None, *,
                             other_installs: Optional[list[Path]] = None,
                             unread: Optional[list[Path]] = None) -> list[Path]:
-    """Startup-folder entries that start THIS installation's ``hermes`` (the same ``hermes.exe`` or
+    """Startup-folder entries that start THIS installation's ``hermes`` (the same ``sana.exe`` or
     interpreter path as the backend) with exactly the backend's arguments: a ``.lnk`` by its target and
     arguments, a script by a command line in it. Same rule as for tasks: every argument after the ``hermes``
     entry token must match, so ``dashboard --port 9200`` is not ``dashboard``. An entry with the same
@@ -538,7 +538,7 @@ def startup_entries_running(argv: list[str], dirs: Optional[list[Path]] = None, 
 
 def startup_entries_left(argv: list[str], home, dirs: Optional[list[Path]] = None) -> list[Path]:
     """Startup-folder entries that start *argv*'s backend command and may run *home*, although this
-    installation cannot show it owns them (so the move never parks them): one that sets HERMES_HOME to
+    installation cannot show it owns them (so the move never parks them): one that sets SANA_HOME to
     *home* (or a home this cannot read), or sets none and does not clearly run another installation's
     ``hermes``. An entry clearly for another home or another installation is not listed."""
     from hermes_cli.gateway_service_owner import _resolve, service_definition_homes
@@ -586,7 +586,7 @@ def supervisor(pid: int, argv: list[str]) -> tuple[str, Optional[str], Optional[
         return "scheduled-task", (tasks[0][0] if len(tasks) == 1 and not unread else None), beside
     if xml is None or unread:
         return "unknown", None, beside
-    # Started some other way (`hermes update` relaunches a backend it stopped from its argv), but one
+    # Started some other way (`sana update` relaunches a backend it stopped from its argv), but one
     # enabled task runs exactly this command: that task starts it again at the next sign-in, so it is
     # the supervisor the move must disable.
     enabled = [name for name, on in tasks if on]
@@ -603,11 +603,11 @@ def supervisor(pid: int, argv: list[str]) -> tuple[str, Optional[str], Optional[
 
 def _hermes_command(home: Optional[str]) -> tuple[list[str], str]:
     """``(lines to run first, how to type hermes)`` for *home*. A home outside the standard root pins
-    ``HERMES_HOME`` on every line, quoted for PowerShell (``$env:HERMES_HOME='…'; hermes -p NAME``)."""
+    ``SANA_HOME`` on every line, quoted for PowerShell (``$env:SANA_HOME='…'; sana -p NAME``)."""
     from hermes_cli.gateway_migrate_backends_plan import hermes_command
     hermes = hermes_command(home, powershell=True)
     if hermes.startswith("$env:"):
-        return ["# these lines set HERMES_HOME for this Hermes root: run them in PowerShell, not Command Prompt"], hermes
+        return ["# these lines set SANA_HOME for this Hermes root: run them in PowerShell, not Command Prompt"], hermes
     return [], hermes
 
 
@@ -627,7 +627,7 @@ def manual_steps(old_host: Optional[str], old_port: Optional[int], item, *, env_
                  public_url=None, headless: bool = False) -> list[str]:
     """One command per line, in order, each valid as typed in PowerShell and in Command Prompt (prose
     lines start with ``#``). The old backend is stopped and kept from starting at sign-in before the
-    gateway is installed, started or restarted (by what ``hermes gateway status`` says), so the gateway
+    gateway is installed, started or restarted (by what ``sana gateway status`` says), so the gateway
     can bind the port; ``hermes webapp --status`` checks the result. *public_url*: ``(url, problem)``."""
     from hermes_cli.gateway_migrate_backends_plan import gateway_tail, public_url_steps
     env = str(Path(home) / ".env") if home else "the Hermes .env file"
@@ -761,7 +761,7 @@ def caller_refusal(caller: dict) -> Optional[str]:
 STORE_BLOCKER = (
     "This is a Microsoft Store (MSIX) install of Hermes. Windows lets only Hermes itself run the Python inside "
     "its package folder ({interpreter}), so a sign-in launcher (Task Scheduler or Startup folder) cannot start "
-    "the gateway (#154335): after the next sign-in the old address would answer nothing until Hermes Desktop is "
+    "the gateway (#154335): after the next sign-in the old address would answer nothing until SANA Desktop is "
     "opened. Keep the old backend for now, or move it with the steps below and start the gateway from Hermes "
     "Desktop.")
 
@@ -780,7 +780,7 @@ def in_package_folder(path: str) -> bool:
 
 def _launcher_interpreter(home: Path) -> Optional[str]:
     """The interpreter this home's gateway sign-in launcher runs: the installed ``.vbs`` launcher's, else the
-    one ``hermes gateway install`` (and this move) would write into it."""
+    one ``sana gateway install`` (and this move) would write into it."""
     from hermes_cli import gateway_windows as w
     from hermes_cli.gateway_runtime_service_identity import Unverified, _vbs_identity, launcher_text, read_definition
     vbs = Path(home) / "gateway-service" / f"{w._sanitize_filename(w.get_task_name())}.vbs"
@@ -940,7 +940,7 @@ def _protected_pids() -> set[int]:
 
 def terminate_tree(host, pid: int, started) -> None:
     """End *pid* (while it is still the process recorded with *started*), its descendants except this run's
-    own ancestry, and the ``hermes.exe`` launcher waiting on it. A Windows backend has no signal it can
+    own ancestry, and the ``sana.exe`` launcher waiting on it. A Windows backend has no signal it can
     act on: TerminateProcess is what ``taskkill /F`` does too."""
     import psutil
     protected = _protected_pids()
@@ -953,7 +953,7 @@ def terminate_tree(host, pid: int, started) -> None:
     launcher = None
     with contextlib.suppress(psutil.Error):
         mine, theirs = proc.cmdline(), parent.cmdline() if parent is not None else []
-        if parent is not None and parent.pid not in protected and (parent.name() or "").lower() == "hermes.exe" \
+        if parent is not None and parent.pid not in protected and (parent.name() or "").lower() == "sana.exe" \
                 and _entry_index(theirs) == 0 and _install(theirs) is not None and _install(theirs) == _install(mine) \
                 and _hermes_args(theirs) == _hermes_args(mine):
             launcher = parent  # this installation's own launcher for this backend, never another install's
@@ -1057,7 +1057,7 @@ def rollback_steps(m: dict) -> list[str]:
 
 
 def _launcher_paths() -> list[Path]:
-    """The files ``hermes gateway install`` writes for this home's Startup-folder login item (no mkdir:
+    """The files ``sana gateway install`` writes for this home's Startup-folder login item (no mkdir:
     the dry run reads this)."""
     from hermes_cli import gateway_windows as w
     script = w._hermes_home() / "gateway-service" / f"{w._sanitize_filename(w.get_task_name())}.cmd"
@@ -1070,7 +1070,7 @@ _TASK_COMMAND = re.compile(r"<Command>\s*\"?([^\"<]+?\.(?:vbs|cmd))\"?\s*</Comma
 def foreign_task(home) -> Optional[str]:
     """Why the profile's registered gateway task is not *home*'s, else None (no task, or its launcher runs
     *home*). The task is named after the profile only, so another installation or custom root can share it:
-    its launcher's ``HERMES_HOME`` must be read and be *home*. One whose home cannot be read is not taken."""
+    its launcher's ``SANA_HOME`` must be read and be *home*. One whose home cannot be read is not taken."""
     from hermes_cli import gateway_windows as w
     if not w.is_task_registered():
         return None
@@ -1092,7 +1092,7 @@ def foreign_startup_entry(home) -> Optional[str]:
             definition = launcher_text(read_definition(entry))
         except (OSError, ValueError, Unverified):
             return f"{entry} cannot be read, so whose home it runs is unknown"
-        # a legacy .cmd entry sets HERMES_HOME itself; a task's XML is no launcher and names none
+        # a legacy .cmd entry sets SANA_HOME itself; a task's XML is no launcher and names none
         if (why := _foreign_definition(definition, home, homes=service_definition_homes(definition))) is not None:
             return f"{entry} {why}"
     return None
@@ -1101,7 +1101,7 @@ def foreign_startup_entry(home) -> Optional[str]:
 def _foreign_definition(definition: str, home, commands: Iterable[str] = (),
                         homes: Iterable[str] = ()) -> Optional[str]:
     """Why *definition* (a task's XML, a Startup-folder entry) does not run *home*, else None: the launchers it
-    starts (and *commands*) are read for their HERMES_HOME, besides the *homes* it sets itself."""
+    starts (and *commands*) are read for their SANA_HOME, besides the *homes* it sets itself."""
     from hermes_cli.gateway_runtime_service_identity import Unverified, launcher_text, read_definition
     from hermes_cli.gateway_service_owner import _resolve, service_definition_homes, service_definition_launchers
     launchers = list(dict.fromkeys([*service_definition_launchers(definition), *commands]))
@@ -1112,11 +1112,11 @@ def _foreign_definition(definition: str, home, commands: Iterable[str] = (),
         except (OSError, ValueError, Unverified):
             return f"starts {launcher}, which cannot be read, so whose home it runs is unknown"
     if not homes:
-        return "starts a launcher that names no HERMES_HOME, so whose home it runs is unknown"
+        return "starts a launcher that names no SANA_HOME, so whose home it runs is unknown"
     mine = _resolve(home)
     for other in homes:
         if mine is None or _resolve(other.strip().strip('"')) != mine:
-            return f"runs HERMES_HOME={other.strip()}"
+            return f"runs SANA_HOME={other.strip()}"
     return None
 
 
@@ -1142,7 +1142,7 @@ def gateway_state(home: Path) -> dict:
 
 
 def install_gateway() -> None:
-    """The Startup-folder login item ``hermes gateway install`` falls back to without administrator rights
+    """The Startup-folder login item ``sana gateway install`` falls back to without administrator rights
     (a Scheduled Task needs them, and an unattended run never opens a UAC prompt), written, not started:
     the start step starts the gateway once the old backend is down."""
     from hermes_cli import gateway_windows as w
@@ -1168,7 +1168,7 @@ def _start() -> None:
 
 def gateway_verb(verb: str) -> None:
     """``start`` / ``restart`` / ``stop`` the gateway process. A registered gateway task is never run or
-    re-registered here (``hermes gateway start`` repairs an outdated task first, which needs administrator
+    re-registered here (``sana gateway start`` repairs an outdated task first, which needs administrator
     rights for one an administrator made): it keeps starting the gateway at sign-in as it is. Enablement is
     the autostart's presence, so ``enable`` / ``disable`` have nothing to do."""
     from hermes_cli import gateway_windows as w

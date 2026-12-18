@@ -69,7 +69,7 @@ def test_old_keys_stay_aliases_of_the_catalog_plugins():
 
 
 def test_the_old_bundled_name_finds_the_catalog_entry_but_saved_names_stay_exact(monkeypatch):
-    """`hermes plugins install|info google_meet` accept the old name; a saved install record's name
+    """`sana plugins install|info google_meet` accept the old name; a saved install record's name
     (update / repin) never drifts to another entry."""
     entries = [SimpleNamespace(name="google-meet"), SimpleNamespace(name="teams-pipeline")]
     monkeypatch.setattr(plugin_catalog, "load_catalog_live", lambda: entries)
@@ -121,7 +121,7 @@ def test_a_missing_plugin_command_under_host_isolation_names_the_setting(tmp_pat
     enabled; "enable it" would change nothing. In-process, the plugin is simply not loaded."""
     home = _home(tmp_path, config=f"plugins:\n  enabled: [google-meet]\n  isolation: {isolation}\n")
     (home / "plugins" / "google-meet").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     hint = lcm.moved_command_hint("hermes", "meet")
     if isolation == "host":
         assert "set plugins.isolation: in_process" in hint and "Enable it" not in hint
@@ -153,6 +153,6 @@ def test_a_malformed_profile_config_still_honours_a_pinned_host_isolation(tmp_pa
     (_no_managed_overlay / "config.yaml").write_text("plugins:\n  isolation: host\n", encoding="utf-8")
     home = _home(tmp_path, config="plugins: [unclosed\n")
     (home / "plugins" / "google-meet").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     hint = lcm.moved_command_hint("hermes", "meet")
     assert "your administrator pins plugins.isolation: host" in hint and "Enable it" not in hint

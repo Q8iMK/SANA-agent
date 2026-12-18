@@ -378,7 +378,7 @@ _SPECS = [
         # Escape hatch for hosts that truly cannot run the gateway; hidden from
         # --help so nobody casually keeps the double-dispatcher pattern alive.
         _arg("--force", action="store_true", help=argparse.SUPPRESS),
-    ], help="DEPRECATED — dispatcher now runs in the gateway. Use `hermes gateway start`."),
+    ], help="DEPRECATED — dispatcher now runs in the gateway. Use `sana gateway start`."),
     _cmd("watch", [
         _arg("--assignee", help="Only show events for tasks assigned to this profile"),
         _arg("--tenant", help="Only show events from tasks in this tenant"),
@@ -423,7 +423,7 @@ _SPECS = [
         _arg("--note", help="Optional short note attached to the heartbeat event"),
     ], help="Emit a heartbeat event for a running task (worker liveness signal)"),
     _cmd("assignees", [_json_flag()],
-         help="List known profiles + per-profile task counts (union of ~/.hermes/profiles/ and current assignees on the board)"),
+         help="List known profiles + per-profile task counts (union of ~/.sana/profiles/ and current assignees on the board)"),
     _cmd("context", [_TASK_ID],
          help="Print the full context a worker sees for a task (title + body + parent results + comments)."),
     _cmd("specify", _triage_sweep_args("specify", "Specify", "specifier"),

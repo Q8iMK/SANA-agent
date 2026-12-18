@@ -10,10 +10,10 @@ from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
 
 @pytest.fixture()
 def launch(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n")
     (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-x\nTELEGRAM_BOT_TOKEN=1:x\n")
     (home / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {}}')
@@ -73,7 +73,7 @@ def test_a_named_launch_profile_copies_its_logins_instead_of_sharing_the_roots(l
     (b / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n")
     (b / ".env").write_text("OPENROUTER_API_KEY=sk-or-b\n")
     (b / "auth.json").write_text('{"version": 1, "providers": {"b-only": {}}, "credential_pool": {}}')
-    monkeypatch.setenv("HERMES_HOME", str(b))
+    monkeypatch.setenv("SANA_HOME", str(b))
     result = provision_profile(ProfileCreateRequest(name="child"))
     assert result.path == launch / "profiles" / "child"
     assert "OPENROUTER_API_KEY=sk-or-b" in (result.path / ".env").read_text()
@@ -87,7 +87,7 @@ def test_a_named_launch_profiles_subscription_login_is_not_copied_and_says_so(la
     b.mkdir(parents=True)
     (b / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"anthropic": '
                                  '[{"id": "x", "auth_type": "oauth", "refresh_token": "rt", "access_token": "at"}]}}')
-    monkeypatch.setenv("HERMES_HOME", str(b))
+    monkeypatch.setenv("SANA_HOME", str(b))
     result = provision_profile(ProfileCreateRequest(name="child"))
     assert "anthropic" not in (result.path / "auth.json").read_text()
     assert any("subscription logins not carried over (anthropic)" in w for w in result.warnings)
@@ -114,7 +114,7 @@ def test_a_clone_of_a_named_profile_copies_its_logins_not_the_roots(launch, monk
     would pair them with the root's logins, so src's auth.json is copied, single-use grants dropped."""
     _named_source(launch)
     if launch_from_source:
-        monkeypatch.setenv("HERMES_HOME", str(launch / "profiles" / "src"))
+        monkeypatch.setenv("SANA_HOME", str(launch / "profiles" / "src"))
     result = provision_profile(ProfileCreateRequest(
         name="c", clone_from=None if launch_from_source else "src", clone_config=True))
     auth = (result.path / "auth.json").read_text()
@@ -122,7 +122,7 @@ def test_a_clone_of_a_named_profile_copies_its_logins_not_the_roots(launch, monk
     assert result.mirrored["auth"] is True
     assert any("subscription logins not carried over (anthropic)" in w for w in result.warnings)
     from hermes_cli.auth import read_credential_pool
-    monkeypatch.setenv("HERMES_HOME", str(result.path))
+    monkeypatch.setenv("SANA_HOME", str(result.path))
     assert [e["id"] for e in read_credential_pool("openrouter")] == ["src-key"]
 
 
@@ -139,7 +139,7 @@ def test_a_clone_that_keeps_an_api_key_row_says_it_uses_that_key(launch, monkeyp
                                       '"root-login", "auth_type": "oauth", "refresh_token": "rt-root"}]}}')
     result = provision_profile(ProfileCreateRequest(name="c", clone_from="src", clone_config=True))
     from hermes_cli.auth import read_credential_pool
-    monkeypatch.setenv("HERMES_HOME", str(result.path))
+    monkeypatch.setenv("SANA_HOME", str(result.path))
     assert [e["id"] for e in read_credential_pool("anthropic")] == ["k"]
     assert any("(anthropic): the profile uses the credential copied with it" in w for w in result.warnings)
     assert any("(xai-oauth): the profile uses the default profile's login" in w for w in result.warnings)
@@ -148,7 +148,7 @@ def test_a_clone_that_keeps_an_api_key_row_says_it_uses_that_key(launch, monkeyp
 
 def test_a_clone_of_the_root_still_shares_its_logins(launch, monkeypatch):
     _named_source(launch)
-    monkeypatch.setenv("HERMES_HOME", str(launch / "profiles" / "src"))
+    monkeypatch.setenv("SANA_HOME", str(launch / "profiles" / "src"))
     result = provision_profile(ProfileCreateRequest(name="c", clone_from="default", clone_config=True))
     assert not (result.path / "auth.json").exists()
     assert result.mirrored["auth"] == "shared"
@@ -164,7 +164,7 @@ def test_isolated_auth_from_a_profile_without_its_own_logins_copies_the_roots_it
                                       '[{"id": "root-key", "auth_type": "api_key", "access_token": "sk-or-x"}]}}')
     (_named_source(launch) / "auth.json").unlink()
     if launch_from_source:
-        monkeypatch.setenv("HERMES_HOME", str(launch / "profiles" / "src"))
+        monkeypatch.setenv("SANA_HOME", str(launch / "profiles" / "src"))
     source = {} if launch_from_source else {"clone_from": "src", "clone_config": True}
     assert provision_profile(ProfileCreateRequest(name="shared", **source)).mirrored["auth"] == "shared"
     isolated = provision_profile(ProfileCreateRequest(name="isolated", share_auth=False, **source))
@@ -182,7 +182,7 @@ def test_a_clone_source_gone_before_the_logins_step_copies_no_logins(launch, mon
     launch_profile.mkdir(parents=True)
     (launch_profile / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {"openrouter": '
                                               '[{"id": "launch-key", "auth_type": "api_key", "access_token": "x"}]}}')
-    monkeypatch.setenv("HERMES_HOME", str(launch_profile))
+    monkeypatch.setenv("SANA_HOME", str(launch_profile))
     created, resolve = profiles.create_profile, profiles._resolve_clone_source
 
     def create_then_lose_the_source(*args, **kwargs):
@@ -270,7 +270,7 @@ def test_every_surface_creates_through_provision_profile(launch, monkeypatch):
 
 
 def _cli_args(*argv):
-    """Parse ``hermes profile create ...`` with the real parser, so a misnamed flag dest fails here."""
+    """Parse ``sana profile create ...`` with the real parser, so a misnamed flag dest fails here."""
     import argparse
     from hermes_cli.subcommands.profile import build_profile_parser
     parser = argparse.ArgumentParser()
@@ -366,7 +366,7 @@ def test_the_cli_names_the_launch_profile_for_keys_and_the_clone_source_for_logi
     work.mkdir()
     (work / "config.yaml").write_text("model:\n  default: wm\n  provider: openrouter\n")
     (work / ".env").write_text("OPENROUTER_API_KEY=sk-or-work\n")
-    monkeypatch.setenv("HERMES_HOME", str(work))
+    monkeypatch.setenv("SANA_HOME", str(work))
     profile_cmd._profile_create(_cli_args("c", "--no-alias", "--clone-from", "src"))
     out = capsys.readouterr().out
     assert "Copied API keys from 'work'" in out

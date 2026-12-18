@@ -224,7 +224,7 @@ def format_session_db_unavailable(
     and TUI agree. Chat surfaces (gateway, TUI) get the one-liner; ``details=True`` (the CLI
     banner) appends a ``Details: <raw cause>`` line for the raw SQLite text. Network filesystems
     (NFS/SMB/FUSE/ZFS) cannot host SQLite's write-ahead log: when the raw cause carries one of
-    those markers the message names the network-drive suspicion, because ``hermes doctor --fix``
+    those markers the message names the network-drive suspicion, because ``sana doctor --fix``
     cannot repair a mount — only moving the file can."""
     profile_arg = profile_cli_selector()
     cause = get_last_init_error()

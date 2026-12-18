@@ -68,7 +68,7 @@ async def test_profile_bound_dynamic_webhook_admits_from_listener_store(tmp_path
     worker = owner / "profiles" / "worker"
     worker.mkdir(parents=True)
     homes = [("default", owner), ("worker", worker)]
-    monkeypatch.setenv("HERMES_HOME", str(owner))
+    monkeypatch.setenv("SANA_HOME", str(owner))
     monkeypatch.setattr("hermes_cli.profiles._get_default_hermes_home", lambda: owner)
     monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: owner / "profiles")
     monkeypatch.setattr("hermes_cli.profiles.profiles_to_serve", lambda *args, **kwargs: homes)
@@ -117,7 +117,7 @@ async def test_profile_bound_dynamic_webhook_admits_from_listener_store(tmp_path
 
 
 def test_dynamic_webhook_routes_follow_pinned_launch_home_under_mirrored_env_and_scope(tmp_path, monkeypatch):
-    """Mirrored HERMES_HOME + pin_process_hermes_home() and routed-profile overrides keep the launch registry."""
+    """Mirrored SANA_HOME + pin_process_hermes_home() and routed-profile overrides keep the launch registry."""
     from gateway.platforms.webhook import _WebhookDeliveryIdentity
     from gateway.platforms.webhook_delivery import route_digest
     from hermes_constants import (
@@ -140,7 +140,7 @@ def test_dynamic_webhook_routes_follow_pinned_launch_home_under_mirrored_env_and
     ).hexdigest()
     chat_id = _WebhookDeliveryIdentity.from_parts("worker", "dyn-route", "d1").session_chat_id
 
-    monkeypatch.setenv("HERMES_HOME", str(routed))
+    monkeypatch.setenv("SANA_HOME", str(routed))
     pin_process_hermes_home(launch)
     try:
         adapter = WebhookAdapter(PlatformConfig(enabled=True, extra={"routes": {"static-route": static_route}}))

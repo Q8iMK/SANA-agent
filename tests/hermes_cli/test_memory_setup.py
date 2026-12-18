@@ -138,7 +138,7 @@ def _setup_pressing_enter(tmp_path, monkeypatch, memory_cfg: dict) -> dict:
         save_config(other)
         return default
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     cfg = load_config()
     cfg["memory"] = memory_cfg
     save_config(cfg)
@@ -167,7 +167,7 @@ def test_post_setup_skips_a_process_that_could_not_adopt_the_new_generation(tmp_
     find its SDK missing (Honcho then calls a retired installer and crashes): tell the user to re-run."""
     post_setup = MagicMock()
     provider = SimpleNamespace(post_setup=post_setup)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(memory_setup, "_get_available_providers", lambda: [("honcho", "local", provider)])
     monkeypatch.setattr(memory_setup, "_curses_select", lambda *args, **kwargs: 0)
     monkeypatch.setattr(memory_setup, "_install_dependencies", lambda name: "restart_required")

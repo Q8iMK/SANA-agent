@@ -18,7 +18,7 @@ class TestRetiredMultiplexAllowlist:
             "_config_version": 42,
             "gateway": {"multiplex_profiles": True, "multiplex_profile_allowlist": ["worker"]},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         run_migrations(42, {"env_added": [], "config_added": [], "warnings": []}, quiet=True)
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         assert "multiplex_profile_allowlist" not in raw["gateway"]
@@ -37,7 +37,7 @@ class TestCuratorFasterPrune:
             "_config_version": 43,
             "curator": {"stale_after_days": 30, "archive_after_days": 180},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         run_migrations(43, {"env_added": [], "config_added": [], "warnings": []}, quiet=True)
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         assert raw["curator"]["stale_after_days"] == DEFAULT_CONFIG["curator"]["stale_after_days"]
@@ -54,7 +54,7 @@ class TestCuratorFasterPrune:
         config_path.write_text(yaml.safe_dump({
             "_config_version": 43, "curator": {"stale_after_days": 30, "archive_after_days": 90},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         real = config_migrations.MIGRATIONS
         step = dict(real)[44]
 
@@ -123,7 +123,7 @@ def test_every_step_transforms_without_writing_config_yaml(tmp_path, monkeypatch
     for version, step in config_migrations.MIGRATIONS:
         home = tmp_path / f"v{version}"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         doc = {**copy.deepcopy(_TRIGGER_EVERYTHING), "_config_version": version - 1}
         config_path = home / "config.yaml"
         config_path.write_text(yaml.safe_dump(doc), encoding="utf-8")
@@ -165,7 +165,7 @@ def test_v48_lands_whole_so_the_retry_keeps_a_pin_the_user_restored(tmp_path, mo
     config_path.write_text(yaml.safe_dump({
         "_config_version": 47, "terminal": {"docker_image": _LEGACY_IMAGE, "modal_image": _LEGACY_IMAGE},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     real = config_migrations.MIGRATIONS
     step = dict(real)[48]
 
@@ -200,7 +200,7 @@ class TestRetiredBotChatDeliveryTimeout:
             "_config_version": 50,
             "cron": {"bot_chat_delivery_timeout_seconds": 900, "max_parallel_jobs": 2},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         results = {"env_added": [], "config_added": [], "warnings": []}
         run_migrations(50, results, quiet=True)
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -222,7 +222,7 @@ class TestRetiredKeysWhateverTheStamp:
         config_path.write_text(yaml.safe_dump({
             "cron": {"bot_chat_delivery_timeout_seconds": 900, "max_parallel_jobs": 2},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         migrate_config(interactive=False, quiet=True)
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         assert raw["cron"] == {"max_parallel_jobs": 2}
@@ -238,7 +238,7 @@ class TestRetiredKeysWhateverTheStamp:
             "mcp_servers": {"old": {"command": "x", "enabled": True, "disabled": True}},
             "security": {"redact_secrets": True, "tirith_enabled": True},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         migrate_config(interactive=False, quiet=True)
         raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         assert raw["mcp_servers"]["old"] == {"command": "x", "enabled": False}
@@ -269,7 +269,7 @@ class TestStampIndependentStepsAreIdempotent:
         from hermes_cli.config_migrations import MIGRATIONS, STAMP_INDEPENDENT_STEPS
 
         config_path = tmp_path / "config.yaml"
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         for version, step in ((v, fn) for v, fn in MIGRATIONS if v in STAMP_INDEPENDENT_STEPS):
             config_path.write_text(yaml.safe_dump(
                 {"_config_version": version - 1, **_STAMP_INDEPENDENT_TRIGGERS[version]}), encoding="utf-8")
@@ -299,7 +299,7 @@ class TestNewerStamp:
             "security": {"tirith_enabled": True},
             "zz_newer_section": {"k": 1},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         return config_path
 
     def test_migrate_runs_no_step_on_it(self, tmp_path, monkeypatch):
@@ -363,7 +363,7 @@ def test_raw_config_editor_maps_an_expected_refusal(tmp_path, monkeypatch):
     from hermes_cli.config_backend import ConfigWriteError
     from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     def lost_race(*_a, **_kw):
         raise ConfigWriteError("config.yaml changed underneath this save", code="config_version_conflict")

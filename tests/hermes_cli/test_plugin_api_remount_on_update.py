@@ -6,7 +6,7 @@ stayed in ``sys.modules``. After an update the routes kept answering from the ol
 
 Every update surface now remounts the plugin whose dashboard code changed, and only that one:
 the dashboard's update endpoint, the Desktop / TUI ``plugins.manage`` update, and the ``activate``
-endpoint ``hermes plugins update`` calls from another process.
+endpoint ``sana plugins update`` calls from another process.
 """
 from __future__ import annotations
 
@@ -117,7 +117,7 @@ def backend(tmp_path, monkeypatch):
     home = tmp_path / "hermes-home"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     plugins._reset_plugin_managers_for_tests()
     original_routes = list(web_server.app.router.routes)
     revisions = dict(web_server_plugin_remount._mounted_revisions)
@@ -174,7 +174,7 @@ def _update_through_plugins_manage(client, home, monkeypatch) -> dict:
 
 
 def _update_through_the_cli(client, home, monkeypatch) -> dict:
-    """``hermes plugins update`` in another process: it changed the files, then asks this backend to
+    """``sana plugins update`` in another process: it changed the files, then asks this backend to
     go live (``notify_serve_backend`` posts to the activate endpoint)."""
     _write_connector(home, "v2", _NEW_ROUTE)
     response = client.post(ACTIVATE, json={"name": "connector", "home": str(home)})

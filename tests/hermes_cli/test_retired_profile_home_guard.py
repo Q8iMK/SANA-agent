@@ -34,9 +34,9 @@ MOVES = ("delete", "rename")
 @pytest.fixture()
 def root(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -65,7 +65,7 @@ def _quarantine_lock(home: Path, monkeypatch) -> None:
 
 def _sandbox_dir(home: Path, monkeypatch) -> None:
     from terminal_backends import environment
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     environment.get_sandbox_dir()
 
 
@@ -121,7 +121,7 @@ def _try(fn, errors):
 
 def test_the_refusal_names_the_command_that_brings_the_name_back(root):
     home = _retire("worker", "delete")
-    with pytest.raises(FileNotFoundError, match="hermes profile create worker"):
+    with pytest.raises(FileNotFoundError, match="sana profile create worker"):
         (home / "cache").mkdir(parents=True)
 
 
@@ -209,9 +209,9 @@ def test_a_restore_into_a_retired_home_completes_as_before_the_guard(root, tmp_p
 
 
 def test_a_restore_whose_target_is_the_retired_home_itself_completes(root, tmp_path, monkeypatch):
-    """``HERMES_HOME`` names the deleted profile: the restore makes its own target as on main."""
+    """``SANA_HOME`` names the deleted profile: the restore makes its own target as on main."""
     home = _retire("worker", "delete")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     _import(_backup(tmp_path, {"config.yaml": "model: {}\n"}), monkeypatch)
     assert (home / "config.yaml").is_file()
 
@@ -238,13 +238,13 @@ def test_an_existing_home_still_gets_eexist_from_an_exist_ok_mkdir(root):
 
 
 def test_a_custom_root_home_spelled_with_dotdot_guards_its_real_root(tmp_path, monkeypatch):
-    """HERMES_HOME=<root>/profiles/x/../w is a profile of <root>, so <root>'s retired homes stay retired."""
+    """SANA_HOME=<root>/profiles/x/../w is a profile of <root>, so <root>'s retired homes stay retired."""
     custom_root = tmp_path / "deployment"
     (custom_root / "profiles" / "x").mkdir(parents=True)
     (custom_root / "profiles" / "w").mkdir()
     (custom_root / "config.yaml").write_text("")
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "native-home")
-    monkeypatch.setenv("HERMES_HOME", f"{custom_root}/profiles/x/../w")
+    monkeypatch.setenv("SANA_HOME", f"{custom_root}/profiles/x/../w")
     dead = custom_root / "profiles" / "dead"
     mark_named_profile_deleted(dead)
     with pytest.raises(FileNotFoundError):
@@ -272,9 +272,9 @@ def test_the_guard_is_installed_once_however_often_the_module_is_reloaded(tmp_pa
         "    refused = True\n"
         "(root / 'profiles' / 'live' / 'logs').mkdir(parents=True)\n"
         "print(len(added), refused, home.exists())\n")
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(root), "HOME": str(tmp_path)}
+    env = {**os.environ, "SANA_HOME": str(root), "HOME": str(tmp_path)}
     out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True, env=env,
                          cwd=Path(__file__).resolve().parents[2])
     assert out.stdout.split() == ["0", "True", "False"]
@@ -461,7 +461,7 @@ def test_the_steps_after_a_restore_are_still_guarded(root, tmp_path, monkeypatch
 @pytest.mark.platforms("any")
 @pytest.mark.parametrize("spelling", ["{p}/live/../worker", "{r}/../{rn}/profiles/worker"])
 def test_a_path_through_dotdot_is_refused(root, spelling):
-    """A ``HERMES_HOME`` may carry ``..`` (#122513), so a writer's path to the retired home may too."""
+    """A ``SANA_HOME`` may carry ``..`` (#122513), so a writer's path to the retired home may too."""
     home = _retire("worker", "delete")
     (home.parent / "live").mkdir()
     with pytest.raises(FileNotFoundError):

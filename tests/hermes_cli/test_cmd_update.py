@@ -107,7 +107,7 @@ class TestGitTrampolineSelfHeal:
         run.assert_not_called()
 
     def test_portable_git_candidates_check_shared_root_first(self, tmp_path, monkeypatch):
-        # Profile-scoped layout: HERMES_HOME = <root>/profiles/foo, but the
+        # Profile-scoped layout: SANA_HOME = <root>/profiles/foo, but the
         # PortableGit tree lives under the SHARED root (monerostar review on
         # #88136). The candidate list must check get_default_hermes_root()
         # before the profile home.

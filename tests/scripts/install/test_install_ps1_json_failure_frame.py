@@ -19,7 +19,7 @@ def test_fail_inside_a_stage_emits_one_json_frame_with_the_reason(tmp_path):
     install_dir.mkdir()
     (install_dir / "user-file").write_text("preserve me", encoding="utf-8")
     tools = tmp_path / "empty-tools"
-    env = dict(os.environ, HERMES_HOME=str(tmp_path / "home"),
+    env = dict(os.environ, SANA_HOME=str(tmp_path / "home"),
                HERMES_RUNTIME_DIR=str(tools))
     result = subprocess.run(
         [powershell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(INSTALLER),

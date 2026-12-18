@@ -29,7 +29,7 @@ from .stub_plane import INSTANCE, TOKEN, StubPlane, remote_env
 def plane(tmp_path, monkeypatch):
     home = Path(tmp_path) / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with StubPlane() as p:
         for k, v in remote_env(p).items():
             monkeypatch.setenv(k, v)
@@ -825,7 +825,7 @@ def test_file_mode_publishes_permitted_source_values(monkeypatch, tmp_path):
     home.mkdir()
     (home / "config.yaml").write_text(
         "secrets:\n  command:\n    enabled: true\n    command: \"printf 'CC_STAGED_SECRET=from-source\\\\n'\"\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     env_loader._apply_external_secret_sources(home)
 
@@ -1214,11 +1214,11 @@ def test_setting_a_value_that_old_schema_migration_rewrites_is_refused(plane, ca
 
 @pytest.fixture
 def profile_plane(tmp_path, monkeypatch):
-    """``plane`` with a real profiles root (``Path.home()/.hermes``)."""
-    home = tmp_path / ".hermes"
+    """``plane`` with a real profiles root (``Path.home()/.sana``)."""
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with StubPlane() as p:
         for k, v in remote_env(p).items():
             monkeypatch.setenv(k, v)
@@ -1520,7 +1520,7 @@ def test_config_only_migration_ladder_touches_no_file(tmp_path, monkeypatch, con
     from hermes_cli import config_migrations
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("HERMES_CONFIG_BACKEND", "LLM_MODEL", "OPENAI_MODEL", "TERMINAL_VERCEL_RUNTIME"):
         monkeypatch.delenv(name, raising=False)
     from hermes_cli.config_defaults import LEGACY_VERCEL_RUNTIME
@@ -1625,7 +1625,7 @@ def test_plane_credential_from_the_project_dotenv_boots(plane, tmp_path):
     (plane.home / "config.yaml").write_text("display:\n  personality: forbidden-local\n")
     plane.profile("default").update(values={"display": {"personality": "remote"}}, version=1)
 
-    proc = _fresh_interpreter_boot(tmp_path, {"HERMES_HOME": str(plane.home), "HOME": str(tmp_path)}, project)
+    proc = _fresh_interpreter_boot(tmp_path, {"SANA_HOME": str(plane.home), "HOME": str(tmp_path)}, project)
 
     assert proc.returncode == 0, proc.stderr[-3000:]
     line = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT=")][-1]

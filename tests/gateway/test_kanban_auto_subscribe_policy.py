@@ -37,7 +37,7 @@ async def test_slash_create_respects_profile_auto_subscribe_policy(tmp_path, mon
     from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kbn
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "disabled"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "disabled"))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     homes = {}
     for name, setting in (("disabled", False), ("enabled", True), ("default", None)):
@@ -80,7 +80,7 @@ async def test_idempotent_create_preserves_explicit_delivery_mode(tmp_path, monk
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"
     _write_config(home, True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
 
     runner = GatewayRunner.__new__(GatewayRunner)
@@ -119,7 +119,7 @@ async def test_unavailable_config_backend_does_not_stop_gateway(tmp_path, monkey
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "home"
     _write_config(home, True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     runner = GatewayRunner.__new__(GatewayRunner)
     source = _source()

@@ -1,7 +1,7 @@
-"""A stopped systemd unit whose ExecStart starts the backend through ``env`` (``/usr/bin/env HERMES_HOME=/srv/other
-hermes dashboard``): ``env``'s pairs come after systemd's ``Environment=``, so that unit may serve another home.
+"""A stopped systemd unit whose ExecStart starts the backend through ``env`` (``/usr/bin/env SANA_HOME=/srv/other
+sana dashboard``): ``env``'s pairs come after systemd's ``Environment=``, so that unit may serve another home.
 ``systemctl show`` joins the arguments with spaces and systemd expands ``$`` in them when it runs the command, so
-the planner's ownership check (shared with ``hermes update``'s old-backend notice) does not try to read the
+the planner's ownership check (shared with ``sana update``'s old-backend notice) does not try to read the
 values on that line. A home variable set or unset there, or an option that changes the environment as a whole,
 makes the owner unknown: the dry run refuses rather than claim the unit. A line that sets only other variables
 leaves the home to the unit's environment, as on main. Follow-up to #157403 and #157484.
@@ -47,7 +47,7 @@ class StoppedUserUnitHost(FakeHost):
 
     def backends(self):
         return [BackendItem(supervisor="systemd", running=False, unit="hermes-dashboard.service", scope="user",
-                            state="enabled", hermes_home=self.environment.get("HERMES_HOME"))]
+                            state="enabled", hermes_home=self.environment.get("SANA_HOME"))]
 
     def unit_environment(self, unit, scope):
         return dict(self.environment), None
@@ -68,15 +68,15 @@ def _owner_blocker(out):
 
 
 @pytest.mark.parametrize(("argv", "why"), [
-    (f"/usr/bin/env HERMES_HOME=/srv/other {_HERMES}", "sets HERMES_HOME"),  # the original report
-    (f"/usr/bin/env HERMES_HOME={{home}} {_HERMES}", "sets HERMES_HOME"),  # this home: still not read (conservative)
-    (f"/usr/bin/env 'HERMES_HOME={{home}} Archive' {_HERMES}", "sets HERMES_HOME"),  # a space inside the argument
-    (f"/usr/bin/env HERMES_HOME=/srv/other${{SUFFIX}}/.hermes {_HERMES}", "sets HERMES_HOME"),  # expanded by systemd
-    (f"/usr/bin/env -- A=1 HERMES_HOME=/srv/other {_HERMES}", "sets HERMES_HOME"),
-    (f"/usr/bin/env A=1 /usr/bin/env HERMES_HOME=/srv/other {_HERMES}", "sets HERMES_HOME"),
+    (f"/usr/bin/env SANA_HOME=/srv/other {_HERMES}", "sets SANA_HOME"),  # the original report
+    (f"/usr/bin/env SANA_HOME={{home}} {_HERMES}", "sets SANA_HOME"),  # this home: still not read (conservative)
+    (f"/usr/bin/env 'SANA_HOME={{home}} Archive' {_HERMES}", "sets SANA_HOME"),  # a space inside the argument
+    (f"/usr/bin/env SANA_HOME=/srv/other${{SUFFIX}}/.sana {_HERMES}", "sets SANA_HOME"),  # expanded by systemd
+    (f"/usr/bin/env -- A=1 SANA_HOME=/srv/other {_HERMES}", "sets SANA_HOME"),
+    (f"/usr/bin/env A=1 /usr/bin/env SANA_HOME=/srv/other {_HERMES}", "sets SANA_HOME"),
     (f"/usr/bin/env HOME=/home/other {_HERMES}", "sets HOME"),
-    (f"/usr/bin/env -u HERMES_HOME {_HERMES}", "unsets HERMES_HOME"),
-    (f"/usr/bin/env -uHERMES_HOME {_HERMES}", "unsets HERMES_HOME"),
+    (f"/usr/bin/env -u SANA_HOME {_HERMES}", "unsets SANA_HOME"),
+    (f"/usr/bin/env -uSANA_HOME {_HERMES}", "unsets SANA_HOME"),
     (f"/usr/bin/env --unset=HOME {_HERMES}", "unsets HOME"),
     (f"/usr/bin/env -i PATH=/usr/bin {_HERMES}", "with -i"),
     (f"/usr/bin/env - PATH=/usr/bin {_HERMES}", "with -,"),
@@ -86,7 +86,7 @@ def _owner_blocker(out):
     (f"/usr/bin/env -vi {_HERMES}", "with -vi"),
     (f"/usr/bin/env --argv0=x {_HERMES}", "with --argv0=x"),
     (f"/usr/bin/env $PAIRS {_HERMES}", "$ substitution"),  # systemd may split $PAIRS into assignments
-    # a $ in an option or its operand: `Environment=DROP=HERMES_HOME` makes `-u ${DROP}` unset the home
+    # a $ in an option or its operand: `Environment=DROP=SANA_HOME` makes `-u ${DROP}` unset the home
     (f"/bin/env -u ${{DROP}} {_HERMES}", "$ substitution"),
     (f"/bin/env -u $DROP {_HERMES}", "$ substitution"),
     (f"/bin/env -u${{DROP}} {_HERMES}", "$ substitution"),
@@ -95,7 +95,7 @@ def _owner_blocker(out):
     (f"/usr/bin/env ${{N}}=x {_HERMES}", "$ substitution"),
 ])
 def test_an_env_line_that_may_set_the_home_makes_the_owner_unknown(home, capsys, argv, why):
-    host = StoppedUserUnitHost(home, argv.replace("{home}", str(home)), environment={"HERMES_HOME": str(home)})
+    host = StoppedUserUnitHost(home, argv.replace("{home}", str(home)), environment={"SANA_HOME": str(home)})
 
     code, out = _plan(host, capsys)
 
@@ -117,9 +117,9 @@ def test_an_env_line_that_may_set_the_home_makes_the_owner_unknown(home, capsys,
     _HERMES,  # no launcher
 ])
 def test_an_env_line_that_sets_only_other_variables_is_judged_by_the_units_environment(home, capsys, argv):
-    ours = StoppedUserUnitHost(home, argv, environment={"HERMES_HOME": str(home)})
-    other = StoppedUserUnitHost(home, argv, environment={"HERMES_HOME": "/srv/other"})
-    default = StoppedUserUnitHost(home, argv)  # no HERMES_HOME: the account's default home, this one here
+    ours = StoppedUserUnitHost(home, argv, environment={"SANA_HOME": str(home)})
+    other = StoppedUserUnitHost(home, argv, environment={"SANA_HOME": "/srv/other"})
+    default = StoppedUserUnitHost(home, argv)  # no SANA_HOME: the account's default home, this one here
 
     assert _plan(ours, capsys)[0] == engine.EXIT_OK and _plan_steps(ours, capsys)
     code, out = _plan(other, capsys)
@@ -137,7 +137,7 @@ def _plan_steps(host, capsys):
 
 
 def _env_line_host(home, argv, *, gateway_env):
-    host = StoppedUserUnitHost(home, argv, environment={"HERMES_HOME": str(home), "COMMON": "sample",
+    host = StoppedUserUnitHost(home, argv, environment={"SANA_HOME": str(home), "COMMON": "sample",
                                                          "SOMEVAR": "sample"})
     host.gateway_environment = lambda: (dict(gateway_env), None)
     return host
@@ -185,7 +185,7 @@ def test_a_template_with_an_env_line_that_unsets_or_changes_directory_is_refused
     """`Environment=AUX=unit`, `.env` `OIDC_CLIENT_ID=${AUX:-fallback}`: whether the old backend saw `unit` or
     `fallback` depends on argument boundaries `systemctl show` does not keep, so the value is unknown."""
     _dotenv(home, "HERMES_DASHBOARD_OIDC_CLIENT_ID=${AUX:-fallback}\n")
-    host = StoppedUserUnitHost(home, argv, environment={"HERMES_HOME": str(home), "AUX": "unit"})
+    host = StoppedUserUnitHost(home, argv, environment={"SANA_HOME": str(home), "AUX": "unit"})
     host.gateway_environment = lambda: ({"AUX": "unit"}, None)  # the same value, were the line readable
 
     code, out = _plan(host, capsys)
@@ -203,7 +203,7 @@ def test_a_template_with_an_env_line_that_unsets_or_changes_directory_is_refused
 ])
 def test_a_template_without_an_unreadable_env_line_is_compared_as_before(home, capsys, argv, dotenv):
     _dotenv(home, dotenv)
-    host = StoppedUserUnitHost(home, argv, environment={"HERMES_HOME": str(home), "AUX": "unit"})
+    host = StoppedUserUnitHost(home, argv, environment={"SANA_HOME": str(home), "AUX": "unit"})
     host.gateway_environment = lambda: ({"AUX": "unit"}, None)
 
     code, out = _plan(host, capsys)
@@ -261,10 +261,10 @@ def test_the_update_notice_names_neither_a_foreign_nor_an_unknown_env_line_unit(
     from hermes_cli.update_backend_notice import old_backend_notice
 
     root, items = _notice_setup(tmp_path, monkeypatch, {
-        "hermes-dashboard-other.service": ("", f"/usr/bin/env HERMES_HOME=/srv/other {_HERMES}"),
-        "hermes-dashboard-trace.service": ("HERMES_HOME={root}", f"/usr/bin/env TRACE_ID=${{INVOCATION_ID}} {_HERMES}"),
-        "hermes-dashboard-plain.service": ("HERMES_HOME={root}", f"/usr/bin/env {_HERMES}"),
-        "hermes-dashboard-home.service": ("", f"/usr/bin/env HERMES_HOME={{root}} {_HERMES}"),
+        "hermes-dashboard-other.service": ("", f"/usr/bin/env SANA_HOME=/srv/other {_HERMES}"),
+        "hermes-dashboard-trace.service": ("SANA_HOME={root}", f"/usr/bin/env TRACE_ID=${{INVOCATION_ID}} {_HERMES}"),
+        "hermes-dashboard-plain.service": ("SANA_HOME={root}", f"/usr/bin/env {_HERMES}"),
+        "hermes-dashboard-home.service": ("", f"/usr/bin/env SANA_HOME={{root}} {_HERMES}"),
     })
 
     def notice_for(name):
@@ -286,7 +286,7 @@ def test_the_update_notice_names_neither_a_foreign_nor_an_unknown_env_line_unit(
 ])
 def test_a_quoted_value_on_the_env_line_does_not_hide_a_later_assignment(home, capsys, argv, refused):
     _dotenv(home, _TEMPLATE)
-    host = StoppedUserUnitHost(home, argv, environment={"HERMES_HOME": str(home), "SOMEVAR": "same"})
+    host = StoppedUserUnitHost(home, argv, environment={"SANA_HOME": str(home), "SOMEVAR": "same"})
     host.gateway_environment = lambda: ({"SOMEVAR": "same"}, None)
 
     code, out = _plan(host, capsys)
@@ -300,10 +300,10 @@ def test_a_quoted_value_on_the_env_line_does_not_hide_a_later_assignment(home, c
 
 
 def test_a_quoted_value_on_the_env_line_does_not_hide_a_later_home(home, capsys):
-    host = StoppedUserUnitHost(home, f'/bin/env "NOTE=two words" HERMES_HOME=/srv/other {_HERMES}',
-                               environment={"HERMES_HOME": str(home)})
+    host = StoppedUserUnitHost(home, f'/bin/env "NOTE=two words" SANA_HOME=/srv/other {_HERMES}',
+                               environment={"SANA_HOME": str(home)})
 
     code, out = _plan(host, capsys)
 
     assert code == engine.EXIT_BLOCKED and out["steps"] == []
-    assert "which sets HERMES_HOME on that line" in _owner_blocker(out)
+    assert "which sets SANA_HOME on that line" in _owner_blocker(out)

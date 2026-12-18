@@ -48,7 +48,7 @@ def make_args(path, **overrides):
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".hermes-home"))
     monkeypatch.delenv("HERMES_SESSION_ID", raising=False)
     return tmp_path
 
@@ -61,7 +61,7 @@ def _workspace(tmp_path, *, scripts=None, manifest_recipe=None):
         json.dumps({"scripts": scripts} if scripts else {}), encoding="utf-8"
     )
     if manifest_recipe is not None:
-        hermes_dir = project / ".hermes"
+        hermes_dir = project / ".sana"
         hermes_dir.mkdir()
         (hermes_dir / "environment.json").write_text(
             json.dumps({"version": 1, "recipe": manifest_recipe}), encoding="utf-8"
@@ -176,7 +176,7 @@ def test_nudge_mentions_hermes_verify_when_recipe_has_start(hermes_home):
 
 
 def test_nudge_mentions_hermes_verify_when_manifest_exists(hermes_home):
-    # No start script, but a saved .hermes/environment.json qualifies.
+    # No start script, but a saved .sana/environment.json qualifies.
     project = _workspace(
         hermes_home,
         scripts={"test": "vitest"},

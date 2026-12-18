@@ -46,7 +46,7 @@ def locked_wheelhouse(tmp_path_factory):
 @pytest.fixture
 def isolated_builder(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.chdir(tmp_path)
     # Neither the caller's config nor a populated uv cache may supply this graph.

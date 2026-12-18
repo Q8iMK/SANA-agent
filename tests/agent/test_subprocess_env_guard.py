@@ -5,7 +5,7 @@ Every child-process env in the codebase must be built through
 ``hermes_subprocess_env`` / ``_sanitize_subprocess_env``, which the factory
 wraps) so profile-home propagation and secret-scrubbing have a single owner.
 History: ~11 commits over 6 months each fixed one more spawn site that missed
-``HERMES_HOME`` or secret-scrub propagation.
+``SANA_HOME`` or secret-scrub propagation.
 
 This test greps the source tree for ``os.environ.copy()`` or a ``{**os.environ, ...}``
 spread appearing within ``PROXIMITY_LINES`` lines of a spawn call (``Popen`` / ``subprocess.run`` /
@@ -63,7 +63,7 @@ ALLOWED_RAW_SPAWN_ENV_FILES = {
     "tui_gateway/host_supervisor.py",
     # apt/dnf/pacman run as root, through sudo (which resets the environment) or because Hermes
     # already is root. A root child can read every process's environment anyway, and the scrub
-    # helpers would point TMPDIR into HERMES_HOME's scratch dir, leaving root-owned files there.
+    # helpers would point TMPDIR into SANA_HOME's scratch dir, leaving root-owned files there.
     "tools/bot_desktop/install.py",
     # The docker/ssh CLIENT process: the user's own backend binary, never code the agent runs,
     # needing their real HOME for ~/.ssh and ~/.docker. Same as inheriting (``None``) plus the

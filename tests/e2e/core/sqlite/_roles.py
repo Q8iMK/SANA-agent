@@ -122,7 +122,7 @@ def _fd_count() -> int:
 
 
 def _stray_close(db_path: Path) -> None:
-    """What a plugin, a tool read of ~/.hermes or a header probe does: open + close the live files in THIS
+    """What a plugin, a tool read of ~/.sana or a header probe does: open + close the live files in THIS
     process. POSIX drops every lock this process holds on the inode (sqlite.org/howtocorrupt.html §2.2)."""
     for suffix in ("", "-shm", "-wal"):
         try:

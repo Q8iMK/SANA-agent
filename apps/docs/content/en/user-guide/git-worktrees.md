@@ -7,7 +7,7 @@ description: "Run multiple Hermes agents safely on the same repository using git
 
 # Git Worktrees
 
-Hermes Agent is often used on large, long‑lived repositories. When you want to:
+SANA Agent is often used on large, long‑lived repositories. When you want to:
 
 - Run **multiple agents in parallel** on the same project, or
 - Keep experimental refactors isolated from your main branch,
@@ -20,8 +20,8 @@ This page shows how to combine worktrees with Hermes so each session has a clean
 
 Hermes treats the **current working directory** as the project root:
 
-- CLI: the directory where you run `hermes` or `hermes chat`
-- Messaging gateways: the directory set by `terminal.cwd` in `~/.hermes/config.yaml`
+- CLI: the directory where you run `hermes` or `sana chat`
+- Messaging gateways: the directory set by `terminal.cwd` in `~/.sana/config.yaml`
 
 If you run multiple agents in the **same checkout**, their changes can interfere with each other:
 
@@ -53,7 +53,7 @@ into it — no restart needed. Omit the name to get a random `hermes-<id>`
 tree. `/worktree` alone shows the active tree; `/worktree list` lists all of
 them. On exit a clean, pushed tree is removed; a tree with uncommitted changes
 or unpushed commits triggers the same keep / archive / remove question as
-`hermes -w`. On a nearly full disk it refuses instead (see
+`sana -w`. On a nearly full disk it refuses instead (see
 [When the disk is nearly full](#when-the-disk-is-nearly-full)); `/worktree new --anyway [name]` creates the tree regardless.
 
 ### Manually with git
@@ -143,7 +143,7 @@ Notes:
 
 - `git worktree remove` will refuse to remove a worktree with uncommitted changes unless you force it.
 - Removing a worktree does **not** automatically delete the branch; you can delete or keep the branch using normal `git branch` commands.
-- Hermes checkpoint data under `~/.hermes/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
+- Hermes checkpoint data under `~/.sana/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
 
 ## Best Practices
 
@@ -158,13 +158,13 @@ Notes:
 - **Avoid running Hermes from the bare repo root when using worktrees**
   - Prefer the worktree directories instead, so each agent has a clear scope.
 
-## Using `hermes -w` (Automatic Worktree Mode)
+## Using `sana -w` (Automatic Worktree Mode)
 
 Hermes has a built‑in `-w` flag that **automatically creates a disposable git worktree** with its own branch. You don't need to set up worktrees manually — just `cd` into your repo and run:
 
 ```bash
 cd /path/to/your/repo
-hermes -w
+sana -w
 ```
 
 Hermes will:
@@ -178,10 +178,10 @@ Hermes checks the worktree out without running the repository's own git configur
 This is the easiest way to get worktree isolation. You can also combine it with a single query:
 
 ```bash
-hermes -w -z "Fix issue #123"
+sana -w -z "Fix issue #123"
 ```
 
-For parallel agents, open multiple terminals and run `hermes -w` in each — every invocation gets its own worktree and branch automatically.
+For parallel agents, open multiple terminals and run `sana -w` in each — every invocation gets its own worktree and branch automatically.
 
 ### When the disk is nearly full
 
@@ -192,11 +192,11 @@ partial clone (`--filter=blob:none`) a file whose contents were never fetched is
 average size of the files that were. Below `worktree_min_free_gb` alone it refuses without
 measuring.
 
-- `hermes -w` and `hermes --tui -w` on a terminal ask what to do: **[1] Free space now** runs
+- `sana -w` and `sana --tui -w` on a terminal ask what to do: **[1] Free space now** runs
   `hermes worktree prune --emergency` (below) and measures again, **[2] Create the worktree anyway**
   (this time only), **[3] Cancel** (also Enter, Ctrl-C and end of input). Without a terminal the
   launch prints the refusal and exits with status 1.
-- A resume that recreates a `-w` tree a quit removed (`hermes --resume`, `-c`) goes through the
+- A resume that recreates a `-w` tree a quit removed (`sana --resume`, `-c`) goes through the
   same check and the same choice on a terminal; without one it prints the refusal and the `git
   worktree add` command that recreates the tree by hand, and the session resumes without it.
 - The check measures the branch the new tree checks out (an existing branch, or the base a new
@@ -206,11 +206,11 @@ measuring.
 - A subagent asked for its own worktree runs in the parent's directory instead, and a warning is
   logged.
 
-`hermes config set worktree_min_free_gb 0` turns the check off; a smaller number lowers the margin.
+`sana config set worktree_min_free_gb 0` turns the check off; a smaller number lowers the margin.
 
 ### Leaving a session with unfinished work
 
-When an interactive `hermes -w` session (classic CLI or `--tui`) exits and its
+When an interactive `sana -w` session (classic CLI or `--tui`) exits and its
 worktree has uncommitted changes or unpushed commits, Hermes asks:
 
 - **Keep the worktree** (default, also what Enter/Esc picks) — nothing changes.
@@ -226,9 +226,9 @@ later. A clean tree whose commits are pushed is removed without asking.
 
 ## Stale worktree sweep and restore
 
-Every repository Hermes creates a worktree in (`hermes -w`, `/worktree new`,
+Every repository Hermes creates a worktree in (`sana -w`, `/worktree new`,
 subagent worktree isolation, the desktop app's git pane) is recorded in
-`<HERMES_HOME>/worktree_repos.json` for the active agent. At `hermes -w`
+`<SANA_HOME>/worktree_repos.json` for the active agent. At `sana -w`
 startup and every 6 hours from the cron ticker, Hermes sweeps each of those
 repositories' `.worktrees/`:
 

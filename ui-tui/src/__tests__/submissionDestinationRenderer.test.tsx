@@ -13,7 +13,7 @@ import { useQueue } from '../hooks/useQueue.js'
 
 it('submits interpolated queued input only to its captured owner and removes it only after the matching receipt', async () => {
   const home = mkdtempSync(join(tmpdir(), 'ink-submit-'))
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SANA_HOME', home)
   resetUiState()
   const info = { model: 'test', profile_name: 'alpha', stored_session_id: 'stored-owner', skills: {}, tools: {} }
   patchUiState({ sid: 'owner', info })
@@ -103,7 +103,7 @@ it.each([
   { input: '!pwd', shell: true }
 ])('never submits rejected $input as a prompt and marks only standalone shell echoes', async ({ input, shell }) => {
   const home = mkdtempSync(join(tmpdir(), 'ink-submit-'))
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SANA_HOME', home)
   resetUiState()
   patchUiState({ sid: 'owner', info: { model: 'test', stored_session_id: 'stored-owner', skills: {}, tools: {} } as any })
 

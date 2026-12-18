@@ -30,7 +30,7 @@ def _clean_state():
 
 @pytest.fixture
 def db_path():
-    return Path(os.environ["HERMES_HOME"]) / "state.db"
+    return Path(os.environ["SANA_HOME"]) / "state.db"
 
 
 @pytest.fixture

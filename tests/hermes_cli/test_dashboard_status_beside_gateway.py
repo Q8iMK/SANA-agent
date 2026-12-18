@@ -1,13 +1,13 @@
-"""``hermes dashboard --status`` on a host whose gateway serves the Webapp.
+"""``sana dashboard --status`` on a host whose gateway serves the Webapp.
 
-The status scan matched its own ``hermes dashboard --status`` process (it parses as a dashboard on the
+The status scan matched its own ``sana dashboard --status`` process (it parses as a dashboard on the
 port it names) and the reachability probe answered for the gateway's listener on that port, so the command
 listed itself as a running backend and never mentioned the gateway. It now leaves itself out and adds one
 line naming the gateway that serves the Webapp. A host running a real old backend and no gateway gets the
 same listing as before (control), except that the launcher is no longer listed beside the backend when
 ``--status`` names the backend's port.
 
-A launcher that runs the CLI as its child (the Windows one) has the same argv ``hermes dashboard --status``;
+A launcher that runs the CLI as its child (the Windows one) has the same argv ``sana dashboard --status``;
 most tests launch through such a launcher (a script named ``hermes`` that runs the CLI as its child, not
 ``exec``), which is the process the old scan listed. The installed POSIX launcher ``exec``s the CLI
 instead; the exec-launcher test covers that shape. The scan is machine-wide (not scoped to a
@@ -41,7 +41,7 @@ def _launcher(directory) -> str:
 
 
 def _status(env: dict, *argv: str) -> tuple[int, int, str]:
-    """``hermes dashboard --status`` in *env* through the launcher: (launcher pid, exit code, output)."""
+    """``sana dashboard --status`` in *env* through the launcher: (launcher pid, exit code, output)."""
     proc = subprocess.Popen([_launcher(Path(env["HOME"])), "dashboard", "--status", *argv],
                             cwd=REPO_ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     out, _ = proc.communicate(timeout=120)
@@ -113,7 +113,7 @@ def test_a_real_old_backend_is_listed_as_before_and_no_gateway_is_mentioned(old_
     env, backend_pid, port = old_backend
     pid, code, out = _status(env, "--port", str(free_port()))
     assert code == 0, out
-    assert "hermes dashboard/serve process(es) running:" in out, out
+    assert "sana dashboard/serve process(es) running:" in out, out
     assert _lists(out, backend_pid, port), out
     assert f"PID {pid} " not in out, out
     assert not any(line.startswith("The Hermes gateway") for line in out.splitlines()), out
@@ -241,7 +241,7 @@ def test_a_backend_listening_on_another_address_of_the_same_port_does_not_hide_t
 
 
 def _exec_status(tmp_path, env: dict, *argv: str) -> tuple[int, int, str]:
-    """``hermes dashboard --status`` through the launcher ``mint_launcher`` writes (``#!/bin/sh`` + ``exec``):
+    """``sana dashboard --status`` through the launcher ``mint_launcher`` writes (``#!/bin/sh`` + ``exec``):
     (CLI pid, exit code, output)."""
     from hermes_cli._launchers import mint_launcher
     out_dir = tmp_path / "bin"

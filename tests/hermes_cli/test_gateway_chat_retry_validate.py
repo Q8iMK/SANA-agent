@@ -43,7 +43,7 @@ async def test_retry_refuses_an_unresendable_turn_before_rewinding(tmp_path, mon
     from hermes_cli.gateway_client import GatewayClientError
     from hermes_cli.gateway_mutations import PreparedMutations
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'platform_toolsets': {'cli': []}})
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,

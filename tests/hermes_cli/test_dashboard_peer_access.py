@@ -507,7 +507,7 @@ def test_upstream_is_the_profiles_listener_with_the_key_that_listener_checks(tmp
         "gateway:\n  multiplex_profiles: true\nplatforms:\n  api_server:\n    extra:\n      port: 8650\n",
         encoding="utf-8")
     (worker_home / ".env").write_text("API_SERVER_KEY=worker-key-0123456789abcdef\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     monkeypatch.setenv("API_SERVER_KEY", "default-key-0123456789abcdef")
     monkeypatch.delenv("API_SERVER_PORT", raising=False)
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
@@ -526,7 +526,7 @@ def test_a_multiplexed_profiles_key_from_a_secret_source_is_found(tmp_path, monk
     worker_home = default_home / "profiles" / "worker_alpha"
     worker_home.mkdir(parents=True)
     (default_home / "config.yaml").write_text("gateway:\n  multiplex_profiles: true\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     monkeypatch.delenv("API_SERVER_PORT", raising=False)
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
     monkeypatch.setattr(_web_server_cron, "_cron_default_profile", lambda: "default")

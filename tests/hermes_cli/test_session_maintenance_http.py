@@ -12,7 +12,7 @@ from tests.fixtures.storage_seed import seed_session
 
 @pytest.mark.asyncio
 async def test_maintenance_routes_refuse_live_owner_without_changing_rows(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     app = FastAPI()
     app.include_router(manage_router)
     with open_persistence(profile_scope(home=tmp_path)) as store:
@@ -42,7 +42,7 @@ async def test_maintenance_routes_refuse_live_owner_without_changing_rows(tmp_pa
 
 @pytest.mark.asyncio
 async def test_exclusive_offline_maintenance_preserves_bulk_behavior(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     app = FastAPI()
     app.include_router(manage_router)
     with open_persistence(profile_scope(home=tmp_path)) as store:

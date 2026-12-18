@@ -53,11 +53,11 @@ def _runner(profile_homes: dict[str, Path]) -> GatewayRunner:
 
 
 def _profile_b(tmp_path, monkeypatch) -> Path:
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     prof_b = default_home / "profiles" / "b"
     prof_b.mkdir(parents=True)
     (prof_b / ".env").write_text("HINDSIGHT_LLM_API_KEY=key-of-b\n")
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     return prof_b
 
 
@@ -117,12 +117,12 @@ async def test_reset_gateway_events_reach_only_the_owning_profile_hooks(tmp_path
     key = "agent:b:telegram:dm:1"
     runner = _runner({key: prof_b})
     # The confirm callback itself is unscoped; the source routes to B, or to the launch profile.
-    runner._profile_scope_key_for_source = lambda _source: prof_b if source_profile else tmp_path / ".hermes"
+    runner._profile_scope_key_for_source = lambda _source: prof_b if source_profile else tmp_path / ".sana"
     runner._finalize_session_off_loop = AsyncMock(return_value=[])
     runner._deliver_session_end_messages = AsyncMock()
     seen = []
     hooks = ProfileHookRegistries()
-    for home, label in ((tmp_path / ".hermes", "default"), (prof_b, "b")):
+    for home, label in ((tmp_path / ".sana", "default"), (prof_b, "b")):
         registry = HookRegistry()
 
         def record(event_type, payload, *, _label=label):
@@ -165,5 +165,5 @@ def test_a_key_whose_profile_home_is_gone_warns_before_releasing_under_root(tmp_
                                                  "agent:ghost:telegram:dm:1")
     finally:
         secret_scope.set_multiplex_active(False)
-    assert seen["home"] == str(tmp_path / ".hermes")
+    assert seen["home"] == str(tmp_path / ".sana")
     assert any("'ghost'" in r.getMessage() and "no home" in r.getMessage() for r in caplog.records), caplog.text

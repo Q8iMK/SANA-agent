@@ -26,7 +26,7 @@ description: >-
   local api_server with API_SERVER_KEY for ask_hermes (a full Hermes turn with the owner's tools), the
   persona briefing (at startup and after each call) and the post-call summary, a run that may write
   to Hermes memory and whose result is sent to the owner on WhatsApp. The
-  dashboard tab's backend saves only this plugin's settings (through hermes config set), starts and
+  dashboard tab's backend saves only this plugin's settings (through sana config set), starts and
   stops pairing, places test calls to the owner, and restarts the sidecar service (systemctl --user
   or launchctl). A pre_gateway_dispatch hook sends the owner's WhatsApp DM texts into an active
   chat-session call instead of a second text reply (slash commands, media, groups and other chats are

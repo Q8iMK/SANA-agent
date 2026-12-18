@@ -1,4 +1,4 @@
-"""Regression for NousResearch/hermes-agent#149497: shared tool-store pins stay usable."""
+"""Regression for Q8iMK/SANA-agent#149497: shared tool-store pins stay usable."""
 
 import shutil
 

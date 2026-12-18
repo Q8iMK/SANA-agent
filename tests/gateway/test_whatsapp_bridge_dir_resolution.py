@@ -3,7 +3,7 @@
 Regression coverage for #49561: in the Docker image the install tree
 (/opt/hermes/scripts/whatsapp-bridge) is read-only, so `npm install` fails
 with EACCES. The resolver must detect the read-only install dir and mirror the
-bridge source into a writable HERMES_HOME location instead.
+bridge source into a writable SANA_HOME location instead.
 """
 import importlib
 from pathlib import Path
@@ -21,7 +21,7 @@ def _seed_install_tree(install_bridge: Path) -> None:
 
 
 def test_readonly_install_mirrors_to_hermes_home(tmp_path, monkeypatch):
-    """A read-only install tree is mirrored into a writable HERMES_HOME."""
+    """A read-only install tree is mirrored into a writable SANA_HOME."""
     install_root = tmp_path / "install"
     install_bridge = install_root / "scripts" / "whatsapp-bridge"
     _seed_install_tree(install_bridge)
@@ -90,7 +90,7 @@ def test_existing_mirror_is_refreshed_from_the_install_tree_and_keeps_its_deps(t
 
 
 def test_sealed_bundle_mirrors_without_probing_install_tree(tmp_path, monkeypatch):
-    """A user-writable sealed desktop bundle (macOS .app) must mirror to HERMES_HOME
+    """A user-writable sealed desktop bundle (macOS .app) must mirror to SANA_HOME
     without touching or unlinking .write_test inside the signed bundle."""
     import json
 

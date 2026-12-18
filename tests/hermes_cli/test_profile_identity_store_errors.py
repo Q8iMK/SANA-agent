@@ -1,5 +1,5 @@
 """The rename and delete warnings name the error the store raised underneath: the SQLite error for a store failure,
-``ValueError`` for an identity collision, the classes ``hermes profile rename`` and ``delete`` print."""
+``ValueError`` for an identity collision, the classes ``sana profile rename`` and ``delete`` print."""
 import json
 import sqlite3
 from pathlib import Path
@@ -15,9 +15,9 @@ from persistence_assembly import open_persistence, profile_scope
 @pytest.fixture()
 def root(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with open_persistence(profile_scope(home=home), eager=True):
         pass
     return home

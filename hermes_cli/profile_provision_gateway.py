@@ -1,4 +1,4 @@
-"""``hermes profile create`` through the running gateway: one ``profiles.create`` RPC, one receipt.
+"""``sana profile create`` through the running gateway: one ``profiles.create`` RPC, one receipt.
 
 The CLI asks the gateway that serves its profile to make the profile (``HERMES_TUI_GATEWAY_URL``, the dial
 ``connect_gateway`` honours for every client, names a remote one), so a terminal attached to a gateway
@@ -130,7 +130,7 @@ def create_through_gateway(request: ProfileCreateRequest) -> Optional[ProfileCre
         from hermes_constants import get_hermes_home, profile_name_for_home
         profile = profile_name_for_home(gateway_profile_home(get_hermes_home()))
         if not profile:
-            raise GatewayCreateError(f"this terminal's HERMES_HOME is not a named profile, so {where} cannot "
+            raise GatewayCreateError(f"this terminal's SANA_HOME is not a named profile, so {where} cannot "
                                      "create from it; nothing was created")
     if not remote or request.alias:
         try:
@@ -141,7 +141,7 @@ def create_through_gateway(request: ProfileCreateRequest) -> Optional[ProfileCre
         return None
     from hermes_cli.gateway_client import GatewayRPCError, NOT_SENT, connect_gateway
     machine = " on the gateway's machine" if remote else ""
-    unknown = f"{where} may have created '{request.name}'; check `hermes profile list`{machine} before retrying"
+    unknown = f"{where} may have created '{request.name}'; check `sana profile list`{machine} before retrying"
     local = _local_profile_dir(request.name)
     was_profile = _is_profile(local)
     # A discovered owner serves this home. A URL's gateway is this home's owner only if it reports the

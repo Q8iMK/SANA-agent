@@ -87,14 +87,14 @@ export const esRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        'Cambia los ajustes en Ajustes, o edita config.yaml con `hermes config edit` en la máquina conectada.',
+        'Cambia los ajustes en Ajustes, o edita config.yaml con `sana config edit` en la máquina conectada.',
       saveLegacyRefused:
         'No guardado: Hermes en esta máquina no puede exportar una copia censurada, con nombre o que no sea JSON. Actualiza Hermes o ejecuta /save sin opciones para escribir el JSON sin procesar en la máquina conectada.',
       savedOnHost: (path: string) => `Guardado en la máquina conectada: ${path}`,
       exportRemote:
-        '/export empaqueta un agente desde la máquina conectada, que no es este equipo. Ejecuta `hermes profile export` en esa máquina.',
+        '/export empaqueta un agente desde la máquina conectada, que no es este equipo. Ejecuta `sana profile export` en esa máquina.',
       importRemote:
-        '/import instala un agente en la máquina conectada, que no es este equipo. Ejecuta `hermes profile import <archive>` en esa máquina.',
+        '/import instala un agente en la máquina conectada, que no es este equipo. Ejecuta `sana profile import <archive>` en esa máquina.',
       historyHermes: 'Agente',
       checkpointsDisabled:
         'Los puntos de control no están activados para este chat (configura checkpoints.enabled en config.yaml).',
@@ -247,7 +247,7 @@ export const esRedesign: RedesignOverlay = {
       loading: 'Cargando ajustes de la máquina...',
       unavailableTitle: 'Ajustes de la máquina no disponibles',
       webappHostDesc:
-        'La Webapp siempre se ejecuta en la máquina que la sirve. Las conexiones guardadas de abajo son la lista de esta máquina, compartida con la app Hermes Desktop; las demás máquinas se alcanzan a través de esta.',
+        'La Webapp siempre se ejecuta en la máquina que la sirve. Las conexiones guardadas de abajo son la lista de esta máquina, compartida con la app SANA Desktop; las demás máquinas se alcanzan a través de esta.',
       webappOauthPaste: {
         description:
           'Si la pestaña de inicio de sesión terminó en una dirección que no carga (este navegador no está en la máquina que ejecuta Hermes), pega esa dirección aquí.'
@@ -539,7 +539,7 @@ export const esRedesign: RedesignOverlay = {
     failedImport: 'No se pudo importar el agente',
     failedExport: 'No se pudo exportar el agente',
     exportNeedsHost: name =>
-      `El navegador no puede guardar un archivo de agente. En la máquina que ejecuta Hermes, ejecuta: hermes profile export ${name}`,
+      `El navegador no puede guardar un archivo de agente. En la máquina que ejecuta Hermes, ejecuta: sana profile export ${name}`,
     allProfiles: 'Todos los agentes',
     showAllProfiles: 'Mostrar todos los agentes',
     manageProfiles: 'Gestionar agentes...',
@@ -752,7 +752,7 @@ export const esRedesign: RedesignOverlay = {
     setupChoiceDesc:
       'Conecta esta app con una máquina que ya ejecute Hermes o instala Hermes localmente en este equipo.',
     remoteSetupDesc:
-      'Introduce la URL de tu máquina. Hermes Desktop detectará si necesita un token o iniciar sesión en el navegador.',
+      'Introduce la URL de tu máquina. SANA Desktop detectará si necesita un token o iniciar sesión en el navegador.',
     remoteUrlTitle: 'URL de la máquina',
     remoteUrlDesc: 'Usa la URL base de Hermes en la máquina e incluye https:// si es remota.',
     probing: 'Detectando la autenticación de la máquina…',
@@ -874,7 +874,7 @@ export const esRedesign: RedesignOverlay = {
         'Se agotó el tiempo de aprobación: el comando no se ejecutó. Pide al agente que lo intente de nuevo o sube el límite en Configuración → Seguridad → Tiempo de aprobación.',
       allowSession: 'Permitir en este chat',
       alwaysDescription: pattern =>
-        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.hermes/config.yaml). El agente no volverá a preguntar por comandos como este, ni en este chat ni en futuros.`
+        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.sana/config.yaml). El agente no volverá a preguntar por comandos como este, ni en este chat ni en futuros.`
     },
     themePicker: {
       basicDetail: 'Para hablar con tu agente.'
@@ -956,7 +956,7 @@ export const esRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'Hermes en esta máquina necesita una actualización para configurar sin chat. Ejecuta hermes update en esa máquina, reinicia Hermes y vuelve a intentarlo. Tus chats no han cambiado.'
+        'Hermes en esta máquina necesita una actualización para configurar sin chat. Ejecuta sana update en esa máquina, reinicia Hermes y vuelve a intentarlo. Tus chats no han cambiado.'
     },
     intro: {
       greeting: 'Hola, soy tu agente.'

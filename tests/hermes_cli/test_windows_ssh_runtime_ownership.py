@@ -30,7 +30,7 @@ def test_isolated_bootstrap_is_owned_without_accepting_foreign_source(tmp_path):
         # process_state rightly answers "argv-unavailable"; probe once the new image is in place.
         wait_until(lambda: "--ssh-owner-nonce" in psutil.Process(child.pid).cmdline(), what="the child's exec")
         created = int(psutil.Process(child.pid).create_time() * 1_000_000_000)
-        launcher = str(tmp_path / "hermes.exe")
+        launcher = str(tmp_path / "sana.exe")
         state = process_state(child.pid, created, launcher, nonce)
         assert state["alive"] and state["owned"], state
         assert not process_state(child.pid, created, launcher, "b" * 16)["owned"]
@@ -52,6 +52,6 @@ def test_foreign_inline_source_carrying_a_module_name_is_not_ownership(monkeypat
             return True
 
     monkeypatch.setattr(psutil, "Process", lambda _pid: Process())
-    state = process_state(123, 1_700_000_000_000_000_000, str(tmp_path / "hermes.exe"), "a" * 16)
+    state = process_state(123, 1_700_000_000_000_000_000, str(tmp_path / "sana.exe"), "a" * 16)
     assert state["alive"]
     assert not state["owned"], state

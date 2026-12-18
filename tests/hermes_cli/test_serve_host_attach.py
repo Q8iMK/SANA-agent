@@ -172,7 +172,7 @@ def test_an_explicit_endpoint_the_owner_cannot_serve_is_refused(host_dir, owner,
 
 
 def test_dashboard_is_never_routed_to_a_headless_backend(host_dir, owner, capsys):
-    """`hermes serve` and `hermes dashboard` publish the same host role; only one mounts the SPA,
+    """`hermes serve` and `sana dashboard` publish the same host role; only one mounts the SPA,
     so attaching a dashboard user to a headless backend opens a URL with no UI behind it."""
     owner.serves_spa["value"] = False
     _publish(hr.process_create_time(), port=owner.port)

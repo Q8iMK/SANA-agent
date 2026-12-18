@@ -34,7 +34,7 @@ interface StateDbPreflight {
   home: string
   log: (message: string) => void
   /**
-   * The installation launcher of a PM-managed checkout (`.hermes/bin/hermes`).
+   * The installation launcher of a PM-managed checkout (`.sana/bin/sana`).
    * A managed checkout carries no venv of its own — the launcher owns
    * interpreter and generation selection there — so the snapshot runs through
    * it exactly like the update check does (`readSourceUpdate`).
@@ -85,7 +85,7 @@ export async function preflightStateDb({
   } catch (error: unknown) {
     const message =
       `state.db pre-flight failed: ${error instanceof Error ? error.message : String(error)}. ` +
-      'Update cancelled before backend shutdown. Update the selected installation with its hermes update command, then retry.'
+      'Update cancelled before backend shutdown. Update the selected installation with its sana update command, then retry.'
 
     log(`[updates] ${message}`)
     throw new Error(message, { cause: error })

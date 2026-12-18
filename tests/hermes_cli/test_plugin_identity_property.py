@@ -7,7 +7,7 @@ name), case variants, blank entries, a nested ``team/<x>`` key and unrelated nam
 flat folder claiming a bundled plugin's key from another directory name), for every plugin that left core on
 this tree, a plugin core never shipped and a bundled one. It asserts that the loader's gate (``gate_manifest``
 over discovery's own scan and winner rule), PM's dependency selection, the default-plugin installer's
-``_settled``, the left-core migrator's ``_installed_for_good`` and ``hermes plugins`` status agree per tree,
+``_settled``, the left-core migrator's ``_installed_for_good`` and ``sana plugins`` status agree per tree,
 and that an update evicting one selected tree leaves every other tree's verdict as it was.
 A counterexample a reviewer finds joins ``_SHAPES`` / ``_spellings`` / ``known``.
 """
@@ -136,7 +136,7 @@ def _check(home: Path, row, entry, plugin: str, enabled: list, disabled: list, t
                                             source="user", dir_path=manifest.path)
         want = {"load": "enabled", "disabled": "disabled", "off": "not enabled"}[loader[Path(str(manifest.path))]]
         if status != want:
-            failures.append(("hermes plugins", manifest.path, status, want))
+            failures.append(("sana plugins", manifest.path, status, want))
     identities = installed_trees(home / "plugins")
     for tree in sorted(pm_selected):
         after = _loader_verdicts(home, *_evicted(entries, tree))
@@ -221,7 +221,7 @@ def test_every_plugin_list_reader_gives_the_loaders_verdict(
             trees = _install(home, shape, plugin)
             (home / "config.yaml").write_text(yaml.safe_dump({"plugins": {"enabled": enabled, "disabled": disabled}}))
             monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda home=home: home)
-            monkeypatch.setenv("HERMES_HOME", str(home))
+            monkeypatch.setenv("SANA_HOME", str(home))
             try:
                 failures += [(shape, enabled, disabled, *f) for f in _check(home, row, entry, plugin, enabled, disabled, trees)]
             except Exception as exc:  # health: allow BLE001 -- a reader that raises is a counterexample, reported with its case

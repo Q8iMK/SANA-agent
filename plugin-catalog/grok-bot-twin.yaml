@@ -27,7 +27,7 @@ known_issues:
   - "From the Grok desktop app's local files, botport opens only the bot list and the selected bots' transcript files; those hold no instructions, skills, schedules or connections. Instructions are pasted by you or imported from the setup export the bot writes when you ask it (routines then arrive switched off, connections as names only); skills can travel through optional skill sync, whose Grok half was tested against botport in a pretend box with invented bots, not inside a Grok account; a bot's Grok memory and Grok model setting are not copied. Between your own computers skills and settings follow one way, from the Mac with the Grok app, and a connector must be set up on each computer (only its name follows)."
   - "Staying up to date while Hermes is closed is a terminal command (`hermes twin background on`), not a button. The Twins page was clicked through on macOS only; Linux (Omarchy, no other distribution) and Windows were tested with the terminal commands."
   - "Finishing several twins at once was tested with invented bots and setup-export files, not inside a Grok account; whether a bot also saves its export into skill sync's shared folder when asked is not verified, so Downloads and drag and drop stay the default."
-  - "Under plugins.isolation: host, Hermes skips plugin CLI commands, so `hermes twin` is unavailable; use `/twin` or the Twins page in Hermes Desktop."
+  - "Under plugins.isolation: host, Hermes skips plugin CLI commands, so `hermes twin` is unavailable; use `/twin` or the Twins page in SANA Desktop."
 capabilities:
   provides_tools:
     - twin_status

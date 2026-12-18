@@ -58,7 +58,7 @@ def test_the_trial_is_never_claimed_outside_a_first_desktop_install(portal, monk
 
 
 def _person_at_terminal(mp):
-    """A person answering ``hermes setup``: a TTY stdin, no container, no CI, not spawned."""
+    """A person answering ``sana setup``: a TTY stdin, no container, no CI, not spawned."""
     import io
     import sys
 
@@ -80,7 +80,7 @@ CLI_BLOCKED = {
 
 @pytest.mark.parametrize("case", [None, *CLI_BLOCKED])
 def test_cli_setup_claims_only_for_a_person_at_a_terminal_once(portal, monkeypatch, case):
-    """First-run ``hermes setup`` may claim the trial when a person answers it in a real terminal;
+    """First-run ``sana setup`` may claim the trial when a person answers it in a real terminal;
     scripted, CI and container runs cannot, and the once-per-user rule still holds."""
     _person_at_terminal(monkeypatch)
     if case:
@@ -427,11 +427,11 @@ def test_a_named_profile_never_looks_ready_on_the_default_profiles_trial(portal,
 
     _person_at_terminal(monkeypatch)
     assert welcome_trial.claim_desktop_free_tier(surface="cli_setup") is not None
-    root = os.environ["HERMES_HOME"]
+    root = os.environ["SANA_HOME"]
     named = tmp_path / "named"
     (named / "profiles").mkdir(parents=True)
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda **_kw: __import__("pathlib").Path(root))
-    monkeypatch.setenv("HERMES_HOME", str(named))
+    monkeypatch.setenv("SANA_HOME", str(named))
 
     assert anon_auth.free_inference_active()  # runtime still shares the root trial
     assert not _has_any_provider_configured(strict_profile_scope=True)

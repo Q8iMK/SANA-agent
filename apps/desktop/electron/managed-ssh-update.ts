@@ -5,7 +5,7 @@
  * maps, while this file owns the security-sensitive ordering and the remote
  * wire protocol:
  *
- *   gate dials -> drain every captured scope -> detached `hermes update`
+ *   gate dials -> drain every captured scope -> detached `sana update`
  *   -> correlated terminal marker + durable receipt -> restore every scope
  *   -> lift the gate
  *
@@ -241,7 +241,7 @@ function buildPosixManagedUpdateLaunch(target: RemoteUpdateTarget, correlationId
   const launcherWord = expandRemotePath(hermesPath)
 
   const updateCommand =
-    `env HERMES_HOME=${homeWord} ` +
+    `env SANA_HOME=${homeWord} ` +
     `HERMES_UPDATE_CORRELATION_ID=${shq(correlation)} ` +
     'HERMES_UPDATE_ORIGIN_PROFILE=default ' +
     `HERMES_UPDATE_ORIGIN_HOME=${homeWord} ` +
@@ -285,7 +285,7 @@ function buildWindowsManagedUpdateLaunch(target: RemoteUpdateTarget, correlation
 
   const wrapper = [
     '$ErrorActionPreference="Continue"',
-    `$env:HERMES_HOME=${psLiteral(home)}`,
+    `$env:SANA_HOME=${psLiteral(home)}`,
     `$env:HERMES_UPDATE_CORRELATION_ID=${psLiteral(correlation)}`,
     '$env:HERMES_UPDATE_ORIGIN_PROFILE="default"',
     `$env:HERMES_UPDATE_ORIGIN_HOME=${psLiteral(home)}`,
@@ -540,7 +540,7 @@ function managedUpdateMessage(
     // stash) is the producer's exact manual instruction, shown verbatim, and a
     // self-remedied follow-up's reason already names its own fix command.
     (rerunnable.length
-      ? ` Re-run \`hermes update\` on the remote to finish ${rerunnable.map(step => step.step).join(', ')}.`
+      ? ` Re-run \`sana update\` on the remote to finish ${rerunnable.map(step => step.step).join(', ')}.`
       : '') +
     (userAction?.reason ? ` ${userAction.reason}` : '')
 
@@ -1048,7 +1048,7 @@ function managedSshDrainBlocker(
       reason: REMOTE_GATEWAY_ATTACHED,
       message:
         `Skipped: this connection uses the Hermes gateway running on the remote (${attached.join(', ')}), ` +
-        'and Desktop does not stop or restart it. Run `hermes update` on the remote; Desktop reconnects when its gateway is back.'
+        'and Desktop does not stop or restart it. Run `sana update` on the remote; Desktop reconnects when its gateway is back.'
     }
   }
 
@@ -1062,7 +1062,7 @@ function managedSshDrainBlocker(
     reason: DARWIN_DRAIN_UNSUPPORTED,
     message:
       `Skipped: Desktop cannot safely stop its running Hermes serve on this macOS remote (${blocked.join(', ')}). ` +
-      'Disconnect it, or run `hermes update` on the remote, then retry.'
+      'Disconnect it, or run `sana update` on the remote, then retry.'
   }
 }
 

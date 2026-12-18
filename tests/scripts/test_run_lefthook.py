@@ -159,11 +159,11 @@ def test_hook_job_requires_explicit_roots_before_sync(checkout: Path, just_on_pa
     setup_calls = checkout.parent / "setup-calls"
     (checkout / "setup-hermes.sh").write_text(f'echo sync >> "{posix(setup_calls)}"; exit 1\n', encoding="utf-8")
     env = {**os.environ, "HOME": posix(home), "PATH": f"{posix(bindir)}:/usr/bin:/bin"}
-    for name in ("HERMES_HOME", "HERMES_RUNTIME_DIR", "__HERMES_ACTIVATED"):
+    for name in ("SANA_HOME", "HERMES_RUNTIME_DIR", "__HERMES_ACTIVATED"):
         env.pop(name, None)
 
     command = ["sh", str(checkout / "scripts" / "hook-just"), "ruff", "a.py"]
-    for roots in ({}, {"HERMES_HOME": posix(home / "test-home")},
+    for roots in ({}, {"SANA_HOME": posix(home / "test-home")},
                   {"HERMES_RUNTIME_DIR": posix(home / "test-tools")}):
         run = subprocess.run(command, cwd=checkout, env=env | roots,
                              capture_output=True, text=True, timeout=60, check=False)
@@ -171,7 +171,7 @@ def test_hook_job_requires_explicit_roots_before_sync(checkout: Path, just_on_pa
         assert not setup_calls.exists(), run.stderr
         assert "source ./activate" in run.stderr
 
-    subprocess.run(command, cwd=checkout, env=env | {"HERMES_HOME": posix(home / "test-home"),
+    subprocess.run(command, cwd=checkout, env=env | {"SANA_HOME": posix(home / "test-home"),
                                                     "HERMES_RUNTIME_DIR": posix(home / "test-tools")},
                    capture_output=True, text=True, timeout=60, check=False)
     assert setup_calls.read_text(encoding="utf-8").splitlines() == ["sync"]

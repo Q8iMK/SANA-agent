@@ -1,4 +1,4 @@
-"""Credential sections of `hermes status`, run through ``status._SECTIONS`` with its shared context.
+"""Credential sections of `sana status`, run through ``status._SECTIONS`` with its shared context.
 Origin helpers (``_row``, ``_first_env_value``, ...) are resolved through the ``hermes_cli.status``
 module object so tests that monkeypatch that module keep working."""
 
@@ -65,8 +65,8 @@ _FILE_REFRESH_ROWS = (
 
 _OAUTH_BLOCKS = (
     # (row name, auth getter, login hint, detail rows)
-    ("OpenAI Codex", "get_codex_auth_status", "hermes model", _FILE_REFRESH_ROWS),
-    ("Qwen OAuth", "get_qwen_auth_status", "hermes model", (
+    ("OpenAI Codex", "get_codex_auth_status", "sana model", _FILE_REFRESH_ROWS),
+    ("Qwen OAuth", "get_qwen_auth_status", "sana model", (
         ("Auth file:", "auth_file", None, None),
         ("Access exp:", "expires_at_ms", _qwen_expiry, None),
         ("Error:", "error", None, False))),
@@ -106,7 +106,7 @@ def _render_auth_providers(ctx):
     _status._section("Auth Providers")
     from hermes_cli import auth
     try:
-        # Read-only display: the refresh-free snapshot, so `hermes status` never performs an OAuth
+        # Read-only display: the refresh-free snapshot, so `sana status` never performs an OAuth
         # refresh or burns a single-use refresh token.
         nous_status = auth.get_nous_auth_status_local()
         statuses = {getter: getattr(auth, getter)() for _, getter, _, _ in _OAUTH_BLOCKS[:3]}
@@ -188,7 +188,7 @@ def _render_apikey_providers(ctx):
     _status._section("API-Key Providers")
     for pname, env_vars in _APIKEY_PROVIDERS.items():
         configured = bool(_status._first_env_value(env_vars)) or pool_holds_credential_for(env_vars)
-        _status._row(pname, configured, "configured" if configured else "not configured (run: hermes model)", 16, " ")
+        _status._row(pname, configured, "configured" if configured else "not configured (run: sana model)", 16, " ")
 
     # LM Studio reachability: probe only when it is the active provider so users with foreign
     # configs see no noise. Auth rejection vs. a silent empty list is the common support case.

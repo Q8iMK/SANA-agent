@@ -48,5 +48,5 @@ class TestHermesExeShims:
     ):
         names = {path.name for path in main_install_repair._hermes_exe_shims(fake_scripts_dir)}
 
-        assert {"hermes.exe", "hermes-agent.exe", "hermes-acp.exe"} <= names
-        assert "hermes-gateway.exe" in names
+        assert {"sana.exe", "hermes-agent.exe", "hermes-acp.exe"} <= names
+        assert "sana-gateway.exe" in names

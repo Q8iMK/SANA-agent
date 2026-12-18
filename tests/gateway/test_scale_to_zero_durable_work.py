@@ -16,7 +16,7 @@ def test_profile_work_ignores_request_override_and_includes_parked_profile(tmp_p
     (profile / "gateway.parked").touch()
     foreign = tmp_path / "another-install"
     foreign.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     leases = open_persistence(profile_scope(home=profile)).coordination
     assert leases.try_acquire_turn_lease(session_id="conversation", holder="unknown-holder")
     token = set_hermes_home_override(str(foreign))

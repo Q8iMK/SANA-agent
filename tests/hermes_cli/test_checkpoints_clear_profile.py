@@ -17,10 +17,10 @@ def test_clear_reads_the_active_profile_not_the_one_the_module_loaded_under(tmp_
     kept.mkdir(parents=True)
     active.mkdir()
 
-    monkeypatch.setenv("HERMES_HOME", str(loaded_under))
+    monkeypatch.setenv("SANA_HOME", str(loaded_under))
     from agent.checkpoints import manager as checkpoint_manager
     importlib.reload(checkpoint_manager)
-    monkeypatch.setenv("HERMES_HOME", str(active))
+    monkeypatch.setenv("SANA_HOME", str(active))
 
     from hermes_cli.checkpoints import cmd_clear
 

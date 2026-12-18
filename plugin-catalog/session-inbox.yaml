@@ -14,7 +14,7 @@ platforms: []
 screenshots:
   - https://raw.githubusercontent.com/didiermortier/hermes-session-inbox/5de6f46260327d67f830be3b14f94f48b71f24e4/assets/screenshot.png
 known_issues:
-  - Requires Hermes Desktop; enable the plugin after installation.
+  - Requires SANA Desktop; enable the plugin after installation.
   - Archive is kept by the Inbox only, so an archived session stays in the Hermes Chats list until the SDK offers an archive call for stored sessions.
   - Folder pictures need a one-time folder grant (New session, Project pictures) and are not shown in the web app.
   - The screenshot is a layout preview drawn with sample data.

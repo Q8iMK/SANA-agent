@@ -156,7 +156,7 @@ def active_clients() -> list[dict]:
 def session_source() -> str:
     """The label the calling session was created with: its launch policy's ``source``. ``cli``,
     ``tui``, ``gui`` or ``acp`` for a chat opened in that client, ``tool`` for a run a third-party
-    integration launched (``hermes chat --source tool``), ``oneshot`` for a finite ``chat -q`` /
+    integration launched (``sana chat --source tool``), ``oneshot`` for a finite ``chat -q`` /
     ``-z`` run; any other non-empty value is a label Hermes gives a session it starts itself. It is a
     launch label, not proof that a person is waiting. ``""`` says only that no launch policy is
     bound: outside a session, for a person's messaging chat turn and for a cron run

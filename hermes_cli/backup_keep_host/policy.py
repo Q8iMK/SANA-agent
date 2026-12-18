@@ -47,7 +47,7 @@ the agent back.
 
 In an s6 container (the image Hermes Cloud runs) the gateway owns the profile, and ``hermes import``
 refuses ``state.db`` while it does. :func:`gateway_paused` asks the gateway to drain and exit through
-its control socket (the ``pause-for-update`` verb ``hermes update`` uses) with its s6 slot marked
+its control socket (the ``pause-for-update`` verb ``sana update`` uses) with its s6 slot marked
 run-once so the supervisor does not bring it back mid-restore, then starts the slot again.
 """
 
@@ -647,7 +647,7 @@ class KeepHostImport:
         self.tombstoned = sorted(self.created)
 
     def remove_created_profiles(self) -> None:
-        """Remove tombstoned install profiles through ``hermes profile delete``'s own flow (services,
+        """Remove tombstoned install profiles through ``sana profile delete``'s own flow (services,
         multiplexer, identity, the owner wait), after the import released their ``gateway.lock``:
         removing a home whose lock this process holds fails on Windows and frees the lock on POSIX."""
         for name in self.tombstoned:
@@ -870,7 +870,7 @@ def gateway_paused(home: Path):
             manager.start(slot)
             print(f"Started the gateway ({slot}) again.")
         except (S6Error, OSError) as exc:
-            print(f"{GATEWAY_DOWN_LINE}{slot}: {exc}\n  Start it with: hermes gateway start")
+            print(f"{GATEWAY_DOWN_LINE}{slot}: {exc}\n  Start it with: sana gateway start")
 
 
 @contextmanager

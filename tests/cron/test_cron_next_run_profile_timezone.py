@@ -46,7 +46,7 @@ def test_foreign_process_tick_persists_owning_profile_offset(
         "timezone: America/New_York\n", encoding="utf-8"
     )
 
-    monkeypatch.setenv("HERMES_HOME", str(backend_home))
+    monkeypatch.setenv("SANA_HOME", str(backend_home))
 
     # Backend process resolves its own timezone first (process startup).
     assert hermes_time.now().utcoffset() == datetime.now(

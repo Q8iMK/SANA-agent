@@ -61,7 +61,7 @@ def gateway(tmp_path, monkeypatch):
     launch, b = tmp_path / "launch", tmp_path / "launch" / "profiles" / "b"
     _home(launch, "launch")
     _home(b, "b")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-auth"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     for key in ("HERMES_PORTAL_BASE_URL", "NOUS_PORTAL_BASE_URL", "NOUS_INFERENCE_BASE_URL",

@@ -15,7 +15,7 @@ from hermes_cli.kanban_parser import build_parser
     [(None, None, "alpha"), ("beta", None, "beta"), ("alpha", "beta", "beta")],
 )
 def test_watch_names_resolved_board(tmp_path, monkeypatch, capsys, environment, explicit, expected):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_KANBAN_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_DB", raising=False)
     monkeypatch.delenv("HERMES_KANBAN_BOARD", raising=False)

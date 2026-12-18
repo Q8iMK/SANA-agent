@@ -3,7 +3,7 @@
 Author a Hermes **skin** — one YAML file that themes the CLI, the TUI, and the
 desktop GUI at once. The skin engine (`hermes_cli/skin_engine.py`) resolves the
 active skin and the gateway pushes it to every surface, so a file dropped in
-`~/.hermes/skins/` is the theme analogue of a plugin: no code, all surfaces. This
+`~/.sana/skins/` is the theme analogue of a plugin: no code, all surfaces. This
 skill covers writing a good skin and activating it; it does not build GUI theme
 editors or ship built-in presets.
 
@@ -17,10 +17,10 @@ editors or ship built-in presets.
 
 ## Prerequisites
 
-- Write access to the Hermes home dir — `~/.hermes` by default, or `$HERMES_HOME`
+- Write access to the Hermes home dir — `~/.sana` by default, or `$SANA_HOME`
   / the active profile's dir. Skins live in `<hermes-home>/skins/`.
 - Native tools: `write_file` (create the YAML), `read_file` / `search_files`
-  (inspect existing skins), `terminal` (activate via `hermes config set`).
+  (inspect existing skins), `terminal` (activate via `sana config set`).
 
 ## How to Run
 
@@ -70,7 +70,7 @@ so to recolor *only* tool calls (the classic "change the gold `●`") set `ui_to
 3. **Apply it yourself — never hand-edit `config.yaml`.** Run the safe writer via
    `terminal`:
    ```
-   hermes config set display.skin <name>
+   sana config set display.skin <name>
    ```
    The gateway's skin watcher notices the change and **repaints every surface live
    within ~a second** — CLI, TUI, and desktop — and the skin appears in
@@ -78,7 +78,7 @@ so to recolor *only* tool calls (the classic "change the gold `●`") set `ui_to
    `/skin` (they still can, but it's your job). The writer emits valid YAML — a
    hand-edit can corrupt the file and break the live gateway (including `/`).
 4. **Confirm the new look landed** and tell the user how to revert: run
-   `hermes config set display.skin default` (or they can `/skin default`).
+   `sana config set display.skin default` (or they can `/skin default`).
 
 ## Tweak the active look (change one thing)
 
@@ -99,8 +99,8 @@ enumerate.
 
 ## Pitfalls
 
-- **Don't hardcode `~/.hermes`** when a profile is active — resolve the real home
-  from `$HERMES_HOME` first, falling back to `~/.hermes`.
+- **Don't hardcode `~/.sana`** when a profile is active — resolve the real home
+  from `$SANA_HOME` first, falling back to `~/.sana`.
 - **Keep `#rrggbb` hex.** Shorthand `#rgb`, `rgb()`, and named colors are not
   guaranteed to parse on every surface.
 - **Set `background`.** Without it the GUI has to guess a base surface from text
@@ -108,10 +108,10 @@ enumerate.
 - **Name collisions**: a skin named like a desktop built-in (`mono`, `slate`,
   `cyberpunk`, `nous`, `midnight`, `ember`) won't override that built-in on the
   GUI. Pick a fresh name.
-- **Never hand-edit `config.yaml` to activate.** Use `hermes config set
+- **Never hand-edit `config.yaml` to activate.** Use `sana config set
   display.skin <name>` — a stray indent in a manual edit corrupts the file and
   can break the live gateway (including `/`). One command, always valid.
-- **You apply it, not the user.** `hermes config set display.skin <name>` is
+- **You apply it, not the user.** `sana config set display.skin <name>` is
   enough — the gateway's watcher repaints every surface within ~a second. Don't
   defer to "type /skin yourself"; that's the old behavior.
 - **To change one color, edit the ACTIVE skin — never fork `default`.** Forking
@@ -123,5 +123,5 @@ enumerate.
 
 - `read_file` the written `<hermes-home>/skins/<name>.yaml` and confirm valid
   YAML with the intended `name` and `colors`.
-- Run `hermes config get display.skin` and confirm it reports `<name>`.
+- Run `sana config get display.skin` and confirm it reports `<name>`.
 - The repaint lands as this turn ends — ask the user to confirm the new look.

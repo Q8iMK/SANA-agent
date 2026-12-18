@@ -87,7 +87,7 @@ def test_source_launch_ignores_an_npm_retry_count_pnpm_ignores(tui_source, monke
     import os
 
     root, _ = tui_source
-    npmrc = Path(os.environ["HERMES_HOME"]) / "npmrc"
+    npmrc = Path(os.environ["SANA_HOME"]) / "npmrc"
     npmrc.write_text(npmrc.read_text(encoding="utf-8") + "fetch-retries=5\n", encoding="utf-8")
     monkeypatch.setenv("npm_config_fetch_retries", "5")
     main_tui_launch._make_tui_argv(root / "ui-tui", tui_dev=False)
@@ -119,7 +119,7 @@ def test_failed_dependency_preparation_launches_the_previous_build(tui_source, m
     assert argv[-1] == str(root / "ui-tui/dist/entry.js")
     assert subprocess.run(argv, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip() == "tui"
     assert "previous TUI build was started" in capsys.readouterr().err
-    assert len(notices) == 1 and "hermes update" in notices[0]
+    assert len(notices) == 1 and "sana update" in notices[0]
     assert _events(root) == []
     # --dev runs the sources, and a forced build asks for them: both need the dependencies.
     with pytest.raises(subprocess.CalledProcessError):

@@ -16,7 +16,7 @@ readme: false
 platforms: []
 known_issues:
   - "Needs a trusted hermes-finance app checkout prepared with Python 3.12 and `uv sync`; set HERMES_FINANCE_APP_DIR to it."
-  - "`hermes plugins validate` warns (rule 9) about imports of gateway.session_context, tools.approval, cron.jobs and cron.scheduler: they keep approvals blocked in unattended runs and drive the opt-in report jobs; no core function is patched."
+  - "`sana plugins validate` warns (rule 9) about imports of gateway.session_context, tools.approval, cron.jobs and cron.scheduler: they keep approvals blocked in unattended runs and drive the opt-in report jobs; no core function is patched."
 capabilities:
   provides_tools:
     - finance_spend

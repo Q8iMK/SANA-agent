@@ -125,7 +125,7 @@ printf 'DISPLAY=:%s\\n' "$HERMES_BD_DISPLAY_NUM" > "$HERMES_BD_ENV_FILE"
 sleep 30
 """
 
-# One start() per process: state_dir() is HERMES_HOME-scoped and process-global, so two profiles need two
+# One start() per process: state_dir() is SANA_HOME-scoped and process-global, so two profiles need two
 # interpreters — which is also how two gateway profiles race on a real host.
 _DRIVER = """
 import json, os, sys
@@ -160,7 +160,7 @@ def start_in_fresh_process(tmp_path):
     procs: list[subprocess.Popen] = []
 
     def launch(home: Path) -> subprocess.Popen:
-        env = {**os.environ, "HERMES_HOME": str(home)}
+        env = {**os.environ, "SANA_HOME": str(home)}
         proc = subprocess.Popen([sys.executable, "-c", _DRIVER.format(repo=repo, scratch=str(tmp_path))],
                                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         procs.append(proc)

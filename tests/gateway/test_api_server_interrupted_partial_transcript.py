@@ -67,7 +67,7 @@ async def _stream_then_drop(port: int) -> str:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("disconnect", [True, False], ids=["client_disconnects", "stream_completes"])
 async def test_disconnected_stream_keeps_partial_reply_marked_interrupted(disconnect, monkeypatch):
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     turn_done = _turn_finished_event(monkeypatch)
     reply = LONG_REPLY if disconnect else SHORT_REPLY
     with FakeLLMServer([Text(reply, chunk_chars=8, delay_per_chunk=0.02)]) as srv:

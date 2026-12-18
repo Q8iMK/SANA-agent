@@ -1,7 +1,7 @@
 """Native plugin surface conformance: a frozen plugin keeps working through the real discovery path.
 
 ``fixtures/conformance_surface`` is written the way the plugin guide tells an external author to
-write a plugin. It is copied into a temp ``HERMES_HOME``, enabled in that home's ``config.yaml`` and
+write a plugin. It is copied into a temp ``SANA_HOME``, enabled in that home's ``config.yaml`` and
 loaded by the process plugin manager, as ``hermes`` itself loads it. The tests assert what a user
 of the plugin would see: the tool answers through ``handle_function_call``, hooks fire with the
 documented keyword fields, middleware rewrites the call, ``/conformance-ping`` and
@@ -65,7 +65,7 @@ def surface(tmp_path, monkeypatch):
     _install_fixture(home)
     bundled = tmp_path / "no-bundled-plugins"
     bundled.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
     plugins._reset_plugin_managers_for_tests()
     plugins.discover_plugins()
@@ -180,7 +180,7 @@ def test_cli_command_runs_from_the_hermes_entry_point(tmp_path):
     _install_fixture(home)
     bundled = tmp_path / "no-bundled-plugins"
     bundled.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(home), "HERMES_BUNDLED_PLUGINS": str(bundled),
+    env = {**os.environ, "SANA_HOME": str(home), "HERMES_BUNDLED_PLUGINS": str(bundled),
            "HOME": str(tmp_path / "os-home"), "PYTHONPATH": str(_ROOT)}
     proc = subprocess.run([sys.executable, "-m", "hermes_cli.main", "conformance-cli", "--word", "hi"],
                           cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120, check=False)

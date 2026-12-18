@@ -5,7 +5,7 @@ own key: resolution sends that key and attaches no pool (``_owned_url_credential
 pool rows are another account's). The restore must not re-attach the built-in's pool and swap in
 its Claude Code login row, which records no address and so passes the endpoint check.
 
-Real pool: the test's HERMES_HOME holds config.yaml and auth.json, and a temporary
+Real pool: the test's SANA_HOME holds config.yaml and auth.json, and a temporary
 CLAUDE_CONFIG_DIR holds the Claude Code login that ``load_pool("anthropic")`` seeds.
 """
 

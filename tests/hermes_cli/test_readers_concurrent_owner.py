@@ -11,7 +11,7 @@ def test_cli_readers_observe_committed_state_during_writer_transaction(tmp_path)
     home = tmp_path / 'profile'
     home.mkdir()
     env = hermes_child_env(('PATH', 'SYSTEMROOT', 'LANG', 'TZ'))
-    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(repo))
+    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), SANA_HOME=str(home), PYTHONPATH=str(repo))
     code = '''
 import os, subprocess, sys
 from pathlib import Path
@@ -42,7 +42,7 @@ def readers(conn):
     raise RollBack  # roll the write transaction back
 
 
-with open_persistence(profile_scope(home=Path(os.environ['HERMES_HOME']))) as owner:
+with open_persistence(profile_scope(home=Path(os.environ['SANA_HOME']))) as owner:
     seed_session(owner, 'committed-fixture', 'cli')
     seed_messages(owner, 'committed-fixture', {'role': 'user', 'content': 'committed text'})
     owner.sessions.set_title('committed-fixture', 'Committed title')

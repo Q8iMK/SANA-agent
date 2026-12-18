@@ -13,10 +13,10 @@ import pytest
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("ALIAS_HOST_KEY", "sk-alias-env-secret")
     (hermes_home / "config.yaml").write_text(
         "model:\n  provider: custom\n  base_url: http://127.0.0.1:1/v1\n  default: model-main\n"
@@ -28,7 +28,7 @@ def home(tmp_path, monkeypatch):
     from gateway import run as gateway_run
     from hermes_cli import model_switch
     # gateway.run freezes the launch home at first import: a file earlier in the same process
-    # imported it under that file's HERMES_HOME, so pin it to this test's home.
+    # imported it under that file's SANA_HOME, so pin it to this test's home.
     monkeypatch.setattr(gateway_run, "_hermes_home", hermes_home)
     model_switch.DIRECT_ALIASES.clear()
     return hermes_home

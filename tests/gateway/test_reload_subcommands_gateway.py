@@ -242,4 +242,4 @@ async def test_help_names_the_profiles_own_skills_folder_for_an_older_reload_ski
     runner = _gated(["reload-skills"])
     help_text = str(await runner._handle_message(_gated_event("/help", _make_source(user_id="999"))))
     assert f"`/reload skills` -- Re-scan {display_hermes_home()}/skills/" in help_text
-    assert "~/.hermes/skills/" not in help_text
+    assert "~/.sana/skills/" not in help_text

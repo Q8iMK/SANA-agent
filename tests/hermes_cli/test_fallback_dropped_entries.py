@@ -27,14 +27,14 @@ def _reset_warned():
 
 
 def test_dropped_entries_warn_once_per_value_and_profile_redacted_and_blank_declares_nothing(caplog, tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "default"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "default"))
     with caplog.at_level(logging.WARNING, logger="hermes_cli.fallback_config"):
         for declared in ([_MISSING_PROVIDER], [_MISSING_MODEL], [_STRING_ENTRY]):
             assert get_fallback_chain({"fallback_providers": declared}) == []
             assert get_fallback_chain({"fallback_providers": declared}) == []  # deduped
         for blank in ({}, "", [{}], None):
             assert get_fallback_chain({"fallback_providers": blank, "fallback_model": blank}) == []
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "other"))  # same entry, another profile: its own warning
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / "other"))  # same entry, another profile: its own warning
         assert get_fallback_chain({"fallback_providers": [_MISSING_PROVIDER]}) == []
     messages = [r.getMessage() for r in caplog.records if r.name == "hermes_cli.fallback_config"]
     assert len(messages) == 4, messages
@@ -44,9 +44,9 @@ def test_dropped_entries_warn_once_per_value_and_profile_redacted_and_blank_decl
 
 
 def test_fallback_list_and_check_name_dropped_entries_beside_usable_ones(tmp_path, monkeypatch, capsys):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from hermes_cli import fallback_check as fc
     from hermes_cli.fallback_cmd import cmd_fallback_list
 

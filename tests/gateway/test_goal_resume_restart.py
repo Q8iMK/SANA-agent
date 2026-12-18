@@ -28,10 +28,10 @@ from gateway.session import SessionSource
 from hermes_cli.goals import manager as goals
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     # get_hermes_home() prefers the context-local override over the env
     # var, so a set_hermes_home_override() leaked by ANY earlier test in
     # this process would silently point the goals DB at a dead tmp

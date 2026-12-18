@@ -1,4 +1,4 @@
-"""Gateway platform setup wizard (hermes gateway setup): platform registry/status table, per-platform setup prompts, service offer.
+"""Gateway platform setup wizard (sana gateway setup): platform registry/status table, per-platform setup prompts, service offer.
 
 Extracted from ``hermes_cli/gateway.py``. Bodies read facade helpers through ``_gw()`` (late
 binding on ``hermes_cli.gateway``) so the seams tests and callers patch on the facade keep
@@ -198,7 +198,7 @@ def _prompt_unauthorized_access(platform_key: str) -> None:
     elif is_email:
         _gw().print_success("  Unknown email senders will be ignored.")
     else:
-        _gw().print_info("  Skipped — configure later with 'hermes gateway setup'")
+        _gw().print_info("  Skipped — configure later with 'sana gateway setup'")
 
 
 def _telegram_auto_setup(token_var: str) -> tuple[bool, object]:
@@ -373,7 +373,7 @@ def _configure_platform(platform: dict) -> None:
     print_setup_header(f"{platform.get('emoji', '🔌')} {label}")
     required = entry.required_env if entry else []
     if required:
-        _gw().print_info(f"  Set these env vars in ~/.hermes/.env: {', '.join(required)}")
+        _gw().print_info(f"  Set these env vars in ~/.sana/.env: {', '.join(required)}")
     else:
         _gw().print_info(f"  Configure {label} in config.yaml under gateway.platforms.{platform['key']}")
     if platform.get("install_hint"):
@@ -409,7 +409,7 @@ def _install_catalog_pick(row) -> list[dict]:
         _gw().print_warning(f"  {warning}")
     rows = [_registry_row(entry) for key in result["platforms"] if (entry := platform_registry.get(key)) is not None]
     if not rows:
-        _gw().print_info("  It registered no messaging platform in this process; run 'hermes gateway setup' again.")
+        _gw().print_info("  It registered no messaging platform in this process; run 'sana gateway setup' again.")
     return rows
 
 
@@ -432,7 +432,7 @@ def _setup_service_action(
             _gw()._service_call(backend, action, None if action == "restart" else system)
         elif action == "restart" and windows:
             _gw().stop_profile_gateway()
-            _gw().print_info("Start manually: hermes gateway")
+            _gw().print_info("Start manually: sana gateway")
     except _gw().UserSystemdUnavailableError as e:
         _gw().print_error(f"  {failed_label} — user systemd not reachable:")
         _gw()._print_indented(str(e))
@@ -460,16 +460,16 @@ _WIZARD_BACKEND_LABELS = {"systemd": "systemd", "launchd": "launchd", "windows":
 # Post-setup guidance when no service backend applies, keyed by the fallthrough reason.
 _WIZARD_NO_SERVICE_LINES = {
     "wsl": (
-        "  WSL detected but systemd is not running.", "  Run in foreground: hermes gateway run",
-        "  For persistence:   tmux new -s hermes 'hermes gateway run'",
+        "  WSL detected but systemd is not running.", "  Run in foreground: sana gateway run",
+        "  For persistence:   tmux new -s hermes 'sana gateway run'",
         "  To enable systemd: add systemd=true to /etc/wsl.conf, then 'wsl --shutdown'",
     ),
     "termux": (
-        "  Termux does not use systemd/launchd services.", "  Run in foreground: hermes gateway run",
-        "  Or start it manually in the background (best effort): nohup hermes gateway run >{home}/logs/gateway.log 2>&1 &",
+        "  Termux does not use systemd/launchd services.", "  Run in foreground: sana gateway run",
+        "  Or start it manually in the background (best effort): nohup sana gateway run >{home}/logs/gateway.log 2>&1 &",
     ),
     "unsupported": (
-        "  Service install not supported on this platform.", "  Run in foreground: hermes gateway run",
+        "  Service install not supported on this platform.", "  Run in foreground: sana gateway run",
     ),
 }
 
@@ -528,10 +528,10 @@ def _wizard_install_service(backend: str) -> None:
     )
     if not (start_now or start_on_login):
         _gw().print_info("  Skipped start and auto-start setup.")
-        _gw().print_info("  You can install later: hermes gateway install")
+        _gw().print_info("  You can install later: sana gateway install")
         if _gw().supports_systemd_services():
-            _gw().print_info("  Or as a boot-time service: sudo hermes gateway install --system")
-        _gw().print_info("  Or run in foreground:  hermes gateway run")
+            _gw().print_info("  Or as a boot-time service: sudo sana gateway install --system")
+        _gw().print_info("  Or run in foreground:  sana gateway run")
         return
     try:
         installed_scope, did_install = None, True
@@ -549,12 +549,12 @@ def _wizard_install_service(backend: str) -> None:
             _gw()._setup_service_action("start", failed_label="Start failed", system=installed_scope == "system")
     except subprocess.CalledProcessError as e:
         _gw().print_error(f"  Install failed: {e}")
-        _gw().print_info("  You can try manually: hermes gateway install")
+        _gw().print_info("  You can try manually: sana gateway install")
     except SystemExit:
         # The backend installers exit non-zero on a refused write (a unit pinning another home);
         # setup reports it and goes on rather than ending the wizard.
         _gw().print_warning("  Gateway service install did not complete.")
-        _gw().print_info("  You can try manually: hermes gateway install")
+        _gw().print_info("  You can try manually: sana gateway install")
 
 
 def _wizard_post_setup() -> None:
@@ -586,7 +586,7 @@ def _wizard_post_setup() -> None:
         _gw()._print_info_lines(*(line.format(home=home) for line in _WIZARD_NO_SERVICE_LINES[reason]))
 
 
-# A system unit's start/install adopts its HERMES_HOME; the platform loop and post-setup checks after
+# A system unit's start/install adopts its SANA_HOME; the platform loop and post-setup checks after
 # it must run for this home, so each service call restores it on return, not at the dispatcher's end.
 @separate_service_operations()
 def gateway_setup():
@@ -611,6 +611,6 @@ def gateway_setup():
         _gw()._wizard_post_setup()
     else:
         print()
-        _gw().print_info("No platforms configured. Run 'hermes gateway setup' when ready.")
+        _gw().print_info("No platforms configured. Run 'sana gateway setup' when ready.")
 
     print()

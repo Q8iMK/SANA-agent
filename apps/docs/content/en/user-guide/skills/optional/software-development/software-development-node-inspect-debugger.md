@@ -14,10 +14,10 @@ Debug Node.js via --inspect + Chrome DevTools Protocol CLI.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/software-development/node-inspect-debugger` |
+| Source | Optional — install with `sana skills install official/software-development/node-inspect-debugger` |
 | Path | `optional-skills/software-development/node-inspect-debugger` |
 | Version | `1.0.0` |
-| Author | Hermes Agent |
+| Author | SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `debugging`, `nodejs`, `node-inspect`, `cdp`, `breakpoints`, `ui-tui` |
@@ -129,7 +129,7 @@ npm i -g chrome-remote-interface        # or project-local
 node --inspect-brk=9229 target.js &
 ```
 
-Driver script (save as `~/.hermes/cache/scratch/cdp-debug.js`):
+Driver script (save as `~/.sana/cache/scratch/cdp-debug.js`):
 
 ```javascript
 const CDP = require('chrome-remote-interface');
@@ -182,14 +182,14 @@ const CDP = require('chrome-remote-interface');
 Run it:
 
 ```bash
-node ~/.hermes/cache/scratch/cdp-debug.js
+node ~/.sana/cache/scratch/cdp-debug.js
 ```
 
 Hermes-specific note: `chrome-remote-interface` is NOT in `ui-tui/package.json`. Install it to a throwaway location if you don't want to dirty the project:
 
 ```bash
-mkdir -p ~/.hermes/cache/scratch/cdp-tools && cd ~/.hermes/cache/scratch/cdp-tools && npm i chrome-remote-interface
-NODE_PATH=~/.hermes/cache/scratch/cdp-tools/node_modules node ~/.hermes/cache/scratch/cdp-debug.js
+mkdir -p ~/.sana/cache/scratch/cdp-tools && cd ~/.sana/cache/scratch/cdp-tools && npm i chrome-remote-interface
+NODE_PATH=~/.sana/cache/scratch/cdp-tools/node_modules node ~/.sana/cache/scratch/cdp-debug.js
 ```
 
 ## Debugging Hermes ui-tui
@@ -217,13 +217,13 @@ cont
 
 When it pauses, `repl` → inspect `props`, state refs, `useInput` handler values, etc.
 
-### Debugging a running `hermes --tui`
+### Debugging a running `sana --tui`
 
 The TUI spawns Node from the Python CLI. Easiest path:
 
 ```bash
 # 1. Launch TUI
-hermes --tui &
+sana --tui &
 TUI_PID=$(pgrep -f 'ui-tui/dist/entry' | head -1)
 
 # 2. Enable inspector on that Node PID
@@ -264,8 +264,8 @@ await client.Profiler.enable();
 await client.Profiler.start();
 await new Promise(r => setTimeout(r, 5000));
 const { profile } = await client.Profiler.stop();
-require('fs').writeFileSync('~/.hermes/cache/scratch/cpu.cpuprofile', JSON.stringify(profile));
-// Open ~/.hermes/cache/scratch/cpu.cpuprofile in Chrome DevTools → Performance tab
+require('fs').writeFileSync('~/.sana/cache/scratch/cpu.cpuprofile', JSON.stringify(profile));
+// Open ~/.sana/cache/scratch/cpu.cpuprofile in Chrome DevTools → Performance tab
 ```
 
 ```javascript
@@ -274,7 +274,7 @@ await client.HeapProfiler.enable();
 const chunks = [];
 client.HeapProfiler.addHeapSnapshotChunk(({ chunk }) => chunks.push(chunk));
 await client.HeapProfiler.takeHeapSnapshot({ reportProgress: false });
-require('fs').writeFileSync('~/.hermes/cache/scratch/heap.heapsnapshot', chunks.join(''));
+require('fs').writeFileSync('~/.sana/cache/scratch/heap.heapsnapshot', chunks.join(''));
 ```
 
 ## Common Pitfalls

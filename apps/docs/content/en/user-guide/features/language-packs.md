@@ -9,7 +9,7 @@ description: "Add or override UI languages for the CLI, gateway, TUI and Desktop
 Hermes ships 17 UI languages (`display.language`). The list is **pluggable**: a language pack is a
 plugin (or a folder in your Hermes home) that adds a new language or overrides the wording of an
 existing one — for the Python side (CLI approval prompts, gateway replies, tool verbs, tips), the
-`hermes --tui` interface and the Desktop app, all from one pack.
+`sana --tui` interface and the Desktop app, all from one pack.
 
 What a pack translates is the **static UI text**. Agent responses, tool output, logs and slash-command
 *names* stay as they are; to make the agent itself answer in another language, say so in your prompt.
@@ -20,27 +20,27 @@ When Hermes looks up a string it walks these layers, top first, and takes the fi
 
 1. **Plugin language packs** — every installed plugin that declares `provides_locales` (the last one
    loaded wins when two packs cover the same key).
-2. **Your overlay** — `<HERMES_HOME>/locales/<lang>.yaml` (per agent: each agent home has its own
+2. **Your overlay** — `<SANA_HOME>/locales/<lang>.yaml` (per agent: each agent home has its own
    `locales/` folder).
 3. **Bundled** — the `locales/<lang>.yaml` files shipped with Hermes.
 4. The same three layers for English, then the raw key.
 
 Every layer may be **partial**: a pack or overlay only needs the keys it changes.
 
-`hermes config set display.language <id>` accepts any id one of these layers supplies. Unknown ids
+`sana config set display.language <id>` accepts any id one of these layers supplies. Unknown ids
 are refused with the list of available languages:
 
 ```
-$ hermes config set display.language pl
+$ sana config set display.language pl
 ✗ Unknown language 'pl' for display.language. Available: en, af, ar, de, es, ...
-  Install a language pack plugin (hermes plugins install <pack>) or drop <HERMES_HOME>/locales/<id>.yaml to add one.
+  Install a language pack plugin (sana plugins install <pack>) or drop <SANA_HOME>/locales/<id>.yaml to add one.
 ```
 
 ## Using a pack
 
 ```bash
-hermes plugins install https://github.com/teknium1/hermes-lang-pl   # or a catalog name
-hermes config set display.language pl
+sana plugins install https://github.com/teknium1/hermes-lang-pl   # or a catalog name
+sana config set display.language pl
 ```
 
 Restart running gateways/TUIs so they pick up the pack. The TUI and Desktop language switchers list
@@ -56,8 +56,8 @@ hermes-lang-pl/
   plugin.yaml
   locales/
     pl.yaml            # core: Python-side strings (approval.*, gateway.*, cli.*, display.*, slash.*, tips.*, ...)
-    pl.tui.yaml        # optional: hermes --tui strings
-    pl.desktop.yaml    # optional: Hermes Desktop strings
+    pl.tui.yaml        # optional: sana --tui strings
+    pl.desktop.yaml    # optional: SANA Desktop strings
 ```
 
 `plugin.yaml`:
@@ -103,7 +103,7 @@ When the manifest declares `provides_locales`, the plugin loader registers every
 ### Validate
 
 ```bash
-hermes plugins validate ./hermes-lang-pl
+sana plugins validate ./hermes-lang-pl
 ```
 
 The validator checks that every declared id has `locales/<id>.yaml`, that each file parses and is
@@ -135,22 +135,22 @@ never changes `display.language`.
 Drop a partial file into your Hermes home:
 
 ```yaml
-# ~/.hermes/locales/en.yaml — only the keys you want to change
+# ~/.sana/locales/en.yaml — only the keys you want to change
 approval:
   denied: "      ✗ Nope."
 ```
 
-The overlay applies to that agent only (`~/.hermes/profiles/<name>/locales/` for a named agent).
+The overlay applies to that agent only (`~/.sana/profiles/<name>/locales/` for a named agent).
 Overlay files for a language Hermes does not bundle make that language selectable too. Edits are read
 on the next start or the next `display.language` change.
 
 ## Troubleshooting
 
 - **`Unknown language ... for display.language`** — the pack is not installed or not enabled
-  (`hermes plugins list`), or the id in `provides_locales` does not match the file name
+  (`sana plugins list`), or the id in `provides_locales` does not match the file name
   (`pl` needs `locales/pl.yaml`).
 - **A translated string still shows in English** — the key is not in the English catalog (run
-  `hermes plugins validate`; unknown keys are listed), or the placeholder set differs from English.
+  `sana plugins validate`; unknown keys are listed), or the placeholder set differs from English.
 - **Language listed but the TUI/Desktop is still English** — the pack has no `.tui.yaml` /
   `.desktop.yaml`; those surfaces render English plus whatever the pack provides. For the 16 bundled
   languages the TUI ships its own `locales/<lang>.tui.yaml` in the Hermes tree (the Desktop bundles

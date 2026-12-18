@@ -264,8 +264,8 @@ def listener_auth_required(host: str, trusted_public_hosts: frozenset[str]) -> b
     return should_require_auth(host) or public_hosts_engage_gate(trusted_public_hosts)
 
 
-_GATEWAY_WS_PROTOCOL = "hermes-gateway-v1"
-_GATEWAY_WS_TICKET_PROTOCOL_PREFIX = "hermes-gateway-ticket."
+_GATEWAY_WS_PROTOCOL = "sana-gateway-v1"
+_GATEWAY_WS_TICKET_PROTOCOL_PREFIX = "sana-gateway-ticket."
 _PLUGIN_WS_PROTOCOL = "hermes-plugin-v1"
 _PLUGIN_WS_TICKET_PROTOCOL_PREFIX = "hermes-plugin-ticket."
 

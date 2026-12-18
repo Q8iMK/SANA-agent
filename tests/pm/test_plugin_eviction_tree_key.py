@@ -33,7 +33,7 @@ def test_evicting_one_of_two_same_named_trees_keeps_the_other_on(tmp_path, monke
                                       encoding="utf-8")
     monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: home)
     monkeypatch.setattr(pstate, "_profiles_root", lambda: tmp_path / "no-profiles")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     entries = enabled_plugin_entries()
     assert {plugin_dir for _d, _n, plugin_dir in entries} == {catalog, fork}
 

@@ -91,7 +91,7 @@ def test_copilot_credentials_alone_are_not_use(tmp_path, config, env, auth):
 
 def test_process_env_provider_counts_only_for_the_launch_home(tmp_path, monkeypatch):
     home = _home(tmp_path, config="model:\n  provider: nous\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INFERENCE_PROVIDER", "copilot")
     assert lcm.copilot_in_use(home) is False
     assert lcm.copilot_in_use(home, process_env=True) is True
@@ -133,12 +133,12 @@ def test_gh_only_home_is_told_to_log_in_on_every_migration_outcome(tmp_path):
 
 
 def test_update_reads_the_launch_homes_exported_token_for_the_relogin_notice(tmp_path, monkeypatch):
-    """`hermes update` from a shell that exports GH_TOKEN: the launch home's agent will read it, so no
+    """`sana update` from a shell that exports GH_TOKEN: the launch home's agent will read it, so no
     "sign in again" notice; a sibling profile never sees the launch shell's env."""
     import pm.plugins_state as ps
     launch, other = (_home(tmp_path / name, config="model:\n  provider: copilot\n").rename(tmp_path / name / name)
                      for name in ("launch", "other"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("GH_TOKEN", "gho_exported")
     monkeypatch.setattr(ps, "dependency_homes", lambda: [launch, other])
     monkeypatch.setattr(lcm_migrate, "_home_consent", lambda home: True)
@@ -161,7 +161,7 @@ def test_update_reads_the_launch_homes_exported_token_for_the_relogin_notice(tmp
 def acme_row(monkeypatch, tmp_path):
     monkeypatch.setattr(lcm_rows, "LEFT_CORE", (ACME,))
     home = _home(tmp_path, config="model:\n  provider: acme\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     import providers
     monkeypatch.setattr(providers, "get_provider_profile", lambda name: None)
     return home
@@ -176,11 +176,11 @@ def test_unknown_left_core_provider_names_the_install_on_every_surface(acme_row)
         resolve_provider("acme-acp")
     for text in (str(err.value), str(_unknown_provider_exit("acme")), _unknown_provider_message("ACME")):
         assert "Acme LLM moved out of core into the 'acme-llm' plugin" in text
-        assert "hermes plugins install acme-llm" in text
+        assert "sana plugins install acme-llm" in text
     (acme_row / "plugins" / "acme-llm").mkdir(parents=True)
     (acme_row / "config.yaml").write_text("model:\n  provider: acme\nplugins:\n  disabled: [acme-llm]\n",
                                           encoding="utf-8")
-    assert "hermes plugins enable acme-llm" in lcm.provider_install_hint("acme")  # installed but disabled
+    assert "sana plugins enable acme-llm" in lcm.provider_install_hint("acme")  # installed but disabled
     assert lcm.provider_install_hint("other") == ""
 
 
@@ -194,7 +194,7 @@ def test_a_provider_plugin_that_failed_to_load_gets_its_error_not_enable(acme_ro
     (plugin / "__init__.py").write_text("from acme_sdk import client\n", encoding="utf-8")
     (acme_row / "config.yaml").write_text("model:\n  provider: acme\n" + listed, encoding="utf-8")
     hint = lcm.provider_install_hint("acme")
-    assert "ModuleNotFoundError: No module named 'acme_sdk'" in hint and "hermes plugins update acme-llm" in hint
+    assert "ModuleNotFoundError: No module named 'acme_sdk'" in hint and "sana plugins update acme-llm" in hint
     assert "enable" not in hint
 
 
@@ -233,7 +233,7 @@ def test_copilot_launch_names_stay_refused_and_its_base_url_writable(tmp_path, m
     from hermes_cli.config import validate_env_var_name_for_write
     import providers
     home = _home(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(providers, "list_providers", list)  # no profile registered: plugin not loaded
     if plugin_dir:
         (home / "plugins" / "github-copilot").mkdir(parents=True)
@@ -316,7 +316,7 @@ def test_a_request_rejected_at_the_rows_host_names_the_install(acme_row, monkeyp
             api_kwargs=None, api_messages=[], messages=[], conversation_history=None, api_call_count=1,
             approx_tokens=10, provider="custom", base_url=base_url, model="m")
         return "\n".join(printed)
-    assert "hermes plugins install acme-llm" in reject("https://api.eu.acme.test/v1")
+    assert "sana plugins install acme-llm" in reject("https://api.eu.acme.test/v1")
     assert "acme-llm" not in reject("https://api.other.test/v1")
     import providers
     from providers.base import ProviderProfile

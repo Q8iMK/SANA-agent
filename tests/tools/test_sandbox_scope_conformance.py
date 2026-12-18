@@ -46,7 +46,7 @@ def provider(monkeypatch):
 
 @pytest.fixture
 def host_dir(tmp_path):
-    """A workspace-looking host directory, apart from the test's HERMES_HOME (Hermes reading its
+    """A workspace-looking host directory, apart from the test's SANA_HOME (Hermes reading its
     own state is not a tool touching the host)."""
     path = tmp_path / "host-workspace"
     path.mkdir()

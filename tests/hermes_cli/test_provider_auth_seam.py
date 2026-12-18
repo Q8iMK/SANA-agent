@@ -1,7 +1,7 @@
 """OAuth-shaped model-provider plugins are first-class in `hermes auth` (#116408).
 
 The seam: ``ProviderProfile.auth_handler``. These tests drive the real ``hermes auth`` argparse
-surface against a plugin discovered from an isolated HERMES_HOME, so they fail if the dispatch is
+surface against a plugin discovered from an isolated SANA_HOME, so they fail if the dispatch is
 dropped, reordered after the built-in paths, or the registry stops admitting non-api-key profiles.
 """
 
@@ -51,7 +51,7 @@ register_provider(ProviderProfile(name="__NAME__", auth_type="oauth_external",
 
 
 def _rediscover() -> None:
-    """Point the next profile lookup at the (new) HERMES_HOME user plugin dir.
+    """Point the next profile lookup at the (new) SANA_HOME user plugin dir.
 
     Only the discovery flag is cleared: bundled plugin modules stay in
     ``sys.modules`` (so their profiles stay registered) while the user dir is
@@ -67,7 +67,7 @@ def _rediscover() -> None:
 
 @pytest.fixture
 def install_provider(tmp_path, monkeypatch):
-    """Write a model-provider plugin into an isolated HERMES_HOME and discover it."""
+    """Write a model-provider plugin into an isolated SANA_HOME and discover it."""
     installed: list[str] = []
 
     def _install(name: str = "fake-auth", *, with_handler: bool = True) -> Path:
@@ -82,7 +82,7 @@ def install_provider(tmp_path, monkeypatch):
             source = source.replace(", auth_handler=handler", "")
         (plugin_dir / "__init__.py").write_text(source, encoding="utf-8")
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
         monkeypatch.setenv("FAKE_AUTH_LOG", str(tmp_path / "auth-log.jsonl"))
         _rediscover()
         installed.append(name)
@@ -169,7 +169,7 @@ def test_oauth_plugin_without_handler_fails_loud_and_builtins_are_untouched(tmp_
 def test_external_process_plugin_relogin_hint_never_names_a_failing_auth_add(install_provider, monkeypatch):
     """An ``external_process`` plugin with no ``auth_handler`` (its vendor CLI owns sign-in) must not be
     told to run ``hermes auth add <slug> --type oauth``: that exact command fails loud with "ships no
-    auth_handler". The hint points at ``hermes model``, whose external-process flow runs the CLI login."""
+    auth_handler". The hint points at ``sana model``, whose external-process flow runs the CLI login."""
     plugin_dir = install_provider("cli-owned", with_handler=False)
     init = plugin_dir / "__init__.py"
     init.write_text(init.read_text(encoding="utf-8").replace(
@@ -185,7 +185,7 @@ def test_external_process_plugin_relogin_hint_never_names_a_failing_auth_add(ins
         auth_command(_parse_auth_args(["add", "cli-owned", "--type", "oauth"]))
     assert "ships no auth_handler" in str(excinfo.value)
 
-    assert oauth_relogin_command("cli-owned") == "hermes model"
+    assert oauth_relogin_command("cli-owned") == "sana model"
     assert "auth add" not in relogin_command_hint("cli-owned")
     # Handler-shipping plugins and built-ins keep their `hermes auth add` command.
     install_provider("fake-auth")
@@ -221,7 +221,7 @@ def _declares_login(monkeypatch, tmp_path, *, cli="vendor cli/vendor", login_arg
 @pytest.mark.platforms("posix")
 def test_external_process_plugin_relogin_is_its_declared_login_command(monkeypatch, tmp_path):
     """A plugin that declares its CLI's login (``login_args``) gets exactly that command on every
-    re-login surface: ``hermes model`` also runs that login, but then saves the provider as the
+    re-login surface: ``sana model`` also runs that login, but then saves the provider as the
     default, which a sign-in hint must not do. The command comes from the declaration, not a probe."""
     exe = _declares_login(monkeypatch, tmp_path)
     from agent.turn_failure_copy import oauth_relogin_command, relogin_command_hint
@@ -260,11 +260,11 @@ def test_declared_login_wins_over_a_pool_auth_handler_on_every_relogin_surface(i
 
 
 def test_external_process_plugin_without_declared_login_keeps_hermes_model(monkeypatch, tmp_path):
-    """No ``login_args``: the hint stays ``hermes model`` and still never runs the status probe."""
+    """No ``login_args``: the hint stays ``sana model`` and still never runs the status probe."""
     _declares_login(monkeypatch, tmp_path, login_args=())
     from agent.turn_failure_copy import oauth_relogin_command
 
-    assert oauth_relogin_command("cli-declares") == "hermes model"
+    assert oauth_relogin_command("cli-declares") == "sana model"
 
 
 @pytest.mark.platforms("windows")
@@ -297,7 +297,7 @@ def test_sign_in_line_keeps_the_login_env_on_every_platform():
 
 def test_a_cli_providers_rejected_login_gets_no_api_key_advice(monkeypatch, tmp_path):
     """The reply already names the CLI's sign-in: the classic CLI must not add "Your API key was rejected…
-    Run: hermes setup" under it, since the provider never had a key."""
+    Run: sana setup" under it, since the provider never had a key."""
     from types import SimpleNamespace
 
     from agent.error_classifier import FailoverReason
@@ -309,13 +309,13 @@ def test_a_cli_providers_rejected_login_gets_no_api_key_advice(monkeypatch, tmp_
     classified = SimpleNamespace(error_context={}, reason=FailoverReason.auth, billing_unverified=False, is_auth=True)
     _print_nonretryable_auth_guidance(agent, classified, status_code=401, provider="cli-declares",
                                       base_url="process://cli-declares", model="sonnet")
-    assert not any("API key" in line or "hermes setup" in line for line in lines), lines
+    assert not any("API key" in line or "sana setup" in line for line in lines), lines
 
 
 @pytest.mark.parametrize("code", ["missing_external_process_cli", "pool_signed_out"])
 def test_cli_and_tui_show_a_cli_providers_refusal_as_worded(code):
     """No fallback answered, so the user reads the refusal: CLI (``format_auth_error``) and TUI (the agent-build
-    error event) print the provider's sentence alone; a trailing ``hermes model`` / ``hermes setup`` would
+    error event) print the provider's sentence alone; a trailing ``sana model`` / ``sana setup`` would
     contradict the install or sign-in step it names."""
     from hermes_cli.auth_constants import AuthError
     from hermes_cli.auth import format_auth_error

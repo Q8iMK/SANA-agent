@@ -42,11 +42,11 @@ def _allowed_mentions(extra):
 
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
-    """(launch_home, secondary_home); HERMES_HOME points at the launch home, multiplex off on exit."""
+    """(launch_home, secondary_home); SANA_HOME points at the launch home, multiplex off on exit."""
     launch = tmp_path / "launch"
     secondary = tmp_path / "launch" / "profiles" / "b2"
     secondary.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     yield launch, secondary
     set_multiplex_active(False)

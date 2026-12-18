@@ -1,6 +1,6 @@
-"""A root ``hermes gateway install|status --system`` for another account's unit leaves that account's home alone.
+"""A root ``sana gateway install|status --system`` for another account's unit leaves that account's home alone.
 
-The system verbs adopt the unit's ``HERMES_HOME``; the dispatcher's follow-up steps (setup-choice
+The system verbs adopt the unit's ``SANA_HOME``; the dispatcher's follow-up steps (setup-choice
 persistence after install, the per-profile config diagnostics after status) must not then load or
 save config there as the invoking account.
 """
@@ -35,9 +35,9 @@ pytestmark = pytest.mark.platforms("linux")  # system units and the pwd account 
 @pytest.fixture
 def service_account(tmp_path, monkeypatch):
     """A scratch service account whose home has config.yaml and ``backups/config`` -> ``elsewhere/``."""
-    caller_home = tmp_path / "root" / ".hermes"
+    caller_home = tmp_path / "root" / ".sana"
     account = tmp_path / "account"
-    target_home = account / ".hermes"
+    target_home = account / ".sana"
     elsewhere = tmp_path / "elsewhere"
     unit_dir = tmp_path / "units"
     for path in (caller_home, target_home / "backups", elsewhere, unit_dir):
@@ -45,13 +45,13 @@ def service_account(tmp_path, monkeypatch):
     (target_home / "config.yaml").write_text("model: {default: x}\nmarker: benign\n", encoding="utf-8")
     os.symlink(elsewhere, target_home / "backups" / "config")
     monkeypatch.setenv("HOME", str(caller_home.parent))
-    monkeypatch.setenv("HERMES_HOME", str(caller_home))
+    monkeypatch.setenv("SANA_HOME", str(caller_home))
     for name in ("SUDO_USER", "SUDO_UID"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(gw, "_system_service_identity",
                         lambda run_as_user=None: (SERVICE_USER, SERVICE_USER, str(account), os.getuid()))
     monkeypatch.setattr(gw, "get_systemd_unit_path",
-                        lambda system=False: unit_dir / ("hermes-gateway.service" if system else "user.service"))
+                        lambda system=False: unit_dir / ("sana-gateway.service" if system else "user.service"))
     monkeypatch.setattr(gw, "_require_root_for_system_service", lambda action: None)
     disabled = []
 
@@ -70,7 +70,7 @@ def service_account(tmp_path, monkeypatch):
     def show(props, **k):
         if not manager.answers or "User" not in props:
             return {}
-        unit_user = gw._read_systemd_user_from_unit(unit_dir / "hermes-gateway.service") or ""
+        unit_user = gw._read_systemd_user_from_unit(unit_dir / "sana-gateway.service") or ""
         return {"User": unit_user if manager.user is None else manager.user, "DynamicUser": manager.dynamic}
 
     monkeypatch.setattr(gw, "_systemctl_show", show)
@@ -90,7 +90,7 @@ def service_account(tmp_path, monkeypatch):
 
 
 def _cli(*argv: str) -> None:
-    """``hermes gateway <argv>`` through the registered parser and handler."""
+    """``sana gateway <argv>`` through the registered parser and handler."""
     parser = argparse.ArgumentParser()
     build_gateway_parser(parser.add_subparsers(), cmd_gateway=gw.gateway_command,
                          cmd_proxy=gw.gateway_command, cmd_gateway_enroll=gw.gateway_command)
@@ -114,12 +114,12 @@ def test_system_install_for_another_account_records_nothing_in_its_home(service_
 
 def test_system_reinstall_for_another_account_records_nothing_in_its_home(service_account, monkeypatch):
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     before = service_account.snapshot()
 
-    _install(False)  # an existing unit: its HERMES_HOME is adopted before regeneration
+    _install(False)  # an existing unit: its SANA_HOME is adopted before regeneration
 
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     assert service_account.snapshot() == before
 
 
@@ -128,14 +128,14 @@ def test_system_reinstall_for_another_account_records_nothing_in_its_home(servic
 def test_system_status_for_another_account_skips_the_config_loading_check(service_account, monkeypatch, capsys,
                                                                           argv):
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     before = service_account.snapshot()
 
     _cli(*argv)
 
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     assert service_account.snapshot() == before
-    assert f"run `hermes gateway status` as {SERVICE_USER}" in capsys.readouterr().out
+    assert f"run `sana gateway status` as {SERVICE_USER}" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("argv", [("uninstall", "--system", "--decline"),
@@ -144,12 +144,12 @@ def test_system_status_for_another_account_skips_the_config_loading_check(servic
 def test_system_uninstall_decline_for_another_account_saves_nothing_in_its_home(service_account, monkeypatch,
                                                                                capsys, argv):
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     before = service_account.snapshot()
 
     _cli(*argv)
 
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     assert service_account.snapshot() == before
     assert "Gateway service choice not saved" in capsys.readouterr().out
 
@@ -176,13 +176,13 @@ def test_status_judges_the_units_account_by_effective_identity(service_account, 
     user = unit_user()
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", f"User={user}\n" if user else ""))
     service_account.manager.user = manager_user
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     calls = []
     monkeypatch.setattr("hermes_cli.gateway_migrate.duplicate_credential_findings", lambda: calls.append(1) or [])
 
     _cli("status", "--system")
 
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     assert calls == ([1] if checked else [])
 
 
@@ -191,7 +191,7 @@ def test_reinstall_of_a_unit_naming_no_account_keeps_judging_by_the_callers_home
     _install(False)
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", ""))
-    monkeypatch.delenv("HERMES_HOME")  # sudo strips it; the unit's home is adopted more than once
+    monkeypatch.delenv("SANA_HOME")  # sudo strips it; the unit's home is adopted more than once
     before = service_account.snapshot()
 
     _cli("install", "--system", "--no-start-now")
@@ -207,7 +207,7 @@ def test_restart_all_in_the_service_homes_skips_the_api_port_wait_without_loadin
         fh.write("platforms:\n  api_server:\n    enabled: true\n    port: 18765\n")
     (target / ".env").write_text("API_SERVER_PORT=18766\n", encoding="utf-8")
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(target))  # the host scope `--all` binds is the service home
+    monkeypatch.setenv("SANA_HOME", str(target))  # the host scope `--all` binds is the service home
     monkeypatch.setenv("API_SERVER_PORT", "18764")  # this account's own api_server
     monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
@@ -244,7 +244,7 @@ def test_restart_all_on_a_unit_naming_no_account_judges_by_the_callers_home(serv
     _install(False)
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", ""), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
     monkeypatch.setattr(gw, "kill_gateway_processes", lambda **k: 0)
@@ -262,7 +262,7 @@ def test_restart_all_on_a_unit_naming_no_account_judges_by_the_callers_home(serv
 
     assert waited == []
     assert loads == []
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     assert service_account.snapshot() == before
 
 
@@ -271,7 +271,7 @@ def _restart_live_service(service_account, monkeypatch, config_text: str, **env:
     set after the install; returns the drain budgets the graceful restart waited with."""
     _install(False)
     (service_account.target_home / "config.yaml").write_text(config_text, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     for name, value in env.items():
         monkeypatch.setenv(name, value)
     for name in ("HERMES_RESTART_DRAIN_TIMEOUT", "HERMES_RESTART_AFTER_TURN_TIMEOUT", "HERMES_CRON_DRAIN_TIMEOUT"):
@@ -284,7 +284,7 @@ def _restart_live_service(service_account, monkeypatch, config_text: str, **env:
 
     _cli("restart", "--system", "--yes")
 
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     return budgets
 
 
@@ -328,7 +328,7 @@ def test_system_unit_for_another_uid_reads_its_watchdog_from_the_local_file_unde
         service_account, monkeypatch):
     caller_profile = service_account.caller_home / "profiles" / "named"  # a profile the remote backend serves
     caller_profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(caller_profile))
+    monkeypatch.setenv("SANA_HOME", str(caller_profile))
     target = service_account.target_home / "profiles" / "named"
     target.mkdir(parents=True)
     (target / "config.yaml").write_text("gateway:\n  systemd_watchdog_seconds: 90\n", encoding="utf-8")
@@ -353,7 +353,7 @@ def test_system_status_for_another_account_reads_no_profile_config_under_a_remot
     named = service_account.target_home / "profiles" / "other"
     named.mkdir(parents=True)
     (named / "config.yaml").write_text("gateway:\n  standalone: true\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     for name, value in _select_remote_config_backend(monkeypatch).items():
         monkeypatch.setenv(name, value)
     before = service_account.snapshot()
@@ -361,7 +361,7 @@ def test_system_status_for_another_account_reads_no_profile_config_under_a_remot
     _cli("status", "--system")
 
     assert service_account.snapshot() == before  # no auth.lock in the service home or its profiles
-    assert f"run `hermes gateway status` as {SERVICE_USER}" in capsys.readouterr().out
+    assert f"run `sana gateway status` as {SERVICE_USER}" in capsys.readouterr().out
 
 
 def test_system_status_for_another_account_skips_standalone_reason_profile_scan(
@@ -381,7 +381,7 @@ def test_system_status_for_another_account_skips_standalone_reason_profile_scan(
         }),
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     for name, value in _select_remote_config_backend(monkeypatch).items():
         monkeypatch.setenv(name, value)
     before = service_account.snapshot()
@@ -389,7 +389,7 @@ def test_system_status_for_another_account_skips_standalone_reason_profile_scan(
     _cli("status", "--system")
 
     assert service_account.snapshot() == before  # no auth.lock in profiles/other
-    assert f"run `hermes gateway status` as {SERVICE_USER}" in capsys.readouterr().out
+    assert f"run `sana gateway status` as {SERVICE_USER}" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("argv", [("start", "--all", "--system"), ("stop", "--all", "--system"),
@@ -397,7 +397,7 @@ def test_system_status_for_another_account_skips_standalone_reason_profile_scan(
 def test_all_verbs_return_with_the_callers_home_not_the_host_scopes(service_account, monkeypatch, argv):
     target = service_account.target_home
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root", lambda: target)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
     monkeypatch.setattr(gw, "kill_gateway_processes", lambda **k: 0)
@@ -407,15 +407,15 @@ def test_all_verbs_return_with_the_callers_home_not_the_host_scopes(service_acco
 
     _cli(*argv)
 
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
     assert hermes_constants.get_hermes_home_override() is None
 
 
 def test_a_later_user_unit_command_at_a_once_adopted_home_records_and_checks(service_account, monkeypatch):
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     _cli("status", "--system")  # adopts the service account's home for that command
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))
     gw.get_systemd_unit_path(system=True).unlink()
     for name in ("_preflight_user_systemd", "_ensure_linger_enabled"):
         monkeypatch.setattr(gw, name, lambda *a, **k: None)
@@ -425,18 +425,18 @@ def test_a_later_user_unit_command_at_a_once_adopted_home_records_and_checks(ser
     _cli("install", "--force", "--no-start-now")
     _cli("status")
 
-    assert os.environ["HERMES_HOME"] == str(service_account.target_home)
+    assert os.environ["SANA_HOME"] == str(service_account.target_home)
     assert "service_install_choice: install" in (service_account.target_home / "config.yaml").read_text()
     assert calls == [1]
 
 
 def _wizard_gateway_section(monkeypatch, *, running: bool) -> tuple[list, list]:
-    """``hermes setup gateway`` under sudo (HERMES_HOME stripped) with only the system unit installed;
+    """``sana setup gateway`` under sudo (SANA_HOME stripped) with only the system unit installed;
     returns the home each config save went to and the home each service step ran with."""
     from hermes_cli import config_backups, setup
 
     _install(False)
-    monkeypatch.delenv("HERMES_HOME")
+    monkeypatch.delenv("SANA_HOME")
     systemctl = gw._run_systemctl
     during = []  # the home each service step ran with
 
@@ -475,13 +475,13 @@ def test_setup_gateway_saves_the_callers_config_in_the_callers_home(service_acco
     target = service_account.target_home
     assert during == ([("pid", target), ("restart", target)] if running else [("start", target)])
     assert saved == [service_account.caller_home]
-    assert "HERMES_HOME" not in os.environ
+    assert "SANA_HOME" not in os.environ
 
 
 @pytest.mark.parametrize("running", [False, True], ids=["starts-stopped-service", "restarts-running-service"])
 def test_gateway_setup_wizard_runs_for_the_callers_home_after_a_named_profiles_service_call(
         service_account, monkeypatch, running):
-    """``hermes gateway setup`` under sudo where the system unit runs another account's named profile,
+    """``sana gateway setup`` under sudo where the system unit runs another account's named profile,
     with the remote config backend: the platform loop and post-setup checks after the wizard's
     start/restart run for the caller's home, and nothing is created in the service account's tree."""
     _install(False)
@@ -489,11 +489,11 @@ def test_gateway_setup_wizard_runs_for_the_callers_home_after_a_named_profiles_s
     named = service_account.target_home / "profiles" / "named"
     named.mkdir(parents=True)
     (named / "config.yaml").write_text("model: {default: x}\n", encoding="utf-8")
-    unit.write_text(unit.read_text().replace(f"HERMES_HOME={service_account.target_home}",
-                                             f"HERMES_HOME={named}"))
+    unit.write_text(unit.read_text().replace(f"SANA_HOME={service_account.target_home}",
+                                             f"SANA_HOME={named}"))
     for name, value in _select_remote_config_backend(monkeypatch).items():
         monkeypatch.setenv(name, value)
-    monkeypatch.delenv("HERMES_HOME")  # sudo strips it
+    monkeypatch.delenv("SANA_HOME")  # sudo strips it
     systemctl, active, homes = gw._run_systemctl, [running], []
 
     def ctl(args, **kwargs):
@@ -521,7 +521,7 @@ def test_gateway_setup_wizard_runs_for_the_callers_home_after_a_named_profiles_s
     caller = service_account.caller_home
     assert homes == ([("post-setup", caller), ("restart", named)] if running
                      else [("start", named), ("post-setup", caller), ("restart", named)])
-    assert "HERMES_HOME" not in os.environ
+    assert "SANA_HOME" not in os.environ
     assert service_account.snapshot() == before  # no auth.lock in the named profile's home
 
 
@@ -530,11 +530,11 @@ def test_uninstall_leaves_the_callers_home_after_checking_the_system_unit(servic
     from hermes_cli import uninstall
 
     _install(False)
-    monkeypatch.delenv("HERMES_HOME")
+    monkeypatch.delenv("SANA_HOME")
 
     uninstall._remove_systemd_gateway()  # non-root: checks the system unit, then skips its removal
 
-    assert "HERMES_HOME" not in os.environ
+    assert "SANA_HOME" not in os.environ
 
 
 def _draining_on_cron_job(home: Path) -> None:
@@ -551,7 +551,7 @@ def test_status_of_a_draining_service_names_its_cron_job_without_touching_the_cr
                                                                                        monkeypatch, capsys):
     _install(False)
     _draining_on_cron_job(service_account.target_home)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     before = service_account.snapshot()
 
     _cli("status", "--system")
@@ -567,7 +567,7 @@ def test_restart_left_pending_names_the_services_cron_job_without_touching_the_c
 
     _install(False)
     _draining_on_cron_job(service_account.target_home)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: None)
     monkeypatch.setattr("gateway.status.get_process_start_time", lambda pid: 1)
     monkeypatch.setattr(gw, "_systemd_main_pid", lambda **k: 4242)
@@ -593,12 +593,12 @@ def _owned_by_another_uid(monkeypatch) -> None:
                          ids=["restart-refused", "restart-confirmed", "stop-refused"])
 def test_live_work_preflight_names_the_services_cron_job_without_touching_the_cron_store(
         service_account, monkeypatch, capsys, verb, confirm):
-    """The preflight reads the unit's pinned home before any adoption (HERMES_HOME unset under sudo)."""
+    """The preflight reads the unit's pinned home before any adoption (SANA_HOME unset under sudo)."""
     from gateway import control_socket
 
     _install(False)
     target = service_account.target_home
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SANA_HOME", raising=False)
     monkeypatch.setattr(gso, "foreign_systemd_unit_home", lambda system: None)
     monkeypatch.setattr(control_socket, "query_gateway_control", lambda home, verb, **kw: (
         {"active_agents": 1, "active_work": [{"kind": "cron", "job_id": "nightly"}]}
@@ -676,7 +676,7 @@ def test_live_work_preflight_classifies_a_unit_home_that_is_also_the_callers_sel
 
     _install(False)
     target = service_account.target_home
-    monkeypatch.setenv("HERMES_HOME", str(target))
+    monkeypatch.setenv("SANA_HOME", str(target))
     monkeypatch.setattr(gso, "foreign_systemd_unit_home", lambda system: None)
     monkeypatch.setattr(control_socket, "query_gateway_control", lambda home, verb, **kw: (
         {"active_agents": 1, "active_work": [{"kind": "cron", "job_id": "nightly"}]}
@@ -705,7 +705,7 @@ def test_live_work_preflight_classifies_the_installed_units_pinned_home_not_a_re
     selected = service_account.caller_home
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(str(service_account.target_home), str(selected)))
-    monkeypatch.setenv("HERMES_HOME", str(selected))
+    monkeypatch.setenv("SANA_HOME", str(selected))
     monkeypatch.setattr(gso, "foreign_systemd_unit_home", lambda system: None)
     assert gso.service_home_for_unit(unit, True) == service_account.target_home  # the two paths differ
     live = selected if answering == "pinned" else service_account.target_home  # the gateway that answers
@@ -729,7 +729,7 @@ def _without_unit_user(monkeypatch=None) -> None:
 
 
 def _live_stop(service_account, monkeypatch) -> None:
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: 4242)  # the live gateway
     _cli("stop", "--system")
 
@@ -745,7 +745,7 @@ def test_live_stop_leaves_the_planned_stop_marker_to_the_service_account(service
     assert service_account.snapshot() == before
     assert not (service_account.target_home / status._PLANNED_STOP_MARKER_FILENAME).exists()
     assert f"ExecStop= writes it as {SERVICE_USER}" in capsys.readouterr().out
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
 
 
 @pytest.mark.parametrize("manager_user", [None, "", lambda: str(os.geteuid())],
@@ -790,7 +790,7 @@ def test_a_unit_whose_account_systemd_did_not_confirm_gets_no_writes_in_its_home
         service_account.manager.user, service_account.manager.dynamic = "", "yes"
     pid_file = service_account.target_home / "gateway.pid"
     pid_file.write_text('{"pid": 4194000}', encoding="utf-8")  # no gateway holds the home's lock
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr(gso, "unit_belongs_to_caller", lambda *a, **k: True)
 
     _cli("restart", "--system", "--yes")
@@ -808,7 +808,7 @@ def test_an_unconfirmed_service_stop_leaves_the_service_accounts_gateway_to_syst
     from gateway import status
 
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root",
                         lambda: service_account.caller_home)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
@@ -835,7 +835,7 @@ def test_an_unconfirmed_service_stop_leaves_the_service_accounts_gateway_to_syst
 
 def _restart_all(service_account, monkeypatch) -> None:
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("hermes_cli.gateway_profile_lifecycle.get_default_hermes_root",
                         lambda: service_account.target_home)
     monkeypatch.setattr(gw, "_host_multiplexer_for_all_verb", lambda: None)
@@ -868,7 +868,7 @@ def test_restart_all_waits_without_removing_the_service_homes_stale_pid_file(ser
 def test_restart_leaves_a_stale_pid_file_in_the_service_home_to_the_service(service_account, monkeypatch,
                                                                              capsys, real_wait):
     _install(False)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     if real_wait:
         monkeypatch.setattr(gw, "_wait_for_systemd_service_restart", _REAL_RESTART_WAIT)
         monkeypatch.setattr(gw, "_systemd_restart_wait_timeout", lambda **k: 0.05)
@@ -883,7 +883,7 @@ def test_restart_leaves_a_stale_pid_file_in_the_service_home_to_the_service(serv
     assert f"{SERVICE_USER}'s gateway replaces it" in out
     assert shlex.split(out.split("To do it now, run `")[1].split("`")[0]) == [
         "sudo", "-u", SERVICE_USER, "--", "rm", "--", str(pid_file)]
-    assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
+    assert os.environ["SANA_HOME"] == str(service_account.caller_home)
 
 
 def test_restart_of_a_unit_naming_no_account_still_clears_a_stale_pid_file(service_account, monkeypatch):
@@ -891,7 +891,7 @@ def test_restart_of_a_unit_naming_no_account_still_clears_a_stale_pid_file(servi
     _install(False)
     _without_unit_user()
     monkeypatch.setattr(os, "geteuid", lambda: 0)  # root runs the verb
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr(gso, "unit_belongs_to_caller", lambda *a, **k: True)
     pid_file = service_account.target_home / "gateway.pid"
     pid_file.write_text('{"pid": 4194000}', encoding="utf-8")
@@ -909,13 +909,13 @@ def test_restart_of_a_unit_it_will_not_rewrite_reads_the_pid_in_that_units_home(
     An outdated unit pinning another install's home is judged against the caller's home, as start does."""
     _install(False)
     unit = gw.get_systemd_unit_path(system=True)
-    home = service_account.target_home if line else tmp_path / "other-install" / ".hermes"
+    home = service_account.target_home if line else tmp_path / "other-install" / ".sana"
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", (line or f"User={SERVICE_USER}") + "\n")
                     .replace(str(service_account.target_home), str(home)).replace("Description=", "Description=old "))
     before = unit.read_text()
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     homes = []
-    monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: homes.append(os.environ["HERMES_HOME"]))
+    monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: homes.append(os.environ["SANA_HOME"]))
     monkeypatch.setattr(gw, "_systemd_main_pid", lambda **k: None)
 
     _cli("restart", "--system", "--yes")
@@ -971,7 +971,7 @@ def _publishing_launchers(service_account, monkeypatch, tmp_path, *, tree: Path 
         repo, home, _interpreter = fixture_tree(tree, monkeypatch)
         shutil.copytree(home / "tools", service_account.caller_home / "tools")  # this process's runtime store
     monkeypatch.setenv("HOME", str(service_account.caller_home.parent))
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr(gw, "_prepare_service_launcher", _REAL_PREPARE_LAUNCHER)
     monkeypatch.setattr(gw, "PROJECT_ROOT", repo if tree else service_account.caller_home.parent / repo.name)
     monkeypatch.setattr(gw, "_system_service_identity", lambda run_as_user=None: (
@@ -987,7 +987,7 @@ def test_system_install_leaves_the_launcher_in_a_tree_the_service_account_can_ch
         service_account, monkeypatch, tmp_path, capsys, published):
     repo, chowns = _publishing_launchers(service_account, monkeypatch, tmp_path)
     repo.chmod(0o777)  # the service account can write the checkout
-    launcher = repo / ".hermes" / "bin" / "hermes"
+    launcher = repo / ".sana" / "bin" / "hermes"
     if published:
         launcher.parent.mkdir(parents=True)
         launcher.write_text("#!/bin/sh\n# published by the service account\n", encoding="utf-8")
@@ -999,7 +999,7 @@ def test_system_install_leaves_the_launcher_in_a_tree_the_service_account_can_ch
     else:
         with pytest.raises(RuntimeError, match=f"sudo -u {SERVICE_USER} "):
             _install(False)
-        assert not (repo / ".hermes").exists()
+        assert not (repo / ".sana").exists()
     assert chowns == []
     assert published is (f"run `sudo -u {SERVICE_USER} " in capsys.readouterr().out)
 
@@ -1014,7 +1014,7 @@ def test_system_install_publishes_into_a_tree_only_this_process_controls(service
 
     _install(False)
 
-    assert sorted(p.name for p in (repo / ".hermes" / "bin").iterdir()) == ["hermes", "hermes-acp"]
+    assert sorted(p.name for p in (repo / ".sana" / "bin").iterdir()) == ["hermes", "hermes-acp"]
     assert chowns == []
 
 
@@ -1039,7 +1039,7 @@ def test_status_without_a_complete_manager_answer_leaves_the_unit_home_alone(ser
     else:
         monkeypatch.setattr(gw, "_systemctl_show",
                             lambda props, **k: {"User": str(os.geteuid())} if "User" in props else {})
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     before = service_account.snapshot()
 
     _cli("status", "--system")
@@ -1081,11 +1081,11 @@ def test_system_install_checks_the_route_to_the_checkout_not_only_its_target(ser
 
     if route_mode != 0o777:
         _install(False)
-        assert (trusted / ".hermes" / "bin" / "hermes").is_file()
+        assert (trusted / ".sana" / "bin" / "hermes").is_file()
     else:
         with pytest.raises(RuntimeError, match="Not publishing the gateway launcher"):
             _install(False)
-        assert not (trusted / ".hermes").exists()
+        assert not (trusted / ".sana").exists()
     assert chowns == []
 
 
@@ -1116,7 +1116,7 @@ def test_launcher_output_directory_permissions(service_account, monkeypatch, tmp
     shared = tmp_path / "shared"
     shared.mkdir(mode=0o755)
     repo, chowns = _publishing_launchers(service_account, monkeypatch, tmp_path, tree=shared)
-    local = repo / ".hermes" / "bin"
+    local = repo / ".sana" / "bin"
     if which in ("sticky-output-dir", "sticky-parent-existing-child"):
         local.mkdir(parents=True)
     if which == "sticky-output-dir":
@@ -1150,7 +1150,7 @@ def test_the_printed_launcher_command_keeps_each_argument(service_account, monke
 
     argv = shlex.split(str(raised.value).split("Run `")[1].split("`, then retry.")[0])
     assert argv[:4] == ["sudo", "-u", SERVICE_USER, "--"]
-    assert argv[5:] == ["-I", str(repo / "hermes_cli" / "_launchers.py"), str(repo / ".hermes" / "bin")]
+    assert argv[5:] == ["-I", str(repo / "hermes_cli" / "_launchers.py"), str(repo / ".sana" / "bin")]
     assert "root-only runtime" not in argv[4]
 
 
@@ -1197,7 +1197,7 @@ def test_status_keeps_the_decision_for_a_retargeted_home_spelled_with_a_double_s
     other.mkdir()
     (other / "config.yaml").write_text("agent: [\n", encoding="utf-8")
     _retarget_after_adoption(monkeypatch, alias, other)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
 
     _cli("status", "--system")
 
@@ -1240,7 +1240,7 @@ def test_launcher_route_publishes_where_the_kernel_resolves_a_parent_segment(ser
 
     _install(False)
 
-    assert (repo / ".hermes" / "bin" / "hermes").is_file()
+    assert (repo / ".sana" / "bin" / "hermes").is_file()
 
 
 @pytest.mark.parametrize("answers", [True, False], ids=["known-account", "unknown-account"])
@@ -1254,7 +1254,7 @@ def test_stale_pid_note_survives_braces_in_the_home_and_names_only_a_real_accoun
     unit.write_text(unit.read_text().replace(str(old), str(home)))
     service_account.manager.answers = answers
     monkeypatch.setattr(gso, "unit_belongs_to_caller", lambda *a, **k: True)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     pid_file = home / "gateway.pid"
     pid_file.write_text('{"pid": 4194000}', encoding="utf-8")
 
@@ -1273,7 +1273,7 @@ def test_stale_pid_note_names_an_account_systemd_reports_by_uid_as_a_uid(service
     """``sudo -u 1234`` looks up an account NAMED 1234; a uid needs ``#1234``."""
     _install(False)
     service_account.manager.user = str(os.geteuid() + 1)  # the unit (or a drop-in) says User=<uid>
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     (service_account.target_home / "gateway.pid").write_text('{"pid": 4194000}', encoding="utf-8")
 
     _cli("restart", "--system", "--yes")
@@ -1282,22 +1282,22 @@ def test_stale_pid_note_names_an_account_systemd_reports_by_uid_as_a_uid(service
     assert command[:4] == ["sudo", "-u", f"#{os.geteuid() + 1}", "--"]
 
 
-@pytest.mark.parametrize("which", [".hermes", "bin"])
+@pytest.mark.parametrize("which", [".sana", "bin"])
 def test_publication_through_a_linked_output_directory_keeps_the_exact_launcher(service_account, monkeypatch,
                                                                                 tmp_path, which):
-    """``.hermes`` or ``.hermes/bin`` is a link (in a tree only root controls): the launchers are
+    """``.sana`` or ``.sana/bin`` is a link (in a tree only root controls): the launchers are
     published once into the real directory, not overwritten by a forwarder pointing at themselves."""
     shared = tmp_path / "shared-output"
     shared.mkdir()
     repo, _chowns = _publishing_launchers(service_account, monkeypatch, tmp_path, tree=shared)
     real_output = repo / "actual-output"
     real_output.mkdir()
-    if which == ".hermes":
-        (repo / ".hermes").symlink_to(real_output)
+    if which == ".sana":
+        (repo / ".sana").symlink_to(real_output)
         launcher = real_output / "bin" / "hermes"
     else:
-        (repo / ".hermes").mkdir(exist_ok=True)
-        (repo / ".hermes" / "bin").symlink_to(real_output)
+        (repo / ".sana").mkdir(exist_ok=True)
+        (repo / ".sana" / "bin").symlink_to(real_output)
         launcher = real_output / "hermes"
 
     _install(False)
@@ -1331,17 +1331,17 @@ def test_systemd_is_asked_once_per_unit_in_an_operation(service_account, monkeyp
     monkeypatch.setattr(gw, "_systemctl_show",
                         lambda props, **k: asked.append(gw.get_service_name()) or {"User": SERVICE_USER,
                                                                                   "DynamicUser": "no"})
-    names = iter(["hermes-gateway-a", "hermes-gateway-b", "hermes-gateway-a"])
+    names = iter(["sana-gateway-a", "sana-gateway-b", "sana-gateway-a"])
     with gso.service_operation():
         for home in (service_account.target_home, service_account.caller_home, service_account.target_home):
             monkeypatch.setattr(gw, "get_service_name", lambda _n=next(names): _n)
             gso.note_system_unit_home(home)
 
-    assert asked == ["hermes-gateway-a", "hermes-gateway-b"]
+    assert asked == ["sana-gateway-a", "sana-gateway-b"]
 
 
 def test_same_uid_install_with_a_linked_output_leaves_the_link_targets_parent_alone(service_account, monkeypatch, tmp_path):
-    """The service account is this process's: the checkout's ``.hermes`` and the output directory get
+    """The service account is this process's: the checkout's ``.sana`` and the output directory get
     its group as before; the directory holding the linked output's target does not."""
     shared = tmp_path / 'shared-output'
     shared.mkdir()
@@ -1358,14 +1358,14 @@ def test_same_uid_install_with_a_linked_output_leaves_the_link_targets_parent_al
         SERVICE_USER, SERVICE_USER, str(service_account.target_home.parent), same_uid))
     output = shared / 'group-project' / 'launcher-dir'
     output.mkdir(parents=True)
-    local = repo / '.hermes'
+    local = repo / '.sana'
     local.mkdir()
     (local / 'bin').symlink_to(output)
     _install(False)
     assert (output / 'hermes').is_file()
     targets = {Path(args[0]) for args in chowns}
     assert output.parent not in targets, chowns
-    assert {repo / '.hermes', output} <= targets
+    assert {repo / '.sana', output} <= targets
 
 
 _REAL_FOREIGN_UNIT_REFUSAL = gso.refuse_foreign_systemd_unit
@@ -1532,7 +1532,7 @@ def test_forced_reinstall_for_a_new_account_keeps_the_watchdog_when_the_old_acco
     unit.write_text(unit.read_text().replace(f'User={SERVICE_USER}\n', 'User=retired-service-account\n'))
     (target / 'config.yaml').write_text('gateway: {systemd_watchdog_seconds: 52}\n')
     # The caller deliberately selected the same home: account lookup with no manager reply keeps its own disposition.
-    monkeypatch.setenv('HERMES_HOME', str(target))
+    monkeypatch.setenv('SANA_HOME', str(target))
     service_account.manager.answers = False
     def identity(run_as_user=None):
         if run_as_user == 'retired-service-account':
@@ -1578,7 +1578,7 @@ def test_forced_reinstall_for_the_installing_account_reads_the_watchdog_from_dis
     if sudo_user:
         monkeypatch.setenv("SUDO_USER", username)
     monkeypatch.setenv("USER", username)
-    monkeypatch.setenv("HERMES_HOME", str(target))
+    monkeypatch.setenv("SANA_HOME", str(target))
     monkeypatch.setattr(os, "geteuid", lambda: 0)  # root runs the verb
     monkeypatch.setattr(gw, "_system_service_identity", _REAL_SERVICE_IDENTITY)
     loads = []
@@ -1614,7 +1614,7 @@ def _installed_root_unit(service_account, monkeypatch) -> list[tuple[int, int]]:
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", ""))
     (service_account.target_home / "config.yaml").write_text("gateway: {systemd_watchdog_seconds: 52}\n",
                                                               encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))
     monkeypatch.setattr(gw, "_system_service_identity", _REAL_SERVICE_IDENTITY)
     monkeypatch.setattr(gw, "load_gateway_config", lambda: SimpleNamespace(systemd_watchdog_seconds=41))
     readings = []
@@ -1626,7 +1626,7 @@ def _installed_root_unit(service_account, monkeypatch) -> list[tuple[int, int]]:
 
 @pytest.mark.parametrize("dropin", [False, True], ids=["root", "drop-in-runs-it-as-the-invoker"])
 def test_sudo_status_compares_an_installed_root_unit_as_roots(service_account, monkeypatch, dropin):
-    """``sudo hermes gateway status --system``: the installed unit without ``User=`` is judged as root's
+    """``sudo sana gateway status --system``: the installed unit without ``User=`` is judged as root's
     (systemd's default), not as the sudo caller's (the installer's default for a new unit). A drop-in
     that runs it as the caller makes the home another account's: its watchdog comes from disk."""
     readings = _installed_root_unit(service_account, monkeypatch)
@@ -1677,7 +1677,7 @@ def test_a_unit_whose_user_line_cannot_be_read_is_not_rewritten(service_account,
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", user_line + "\n"))
     before = unit.read_text()
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))
     generated = []
     monkeypatch.setattr(gw, "generate_systemd_unit", lambda **k: generated.append(k) or pytest.fail("generated"))
 
@@ -1704,7 +1704,7 @@ def test_refresh_keeps_the_account_after_a_comment_ending_in_a_backslash(service
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n",
                                              f"# account note \\\nUser={SERVICE_USER}\n"))
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))
     chosen = []
     real = gw.generate_systemd_unit
     monkeypatch.setattr(gw, "generate_systemd_unit",
@@ -1725,7 +1725,7 @@ def test_an_unknown_installed_account_fails_install_and_names_a_repair_that_work
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", f'User="{SERVICE_USER}"\n'))
     before = unit.read_text()
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))  # the operator of that install
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))  # the operator of that install
     capsys.readouterr()
     systemctl = []
     real_systemctl = gw._run_systemctl
@@ -1754,7 +1754,7 @@ def test_status_as_root_does_not_compare_a_dynamic_user_unit_as_roots(service_ac
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", "DynamicUser=yes\n"))
     before = unit.read_text()
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))
     monkeypatch.delenv("SUDO_USER", raising=False)
     monkeypatch.setenv("USER", "root")
     monkeypatch.setattr(os, "geteuid", lambda: 0)
@@ -1774,7 +1774,7 @@ def test_refresh_as_root_leaves_a_private_users_unit_alone(service_account, monk
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", "PrivateUsers=managed\n"))
     before = unit.read_text()
-    monkeypatch.setenv("HERMES_HOME", str(service_account.target_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.target_home))
     monkeypatch.delenv("SUDO_USER", raising=False)
     monkeypatch.setenv("USER", "root")
     monkeypatch.setattr(os, "geteuid", lambda: 0)
@@ -1789,10 +1789,10 @@ def test_refresh_as_root_leaves_a_private_users_unit_alone(service_account, monk
 
 def test_live_stop_names_a_reinstall_that_keeps_a_custom_home_unit_selected(service_account, monkeypatch, capsys):
     """For a unit with a hashed (non-default) name, the planned-stop note's reinstall command sets the
-    unit's home after ``sudo``, which clears ``HERMES_HOME``; the default name keeps plain ``sudo``."""
+    unit's home after ``sudo``, which clears ``SANA_HOME``; the default name keeps plain ``sudo``."""
     _install(False)
     default = gw.get_systemd_unit_path(system=True)
-    hashed = default.with_name("hermes-gateway-0123abcd.service")
+    hashed = default.with_name("sana-gateway-0123abcd.service")
     default.rename(hashed)
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: hashed)
     service_account.manager.user = SERVICE_USER
@@ -1800,7 +1800,7 @@ def test_live_stop_names_a_reinstall_that_keeps_a_custom_home_unit_selected(serv
     _live_stop(service_account, monkeypatch)
 
     home = str(service_account.target_home.resolve())
-    expected = shlex.join(("sudo", "env", f"HERMES_HOME={home}", "hermes", "gateway", "install", "--system", "--force",
+    expected = shlex.join(("sudo", "env", f"SANA_HOME={home}", "hermes", "gateway", "install", "--system", "--force",
                            "--run-as-user", SERVICE_USER))
     assert f"`{expected}` adds it" in capsys.readouterr().out
 
@@ -1822,8 +1822,8 @@ def test_launcher_directories_made_for_another_account_are_searchable_under_a_re
     finally:
         os.umask(old)
 
-    bin_dir = repo / ".hermes" / "bin"
-    assert [stat.S_IMODE(p.stat().st_mode) for p in (repo / ".hermes", bin_dir)] == [0o755, 0o755]
+    bin_dir = repo / ".sana" / "bin"
+    assert [stat.S_IMODE(p.stat().st_mode) for p in (repo / ".sana", bin_dir)] == [0o755, 0o755]
     assert all(stat.S_IMODE(p.stat().st_mode) & 0o005 == 0o005 for p in bin_dir.iterdir())
     assert chowns == []
 
@@ -1834,14 +1834,14 @@ def test_an_existing_launcher_directory_the_account_cannot_enter_is_refused_not_
     shared.mkdir(mode=0o755)
     repo, chowns = _publishing_launchers(service_account, monkeypatch, tmp_path, tree=shared)
     repo.chmod(0o755)
-    (repo / ".hermes").mkdir(mode=0o700)
-    (repo / ".hermes").chmod(0o700)
+    (repo / ".sana").mkdir(mode=0o700)
+    (repo / ".sana").chmod(0o700)
 
     with pytest.raises(RuntimeError, match="cannot enter .*chmod o\\+x"):
         _install(False)
 
-    assert oct((repo / ".hermes").stat().st_mode & 0o777) == oct(0o700)
-    assert not (repo / ".hermes" / "bin").exists() and chowns == []
+    assert oct((repo / ".sana").stat().st_mode & 0o777) == oct(0o700)
+    assert not (repo / ".sana" / "bin").exists() and chowns == []
 
 
 
@@ -1874,10 +1874,10 @@ def test_a_new_launcher_directory_is_never_group_or_other_writable(service_accou
     finally:
         os.umask(old)
 
-    created = [entry for entry in after_mkdir if entry[0] in (".hermes", "bin")]
-    assert [name for name, _ in created] == [".hermes", "bin"]
+    created = [entry for entry in after_mkdir if entry[0] in (".sana", "bin")]
+    assert [name for name, _ in created] == [".sana", "bin"]
     assert all(mode & 0o022 == 0 for _, mode in created), created
-    assert [stat.S_IMODE((repo / p).stat().st_mode) for p in (".hermes", ".hermes/bin")] == [0o755, 0o755]
+    assert [stat.S_IMODE((repo / p).stat().st_mode) for p in (".sana", ".sana/bin")] == [0o755, 0o755]
 
 
 def _unreadable_account(service_account) -> None:
@@ -1891,10 +1891,10 @@ def test_restart_of_a_unit_it_will_not_rewrite_still_targets_that_units_gateway(
     """Root's default home holds another gateway's PID. ``restart --system`` refuses to rewrite the unit
     (account unknown) but still reads the unit's home for the PID: root's own gateway is not signalled."""
     _unreadable_account(service_account)
-    monkeypatch.delenv("HERMES_HOME")  # sudo strips it: root's default home (HOME/.hermes = caller_home)
+    monkeypatch.delenv("SANA_HOME")  # sudo strips it: root's default home (HOME/.sana = caller_home)
     homes = {None: 4242, str(service_account.caller_home): 4242, str(service_account.target_home): None}
     monkeypatch.setattr("gateway.status.get_running_pid",
-                        lambda *a, **k: homes.get(os.environ.get("HERMES_HOME")))
+                        lambda *a, **k: homes.get(os.environ.get("SANA_HOME")))
     monkeypatch.setattr(gw, "_systemd_main_pid", lambda system=False: 5151)  # the unit's own process
     signalled = []
     monkeypatch.setattr(gw, "_systemd_graceful_restart_action",
@@ -1920,7 +1920,7 @@ def test_the_planned_stop_repair_keeps_the_installed_account(service_account, mo
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text(unit.read_text().replace(f"User={SERVICE_USER}\n", f"User={installed}\n"))
     service_account.manager.user = installed
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))
     monkeypatch.setattr("gateway.status.get_running_pid", lambda *a, **k: 4242)
 
     _cli("stop", "--system")
@@ -1938,7 +1938,7 @@ def test_a_unit_of_another_home_is_not_adopted_because_its_account_is_unknown(se
     """The home check comes first: a unit pinning another install's home is refused as before, and its
     home is not adopted just because its account cannot be read."""
     _unreadable_account(service_account)
-    monkeypatch.setenv("HERMES_HOME", str(service_account.caller_home))  # an explicit, different home
+    monkeypatch.setenv("SANA_HOME", str(service_account.caller_home))  # an explicit, different home
     adopted = []
     monkeypatch.setattr(gw, "_sync_hermes_home_from_systemd_unit", lambda system: adopted.append(system))
 
@@ -1958,7 +1958,7 @@ def test_lifecycle_verbs_leave_every_file_in_another_accounts_home_as_it_was(ser
     no entry under the home changes mode, inode, mtime or content."""
     _install(False)
     service_account.manager.user = str(os.geteuid() + 1)
-    monkeypatch.delenv("HERMES_HOME")  # sudo strips it: the unit's home is adopted
+    monkeypatch.delenv("SANA_HOME")  # sudo strips it: the unit's home is adopted
     home = service_account.target_home
     lock = home / "owner" / "gateway.lock" if overlay else home / "gateway.lock"
     lock.parent.mkdir(exist_ok=True)
@@ -1985,7 +1985,7 @@ def test_status_of_this_accounts_own_service_still_narrows_an_upgraded_lock(serv
     """The same discovery for a unit that runs as this process's account repairs a 0644 lock to 0600."""
     _install(False)
     service_account.manager.user = str(os.geteuid())
-    monkeypatch.delenv("HERMES_HOME")
+    monkeypatch.delenv("SANA_HOME")
     lock = service_account.target_home / "gateway.lock"
     lock.touch()
     lock.chmod(0o644)

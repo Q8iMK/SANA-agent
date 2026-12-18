@@ -36,7 +36,7 @@ _BACKEND = ("import sys, pathlib; from tests.waiting import wait_until; from tui
 @pytest.fixture
 def backend(home, tmp_path):
     proc = subprocess.Popen([sys.executable, "-c", _BACKEND, str(home), str(tmp_path / "go")], cwd=_REPO,
-                            env={**os.environ, "PYTHONPATH": str(_REPO), "HERMES_HOME": str(home)})
+                            env={**os.environ, "PYTHONPATH": str(_REPO), "SANA_HOME": str(home)})
     yield proc, tmp_path
     (tmp_path / "stop").write_text("", encoding="utf-8")
     proc.wait(timeout=60)

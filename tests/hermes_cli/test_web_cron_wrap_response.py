@@ -12,7 +12,7 @@ import hermes_cli.web_server_cron as _web_server_cron
 def isolated_profiles(tmp_path, monkeypatch):
     from hermes_cli import profiles
 
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     worker_home = default_home / "profiles" / "worker_alpha"
     for home in (default_home, worker_home):
         (home / "cron").mkdir(parents=True, exist_ok=True)

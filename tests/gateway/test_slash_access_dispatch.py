@@ -391,7 +391,7 @@ def test_routed_whatsapp_admin_resolves_against_the_receiving_bridge(tmp_path, m
         bridge_dir.mkdir(parents=True)
         (bridge_dir / f"lid-mapping-{lid}_reverse.json").write_text(json.dumps(phone), encoding="utf-8")
         whatsapp_identity.register_bridge_session_dir(home, bridge_dir)
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("SANA_HOME", str(launch_home))
     runner = _make_runner(platform=Platform.WHATSAPP, multiplex_profiles=True, platform_extra={
         "group_allow_admin_from": [listed_phone], "group_user_allowed_commands": []})
     source = _make_source(platform=Platform.WHATSAPP, user_id=f"{lid}@lid", chat_type="group",

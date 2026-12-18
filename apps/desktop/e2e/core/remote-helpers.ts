@@ -1,6 +1,6 @@
 /**
  * Remote-backend topology for the core suite: a real `hermes serve` the TEST
- * spawns (not the app) under its OWN sandbox HOME / HERMES_HOME / cwd, reached
+ * spawns (not the app) under its OWN sandbox HOME / SANA_HOME / cwd, reached
  * by the Desktop only by URL + token (HERMES_DESKTOP_REMOTE_URL/_TOKEN). Paths
  * that exist on the client sandbox do not exist on the backend's filesystem
  * view of the world (different root), which is the shape of a Desktop talking
@@ -49,7 +49,7 @@ function python(): string {
     }
   }
 
-  throw new Error(`no selected E2E Python or checkout venv under ${REPO_ROOT} (source ./activate in an isolated HERMES_HOME)`)
+  throw new Error(`no selected E2E Python or checkout venv under ${REPO_ROOT} (source ./activate in an isolated SANA_HOME)`)
 }
 
 async function waitReady(url: string, token: string, child: ChildProcess, log: string[]): Promise<void> {
@@ -123,7 +123,7 @@ function hidingCommand(hide: string[], argv: string[]): null | string[] {
   ]
 }
 
-/** Spawn `hermes serve` for `sandbox` (its HOME/HERMES_HOME, cwd = its root). */
+/** Spawn `hermes serve` for `sandbox` (its HOME/SANA_HOME, cwd = its root). */
 export async function startRemoteBackend(
   sandbox: CoreSandbox,
   { hide = [] }: { hide?: string[] } = {}
@@ -159,7 +159,7 @@ export async function startRemoteBackend(
         PATH: `${sandbox.bin}${path.delimiter}${env.PATH ?? ''}`,
         PYTHONPATH: REPO_ROOT,
         HOME: sandbox.home,
-        HERMES_HOME: sandbox.hermesHome,
+        SANA_HOME: sandbox.hermesHome,
         HERMES_DASHBOARD_SESSION_TOKEN: token,
         GIT_NO_LAZY_FETCH: '1'
       },

@@ -91,7 +91,7 @@ that of the Python backend, not a remote desktop client:
 An explicit provider stays selected, even if this platform does not support it.
 Hermes reports the requirement error instead of silently switching engines.
 Existing explicit settings are not migrated. To opt into automatic selection,
-run `hermes config set wake_word.provider auto`. Wake detection stays **off**
+run `sana config set wake_word.provider auto`. Wake detection stays **off**
 until you enable it.
 
 The default phrase label is **"hey hermes"**. For openWakeWord, Hermes includes
@@ -133,7 +133,7 @@ In the desktop app, hover the microphone in the composer and click the ear
 that fans out of it. The ear is solid when the wake word is listening.
 
 The toggle IS the setting: turning the wake word on or off — via `/wake` or the
-desktop ear button — also writes `wake_word.enabled` to `~/.hermes/config.yaml`,
+desktop ear button — also writes `wake_word.enabled` to `~/.sana/config.yaml`,
 so your choice persists across sessions. Turning it on writes the setting only
 once the gateway's listener has started; if that cannot start (no phrase it can
 hear, the engine fails, scoped to another surface, another surface owns it), the
@@ -219,7 +219,7 @@ owns the listener and opens the new session when it fires:
 |-----------|----------|
 | `auto` (default) | All local surfaces are eligible; the first one to arm owns the listener. |
 | `cli` | Only the classic `hermes` CLI. |
-| `tui` | Only `hermes --tui`. |
+| `tui` | Only `sana --tui`. |
 | `gui` | Only the desktop app. |
 
 The detector is on-device and single-mic, so only one surface listens at a time,
@@ -289,7 +289,7 @@ there, and starts hands-free voice:
 Set `wake_word.profile_routing: false` on the listener's agent to opt out
 and listen only for its own phrase (`hey <its name>` unless it sets one). The CLI and TUI are single-agent
 processes: a wake phrase belonging to another agent prints the switch
-command (`hermes -p <profile>`) instead of routing.
+command (`sana -p <profile>`) instead of routing.
 
 Names are matched acoustically by their English subword sounds: two-word
 phrases with distinct, 2+ syllable names work best. Very short names, heavy
@@ -333,10 +333,10 @@ wake_word:
   provider: porcupine
   phrase: "hey hermes"
   porcupine:
-    keyword: ~/.hermes/wakewords/hey_hermes.ppn
+    keyword: ~/.sana/wakewords/hey_hermes.ppn
 ```
 
-Set your access key in `~/.hermes/.env`:
+Set your access key in `~/.sana/.env`:
 
 ```bash
 PORCUPINE_ACCESS_KEY=your-key-here
@@ -381,13 +381,13 @@ When it reports silence, set `wake_word.input_device` to the numeric index or an
 unambiguous name of the working PortAudio input, then toggle the wake word:
 
 ```bash
-hermes config set wake_word.input_device "Microphone Array"
+sana config set wake_word.input_device "Microphone Array"
 ```
 
 Use `null` to return to the process default:
 
 ```bash
-hermes config set wake_word.input_device null
+sana config set wake_word.input_device null
 ```
 
 ## Notes & limits

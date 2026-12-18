@@ -71,7 +71,7 @@ export async function sourceUpdateEnvironment(
     ...process.env,
     ...(await updateProxyEnv(process.env, note, updateRoot, hermesHome)),
     ...buildDesktopBackendEnv(),
-    HERMES_HOME: hermesHome,
+    SANA_HOME: hermesHome,
     HERMES_INSTALL_ROOT: updateRoot
   }
 

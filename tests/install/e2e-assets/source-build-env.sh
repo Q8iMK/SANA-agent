@@ -9,9 +9,9 @@ source_build_env() (
 
 # One PM tool store per leg (the POSIX twin of windows-e2e.ps1's entry). setup-pm
 # exports HERMES_RUNTIME_DIR (its own store) and HERMES_PYTHON for the job's
-# tooling. A user's machine has one store, <HERMES_HOME>/tools, and the desktop
+# tooling. A user's machine has one store, <SANA_HOME>/tools, and the desktop
 # smoke already runs the product that way (smoke-env.mjs drops every HERMES_*
-# override). When install.sh and `hermes update` saw the job's store while the
+# override). When install.sh and `sana update` saw the job's store while the
 # smoke did not, the leg finished the update twice: the smoke's source settle
 # re-ran the whole completion against the second store, Chromium and cua-driver
 # downloads included, inside a captured child the job log never shows (macOS

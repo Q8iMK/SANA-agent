@@ -1,7 +1,7 @@
 /**
  * portal-session.ts
  *
- * Hermes Desktop's own session with the Nous portal, as the public OAuth
+ * SANA Desktop's own session with the Nous portal, as the public OAuth
  * client `hermes-desktop` (see portal-oauth.ts for the wire shapes).
  *
  *   - Sign-in opens the user's DEFAULT BROWSER (RFC 8252 loopback + PKCE);

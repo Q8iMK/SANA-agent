@@ -26,9 +26,9 @@ SHADOWED_BUILTINS = [
 
 
 def _home(tmp_path, monkeypatch, name, builtin_env, *, entry_extra=None, pool=None):
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     entry = {"name": name, "api": ENDPOINT, "transport": "chat_completions", "default_model": "m"}
     entry.update({"key_env": "ENTRY_KEY_VAR"} if entry_extra is None else entry_extra)
     config = {"model": {"default": "m", "provider": f"custom:{name}"}, "providers": {name: entry}}
@@ -158,7 +158,7 @@ def test_withheld_builtin_key_is_reported_once_with_the_remedy_never_the_key(tmp
     # The documented opt-in restores the key on the entry's own host, and says nothing more.
     caplog.clear()
     monkeypatch.setattr(custom_entry_pool, "_WARNED_WITHHELD", set())
-    _edit_config(tmp_path / ".hermes", entry={"key_env": "DEEPSEEK_API_KEY"})
+    _edit_config(tmp_path / ".sana", entry={"key_env": "DEEPSEEK_API_KEY"})
     with caplog.at_level(logging.WARNING):
         resolved = rp.resolve_runtime_provider(requested="custom:deepseek")
     assert (resolved["base_url"], resolved["api_key"]) == (ENDPOINT, BUILTIN_KEY)

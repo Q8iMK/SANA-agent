@@ -5,7 +5,7 @@
 // the measurement that the single-instance lock used to prevent:
 //   · its own --user-data-dir  → its own Electron single-instance lock, so it
 //     never collides with (or steals focus from) the user's running `hgui`.
-//   · its own HERMES_HOME      → its own backend + sessions, no shared state.
+//   · its own SANA_HOME      → its own backend + sessions, no shared state.
 //   · its own --remote-debugging-port → a private CDP endpoint.
 //   · HERMES_DESKTOP_BOOT_FAKE=1 → deterministic boot overlay.
 // The synthetic scenarios drive `$messages` directly, so no LLM credits are
@@ -142,7 +142,7 @@ function selectLaunchArgs(args, env) {
 
   let electronFlags = []
   try {
-    electronFlags = readDesktopLaunchConfig(readFileSync(join(env.HERMES_HOME, 'config.yaml'), 'utf8')).electronFlags
+    electronFlags = readDesktopLaunchConfig(readFileSync(join(env.SANA_HOME, 'config.yaml'), 'utf8')).electronFlags
   } catch {
     // An unseeded home may not yet have a config.
   }
@@ -187,7 +187,7 @@ function stopIsolatedGateway(home, mayHaveStarted) {
 
   const pid = record?.pid
 
-  if (record?.kind !== 'hermes-gateway' || !Number.isInteger(pid) || pid <= 0 || !sameDir(record.hermes_home, home)) {
+  if (record?.kind !== 'sana-gateway' || !Number.isInteger(pid) || pid <= 0 || !sameDir(record.hermes_home, home)) {
     return
   }
 
@@ -315,7 +315,7 @@ export async function startIsolatedInstance({
   const devUrl = prod ? null : `http://127.0.0.1:${devPort}`
 
   if (seedConfig && !hermesHome) {
-    seedConfigFrom(join(homedir(), '.hermes'), home, resolve(DESKTOP_DIR, '..', '..'))
+    seedConfigFrom(join(homedir(), '.sana'), home, resolve(DESKTOP_DIR, '..', '..'))
   }
 
   const teardown = () => {
@@ -336,7 +336,7 @@ export async function startIsolatedInstance({
       }
     }
 
-    // A caller's home (serve.mjs PERF_HERMES_HOME, coldStartSamples) may be
+    // A caller's home (serve.mjs PERF_SANA_HOME, coldStartSamples) may be
     // shared or real: only the home this instance made has its gateway stopped.
     const preserveHome = tempDirs.includes(home) && stopIsolatedGateway(home, electronStarted) === false
 
@@ -370,7 +370,7 @@ export async function startIsolatedInstance({
     }
 
     // Isolated Electron: own --user-data-dir (single-instance lock scope) + own
-    // HERMES_HOME (backend + sessions). No DEV_SERVER env in prod → dist load.
+    // SANA_HOME (backend + sessions). No DEV_SERVER env in prod → dist load.
     const electronBin = require('electron')
     // NB: do NOT set HERMES_DESKTOP_BOOT_FAKE here — it injects artificial
     // per-phase sleeps into the boot overlay, which inflates cold-start timing
@@ -378,7 +378,7 @@ export async function startIsolatedInstance({
     // real boot sequence.
     const env = {
       ...process.env,
-      HERMES_HOME: home,
+      SANA_HOME: home,
       // The app's dev-CDP resolver (electron/dev-cdp.ts) appends its own
       // remote-debugging-port switch AFTER argv, so on a non-default --port the
       // Chromium flag below loses and the instance binds 9222 anyway. The env
@@ -494,7 +494,7 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
     // runs 1..N are the representative warm samples.
     const home = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-home-'))
     const userDataDir = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-ud-'))
-    seedConfigFrom(join(homedir(), '.hermes'), home, resolve(DESKTOP_DIR, '..', '..'))
+    seedConfigFrom(join(homedir(), '.sana'), home, resolve(DESKTOP_DIR, '..', '..'))
 
     // Only a launch that spawned Electron can have left a gateway in this home.
     let electronStarted = false

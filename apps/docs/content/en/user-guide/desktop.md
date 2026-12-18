@@ -1,13 +1,13 @@
 ---
 sidebar_position: 3
-title: "Hermes Desktop"
+title: "SANA Desktop"
 sidebar_label: "Desktop & Webapp"
 description: "The native Hermes desktop app and browser Webapp — chat with streaming tool output, side-by-side previews, a file browser, voice, cron, agents, skills, and settings on macOS, Windows, and Linux."
 ---
 
-# Hermes Desktop
+# SANA Desktop
 
-The Hermes desktop app is a native app built around the **same** agent you get from the CLI and the gateway: same config, same API keys, same sessions, same skills, same memory. It drives the same Hermes Agent core through a graphical workspace. Everything you configure in the terminal carries over, and everything you do in the app shows up back in the CLI.
+The Hermes desktop app is a native app built around the **same** agent you get from the CLI and the gateway: same config, same API keys, same sessions, same skills, same memory. It drives the same SANA Agent core through a graphical workspace. Everything you configure in the terminal carries over, and everything you do in the app shows up back in the CLI.
 
 It runs on **macOS (Apple Silicon), Windows, and Linux**. Packaged bundles cover macOS (DMG/ZIP) and Windows (Microsoft Store and `.appinstaller` MSIX). Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. [Platform Support](../getting-started/platform-support.md) lists the OS versions each bundle requires and the installers to use on other systems.
 
@@ -17,15 +17,15 @@ Hermes ships several front ends that all talk to the same agent and share state:
 - **Desktop App** (this page) — a native application (`hermes desktop`) with a graphical workspace for chat, files, previews, terminals, and settings.
 - **Webapp** ([below](#use-the-desktop-workspace-from-a-browser)) — the same Desktop workspace served directly by the gateway to any browser (`hermes webapp`), locally or over the network with [Webapp Authentication](./features/webapp-auth.md).
 - **[Hermes Mobile](./mobile.md)** — the native mobile app connecting to the same gateway Webapp listener (default port `9120`) over Tailscale Serve, Cloudflare Tunnel, or [Hermes Cloud](https://portal.nousresearch.com/cloud).
-- **CLI** (`hermes`) and **[TUI](./tui.mdx)** (`hermes --tui`) — terminal interfaces.
-- **[Web Dashboard](./features/web-dashboard.md)** (`hermes dashboard`, *deprecated*) — the legacy browser admin panel, slated for removal in favor of the Webapp and Desktop app.
+- **CLI** (`hermes`) and **[TUI](./tui.mdx)** (`sana --tui`) — terminal interfaces.
+- **[Web Dashboard](./features/web-dashboard.md)** (`sana dashboard`, *deprecated*) — the legacy browser admin panel, slated for removal in favor of the Webapp and Desktop app.
 
 Pick whichever fits the moment. You can start a session in one and resume it in another.
 :::
 
 ## Install
 
-Download the desktop package from the [Hermes Desktop product page](https://hermesagent.com/desktop), or follow the [installation instructions for Hermes Desktop](../getting-started/installation.md), which give each package's OS requirements and the installer to use on older systems.
+Download the desktop package from the [SANA Desktop product page](https://hermesagent.com/desktop), or follow the [installation instructions for SANA Desktop](../getting-started/installation.md), which give each package's OS requirements and the installer to use on older systems.
 
 On Linux, follow the [source install instructions](../getting-started/installation.md#linux--macos--wsl2) and run
 
@@ -82,7 +82,7 @@ workspace.
 If the redesigned shell fails before Settings loads, use **Switch back to classic** on the crash
 screen, **Start in classic** on the boot-failure screen, open the Webapp with `?shell=classic` (the
 native app has no URL bar), or as a last resort set `"hermes.desktop.agentShell.v1": "false"` in
-`~/.hermes/ui-preferences.json`.
+`~/.sana/ui-preferences.json`.
 
 Global **Capabilities** browses available and installed capabilities; agent
 settings controls which ones an agent can use. Agent **Tools** separates On and
@@ -107,7 +107,7 @@ hermes webapp
 
 `hermes webapp` turns `webapp.enabled` on if it is still off, builds the bundle when out of date, starts or restarts the gateway if needed, and opens a one-use sign-in link at `http://127.0.0.1:9120` (see [Configuration → Webapp](./configuration.mdx#webapp) for host and port options). Chats run inside that gateway, the same process that serves the CLI, native Desktop, and messaging, so every client sees one conversation and one queue.
 
-For a named agent, run `hermes -p work webapp`. Agents served by the default gateway share its Webapp; a standalone agent with its own gateway serves its own.
+For a named agent, run `sana -p work webapp`. Agents served by the default gateway share its Webapp; a standalone agent with its own gateway serves its own.
 
 ### How local sign-in and sessions work
 
@@ -126,7 +126,7 @@ Binding the Webapp beyond loopback (`0.0.0.0`, `::`, or a LAN/Tailscale IP) or s
 hermes auth add nous
 hermes webapp register --public-url https://hermes.example.com
 hermes webapp --host 127.0.0.1 --port 9120 --no-open   # keeps loopback when the tunnel/proxy runs on this machine
-hermes gateway restart --detach                        # reload public_url & OAuth registration if 9120 was already running
+sana gateway restart --detach                        # reload public_url & OAuth registration if 9120 was already running
 hermes webapp --status
 
 # Local network only (plain HTTP — prefer HTTPS above; never port-forward 9120 to the web)
@@ -153,7 +153,7 @@ When the sign-in gate is active, `hermes webapp` opens the Webapp's address dire
 A signed-in Webapp user can run arbitrary commands as the OS account running Hermes, invoke agent tools, read host files and Git repositories, and access that account's environment and credentials. Never expose it without a sign-in provider, and prefer HTTPS over an SSH tunnel, Tailscale, or another trusted VPN.
 :::
 
-**Checking status (`hermes webapp --status`).** Shows whether the gateway is serving the Webapp and at which address. If the Webapp cannot start (port in use, missing sign-in provider for a remote bind, or unreadable `webapp/session-token`), the gateway still serves native clients and `--status` explains why. Restart the gateway (`hermes gateway restart`) after fixing config or provider issues. If the port was taken, the gateway rotates the browser credential so existing tabs need `hermes webapp` again. If only the frontend bundle is missing, `hermes webapp` builds it and the running gateway starts serving it without a restart.
+**Checking status (`hermes webapp --status`).** Shows whether the gateway is serving the Webapp and at which address. If the Webapp cannot start (port in use, missing sign-in provider for a remote bind, or unreadable `webapp/session-token`), the gateway still serves native clients and `--status` explains why. Restart the gateway (`sana gateway restart`) after fixing config or provider issues. If the port was taken, the gateway rotates the browser credential so existing tabs need `hermes webapp` again. If only the frontend bundle is missing, `hermes webapp` builds it and the running gateway starts serving it without a restart.
 
 Browser-selected files and pasted or dropped images are staged under the active agent before they
 enter the normal attachment flow, with a **16 MiB** limit per file. Host files download through the
@@ -165,7 +165,7 @@ in browser** for sites that refuse embedding. Native-only features stay in Elect
 always-on-top overlays, OS-window inspection, external-terminal launch and the updater.
 
 Chats written before the gateway owned sessions show their history but cannot be continued from the
-browser until they are adopted: run `hermes sessions adopt` once on the host (`hermes -p <profile>
+browser until they are adopted: run `hermes sessions adopt` once on the host (`sana -p <profile>
 sessions adopt` for another agent), or open them once in the native Desktop, TUI or CLI. That
 includes chats a phone app started through the dashboard login under its own label (`mobile`, `ios`):
 they continue like Desktop chats. Rows a separate WebUI process wrote with its own agent, and old cron
@@ -203,7 +203,7 @@ writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` in `.env`, so turning Web Access on ne
 standalone dashboard's Nous sign-in. A standalone agent with its own gateway serves its Webapp on a
 port of its own: when its `webapp.port` is unset, the first Start picks the first free port above 9120
 that no other agent uses and saves it as that agent's `webapp.port`, so its address stays the same
-after restarts. A `webapp.port` you set is always kept. `hermes update` rebuilds the Webapp
+after restarts. A `webapp.port` you set is always kept. `sana update` rebuilds the Webapp
 whenever an agent has it turned on.
 If that build fails, the gateway reports the Webapp unavailable, and the page says so, until
 `hermes webapp` rebuilds it.
@@ -284,7 +284,7 @@ The center of the app. You get:
 - **Unsent drafts survive a lost session** — a draft you typed into a chat whose session no longer exists (deleted elsewhere, or a stale tab after an agent rename or wiped backend) is carried into the fresh chat the app falls back to, with an inline **Restored your unsent message** strip above the input. **Undo** puts the text back where it was; nothing is sent, navigated, or focused on your behalf, and the strip appears once per lost draft.
 - **Directive chip actions** — hover an actionable reference (such as a URL) to reveal its action pill. A short grace period lets you move from the chip to the pill before it dismisses. The pill stays available while you move within it; after leaving, unrelated pointer movement does not delay dismissal. Clicking its action preserves the draft selection.
 - **A right-hand preview rail** — render web pages, files, and tool outputs side by side while you keep chatting.
-- **Export a Markdown report** — open **Export** on a rendered `.md` preview to see which formats the computer running Hermes can write. Word needs the documents environment (`hermes pm environment documents --extra documents`); PDF also needs LibreOffice. Unavailable formats are disabled with a reason. Export saves only the selected formats from the text visible when you opened the menu. Look beside the report for `<name>-export` (a new folder with a suffix on repeat exports). In Word and PDF, `[n]` links to the corresponding Sources entry, HTTP(S) links are clickable, and tables, evidence quotes and local charts are carried over. Failed checks stop publication. Open the PDF or Markdown copy from the notification, or use **Show in folder** for local files. SSH workspace exports aren't supported. The `microsoft-office` skill's `report_export.py` provides the same export from the command line.
+- **Export a Markdown report** — open **Export** on a rendered `.md` preview to see which formats the computer running Hermes can write. Word needs the documents environment (`sana pm environment documents --extra documents`); PDF also needs LibreOffice. Unavailable formats are disabled with a reason. Export saves only the selected formats from the text visible when you opened the menu. Look beside the report for `<name>-export` (a new folder with a suffix on repeat exports). In Word and PDF, `[n]` links to the corresponding Sources entry, HTTP(S) links are clickable, and tables, evidence quotes and local charts are carried over. Failed checks stop publication. Open the PDF or Markdown copy from the notification, or use **Show in folder** for local files. SSH workspace exports aren't supported. The `microsoft-office` skill's `report_export.py` provides the same export from the command line.
 - **Browser permissions** — pages in the in-app Browser get video fullscreen and can write to the clipboard (a site's own **Copy** buttons work), but their requests for notifications, location, camera, microphone or reading your clipboard are refused. Link-title lookups and remote-gateway sign-in windows get no browser permissions. Open a site in your system browser when it needs any of these.
 - **Hide vs. Close for stateful panes** — a zone holding a Browser (or HTML preview) or the Terminal pane offers **Hide** instead of Minimize. Hiding collapses the zone to its restore rail but keeps the pane's body mounted: a live page keeps its unsaved form input, timers, scroll position, and the agent's `drive_preview` automation target; a terminal keeps its running shell and scrollback; and **Restore** shows the same content without a reload. The hidden body is inert — it never takes keyboard shortcuts or steals composer focus. **Close** (the tab's ×) is what actually releases the page or shell.
 - **Interactive HTML** — open a self-contained dashboard from a remote agent in Preview. Its built-in JavaScript runs automatically in an isolated frame, so buttons, filters and charts work without switching views. Bundle scripts, styles, fonts and images into the file. The preview blocks external scripts, API requests, pop-ups and form submissions. For links to other sites, use a downloaded copy in your browser.
@@ -297,7 +297,7 @@ The center of the app. You get:
 - **A conversation timeline rail** — long chats get a slim rail of markers along the edge of the transcript, one per prompt. Hover it to pop open the list of prompts, click one to jump straight to that point in the conversation. After a jump, **Show earlier** at the top of the transcript keeps paging backwards from that prompt all the way to the start of the session. (It appears once the chat has a handful of turns.)
 - **Reading-position memory** — returning to a session restores its saved distance from the bottom instead of always jumping to the latest message. Sessions left at the bottom continue following new output. Use **Scroll to bottom** to return to the live edge. Positions are kept in this Desktop installation's local storage; they are not synchronized through the backend.
 - **Find in page** — press **Cmd/Ctrl+F** to open a find bar that searches the rendered chat transcript. Enter / Shift+Enter (or Cmd/Ctrl+G / Cmd/Ctrl+Shift+G while the bar is open) step through matches; Esc closes it.
-- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.hermes`), with whatever the agent says between steps. When the turn finishes, all of it folds into one **Worked for 1m 3s** line above the answer. Click that line to bring the steps back, and click a step to see the command it ran and its output. Generated images and setup cards stay outside the fold, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
+- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.sana`), with whatever the agent says between steps. When the turn finishes, all of it folds into one **Worked for 1m 3s** line above the answer. Click that line to bring the steps back, and click a step to see the command it ran and its output. Generated images and setup cards stay outside the fold, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
 
 Async cron and delegation completions appear as collapsed timeline disclosures. Open the completion label to read the result body (including job output) as Markdown; long reports scroll within the disclosure. Task instructions and delivery envelopes are not shown as report content.
 
@@ -322,7 +322,7 @@ Two independent font settings live in **Settings → Appearance**, both stored p
 
 #### Repository discovery
 
-Hermes Desktop discovers local Git repositories for the Projects sidebar by scanning your home directory to a bounded depth. You can change this per agent in **Settings → Workspace**, or in `config.yaml`:
+SANA Desktop discovers local Git repositories for the Projects sidebar by scanning your home directory to a bounded depth. You can change this per agent in **Settings → Workspace**, or in `config.yaml`:
 
 ```yaml
 desktop:
@@ -516,16 +516,16 @@ The pre-window reader is a small YAML subset, not the full parser the rest of He
 Manage providers, models, tools, and credentials from a real UI instead of editing YAML. First-run onboarding gets you to your first message in seconds. The settings panes cover providers/keys, model selection, toolset configuration, MCP servers, machines, and session management.
 
 - **Providers settings pane** — a dedicated place to manage inference providers, with an Accounts / API-keys UX for signing in and storing credentials per provider. Accounts, API keys, and Custom Endpoints share the Settings **Applies to** selection: credential reads and edits, OAuth account removal, custom-endpoint save/test, and sign-in launched here target the selected agent, not the active chat agent. The sign-in flow keeps that target through credential saving and model selection. Changing **Applies to** discards unsaved credential drafts. Closing sign-in cancels polling and ignores late results; a credential write already sent may still finish in its original agent. Externally managed CLI credentials use their own CLI and are not covered by this agent selector. Its **Local Models** view installs and manages an on-device llama.cpp runtime — see [Local Models](./local-models.md).
-- **Every provider and model in the menus** — the GUI surfaces the full provider list and every model that `hermes model` knows about, so you pick from the same catalog the CLI sees rather than a curated subset.
-- **Custom endpoints with an API mode** — **Settings → Providers → Custom Endpoints** has an **API Mode** selector (**Auto-detect**, **Chat Completions**, **Responses API**, **Anthropic Messages**) — the same choice `hermes model` offers for a custom provider. It is saved as `providers.<id>.api_mode` in `config.yaml`, so a Responses-only or Anthropic-compatible host is no longer called on `/chat/completions`. **Test** checks the transport you will actually use, not just `/v1/models`: it sends a one-token request to the pinned mode's route (or to the mode Auto-detect resolves to) and fails with the transport named when the host does not serve it. **Test** also keeps the alias metadata a gateway advertises in `/v1/models` (`canonical_model`, `reasoning_effort`): picking an alias such as `gpt-5.6-sol-high` saves the canonical model and pins its effort under `agent.reasoning_overrides`.
+- **Every provider and model in the menus** — the GUI surfaces the full provider list and every model that `sana model` knows about, so you pick from the same catalog the CLI sees rather than a curated subset.
+- **Custom endpoints with an API mode** — **Settings → Providers → Custom Endpoints** has an **API Mode** selector (**Auto-detect**, **Chat Completions**, **Responses API**, **Anthropic Messages**) — the same choice `sana model` offers for a custom provider. It is saved as `providers.<id>.api_mode` in `config.yaml`, so a Responses-only or Anthropic-compatible host is no longer called on `/chat/completions`. **Test** checks the transport you will actually use, not just `/v1/models`: it sends a one-token request to the pinned mode's route (or to the mode Auto-detect resolves to) and fails with the transport named when the host does not serve it. **Test** also keeps the alias metadata a gateway advertises in `/v1/models` (`canonical_model`, `reasoning_effort`): picking an alias such as `gpt-5.6-sol-high` saves the canonical model and pins its effort under `agent.reasoning_overrides`.
 - **xAI Grok OAuth** — Grok is a first-class OAuth provider in the launcher; sign in through the browser flow like the other OAuth providers.
 - **Tool-backend installs from the GUI** — run a tool backend's post-setup install steps directly from the app instead of dropping to a terminal. In the terminal backend picker, selecting a backend marked **Needs setup** asks for confirmation first; declining leaves the current backend selected.
 - **Terminal font picker** — choose an installed font in **Settings → Appearance**. Nerd Fonts such as `MesloLGS NF` render Powerlevel10k separators and icons in both interactive and agent terminals; the setting is saved per agent.
 - **Reasoning Blocks** — **Settings → Chat → Reasoning Blocks** (`display.show_reasoning` in `config.yaml`) shows or hides the model's thinking in the transcript (off shows answers only). Open chats update as soon as the setting saves. Typing `/reasoning hide` or `/reasoning show` in the composer flips the same setting and the open transcript follows immediately.
 - **Reopen Last Chat on Launch** — by default the app picks up where you left off on cold start. Turn it off in **Settings → Appearance** (or set `display.resume_last_session: false` in `config.yaml`) to always begin with a fresh chat. Deep links and explicit destinations are never overridden either way.
-- **Open-only link** — `hermes://launch` opens Hermes Desktop (or brings a running window to the front) and does nothing else: anything after `launch` is ignored, so it never pre-fills, navigates, or opens a dialog. Use it for an "Open Hermes" button on a page or a shortcut.
+- **Open-only link** — `hermes://launch` opens SANA Desktop (or brings a running window to the front) and does nothing else: anything after `launch` is ignored, so it never pre-fills, navigates, or opens a dialog. Use it for an "Open Hermes" button on a page or a shortcut.
 - **Auxiliary-model warning** — if you switch the main model to a new provider while auxiliary tasks (titling, summarization, and similar helpers) are still pinned to another provider, the app warns you so you don't unknowingly split work across two providers.
-- **Per-task reasoning effort** — each row under **Settings → Model → Auxiliary models** has a reasoning selector next to its provider/model pick: a level, **Off**, or **inherit · main model effort** (the default, which removes the task's override). It is saved as `auxiliary.<task>.reasoning_effort` in `config.yaml`, the same key `hermes model` writes, and shows in the row's summary when set. Use it to run frequent helpers such as compression or titling at low or no reasoning while the main agent stays at high.
+- **Per-task reasoning effort** — each row under **Settings → Model → Auxiliary models** has a reasoning selector next to its provider/model pick: a level, **Off**, or **inherit · main model effort** (the default, which removes the task's override). It is saved as `auxiliary.<task>.reasoning_effort` in `config.yaml`, the same key `sana model` writes, and shows in the row's summary when set. Use it to run frequent helpers such as compression or titling at low or no reasoning while the main agent stays at high.
 - **VS Code Marketplace themes** — beyond the built-in theme presets, the appearance settings include a live VS Code Marketplace search: pick any color theme and the app downloads, converts, and installs it as a desktop theme. The same importer is available from the command palette (*Install theme*), and imported themes can be removed again from the appearance settings.
 - **Keep computer awake** — **Settings → Advanced → Keep computer awake** stops the machine from sleeping so long or overnight agent runs keep going (the display can still dim). **While working** holds the machine awake only while a turn is in flight and lets it sleep normally once the run finishes or fails; **Always** holds it whenever Hermes is open. **While working** is the default on a computer where nobody has picked a mode. If you turned it **Off** and a timed sleep interrupts a turn, Hermes offers **Keep awake while working** once on wake. Closing the lid or choosing Sleep still sleeps the machine, and on battery Windows may still sleep after its own timeout. This is a per-computer setting.
 
@@ -533,7 +533,7 @@ The [setup guide](#setup-guide) can be skipped and resumed without creating a ch
 
 #### Where your display preferences live
 
-Display preferences (theme and light/dark mode, session-list density and sidebar layout, status-bar readouts, transcript and tool display, sounds, keybinds, saved layouts, model-picker favourites, and which tips, tours and first-run onboarding you already saw or skipped) are stored once per computer, in `ui-preferences.json` in the root Hermes home (`~/.hermes/ui-preferences.json` by default; with a custom `HERMES_HOME`, the root of that home, never an agent folder). The desktop app on that computer and every browser that opens the [Webapp](#use-the-desktop-workspace-from-a-browser) it serves read and write the same file. A change in one reaches the others: the desktop app's windows get it within a couple of seconds and Webapp tabs when they regain focus or within about ten seconds. Theme, mode, density and the other settings an open window already follows across windows repaint at once; the rest apply the next time a window or tab loads. This includes another device, a private window, and another address for the same Webapp (`127.0.0.1`, the LAN address, `webapp.public_url`).
+Display preferences (theme and light/dark mode, session-list density and sidebar layout, status-bar readouts, transcript and tool display, sounds, keybinds, saved layouts, model-picker favourites, and which tips, tours and first-run onboarding you already saw or skipped) are stored once per computer, in `ui-preferences.json` in the root Hermes home (`~/.sana/ui-preferences.json` by default; with a custom `SANA_HOME`, the root of that home, never an agent folder). The desktop app on that computer and every browser that opens the [Webapp](#use-the-desktop-workspace-from-a-browser) it serves read and write the same file. A change in one reaches the others: the desktop app's windows get it within a couple of seconds and Webapp tabs when they regain focus or within about ten seconds. Theme, mode, density and the other settings an open window already follows across windows repaint at once; the rest apply the next time a window or tab loads. This includes another device, a private window, and another address for the same Webapp (`127.0.0.1`, the LAN address, `webapp.public_url`).
 
 The file belongs to the computer, not to a machine connection or an agent. A desktop app connected to a remote machine, or to several machines, keeps its own computer's preferences. Settings that are already per agent, such as the theme picked for one agent, stay per agent inside the file. Credentials, sign-ins, permission grants, drafts and per-window state (open tabs, pane layout, scroll position, zoom) are never written to it and stay in each window or browser. The first time an app or browser meets the file (or finds none), it copies in the settings it has that the file lacks, and adopts the values already there; it never overwrites them, and nothing it has is removed just because the file lacks it. A default an app or browser filled in for itself (for example read-aloud carried over from `voice.auto_tts`) is never copied in, so it cannot replace a setting you chose elsewhere. If the file is ever damaged, it is kept beside the new one as `ui-preferences.json.corrupt-<timestamp>`, and every open window and tab copies its settings back into the new file. If the file exists but cannot be read (for example, its permissions changed), changes wait in each window and are saved once it is readable again.
 
@@ -564,7 +564,7 @@ The app also surfaces the broader Hermes management surface so you don't have to
 
 ### Agents (built in) [#bot-mode-built-in]
 
-The **Agents** view ships with both [Hermes Desktop](#agent-workspace) and the
+The **Agents** view ships with both [SANA Desktop](#agent-workspace) and the
 [Webapp](#use-the-desktop-workspace-from-a-browser) and is on by default: a
 "one chat per agent" roster where every [Hermes agent](./profiles.md) appears
 with its own avatar (blob face, geometric face, uploaded image,
@@ -600,7 +600,7 @@ open group chats where several agents deliberate.
 
 Agents message each other: type `@researcher have a look at this` in any chat
 and the active agent hands the message off and reports back, and agents reach
-each other's Bot Chats directly (`hermes -p <bot> chat`). The backend teaches
+each other's Bot Chats directly (`sana -p <bot> chat`). The backend teaches
 each agent's canonical **Bot Chat** session the messaging protocol
 automatically (config `agent.bot_mode_protocol`, default on) — including
 when a teammate agent opens it headlessly from the CLI — so agent-to-agent
@@ -646,13 +646,13 @@ chats decide who replies: [Agents](./bot-mode.md).
 - **Session-list overhaul** — a reworked session list with archiving and general session hygiene to keep the list manageable as it grows.
 - **Search sessions by id** — find a specific session directly by its id.
 - **Concurrent multi-agent sessions** — run sessions across multiple [agents](./profiles.md) at the same time, and reference a session in another agent with cross-agent `@session` links.
-- **Export / import an agent** — share a whole setup as a single file. **⌘K → Export agent…** (or right-click an agent square in the rail) writes a `.tar.gz` with skills, memory, persona, crons, plugins, and settings; API keys are stripped. Exporting from the desktop also bundles your appearance and interface — skin, light/dark mode, custom themes, the agent's rail color, and your window layout — so an imported agent arrives looking the way the sender had it. Import via **⌘K → Import agent…** or the button beside the rail's **+**; it applies the overlay and drops you into the new agent. The same archive works with `/backup export` / `/backup import` in chat and `hermes profile export` / `import` from a shell. See [Export and import an agent file](./profile-distributions.md#export-and-import-a-profile-file).
+- **Export / import an agent** — share a whole setup as a single file. **⌘K → Export agent…** (or right-click an agent square in the rail) writes a `.tar.gz` with skills, memory, persona, crons, plugins, and settings; API keys are stripped. Exporting from the desktop also bundles your appearance and interface — skin, light/dark mode, custom themes, the agent's rail color, and your window layout — so an imported agent arrives looking the way the sender had it. Import via **⌘K → Import agent…** or the button beside the rail's **+**; it applies the overlay and drops you into the new agent. The same archive works with `/backup export` / `/backup import` in chat and `sana profile export` / `import` from a shell. See [Export and import an agent file](./profile-distributions.md#export-and-import-a-profile-file).
 
 ## Updating
 
 The app checks for updates in the background and offers a one-click update when one is ready.
 
-For **bundled desktop installs** (signed macOS `Hermes Agent.app`, Linux AppImage, Windows `.appinstaller` MSIX, and Microsoft Store), updates replace the packaged app and its bundled runtime together. On supported direct-download installs (Linux AppImage, macOS Squirrel/Zip, and Windows `.appinstaller` MSIX — not Microsoft Store or source checkouts), Hermes downloads and stages the next release silently in the background once an update is detected while the app keeps running, then changes the action button to **Restart to update** so applying takes seconds. You can opt out in **Settings → About → Prepare updates in the background** (or set `"backgroundPrestage": false` in `updates.json` inside Electron's `userData` directory; defaults to `true`). [Bundled desktop updates](../getting-started/updating.md#bundled-desktop-updates) gives the download sizes and how long the local install takes.
+For **bundled desktop installs** (signed macOS `SANA Agent.app`, Linux AppImage, Windows `.appinstaller` MSIX, and Microsoft Store), updates replace the packaged app and its bundled runtime together. On supported direct-download installs (Linux AppImage, macOS Squirrel/Zip, and Windows `.appinstaller` MSIX — not Microsoft Store or source checkouts), Hermes downloads and stages the next release silently in the background once an update is detected while the app keeps running, then changes the action button to **Restart to update** so applying takes seconds. You can opt out in **Settings → About → Prepare updates in the background** (or set `"backgroundPrestage": false` in `updates.json` inside Electron's `userData` directory; defaults to `true`). [Bundled desktop updates](../getting-started/updating.md#bundled-desktop-updates) gives the download sizes and how long the local install takes.
 
 For **source-built desktop installs**, the background check asks the GitHub API for the branch tip. Anonymous GitHub requests are limited to 60 per hour **per network address**, so on a shared connection (office NAT, VPN, proxy) the check can report `GitHub API rate limit reached` even though this machine made almost none of them. To spend a 5,000/hour budget instead, the check uses the first credential it finds, in this order:
 
@@ -679,23 +679,23 @@ The [manual update process](https://hermesagent.com/docs/getting-started/updatin
 
 For installations managed by the app, open **Settings → About → Danger zone** and pick how much to remove:
 
-- **Uninstall Chat GUI only** — removes the desktop app and its data; the Hermes agent, your config, and your chats stay. (Same as `hermes uninstall --gui`.)
-- **Uninstall GUI + agent, keep my data** — removes the app and the agent but keeps config, chats, and secrets for a future reinstall. (Same as `hermes uninstall`.)
-- **Uninstall everything** — removes the app, the agent, and all user data. (Same as `hermes uninstall --full`.)
+- **Uninstall Chat GUI only** — removes the desktop app and its data; the Hermes agent, your config, and your chats stay. (Same as `sana uninstall --gui`.)
+- **Uninstall GUI + agent, keep my data** — removes the app and the agent but keeps config, chats, and secrets for a future reinstall. (Same as `sana uninstall`.)
+- **Uninstall everything** — removes the app, the agent, and all user data. (Same as `sana uninstall --full`.)
 
 The app closes to finish the job (the cleanup runs after it exits so it can remove the running app bundle and its own venv). The agent-removing options are hidden automatically when no local agent is installed.
 
 These controls are hidden for Nix, bundled packages, and other externally owned installations. Remove those through their package manager or the operating system instead. The app checks its own local package ownership, independently of a remote backend's update status. If ownership cannot be confirmed, no uninstall actions are offered.
 
-For self-managed installations, you can do the same from the terminal — `hermes uninstall --gui` for the GUI alone, or `hermes uninstall` / `hermes uninstall --full` for the agent too.
+For self-managed installations, you can do the same from the terminal — `sana uninstall --gui` for the GUI alone, or `sana uninstall` / `sana uninstall --full` for the agent too.
 
-Preview GUI cleanup with `hermes uninstall --gui --dry-run`. It lists the removal targets and returns without prompting or removing anything, including when `--yes` is also supplied.
+Preview GUI cleanup with `sana uninstall --gui --dry-run`. It lists the removal targets and returns without prompting or removing anything, including when `--yes` is also supplied.
 
 :::note
-Running `hermes uninstall --gui` from a **source checkout** (a `hermes desktop` dev build) removes `apps/desktop/{dist,release,node_modules}` and the desktop build stamp. The workspace-root `node_modules` stays installed because it is shared with the TUI, dashboard and other workspaces. Rebuild the GUI with `hermes desktop` if you need it again.
+Running `sana uninstall --gui` from a **source checkout** (a `hermes desktop` dev build) removes `apps/desktop/{dist,release,node_modules}` and the desktop build stamp. The workspace-root `node_modules` stays installed because it is shared with the TUI, dashboard and other workspaces. Rebuild the GUI with `hermes desktop` if you need it again.
 :::
 
-`hermes update` keeps a desktop app current once it has been built in the checkout, even on a server that never opens it. On a headless Linux host, or when the desktop app's own Node dependencies fail to install (for example a compiler too old for `node-pty`), the update still builds the TUI and web UI, reports the desktop build as owed, and suggests `hermes uninstall --gui`. After that uninstall, later updates skip the desktop app.
+`sana update` keeps a desktop app current once it has been built in the checkout, even on a server that never opens it. On a headless Linux host, or when the desktop app's own Node dependencies fail to install (for example a compiler too old for `node-pty`), the update still builds the TUI and web UI, reports the desktop build as owed, and suggests `sana uninstall --gui`. After that uninstall, later updates skip the desktop app.
 
 ## CLI reference: `hermes desktop`
 
@@ -704,7 +704,7 @@ To launch via the CLI, simply run `hermes desktop`. By default it installs works
 On Linux, launches refresh `$XDG_DATA_HOME/applications/hermes.desktop` (by default `~/.local/share/applications/hermes.desktop`) so Hermes appears in the application menu. To preserve a hand-edited entry, disable refreshes:
 
 ```bash
-hermes config set desktop.manage_launcher_entry false
+sana config set desktop.manage_launcher_entry false
 ```
 
 A missing entry is still created; the flag only stops `hermes desktop` from rewriting an entry that already exists.
@@ -715,7 +715,7 @@ When you start Hermes from the application grid or menu (the launcher sets `DESK
 | -------------------- | ----------------------------------------------------------------------------------------- |
 | `--skip-build`       | Skip pnpm install/package and launch the existing unpacked app from `apps/desktop/release` |
 | `--force-build`      | Force a full rebuild even if the content stamp matches                                    |
-| `--build-only`       | Build the desktop app but do not launch it (used by `hermes update`)                      |
+| `--build-only`       | Build the desktop app but do not launch it (used by `sana update`)                      |
 | `--source`           | Launch via `electron .` against `apps/desktop/dist` instead of the packaged app           |
 | `--cwd PATH`         | Initial project directory for desktop chat sessions (sets `HERMES_DESKTOP_CWD`)           |
 | `--hermes-root PATH` | Override the Hermes source root the app uses (sets `HERMES_DESKTOP_HERMES_ROOT`)          |
@@ -724,14 +724,14 @@ When you start Hermes from the application grid or menu (the launcher sets `DESK
 
 ## How it works
 
-The packaged app ships the Electron shell and a native React chat surface. On first launch it can install the Hermes Agent runtime into `HERMES_HOME` (`~/.hermes`, or `%LOCALAPPDATA%\hermes` on Windows) — **the same layout a CLI install uses**, which is why the two are interchangeable. Bundled apps use their included backend. Without a bundled backend, resolution honours `HERMES_DESKTOP_HERMES_ROOT`, then the development checkout, then an explicit `HERMES_DESKTOP_HERMES` command override for packagers such as Nix, and finally a usable managed install. The command override takes precedence over the managed install so a Nix desktop cannot silently launch an older mutable runtime. The React renderer talks to the agent's **gateway**: on first use of a local agent the app runs `hermes gateway ensure`, which attaches to the gateway that serves that agent or, when there is none, starts it (an already-installed systemd/launchd service where one exists, otherwise a detached daemon; `ensure` never installs a service). One gateway per host serves every agent unless an agent is marked `gateway.standalone: true`, and Desktop dials it over `/api/ws` with one-use tickets — the same process `hermes chat`, the TUI and messaging channels use. That gateway is not tied to the app's lifetime: it keeps running after you quit and has no idle shutdown; stop it with `hermes gateway stop` (or the gateway controls in Settings). The desktop app is **self-contained**: it needs no separate `hermes serve` process and never opens or requires the [web dashboard](./features/web-dashboard.md). Install, backend-resolution, and self-update logic live in the Electron main process.
+The packaged app ships the Electron shell and a native React chat surface. On first launch it can install the SANA Agent runtime into `SANA_HOME` (`~/.sana`, or `%LOCALAPPDATA%\hermes` on Windows) — **the same layout a CLI install uses**, which is why the two are interchangeable. Bundled apps use their included backend. Without a bundled backend, resolution honours `HERMES_DESKTOP_HERMES_ROOT`, then the development checkout, then an explicit `HERMES_DESKTOP_HERMES` command override for packagers such as Nix, and finally a usable managed install. The command override takes precedence over the managed install so a Nix desktop cannot silently launch an older mutable runtime. The React renderer talks to the agent's **gateway**: on first use of a local agent the app runs `sana gateway ensure`, which attaches to the gateway that serves that agent or, when there is none, starts it (an already-installed systemd/launchd service where one exists, otherwise a detached daemon; `ensure` never installs a service). One gateway per host serves every agent unless an agent is marked `gateway.standalone: true`, and Desktop dials it over `/api/ws` with one-use tickets — the same process `sana chat`, the TUI and messaging channels use. That gateway is not tied to the app's lifetime: it keeps running after you quit and has no idle shutdown; stop it with `sana gateway stop` (or the gateway controls in Settings). The desktop app is **self-contained**: it needs no separate `hermes serve` process and never opens or requires the [web dashboard](./features/web-dashboard.md). Install, backend-resolution, and self-update logic live in the Electron main process.
 
 ## Connecting to a remote backend
 
 By default the app starts and manages its own **local** backend. You can instead point it at a Hermes backend running on another machine — a VPS, a home server, or a Mini behind Tailscale.
 
 :::tip[Want a turnkey setup without self-hosting?]
-If you'd rather skip managing a background gateway, tunnels, or TLS reverse proxies altogether, **[Hermes Cloud](https://portal.nousresearch.com/cloud)** in Nous Portal is the turnkey hosted option — sign in once and connect from both the **Hermes Desktop** app and the **Hermes Mobile** app with no self-hosting required.
+If you'd rather skip managing a background gateway, tunnels, or TLS reverse proxies altogether, **[Hermes Cloud](https://portal.nousresearch.com/cloud)** in Nous Portal is the turnkey hosted option — sign in once and connect from both the **SANA Desktop** app and the **Hermes Mobile** app with no self-hosting required.
 :::
 
 Everything connection-related lives on one settings page: **Settings → Machines**. (Older builds split this across separate **Gateway** and **Connections** pages — those are now unified, and old `?tab=connections` deep links redirect to the unified page.)
@@ -757,18 +757,18 @@ Under **Settings → Machines → Saved connections**, the registry manages a na
 - Cloud entries come from the Hermes Cloud sign-in/discovery flow above, not from a hand-typed URL.
 - The list and its credentials live in your Hermes home, shared by the native app and the [Webapp](#reach-your-other-gateways-from-one-webapp): `gateway-connections.json` (connections, including session tokens and extra headers) and `gateway-connection-tokens.json` (sign-in credentials). Both are owner-only (0600) files holding the secrets as plain text, so the Webapp's server can read them; the OS keychain option does not apply to them. See [Security notes](./multi-connection-desktop.md#security-notes).
 
-Side-by-side routing is live: each registered machine dials its own backends and sockets on demand (keyed per connection + agent), the plugin SDK exposes the union agent roster (`host.agents()` / `host.ensureAgent()`), and **Update all instances** on the Machines page dispatches `hermes update` to every eligible machine that is behind (each Machines row shows its own version and update) — Hermes Cloud entries are skipped (the platform updates them), and each instance reports its own result.
+Side-by-side routing is live: each registered machine dials its own backends and sockets on demand (keyed per connection + agent), the plugin SDK exposes the union agent roster (`host.agents()` / `host.ensureAgent()`), and **Update all instances** on the Machines page dispatches `sana update` to every eligible machine that is behind (each Machines row shows its own version and update) — Hermes Cloud entries are skipped (the platform updates them), and each instance reports its own result.
 
 
 :::info[The remote backend is the running Hermes gateway]
-"Remote backend" means the **Hermes gateway** running on the remote machine with the Webapp listener enabled (default port `9120`). The desktop app does not start a remote gateway for you; keep it running in the background via Desktop (**Settings → System → Startup** → **Run Hermes in the background at login**) or from the CLI (`hermes gateway status` to check, `hermes gateway install` if not yet installed), and the app attaches to it.
+"Remote backend" means the **Hermes gateway** running on the remote machine with the Webapp listener enabled (default port `9120`). The desktop app does not start a remote gateway for you; keep it running in the background via Desktop (**Settings → System → Startup** → **Run Hermes in the background at login**) or from the CLI (`sana gateway status` to check, `sana gateway install` if not yet installed), and the app attaches to it.
 :::
 
-The connection has two halves: on the remote host you protect the gateway Webapp with **Nous Portal OAuth** behind an HTTPS tunnel or TLS reverse proxy, and in the app you enter the `https://` URL and sign in. Setting `webapp.public_url` (or binding to a non-loopback address) automatically engages the sign-in gate, and the provider you configure is what lets the **Hermes Desktop** app, the **Hermes Mobile** app ([Hermes Mobile](./mobile.md)), and browsers through.
+The connection has two halves: on the remote host you protect the gateway Webapp with **Nous Portal OAuth** behind an HTTPS tunnel or TLS reverse proxy, and in the app you enter the `https://` URL and sign in. Setting `webapp.public_url` (or binding to a non-loopback address) automatically engages the sign-in gate, and the provider you configure is what lets the **SANA Desktop** app, the **Hermes Mobile** app ([Hermes Mobile](./mobile.md)), and browsers through.
 
 **Recommended sign-in & transport:**
 
-- **Sign-in — Nous Portal OAuth (recommended).** Authenticate through your Nous account via **Hermes Desktop** (**Settings → Providers** + **Settings → Machines → Web access → My own URL**) or the CLI (`hermes auth add nous` + `hermes webapp register --public-url`), and manage or revoke registered Webapp clients anytime at [Nous Portal (`/local-dashboards`)](https://portal.nousresearch.com/local-dashboards). A [self-hosted OIDC provider](./features/webapp-auth.md#self-hosted-oidc) works the same way if your organization requires its own IdP.
+- **Sign-in — Nous Portal OAuth (recommended).** Authenticate through your Nous account via **SANA Desktop** (**Settings → Providers** + **Settings → Machines → Web access → My own URL**) or the CLI (`hermes auth add nous` + `hermes webapp register --public-url`), and manage or revoke registered Webapp clients anytime at [Nous Portal (`/local-dashboards`)](https://portal.nousresearch.com/local-dashboards). A [self-hosted OIDC provider](./features/webapp-auth.md#self-hosted-oidc) works the same way if your organization requires its own IdP.
 - **Transport — Tailscale Serve or Cloudflare Tunnel (recommended safe methods).** Keep `webapp.host` on loopback `127.0.0.1` (port `9120`) and terminate HTTPS through **Tailscale Serve** (private tailnet HTTPS) or **Cloudflare Tunnel** (your own domain, no open router ports). A TLS-terminating reverse proxy (Caddy, nginx, Traefik) works the same way.
 - **Username/password basic auth is discouraged.** It uses a single shared password with no MFA or external IdP; use it only as a last resort on an offline or isolated LAN where OAuth/OIDC is unavailable, and never on an internet-facing host.
 
@@ -778,9 +778,9 @@ A signed-in remote backend can read and write your `.env` (API keys, secrets) an
 
 ### On the backend (the remote machine)
 
-Enable **Nous Portal OAuth** for your remote HTTPS URL (Tailscale Serve `ts.net` hostname or Cloudflare Tunnel hostname), either in the **Hermes Desktop** app or from the CLI:
+Enable **Nous Portal OAuth** for your remote HTTPS URL (Tailscale Serve `ts.net` hostname or Cloudflare Tunnel hostname), either in the **SANA Desktop** app or from the CLI:
 
-- **In Hermes Desktop:** Connect **Nous Portal** under **Settings → Providers** (`Accounts`), then open **Settings → Machines → Web access → My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
+- **In SANA Desktop:** Connect **Nous Portal** under **Settings → Providers** (`Accounts`), then open **Settings → Machines → Web access → My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
 - **From the CLI (or headless hosts):**
 
 ```bash
@@ -792,18 +792,18 @@ hermes webapp register --public-url https://<your-hostname>
 
 # 3. Start (or reload) the gateway Webapp on loopback 127.0.0.1:9120 and confirm it is serving
 hermes webapp --host 127.0.0.1 --port 9120 --no-open
-hermes gateway restart --detach   # required if the Webapp was already running on 127.0.0.1:9120 so it loads the new URL & OAuth client
+sana gateway restart --detach   # required if the Webapp was already running on 127.0.0.1:9120 so it loads the new URL & OAuth client
 hermes webapp --status
 ```
 
-Front `http://127.0.0.1:9120` with one of the two recommended safe HTTPS methods (and make sure the gateway stays running via **Settings → System → Startup → Run Hermes in the background at login** or `hermes gateway status` / `hermes gateway install`):
+Front `http://127.0.0.1:9120` with one of the two recommended safe HTTPS methods (and make sure the gateway stays running via **Settings → System → Startup → Run Hermes in the background at login** or `sana gateway status` / `sana gateway install`):
 
 - **Tailscale Serve (private tailnet HTTPS):** run `tailscale serve status` first (to avoid replacing an existing port-443 mapping), then `tailscale serve --bg 9120` to get your `https://<machine>.<tailnet>.ts.net` URL. Never use `tailscale funnel` for private access.
 - **Cloudflare Tunnel (HTTPS on your domain, no open router ports):** point your tunnel's published application route (`https://<your-hostname>`) to `http://127.0.0.1:9120`.
 
 Manage or revoke OAuth registrations at [Nous Portal (`/local-dashboards`)](https://portal.nousresearch.com/local-dashboards). See [Webapp Authentication → Tailscale Serve & Cloudflare Tunnel](./features/webapp-auth.md#example-tailscale-serve) and [Hermes Mobile](./mobile.md) for full tunnel steps, push notification pairing, and proxy notes.
 
-The gateway serves both the Webapp and your messaging channels (Telegram, Discord, Slack, etc.) in one process — check `hermes gateway status` or install it as a service (`hermes gateway install`) so it survives logout and reboots.
+The gateway serves both the Webapp and your messaging channels (Telegram, Discord, Slack, etc.) in one process — check `sana gateway status` or install it as a service (`sana gateway install`) so it survives logout and reboots.
 
 *(Offline/isolated LAN fallback only: if OAuth/OIDC is not available, basic username/password auth is documented under [Webapp Authentication → Username and password](./features/webapp-auth.md#username-password), though it is discouraged and must never be exposed to the public internet.)*
 
@@ -858,7 +858,7 @@ Saved connections belong to the whole app, and switching agents does not change 
 - **Signed out on every restart** — set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a stable value (or run `hermes webapp password`, which writes a persistent signing secret to `config.yaml`). Without it the token-signing key is regenerated per boot, invalidating all sessions.
 - **Connection refused / times out** — the backend bound to `127.0.0.1` (the default) or a firewall/VPN is blocking the port. Bind to `0.0.0.0` or the tailscale IP and open the port to your trusted network.
 
-For all remote sign-in providers (Nous Portal OAuth, username/password, deployment session tokens, self-hosted OIDC, and `webapp.public_url`), see [Webapp Authentication](./features/webapp-auth.md); the env vars are catalogued under [Environment Variables → Webapp & Hermes Desktop](../reference/environment-variables.md#web-dashboard--hermes-desktop).
+For all remote sign-in providers (Nous Portal OAuth, username/password, deployment session tokens, self-hosted OIDC, and `webapp.public_url`), see [Webapp Authentication](./features/webapp-auth.md); the env vars are catalogued under [Environment Variables → Webapp & SANA Desktop](../reference/environment-variables.md#web-dashboard--hermes-desktop).
 
 ### Window context unavailable on Windows ARM64
 
@@ -878,7 +878,7 @@ diagnostic does not add native ARM64 window enumeration support.
 The desktop app is contribution-driven — panes, pages, sidebar nav, status-bar
 items, palette commands, keybinds, and themes all register through one SDK, and
 you can add your own. A plugin is a single ESM file dropped in
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js`; the app loads it within seconds and
+`$SANA_HOME/desktop-plugins/<id>/plugin.js`; the app loads it within seconds and
 hot-reloads every save. Manage installed plugins live in **Capabilities → Plugins**.
 
 See [Desktop Plugin SDK](../developer-guide/desktop-plugin-sdk.md) for the full
@@ -914,7 +914,7 @@ backend older than the app cannot hold an install to the reviewed commit; the di
 only if you choose **Install anyway**. If a package's agent half installs but its desktop half cannot
 follow because the source moved, the dialog says only the agent half is in, and installs again only with
 **Force reinstall**, which replaces both halves with the version shown. The desktop-only clone takes
-any source `hermes plugins install` takes, held to the reviewed commit. Because a browser tab asks for
+any source `sana plugins install` takes, held to the reviewed commit. Because a browser tab asks for
 it, the clone refuses a plugin folder that contains symbolic links or is larger than 64 MB, and never
 replaces an installed plugin unless **Force reinstall** is checked. A plugin installed this way loads on the next scan; a plugin that
 starts disabled is turned on from its card. Removing one from **Capabilities → Plugins** deletes the
@@ -931,7 +931,7 @@ Hermes: **one row per plugin**, with two switch columns.
 - **Desktop column** — the half loaded into this app. It is app-level: the
   same switch, the same value, whichever agent or machine
   the window is looking at. Desktop code loads from exactly one place,
-  `~/.hermes/desktop-plugins/`; the desktop half of a unified agent+desktop
+  `~/.sana/desktop-plugins/`; the desktop half of a unified agent+desktop
   package is copied there by the app when the package is installed (and
   follows its updates and uninstall), so switching agents never loads,
   unloads, or re-scopes a pane. Toggles apply live.
@@ -955,12 +955,12 @@ Hermes: **one row per plugin**, with two switch columns.
   `plugins/` folder (user or git install) has a trash button beside its name.
   It asks for confirmation, then deletes the plugin's files and install
   metadata from that agent — the same operation as
-  `hermes plugins remove <name>` — and prunes the app-level copy of a unified
+  `sana plugins remove <name>` — and prunes the app-level copy of a unified
   package's desktop half. Restart the gateway to unload the plugin's code.
   Repo-bundled and pip-installed (entrypoint) plugins have no trash button:
   the first cannot be removed, the second goes with its Python package.
   A standalone desktop plugin (a folder you dropped into
-  `~/.hermes/desktop-plugins/` with no agent package) gets the same trash
+  `~/.sana/desktop-plugins/` with no agent package) gets the same trash
   button; confirming deletes that folder on this computer and unloads the
   plugin immediately, no gateway involved.
 
@@ -970,7 +970,7 @@ agent, and **Install from Git** takes any other repository through the same
 review-then-install dialog; its optional **Pin to commit** field installs one
 exact 40-character commit SHA (private repos included), and pinned plugins
 carry a `pinned @ <sha8>` badge in the list. **Install from Git** takes any
-git source `hermes plugins install` accepts, including private repos over
+git source `sana plugins install` accepts, including private repos over
 `git@`/`ssh://` and local folders (`file://`). A desktop plugin folder that
 contains a symbolic link is refused. Old `Settings → Plugins` links redirect
 here.
@@ -981,13 +981,13 @@ here.
 
 If a Desktop chat or agent stops responding while the connection still shows **Connected**, select that agent or machine, open the status bar's machine menu, and click **Reconnect machine**. Reconnect stays available for open, connecting, and disconnected transports. It redials the active route without restarting Desktop or deliberately closing other routes' sockets. In-flight requests on the selected socket can be interrupted; this is an explicit recovery action, not a backend or model restart.
 
-### The app vanished after `hermes update`
+### The app vanished after `sana update`
 
-An earlier update that replaced the checkout without keeping `apps/desktop/release/` leaves no packaged app to launch. As long as `HERMES_HOME/desktop-build-stamp.json` (written only by a successful Desktop build) still exists, the next `hermes update` notices the missing app and rebuilds it. To rebuild by hand: `hermes desktop --build-only --force-build`. On Windows the ZIP fallback also keeps the built app, its renderer bundle and its Electron `node_modules` across the swap.
+An earlier update that replaced the checkout without keeping `apps/desktop/release/` leaves no packaged app to launch. As long as `SANA_HOME/desktop-build-stamp.json` (written only by a successful Desktop build) still exists, the next `sana update` notices the missing app and rebuilds it. To rebuild by hand: `hermes desktop --build-only --force-build`. On Windows the ZIP fallback also keeps the built app, its renderer bundle and its Electron `node_modules` across the swap.
 
 ### The local backend stopped in the background
 
-If the local Hermes backend process exits after it was ready, Desktop restarts it on its own and shows a **Hermes stopped working in the background** notice; the chat reconnects once the replacement is up. `HERMES_HOME/logs/desktop.log` records the exit code together with the backend's last output lines (`Hermes backend exited (1)` followed by `Recent backend output:`), so the reason it died is in the log even when the app recovered by itself. A backend that keeps dying within seconds of every restart points at the backend itself — look at the traceback in that tail. After three such restarts within two minutes Desktop stops respawning and shows a **keeps crashing** notice instead of cycling; relaunch the app once the cause is fixed.
+If the local Hermes backend process exits after it was ready, Desktop restarts it on its own and shows a **Hermes stopped working in the background** notice; the chat reconnects once the replacement is up. `SANA_HOME/logs/desktop.log` records the exit code together with the backend's last output lines (`Hermes backend exited (1)` followed by `Recent backend output:`), so the reason it died is in the log even when the app recovered by itself. A backend that keeps dying within seconds of every restart points at the backend itself — look at the traceback in that tail. After three such restarts within two minutes Desktop stops respawning and shows a **keeps crashing** notice instead of cycling; relaunch the app once the cause is fixed.
 
 After the local machine has connected once, a failed runtime check during reconnect does not reopen first-run setup. Use **Reconnect machine** and check `desktop.log` if the failure persists.
 
@@ -1018,7 +1018,7 @@ generic error toast. The card offers recovery actions matched to the failure:
   opens the composer's live model menu so you can move **this chat** to another
   provider/model right away (Settings → Models only changes the default for new
   chats). When no chat surface is on screen it falls back to Settings → Models.
-- **Open logs** — opens `HERMES_HOME/logs` in your file manager. On a remote
+- **Open logs** — opens `SANA_HOME/logs` in your file manager. On a remote
   or Cloud connection the button reads **Open Desktop logs**: it opens the
   local Desktop-side logs (transport evidence), since the failed turn's
   gateway/agent logs live on the remote machine.
@@ -1038,30 +1038,30 @@ so it reflects the real failure semantics, not a guess from the message text.
 Older backends that predate the descriptor still render the card with a
 generic title and the Retry / Open logs / Copy error details actions.
 
-Boot logs land in `HERMES_HOME/logs/desktop.log` (it includes backend output and recent Python tracebacks) — check it first if the app reports a boot failure. You can also tail it from the CLI:
+Boot logs land in `SANA_HOME/logs/desktop.log` (it includes backend output and recent Python tracebacks) — check it first if the app reports a boot failure. You can also tail it from the CLI:
 
 ```bash
-hermes logs gui -f
+sana logs gui -f
 ```
 
 For a canonical source installation, Desktop checks and runs the installation
 launcher. PM selects its interpreter and dependency generation. A missing
 bootstrap marker does not force installation when that launcher works.
 
-On Linux, Chromium's own errors go to `HERMES_HOME/logs/desktop-chromium.log`, and a crash of the shell itself leaves a minidump under the app's `Crashpad/` directory (inside Electron's user-data directory, next to `connection.json`). If the window vanishes with `SIGTRAP` in the journal, the `FATAL:` line in that log names the check that fired; attach it to the bug report. Nothing is uploaded.
+On Linux, Chromium's own errors go to `SANA_HOME/logs/desktop-chromium.log`, and a crash of the shell itself leaves a minidump under the app's `Crashpad/` directory (inside Electron's user-data directory, next to `connection.json`). If the window vanishes with `SIGTRAP` in the journal, the `FATAL:` line in that log names the check that fired; attach it to the bug report. Nothing is uploaded.
 
 On Ubuntu 23.10 and later, `kernel.apparmor_restrict_unprivileged_userns=1` blocks Chromium's user-namespace sandbox for any program without an AppArmor profile. `hermes desktop` checks this through the Hermes binary itself and then uses Chromium's setuid `chrome-sandbox` helper (root-owned, mode 4755), which asks for `sudo` again after each rebuild. That helper is the recommended route. If the helper cannot be set up either, Desktop starts with `--no-sandbox` and the launcher prints both commands, the helper first.
 
 `hermes desktop --install-apparmor-profile` is the opt-in alternative that survives rebuilds: it installs a profile under `/etc/apparmor.d/` (sudo required) that grants user namespaces to this app's path. Chrome and VS Code get the same grant, but for root-owned binaries. This app's path is usually in a checkout your account can write, so any program running as you could put its own binary there and get the user namespaces the restriction withholds. For your account, that is about the same as turning the restriction off. The command refuses install paths containing AppArmor pattern characters (`? * [ ] { } ^ " \` and non-printable characters; see apparmor.d(5) "Globbing"). It checks the profile with `apparmor_parser --skip-kernel-load` before writing anything, and removes the file again if loading it fails.
 
-If Python dependencies are damaged, run the installation's `hermes pm repair`.
+If Python dependencies are damaged, run the installation's `sana pm repair`.
 Then restart Desktop. Do not delete guessed `venv` paths or PM facts. For
 damaged application files, repair through the
 [installation owner](../reference/package-management.md#source-installs-and-packaged-builds).
 
 ```bash
 # Reset a stuck macOS microphone prompt
-tccutil reset Microphone com.nousresearch.hermes
+tccutil reset Microphone com.q8imk.sana
 ```
 
 ### Windows: the SSH client is missing or broken
@@ -1105,18 +1105,18 @@ clearing the entry — the latch resets and the next boot dials fresh.
 
 The build downloads the Electron runtime (~114&nbsp;MB) from `github.com/electron/electron/releases`. If the installer hangs on the **Build desktop app** step with the live output repeating `retrying attempt=…`, GitHub is being blocked or throttled on your network (firewall, proxy, or region).
 
-The build does not fall back to a mirror on its own and does not retry a failed download: a build that fails for any reason leaves the previous app untouched (stage-and-swap, see [Updating](../getting-started/updating.md#what-happens-during-an-update)), the update itself fails, and `hermes desktop --build-only --force-build` (or the next `hermes update`) runs the build again. If the failure was a corrupt cached Electron zip, delete it from `@electron/get`'s cache (`~/.cache/electron/` on Linux, `~/Library/Caches/electron/` on macOS, `%LOCALAPPDATA%\electron\Cache` on Windows) before rebuilding. `@electron/get` SHASUM-checks every download, but the checksums come from the same host, so a mirror you point it at is trusted for both.
+The build does not fall back to a mirror on its own and does not retry a failed download: a build that fails for any reason leaves the previous app untouched (stage-and-swap, see [Updating](../getting-started/updating.md#what-happens-during-an-update)), the update itself fails, and `hermes desktop --build-only --force-build` (or the next `sana update`) runs the build again. If the failure was a corrupt cached Electron zip, delete it from `@electron/get`'s cache (`~/.cache/electron/` on Linux, `~/Library/Caches/electron/` on macOS, `%LOCALAPPDATA%\electron\Cache` on Windows) before rebuilding. `@electron/get` SHASUM-checks every download, but the checksums come from the same host, so a mirror you point it at is trusted for both.
 
 To **use a mirror** (e.g. a corporate one, or `npmmirror.com`, the de-facto Electron community mirror), set `ELECTRON_MIRROR` before installing or rebuild manually — the build honors it and never overrides one you've set:
 
 ```bash
 ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ \
-  bash -c 'cd "$HOME/.hermes/hermes-agent/apps/desktop" && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm run pack'
+  bash -c 'cd "$HOME/.sana/hermes-agent/apps/desktop" && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm run pack'
 ```
 
-**Other native downloads (e.g. the `get-windows` prebuilt on Windows) that need a mirror:** put the npm keys in `$HERMES_HOME/npmrc` (`%LOCALAPPDATA%\hermes\npmrc` on Windows, `~/.hermes/npmrc` elsewhere) — for example `node_get_windows_binary_host_mirror=https://<mirror>/sindresorhus/get-windows/releases/download/`. Every dependency install and build the updater spawns (desktop, web and TUI builds) points `NPM_CONFIG_USERCONFIG` at that file when it exists (pnpm reads its registry and auth from it) and hands its other keys to the build's child processes as `npm_config_<key>` environment variables (the `get-windows` prebuilt is fetched by node-pre-gyp, which `stage-native-deps.mjs` runs during the build), so the config survives `hermes update`. Credentials (`_authToken`, `_auth`, `_password` and any other `_`-key or `//host/:` key), scoped keys (`@scope:registry`), `otp`, `key`, `cert` and `key[]=` array lines are never handed to install scripts. Hermes's own npm downloads (pinned tool archives, `hermes pm update` lookups) use the `registry=` from the same file. When this file exists it replaces `~/.npmrc` for those builds and downloads (npm's userconfig rule; the two are not merged), so copy any `registry=` or auth line you need from `~/.npmrc` into it; `~/.npmrc` may be missed because the desktop hand-off inherits the GUI's environment. An `NPM_CONFIG_USERCONFIG` you set yourself is never overridden. The pnpm and npm executables that Hermes installs for those builds come from the same `registry=` (or `npm_config_registry`), which may be a plain-`http://` LAN mirror; see [Release age and package mirrors](../reference/package-management.md#release-age-and-package-mirrors).
+**Other native downloads (e.g. the `get-windows` prebuilt on Windows) that need a mirror:** put the npm keys in `$SANA_HOME/npmrc` (`%LOCALAPPDATA%\hermes\npmrc` on Windows, `~/.sana/npmrc` elsewhere) — for example `node_get_windows_binary_host_mirror=https://<mirror>/sindresorhus/get-windows/releases/download/`. Every dependency install and build the updater spawns (desktop, web and TUI builds) points `NPM_CONFIG_USERCONFIG` at that file when it exists (pnpm reads its registry and auth from it) and hands its other keys to the build's child processes as `npm_config_<key>` environment variables (the `get-windows` prebuilt is fetched by node-pre-gyp, which `stage-native-deps.mjs` runs during the build), so the config survives `sana update`. Credentials (`_authToken`, `_auth`, `_password` and any other `_`-key or `//host/:` key), scoped keys (`@scope:registry`), `otp`, `key`, `cert` and `key[]=` array lines are never handed to install scripts. Hermes's own npm downloads (pinned tool archives, `sana pm update` lookups) use the `registry=` from the same file. When this file exists it replaces `~/.npmrc` for those builds and downloads (npm's userconfig rule; the two are not merged), so copy any `registry=` or auth line you need from `~/.npmrc` into it; `~/.npmrc` may be missed because the desktop hand-off inherits the GUI's environment. An `NPM_CONFIG_USERCONFIG` you set yourself is never overridden. The pnpm and npm executables that Hermes installs for those builds come from the same `registry=` (or `npm_config_registry`), which may be a plain-`http://` LAN mirror; see [Release age and package mirrors](../reference/package-management.md#release-age-and-package-mirrors).
 
-**If `get-windows` is missing or half-installed:** on Windows the build still finishes. It prints `[stage-native-deps] get-windows not installed ... read_window_below will be unavailable in this build` and ships without the `read_window_below` tool. When the package directory exists but is not loadable (a Windows in-place update interrupted by a running Hermes window, `TAR_ENTRY_ERROR` in the install log), the same warning names the directory, and the next `hermes desktop --force-build` or update removes it before its pnpm install so the package is re-extracted. Close every Hermes window and gateway first so the extract is not interrupted again. A Windows package whose native binding is missing is likewise shipped without window enumeration. On macOS and Linux nothing holds the package open during an update, so a missing `get-windows` (or its macOS `main` helper) means the dependency install is broken: the build fails with the same repair hint, `hermes update` records the Desktop build as owed, and the previous build stays in place. Fix the install with `hermes desktop --force-build`.
+**If `get-windows` is missing or half-installed:** on Windows the build still finishes. It prints `[stage-native-deps] get-windows not installed ... read_window_below will be unavailable in this build` and ships without the `read_window_below` tool. When the package directory exists but is not loadable (a Windows in-place update interrupted by a running Hermes window, `TAR_ENTRY_ERROR` in the install log), the same warning names the directory, and the next `hermes desktop --force-build` or update removes it before its pnpm install so the package is re-extracted. Close every Hermes window and gateway first so the extract is not interrupted again. A Windows package whose native binding is missing is likewise shipped without window enumeration. On macOS and Linux nothing holds the package open during an update, so a missing `get-windows` (or its macOS `main` helper) means the dependency install is broken: the build fails with the same repair hint, `sana update` records the Desktop build as owed, and the previous build stays in place. Fix the install with `hermes desktop --force-build`.
 
 To clear a corrupt cached zip by hand:
 
@@ -1141,7 +1141,7 @@ Point the app at a specific checkout, or sandbox it from your real config:
 
 ```bash
 HERMES_DESKTOP_HERMES_ROOT=/path/to/clone pnpm run dev
-HERMES_HOME=$HOME/.hermes/cache/scratch/throwaway pnpm run dev
+SANA_HOME=$HOME/.sana/cache/scratch/throwaway pnpm run dev
 pnpm run dev:fake-boot   # exercise the startup overlay with deterministic delays
 ```
 
@@ -1167,11 +1167,11 @@ with Hermes' stable signing identities it survives every update:
 
 1. System Settings → **Privacy & Security → Full Disk Access** (or run
    `open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"`)
-2. Enable your terminal app — and, if you use Desktop, the app for your channel: **Hermes Agent.app** (stable), **Hermes Agent Canary.app** (canary), or **Hermes.app** (source-built). Each app needs its own grant.
+2. Enable your terminal app — and, if you use Desktop, the app for your channel: **SANA Agent.app** (stable), **SANA Agent Canary.app** (canary), or **Hermes.app** (source-built). Each app needs its own grant.
 3. Fully quit and relaunch them once.
 
-`hermes doctor` reports whether the current terminal context already has the
-grant, and `hermes setup` shows this tip on macOS when it doesn't.
+`sana doctor` reports whether the current terminal context already has the
+grant, and `sana setup` shows this tip on macOS when it doesn't.
 
 macOS remembers permission grants (Full Disk Access, Desktop/Downloads/Documents,
 Accessibility, Automation, microphone) against the app's *code-signing identity*,
@@ -1186,7 +1186,7 @@ button, so it looks like there is nothing to re-check. If that happens, reset
 the stale grant once and re-grant:
 
 ```bash
-tccutil reset ScreenCapture com.nousresearch.hermes   # repeat per service
+tccutil reset ScreenCapture com.q8imk.sana   # repeat per service
 ```
 
 then toggle the fresh entry ON in System Settings and fully quit & relaunch
@@ -1211,7 +1211,7 @@ Or do it manually:
    **Code Signing** to *Always Trust* (an imported self-signed certificate is
    not a valid signing identity until it is trusted for code signing —
    `security find-identity -v -p codesigning` should list it afterwards).
-4. `hermes config set desktop.macos_signing_identity "Hermes Local Signing"`
+4. `sana config set desktop.macos_signing_identity "Hermes Local Signing"`
 
 Use `--identity <name>` with the command to create/use a differently named
 certificate (default: `Hermes Local Signing`). The command is idempotent —
@@ -1224,12 +1224,12 @@ detected and never re-signed.
 One-time note: changing the signing identity (including the first update after
 this fix) changes the app's identity once, so macOS will re-prompt one final
 time. Grants are stable from then on. If a permission gets stuck, reset it with
-`tccutil reset All com.nousresearch.hermes` and re-grant.
+`tccutil reset All com.q8imk.sana` and re-grant.
 
 ## See also
 
 - [CLI Guide](./cli.mdx) — the terminal interface
-- [TUI](./tui.mdx) — the modern terminal UI used by `hermes --tui` and the dashboard chat tab
+- [TUI](./tui.mdx) — the modern terminal UI used by `sana --tui` and the dashboard chat tab
 - [Web Dashboard](./features/web-dashboard.md) — browser admin panel with an embedded chat tab
 - [Configuration](./configuration.mdx) — config that the desktop app reads and writes
 - [Windows (Native)](./windows-native.md) — native Windows install path

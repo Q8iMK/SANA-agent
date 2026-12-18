@@ -24,10 +24,10 @@ def test_transient_403_retries_the_same_route_and_recovers(tmp_path, monkeypatch
     from tests.fakes.fake_llm_provider import FakeLLMServer, Raw, Text, write_hermes_home
 
     with FakeLLMServer([Raw(body=json.dumps(body), status=403), Text("recovered")]) as primary:
-        home = write_hermes_home(tmp_path / ".hermes", primary.base_url)
+        home = write_hermes_home(tmp_path / ".sana", primary.base_url)
         config = home / "config.yaml"  # one retry after the 403 (the fake home allows none)
         config.write_text(config.read_text().replace("api_max_retries: 1", "api_max_retries: 2"))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         agent = AIAgent(model="test-model", provider="custom", base_url=primary.base_url, api_key="fake-key",
                         quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"])
         with patch("agent.retry_utils.jittered_backoff", return_value=0.0):

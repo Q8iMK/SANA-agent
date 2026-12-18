@@ -12,7 +12,7 @@
  * - Identical version from another AppImage file → inform the user without clobbering.
  *
  * Strictly scoped to Stable bundled Linux AppImages (`isStableBundledDesktop`).
- * Never touches user data (`~/.hermes/`, Electron `userData`).
+ * Never touches user data (`~/.sana/`, Electron `userData`).
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -224,7 +224,7 @@ function buildMatchesStableChannel(build: CompletedAppImageBuild): boolean {
 
 /**
  * Discover the currently installed active Stable Linux AppImage bundle from:
- * 1. `~/.local/bin/hermes` symlink into `<XDG data>/hermes/bundles/<key>/agent-payload/bin/hermes`, or
+ * 1. `~/.local/bin/sana` symlink into `<XDG data>/hermes/bundles/<key>/agent-payload/bin/sana`, or
  * 2. The most recently used Stable build in `<XDG data>/hermes/bundles/`.
  */
 export async function detectInstalledLinuxStableBundle(opts: {

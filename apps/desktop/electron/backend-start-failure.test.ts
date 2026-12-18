@@ -37,7 +37,7 @@ test('never latches a supervisor-owned respawn failure (it has its own bounded c
 })
 
 test('FIX #162473: never latches a post-boot local canonical gateway reattach failure during service restart', () => {
-  // After a healthy local boot, systemd/launchd restarting hermes-gateway can
+  // After a healthy local boot, systemd/launchd restarting sana-gateway can
   // transiently fail `gateway ensure` with service_identity_unverified while
   // the new MainPID comes up on a new port; latching strands reconnect until relaunch.
   assert.equal(shouldLatchBackendStartFailure({ attemptedRemote: false, canonicalReattach: true }), false)

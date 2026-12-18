@@ -73,7 +73,7 @@ def docker(monkeypatch):
 @pytest.fixture
 def layout(tmp_path, monkeypatch):
     home = tmp_path / "home"
-    profile = home / ".hermes" / "profiles" / "work"
+    profile = home / ".sana" / "profiles" / "work"
     project = home / "projects" / "app"
     for path in (profile, project):
         path.mkdir(parents=True)
@@ -82,7 +82,7 @@ def layout(tmp_path, monkeypatch):
     monkeypatch.delenv("HERMES_REAL_HOME", raising=False)
     # The guard also protects the OS account's root, read from the password database, not HOME.
     monkeypatch.setattr("hermes_constants._account_home", lambda: home)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     return {"home": str(home), "project": str(project)}
 
 
@@ -283,12 +283,12 @@ def test_a_desktop_spelled_project_bind_is_reused(docker, make_env, layout):
 
 
 @pytest.mark.parametrize("source,reused", [
-    ("{home}/.hermes/profiles/other", False), ("{srv}/other-home", False), ("{srv}/next-to-it", True)])
+    ("{home}/.sana/profiles/other", False), ("{srv}/other-home", False), ("{srv}/next-to-it", True)])
 def test_a_bind_of_a_sibling_profile_linked_outside_the_root_is_not_reused(docker, make_env, layout, source, reused):
     srv = Path(layout["home"]).parent / "srv"
     for name in ("other-home", "next-to-it"):
         (srv / name).mkdir(parents=True)
-    (Path(layout["home"]) / ".hermes" / "profiles" / "other").symlink_to(srv / "other-home", target_is_directory=True)
+    (Path(layout["home"]) / ".sana" / "profiles" / "other").symlink_to(srv / "other-home", target_is_directory=True)
     docker.containers = [("old", "running", [(source.format(home=layout["home"], srv=srv), "/workspace")])]
 
     assert (make_env()._container_id == "old") is reused

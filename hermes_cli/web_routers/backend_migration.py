@@ -1,5 +1,5 @@
-"""Dashboard routes for ``hermes gateway migrate --backends``: move this home from the old backend
-(``hermes dashboard`` / ``hermes serve``) to the gateway's Webapp on the same address.
+"""Dashboard routes for ``sana gateway migrate --backends``: move this home from the old backend
+(``sana dashboard`` / ``hermes serve``) to the gateway's Webapp on the same address.
 
 * ``GET  /api/gateway/migrate/backends/plan``    the ``--apply --dry-run --json`` plan, the read-only
   ``--backends`` report and the last run's status. Changes nothing.
@@ -108,8 +108,8 @@ class UnknownProfile(Exception):
 
 @dataclass(frozen=True)
 class Target:
-    """The Hermes home a request acts on. ``profile`` is the name a ``hermes -p`` command takes (None when
-    this home is no profile home, e.g. a custom ``HERMES_HOME``); ``requested`` is the query's own value."""
+    """The Hermes home a request acts on. ``profile`` is the name a ``sana -p`` command takes (None when
+    this home is no profile home, e.g. a custom ``SANA_HOME``); ``requested`` is the query's own value."""
 
     home: Path
     profile: Optional[str]
@@ -121,7 +121,7 @@ class Target:
             return fn()
 
     def _hermes(self) -> str:
-        """The engine's own spelling of ``hermes`` for this home (``hermes -p NAME``, with ``HERMES_HOME=ROOT``
+        """The engine's own spelling of ``hermes`` for this home (``sana -p NAME``, with ``SANA_HOME=ROOT``
         pinned for a profile outside the standard root; PowerShell quoting on Windows, as the engine prints it)."""
         from hermes_cli.gateway_migrate_backends_plan import hermes_command
         return hermes_command(str(self.home), powershell=os.name == 'nt')
@@ -224,13 +224,13 @@ _BARE_HERMES = re.compile(r"(?<![\w./-])hermes (?!-p |--profile)")
 
 def qualify(text: Any, profile: Optional[str]) -> Any:
     """*text* (a string or a list of them) with every ``hermes`` command naming ``-p <profile>``: a step
-    the engine prints for this home must not act on another one (a sticky ``hermes profile use`` choice,
+    the engine prints for this home must not act on another one (a sticky ``sana profile use`` choice,
     or the default home for a named profile)."""
     if not profile:
         return text
     if isinstance(text, list):
         return [qualify(t, profile) for t in text]
-    return _BARE_HERMES.sub(f"hermes -p {profile} ", text) if isinstance(text, str) else text
+    return _BARE_HERMES.sub(f"sana -p {profile} ", text) if isinstance(text, str) else text
 
 
 def _plan_view(plan, profile: Optional[str]) -> dict:
@@ -485,11 +485,11 @@ def _launcher_busy(home: Path) -> bool:
 
 def _spawn(argv: list[str], target: Target, output):
     """``hermes [-p <profile>] <argv>`` for the target's home: ``-p`` pins the child's home even where a sticky
-    ``hermes profile use`` choice would re-home a bare ``HERMES_HOME`` (the default home), and gives a named
+    ``sana profile use`` choice would re-home a bare ``SANA_HOME`` (the default home), and gives a named
     profile the scrubbed environment every other profile action gets."""
     from hermes_cli.web_server_gateway import _spawn_hermes_action
     selector = ["-p", target.profile] if target.profile else []
-    proc = _spawn_hermes_action(selector + argv, ACTION_NAME, env_overrides={"HERMES_HOME": str(target.home)},
+    proc = _spawn_hermes_action(selector + argv, ACTION_NAME, env_overrides={"SANA_HOME": str(target.home)},
                                 output=output)
     with _LAUNCHERS_LOCK:
         _LAUNCHERS[str(target.home)] = proc

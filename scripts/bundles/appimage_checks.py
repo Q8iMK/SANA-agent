@@ -154,7 +154,7 @@ def check_desktop(work: Path, image: Path) -> None:
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             wait_window(ready, 240)
-            log = Path(os.environ["HERMES_HOME"]) / "logs" / "desktop.log"
+            log = Path(os.environ["SANA_HOME"]) / "logs" / "desktop.log"
             deadline = time.monotonic() + 180
             while not (log.is_file() and b"[backend] Hermes gateway is ready" in log.read_bytes()):
                 if proc.poll() is not None or time.monotonic() >= deadline:

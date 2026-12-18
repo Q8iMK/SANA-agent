@@ -14,9 +14,9 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 
 @pytest.fixture
 def store(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     with open_persistence(profile_scope()) as handle:
         for session_id in ("normal", "pinned", "archived"):

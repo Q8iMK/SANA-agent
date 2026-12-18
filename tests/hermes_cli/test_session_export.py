@@ -100,7 +100,7 @@ def test_sessions_export_cli_prompt_only_stdout(monkeypatch, capsys, tmp_path):
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_messages, seed_session
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "state.db"
     with open_persistence(profile_scope(home=tmp_path)) as store:
         seed_session(store, "sess-123", "cli")

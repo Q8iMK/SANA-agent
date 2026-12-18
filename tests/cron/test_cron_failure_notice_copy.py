@@ -28,16 +28,16 @@ def test_auth_failure_names_the_pinned_provider_and_the_failing_profile(monkeypa
     """A profile's credentials are its own (93889b770da): the notice must send the operator to
     THIS profile's sign-in for the job's pinned provider, never a bare placeholder (#114012)."""
     _no_chain(monkeypatch)
-    profile_home = tmp_path / ".hermes" / "profiles" / "ops"
+    profile_home = tmp_path / ".sana" / "profiles" / "ops"
     profile_home.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     msg = _summarize_cron_failure_for_delivery(
         {**JOB, "provider": "openai-codex"}, "Error code: 401 - Unauthorized")
-    assert "`hermes -p ops auth add openai-codex --type oauth`" in msg, msg
+    assert "`sana -p ops auth add openai-codex --type oauth`" in msg, msg
     assert "<provider>" not in msg
     unpinned = _summarize_cron_failure_for_delivery(JOB, "Error code: 401 - Unauthorized")
-    assert "`hermes -p ops auth add <provider>`" in unpinned, unpinned
+    assert "`sana -p ops auth add <provider>`" in unpinned, unpinned
 
 
 def test_rate_and_usage_limit_phrases_still_yield_a_provider_notice(monkeypatch):
@@ -139,7 +139,7 @@ def test_source_shapes_stay_local_while_real_provider_failures_keep_their_notice
     body = '#!/usr/bin/env bash\nTOKEN=x\ncurl -H "Authorization: Bearer $TOKEN" https://ghcr.io  # HTTP 401'
     for job in (JOB, {**JOB, "no_agent": True}):  # a no_agent script may have run partway
         for text in (
-            f"Script not found: /h/.hermes/scripts/{body}. Cron scripts are looked up only here.",
+            f"Script not found: /h/.sana/scripts/{body}. Cron scripts are looked up only here.",
             f"Script execution failed: {OSError(63, 'File name too long', body)}",
             "monitor_url fetch failed: Client error '429 Too Many Requests' for url 'https://x.test/'",
             "Script exited with code 1\nstderr:\ncurl -u user:secret-token failed",
@@ -149,8 +149,8 @@ def test_source_shapes_stay_local_while_real_provider_failures_keep_their_notice
             assert "model service" not in msg, (text, msg)
             assert "Authorization" not in msg and "429" not in msg and "secret-token" not in msg, msg
     found = _summarize_cron_failure_for_delivery(
-        JOB, "Script not found: /h/.hermes/scripts/x.py. Cron scripts are looked up only here.")
-    assert "Script not found: /h/.hermes/scripts/x.py." in found and "looked up" not in found, found
+        JOB, "Script not found: /h/.sana/scripts/x.py. Cron scripts are looked up only here.")
+    assert "Script not found: /h/.sana/scripts/x.py." in found and "looked up" not in found, found
     for error, shown in (  # refusals with no output, URL or body keep their cause and fix
         ("Interpreter not found: ~/venvs/report/bin/python3", "Interpreter not found: ~/venvs/report/bin/python3."),
         ("monitor_url blocked: private/internal or unsafe destination (intranet monitors need "

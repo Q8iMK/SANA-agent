@@ -1,7 +1,7 @@
-"""``hermes dashboard`` hands the browser its session token through a one-use launch link, and only
+"""``sana dashboard`` hands the browser its session token through a one-use launch link, and only
 on a terminal: output that goes to a pipe or a service manager's log never carries a live link.
 
-Real CLI processes over real loopback sockets: the first ``hermes dashboard`` writes to a pipe (as under
+Real CLI processes over real loopback sockets: the first ``sana dashboard`` writes to a pipe (as under
 a service manager); a second one, run from a terminal (a pty), reattaches to it and prints a link minted
 with the token the first wrote user-only beside its host record. Spending that link over a real socket
 runs the Linux owner check on the connection.
@@ -21,7 +21,7 @@ from . import _helpers as H
 
 pytestmark = pytest.mark.platforms("linux")
 
-_INSTRUCTION = "Run `hermes dashboard` in a terminal"
+_INSTRUCTION = "Run `sana dashboard` in a terminal"
 
 
 @pytest.fixture(scope="module")

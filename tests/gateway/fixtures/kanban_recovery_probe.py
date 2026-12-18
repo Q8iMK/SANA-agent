@@ -26,7 +26,7 @@ class Model(BaseModel):
 
 def main():
     root = Path(__file__).resolve().parents[3]
-    home = Path(os.environ['HERMES_HOME'])
+    home = Path(os.environ['SANA_HOME'])
     home.mkdir(parents=True)
     user = Path(os.environ['HOME'])
     user.mkdir(parents=True)
@@ -48,7 +48,7 @@ def main():
            'auxiliary': {'title_generation': {'enabled': False}}, 'updates': {'check': False},
            'platform_toolsets': {'cli': []}, 'kanban': {'dispatch_in_gateway': False}}
     (owner / 'config.yaml').write_text(json.dumps(cfg))
-    env = dict(os.environ, HERMES_HOME=str(owner), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
+    env = dict(os.environ, SANA_HOME=str(owner), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=url)
     # Already-running owner deliberately has no dispatcher-specific board overrides.
     for key in list(env):
         if key.startswith('HERMES_KANBAN_'):

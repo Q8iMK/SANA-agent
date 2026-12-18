@@ -24,10 +24,10 @@ def served(tmp_path, monkeypatch):
     from gateway.run import GatewayRunner
     from gateway.run_profile_reconcile import profile_serve_signature
     from gateway.runtime_ownership import process_ownership
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir(mode=0o700)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     alpha = root / "profiles" / "alpha"
     alpha.mkdir(parents=True, mode=0o700)
     (alpha / "config.yaml").write_text("{}")

@@ -49,12 +49,12 @@ def _profile(home: Path, base_url: str) -> None:
 def two_homes(tmp_path, monkeypatch):
     """Launch home A (= multiplex ``default``) and served named profile B under ``A/profiles/b``."""
     fake_home = tmp_path / "home"
-    a = fake_home / ".hermes"
+    a = fake_home / ".sana"
     b = a / "profiles" / "b"
     _profile(a, "https://a.example/v1")
     _profile(b, "https://b.example/v1")
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("SANA_HOME", str(a))
     monkeypatch.delenv("NOUS_INFERENCE_BASE_URL", raising=False)
     # The store the current scope resolves must stay INSIDE the sandbox: a resolution that escaped
     # to the real home would have these tests writing the live store.

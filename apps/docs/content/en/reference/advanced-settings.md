@@ -8,11 +8,11 @@ description: Look up configuration defaults for session recovery, automation, to
 Looking for the basics? Start with [configuration](../user-guide/configuration.mdx). For a setting below, check your active agent first. For example:
 
 ```bash
-hermes config get cron.output_retention
-hermes config set cron.output_retention 100
+sana config get cron.output_retention
+sana config set cron.output_retention 100
 ```
 
-The second command changes the number of saved output files per job. Use `hermes config unset cron.output_retention` to return to the inherited value. These tables show the **built-in defaults**, before overrides. Empty strings and `null` often let a platform or provider choose a value. A default does not enable the parent feature or install a plugin.
+The second command changes the number of saved output files per job. Use `sana config unset cron.output_retention` to return to the inherited value. These tables show the **built-in defaults**, before overrides. Empty strings and `null` often let a platform or provider choose a value. A default does not enable the parent feature or install a plugin.
 
 ## Turn limits and recovery
 
@@ -55,7 +55,7 @@ The second command changes the number of saved output files per job. Use `hermes
 
 | Setting | Default | When to use it |
 |---|---|---|
-| `attachments.storage` | `"hermes-home"` | Stage uploads under the agent home. Choose `workspace` for `.hermes/attachments` inside the workspace so restricted workers can read files. Consider who can access that folder. |
+| `attachments.storage` | `"hermes-home"` | Stage uploads under the agent home. Choose `workspace` for `.sana/attachments` inside the workspace so restricted workers can read files. Consider who can access that folder. |
 | `desktop.auto_continue.enabled` | `true` | On recovery, allow a recent interrupted turn to resubmit its prompt. Disable if you prefer to review partial work first. |
 | `desktop.auto_continue.freshness_minutes` | `15` | Maximum age of an interruption eligible for automatic continuation, in minutes. |
 | `desktop.auto_continue.max_attempts` | `2` | Limit automatic attempts for the same interrupted turn to avoid a crash loop. |
@@ -89,7 +89,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `display.resume_skip_tool_only` | `true` | Omit tool-only exchanges from the recap, not the saved history. |
 | `display.tui_agents_nudge` | `true` | Show a one-time hint about watching delegated work with `/agents`. |
 | `display.tui_auto_resume_recent` | `false` | Resume a recent conversation automatically on TUI startup. |
-| `display.tui_native` | `false` | Use native terminal scrollback without mouse tracking in the TUI. Try `hermes --native` for one launch. |
+| `display.tui_native` | `false` | Use native terminal scrollback without mouse tracking in the TUI. Try `sana --native` for one launch. |
 | `display.turn_completion_explainer` | `true` | Explain why a turn ended without a normal text reply. |
 | `display.user_message_preview.first_lines` | `2` | Lines retained at the beginning of a shortened user message. |
 | `display.user_message_preview.last_lines` | `2` | Lines retained at the end of a shortened user message. |
@@ -140,7 +140,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `context.memory_trim.log_every_n` | `1` | Log every Nth periodic trim; forced trims are separate. |
 | `database.journal_size_limit` | `null` | SQLite journal size limit in bytes. Null leaves the normal database policy in effect. |
 | `database.wal_autocheckpoint` | `null` | WAL page threshold for automatic checkpoints. Null leaves the normal policy in effect. |
-| `doctor.live_probe_timeout` | `10` | Seconds per real service probe with `hermes doctor --live`. |
+| `doctor.live_probe_timeout` | `10` | Seconds per real service probe with `sana doctor --live`. |
 | `logging.level` | `"INFO"` | Minimum severity for `agent.log`. |
 | `logging.max_size_mb` | `5` | Size per log file before rotation, in MiB. |
 | `logging.backup_count` | `3` | Number of rotated log files kept. |
@@ -150,7 +150,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `monitoring.gateway_health_export.export_interval_seconds` | `60` | Seconds between metric exports. |
 | `monitoring.gateway_health_export.logs_export_interval_seconds` | `5` | Seconds between log exports. |
 | `monitoring.gateway_health_export.resource_attributes.deployment.environment.name` | `"production"` | Deployment label. Under `resource_attributes`, use the literal key `deployment.environment.name`. |
-| `monitoring.gateway_health_export.resource_attributes.service.name` | `"hermes-gateway"` | Service label. Under `resource_attributes`, use the literal key `service.name`. |
+| `monitoring.gateway_health_export.resource_attributes.service.name` | `"sana-gateway"` | Service label. Under `resource_attributes`, use the literal key `service.name`. |
 | `telemetry.shared_metrics.endpoint` | `"https://telemetry.nousresearch.com/v1/telemetry"` | Destination for shared metrics **if enabled**. Setting an endpoint is not consent to share metrics. |
 
 ## Instruction files and vaults

@@ -71,7 +71,7 @@ def test_an_administrator_pinned_key_outranks_the_users_empty_one(monkeypatch, t
     home = tmp_path / "home"
     home.mkdir()
     (home / "config.yaml").write_text(json.dumps(user), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     gateway = load_gateway_config()
     api_server = gateway.platforms[Platform.API_SERVER]
     assert (api_server.enabled, gateway._is_platform_connected(Platform.API_SERVER, api_server)) == (True, True)

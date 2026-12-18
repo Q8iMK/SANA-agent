@@ -46,13 +46,13 @@ const en: BotsWording = {
     metadataLoadFailed: 'Could not load agent metadata',
     newChatWith: 'New chat with this agent',
     newTitle: 'New agent',
-    openAnotherChatUnsupported: 'Update Hermes Desktop to open another agent chat.',
+    openAnotherChatUnsupported: 'Update SANA Desktop to open another agent chat.',
     openBotChat: 'Open agent chat',
     openBotChatInNewTab: 'Open agent chat in new tab',
     openGateways: 'Open Machines',
     openNeedsUpdateTitle: 'This agent lives on an older Hermes',
     openUnreachableTitle: 'Hermes couldn’t reach the computer this agent runs on',
-    remoteConnectionsUnsupported: 'Update Hermes Desktop to chat with agents on other connections.'
+    remoteConnectionsUnsupported: 'Update SANA Desktop to chat with agents on other connections.'
   },
   canonical: {
     roomDisbanded: 'Group chat deleted',
@@ -131,7 +131,7 @@ const en: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `Runs on ${local ? 'this device' : owner}, including when this Desktop is closed. Only text is sent to agents on other computers.`,
     ownerCannotSeatPeers: place =>
-      `Hermes on ${place} can’t seat agents from other computers yet. Update Hermes there and run its gateway (hermes gateway run), then retry.`,
+      `Hermes on ${place} can’t seat agents from other computers yet. Update Hermes there and run its gateway (sana gateway run), then retry.`,
     peerGatewayChanged: place =>
       `${place} now runs a different Hermes installation than this agent came from. Reconnect it, then retry.`,
     peerRouteMissing: 'A selected agent’s computer isn’t connected. Reconnect it, then retry.',
@@ -248,7 +248,7 @@ const en: BotsWording = {
       'Agent screens need a secure connection. Open the Webapp over HTTPS, or through an SSH tunnel to 127.0.0.1, to view this one.',
     noPackageManager: 'No supported package manager (apt, dnf, pacman) was found on the machine.',
     notInstalledBody: 'The machine needs TigerVNC and the Xfce core to give this agent a screen. Run on the machine:',
-    openNeedsUpdate: 'Update Hermes Desktop to open agent screens.',
+    openNeedsUpdate: 'Update SANA Desktop to open agent screens.',
     portalUnavailable: 'Update the agent’s Hermes to use Screen',
     portalWatching: 'Live · agent in control',
     stoppedBody: 'Start this agent’s desktop to watch what it does and take over when it needs you.',
@@ -288,13 +288,13 @@ const ja: BotsWording = {
     metadataLoadFailed: 'エージェントのメタデータを読み込めませんでした',
     newChatWith: 'このエージェントと新しいチャット',
     newTitle: '新しいエージェント',
-    openAnotherChatUnsupported: '別のエージェントチャットを開くには Hermes Desktop を更新してください。',
+    openAnotherChatUnsupported: '別のエージェントチャットを開くには SANA Desktop を更新してください。',
     openBotChat: 'エージェントチャットを開く',
     openBotChatInNewTab: 'エージェントチャットを新しいタブで開く',
     openGateways: 'マシンを開く',
     openNeedsUpdateTitle: 'このエージェントは古い Hermes 上で動いています',
     openUnreachableTitle: 'このエージェントが動いているコンピューターに Hermes が接続できませんでした',
-    remoteConnectionsUnsupported: '他の接続上のエージェントとチャットするには Hermes Desktop を更新してください。'
+    remoteConnectionsUnsupported: '他の接続上のエージェントとチャットするには SANA Desktop を更新してください。'
   },
   canonical: {
     roomDisbanded: 'グループチャットが削除されました',
@@ -371,7 +371,7 @@ const ja: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `このデスクトップを閉じていても ${local ? 'このデバイス' : owner} で動作します。ほかのコンピューターのエージェントはテキストのみを受け取ります。`,
     ownerCannotSeatPeers: place =>
-      `${place} の Hermes は、まだほかのコンピューターのエージェントを参加させられません。そこで Hermes を更新し、ゲートウェイ（hermes gateway run）を実行してから、再試行してください。`,
+      `${place} の Hermes は、まだほかのコンピューターのエージェントを参加させられません。そこで Hermes を更新し、ゲートウェイ（sana gateway run）を実行してから、再試行してください。`,
     peerGatewayChanged: place =>
       `${place} は、このエージェントとは別の Hermes インストールで動作しています。再接続してから、再試行してください。`,
     peerRouteMissing: '選択したエージェントのコンピューターが接続されていません。再接続してから、再試行してください。',
@@ -493,7 +493,7 @@ const ja: BotsWording = {
       'エージェントの画面には安全な接続が必要です。表示するには、Webapp を HTTPS か 127.0.0.1 への SSH トンネル経由で開いてください。',
     noPackageManager: 'マシンに対応するパッケージマネージャー (apt, dnf, pacman) が見つかりません。',
     notInstalledBody: 'このエージェントに画面を与えるには、マシンに TigerVNC と Xfce コアが必要です。マシンで実行:',
-    openNeedsUpdate: 'エージェントの画面を開くには Hermes Desktop を更新してください。',
+    openNeedsUpdate: 'エージェントの画面を開くには SANA Desktop を更新してください。',
     portalUnavailable: 'Screen を使うにはエージェントの Hermes を更新してください',
     portalWatching: 'ライブ · エージェントが操作中',
     stoppedBody: 'このエージェントのデスクトップを起動すると、動作を見守り、必要なときに操作を引き継げます。',
@@ -533,13 +533,13 @@ const zh: BotsWording = {
     metadataLoadFailed: '无法加载智能体元数据',
     newChatWith: '与此智能体开新聊天',
     newTitle: '新建智能体',
-    openAnotherChatUnsupported: '请更新 Hermes Desktop 以打开另一个智能体聊天。',
+    openAnotherChatUnsupported: '请更新 SANA Desktop 以打开另一个智能体聊天。',
     openBotChat: '打开智能体聊天',
     openBotChatInNewTab: '在新标签页中打开智能体聊天',
     openGateways: '打开机器',
     openNeedsUpdateTitle: '这个智能体运行在较旧的 Hermes 上',
     openUnreachableTitle: 'Hermes 无法连接到运行这个智能体的电脑',
-    remoteConnectionsUnsupported: '请更新 Hermes Desktop 以与其他连接上的智能体聊天。'
+    remoteConnectionsUnsupported: '请更新 SANA Desktop 以与其他连接上的智能体聊天。'
   },
   canonical: {
     roomDisbanded: '群聊已删除',
@@ -605,7 +605,7 @@ const zh: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `在 ${local ? '此设备' : owner} 上运行，即使此桌面端已关闭。其他电脑上的智能体仅接收文本。`,
     ownerCannotSeatPeers: place =>
-      `${place} 上的 Hermes 暂时无法让其他电脑上的智能体加入。请在那里更新 Hermes 并运行其网关（hermes gateway run），然后重试。`,
+      `${place} 上的 Hermes 暂时无法让其他电脑上的智能体加入。请在那里更新 Hermes 并运行其网关（sana gateway run），然后重试。`,
     peerGatewayChanged: place => `${place} 现在运行的 Hermes 安装与此智能体来源的不同。请重新连接，然后重试。`,
     peerRouteMissing: '所选智能体的电脑未连接。请重新连接，然后重试。',
     pickBots: max => `选择 2–${max} 个智能体。`,
@@ -709,7 +709,7 @@ const zh: BotsWording = {
     needsHttps: '智能体屏幕需要安全连接。请通过 HTTPS 或到 127.0.0.1 的 SSH 隧道打开 Webapp 后查看。',
     noPackageManager: '机器上未找到受支持的包管理器（apt、dnf、pacman）。',
     notInstalledBody: '机器需要 TigerVNC 和 Xfce 核心组件才能为此智能体提供屏幕。在机器上运行:',
-    openNeedsUpdate: '更新 Hermes Desktop 以打开智能体屏幕。',
+    openNeedsUpdate: '更新 SANA Desktop 以打开智能体屏幕。',
     portalUnavailable: '更新智能体的 Hermes 以使用屏幕',
     portalWatching: '直播 · 智能体控制中',
     stoppedBody: '启动此智能体的桌面，观看它的操作，并在需要时接管。',
@@ -745,13 +745,13 @@ const zhHant: BotsWording = {
     metadataLoadFailed: '無法載入智慧體中繼資料',
     newChatWith: '與此智慧體開新聊天',
     newTitle: '新增智慧體',
-    openAnotherChatUnsupported: '請更新 Hermes Desktop 以開啟另一個智慧體聊天。',
+    openAnotherChatUnsupported: '請更新 SANA Desktop 以開啟另一個智慧體聊天。',
     openBotChat: '開啟智慧體聊天',
     openBotChatInNewTab: '在新分頁中開啟智慧體聊天',
     openGateways: '開啟機器',
     openNeedsUpdateTitle: '這個智慧體運行在較舊的 Hermes 上',
     openUnreachableTitle: 'Hermes 無法連線到運行這個智慧體的電腦',
-    remoteConnectionsUnsupported: '請更新 Hermes Desktop 以與其他連線上的智慧體聊天。'
+    remoteConnectionsUnsupported: '請更新 SANA Desktop 以與其他連線上的智慧體聊天。'
   },
   canonical: {
     roomDisbanded: '群組聊天已刪除',
@@ -818,7 +818,7 @@ const zhHant: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `在 ${local ? '此裝置' : owner} 上執行，即使此桌面端已關閉。其他電腦上的智慧體僅接收文字。`,
     ownerCannotSeatPeers: place =>
-      `${place} 上的 Hermes 暫時無法讓其他電腦上的智慧體加入。請在那裡更新 Hermes 並執行其閘道（hermes gateway run），然後再試一次。`,
+      `${place} 上的 Hermes 暫時無法讓其他電腦上的智慧體加入。請在那裡更新 Hermes 並執行其閘道（sana gateway run），然後再試一次。`,
     peerGatewayChanged: place => `${place} 現在執行的 Hermes 安裝與此智慧體來源的不同。請重新連線，然後再試一次。`,
     peerRouteMissing: '所選智慧體的電腦未連線。請重新連線，然後再試一次。',
     pickBots: max => `選擇 2–${max} 個智慧體。`,
@@ -929,7 +929,7 @@ const zhHant: BotsWording = {
     needsHttps: '智慧體螢幕需要安全連線。請透過 HTTPS 或到 127.0.0.1 的 SSH 通道開啟 Webapp 後檢視。',
     noPackageManager: '機器上找不到受支援的套件管理器（apt、dnf、pacman）。',
     notInstalledBody: '機器需要 TigerVNC 與 Xfce 核心元件才能為此智慧體提供螢幕。在機器上執行:',
-    openNeedsUpdate: '更新 Hermes Desktop 以開啟智慧體螢幕。',
+    openNeedsUpdate: '更新 SANA Desktop 以開啟智慧體螢幕。',
     portalUnavailable: '更新智慧體的 Hermes 以使用螢幕',
     portalWatching: '直播 · 智慧體控制中',
     stoppedBody: '啟動此智慧體的桌面，觀看它的操作，並在需要時接手。',
@@ -1021,7 +1021,7 @@ const ar: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `تعمل على ${local ? 'هذا الجهاز' : owner} حتى عند إغلاق سطح المكتب هذا. تقبل الوكلاء على الأجهزة الأخرى النص فقط.`,
     ownerCannotSeatPeers: place =>
-      `لا يستطيع Hermes على ${place} بعدُ ضمّ وكلاء من أجهزة أخرى. حدّث Hermes هناك وشغّل بوابته (hermes gateway run)، ثم أعد المحاولة.`,
+      `لا يستطيع Hermes على ${place} بعدُ ضمّ وكلاء من أجهزة أخرى. حدّث Hermes هناك وشغّل بوابته (sana gateway run)، ثم أعد المحاولة.`,
     peerGatewayChanged: place =>
       `يعمل ${place} الآن بتثبيت Hermes مختلف عن الذي جاء منه هذا الوكيل. أعد الاتصال به، ثم أعد المحاولة.`,
     peerRouteMissing: 'جهاز أحد الوكلاء المحددة غير متصل. أعد الاتصال به، ثم أعد المحاولة.',
@@ -1193,7 +1193,7 @@ const ru: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `Работает на ${local ? 'этом устройстве' : owner}, даже когда этот Desktop закрыт. На других компьютерах агенты принимают только текст.`,
     ownerCannotSeatPeers: place =>
-      `Hermes на ${place} пока не может принимать агентов с других компьютеров. Обновите там Hermes, запустите его шлюз (hermes gateway run) и повторите.`,
+      `Hermes на ${place} пока не может принимать агентов с других компьютеров. Обновите там Hermes, запустите его шлюз (sana gateway run) и повторите.`,
     peerGatewayChanged: place =>
       `На ${place} теперь работает другая установка Hermes, не та, из которой этот агент. Переподключите его и повторите.`,
     peerRouteMissing: 'Компьютер одного из выбранных агентов не подключён. Переподключите его и повторите.',
@@ -1366,7 +1366,7 @@ const fr: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `Fonctionne sur ${local ? 'cet appareil' : owner}, même lorsque ce Desktop est fermé. Les agents des autres ordinateurs acceptent uniquement du texte.`,
     ownerCannotSeatPeers: place =>
-      `Hermes sur ${place} ne peut pas encore accueillir de agents d’autres ordinateurs. Mettez-y Hermes à jour et lancez sa passerelle (hermes gateway run), puis réessayez.`,
+      `Hermes sur ${place} ne peut pas encore accueillir de agents d’autres ordinateurs. Mettez-y Hermes à jour et lancez sa passerelle (sana gateway run), puis réessayez.`,
     peerGatewayChanged: place =>
       `${place} exécute maintenant une autre installation de Hermes que celle de cet agent. Reconnectez-le, puis réessayez.`,
     peerRouteMissing: 'L’ordinateur d’un agent sélectionné n’est pas connecté. Reconnectez-le, puis réessayez.',
@@ -1542,7 +1542,7 @@ const de: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `Läuft auf ${local ? 'diesem Gerät' : owner}, auch wenn dieser Desktop geschlossen ist. Auf anderen Computern empfangen Agenten nur Text.`,
     ownerCannotSeatPeers: place =>
-      `Hermes auf ${place} kann noch keine Agenten anderer Computer aufnehmen. Aktualisieren Sie Hermes dort, starten Sie sein Gateway (hermes gateway run) und versuchen Sie es erneut.`,
+      `Hermes auf ${place} kann noch keine Agenten anderer Computer aufnehmen. Aktualisieren Sie Hermes dort, starten Sie sein Gateway (sana gateway run) und versuchen Sie es erneut.`,
     peerGatewayChanged: place =>
       `Auf ${place} läuft jetzt eine andere Hermes-Installation als die, von der dieser Agent stammt. Verbinden Sie ihn neu und versuchen Sie es erneut.`,
     peerRouteMissing:
@@ -1716,7 +1716,7 @@ const es: BotsWording = {
     gatewayPeer: (owner, local = false) =>
       `Funciona en ${local ? 'este dispositivo' : owner}, incluso cuando este Desktop está cerrado. Los agentes de otros equipos solo reciben texto.`,
     ownerCannotSeatPeers: place =>
-      `Hermes en ${place} todavía no puede incorporar agentes de otros equipos. Actualiza Hermes allí, ejecuta su pasarela (hermes gateway run) y vuelve a intentarlo.`,
+      `Hermes en ${place} todavía no puede incorporar agentes de otros equipos. Actualiza Hermes allí, ejecuta su pasarela (sana gateway run) y vuelve a intentarlo.`,
     peerGatewayChanged: place =>
       `${place} ejecuta ahora otra instalación de Hermes distinta de la de este agente. Vuelve a conectarlo y vuelve a intentarlo.`,
     peerRouteMissing:

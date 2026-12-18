@@ -8,7 +8,7 @@ description: >-
   MiniMax M3.1 Flash, Meta Muse, gpt-oss-120b), each with its context window, tool support,
   reasoning and image input declared, reasoning effort sent as the top-level reasoning_effort
   clamped to each model's levels, and the cost Hermes records taken from the amount deeprelay
-  charged (usage.cost). Pick deeprelay in `hermes model` or use `--provider deeprelay`.
+  charged (usage.cost). Pick deeprelay in `sana model` or use `--provider deeprelay`.
   Disclosure — registers one model provider at import and nothing else (no tools, hooks,
   middleware, commands, background work or file access); chat requests (prompts, tool schemas and
   results, attached images) and the model list go to https://api.deeprelay.ai/v1 (or

@@ -1,6 +1,6 @@
 ---
 title: "Windows（原生）指南"
-description: "在 Windows 10 / 11 上原生运行 Hermes Agent — 安装、功能矩阵、UTF-8 控制台、Git Bash、将 gateway 作为计划任务、编辑器处理、PATH、卸载及常见问题"
+description: "在 Windows 10 / 11 上原生运行 SANA Agent — 安装、功能矩阵、UTF-8 控制台、Git Bash、将 gateway 作为计划任务、编辑器处理、PATH、卸载及常见问题"
 sidebar_label: "Windows（原生）"
 sidebar_position: 3
 ---
@@ -12,7 +12,7 @@ Hermes 可在 Windows 10 和 Windows 11 上原生运行——无需 WSL、Cygwin
 如果你只是想安装，[首页](../index.mdx) 或[安装页面](../getting-started/installation#windows-native)上的一行命令就够了。遇到意外情况时再回来查阅本页。
 
 :::tip[想用 WSL？]
-如果你更倾向于真正的 POSIX 环境（用于 dashboard 内嵌终端、`fork` 语义、Linux 风格文件监视器等），请参阅 **[Windows（WSL2）指南](./windows-wsl-quickstart.md)**。两者可以干净共存：原生数据存放在 `%LOCALAPPDATA%\hermes`，WSL 数据存放在 `~/.hermes`。
+如果你更倾向于真正的 POSIX 环境（用于 dashboard 内嵌终端、`fork` 语义、Linux 风格文件监视器等），请参阅 **[Windows（WSL2）指南](./windows-wsl-quickstart.md)**。两者可以干净共存：原生数据存放在 `%LOCALAPPDATA%\hermes`，WSL 数据存放在 `~/.sana`。
 :::
 
 ## 快速安装
@@ -53,7 +53,7 @@ Windows 10 源码安装支持不代表 MSIX 支持 Windows 10：在 Windows 10 �
 软件包包含 Python、Node 和基础依赖，首次启动无需克隆或编译源码。
 
 执行别名提供 `hermes`、`hermes-agent` 和 `hermes-acp`。
-用 `Get-Command hermes -All` 检查是否被其他安装覆盖。
+用 `Get-Command sana -All` 检查是否被其他安装覆盖。
 在 Windows 的应用执行别名设置中管理这些入口。
 
 侧载版通过桌面 Update 控件交给 App Installer 更新。
@@ -78,7 +78,7 @@ PM 通过 `pm/lock.json` 管理工具版本，不使用旧的 winget/分层 pip 
 可选依赖由 PM 管理，不再调用 `install.ps1 -Ensure`。
 
 :::tip[在 Windows 上跳过繁琐的提供商配置]
-在 Windows 上，逐个配置工具 API key（Firecrawl、FAL、Browser Use、OpenAI TTS）是获得可用 agent 摩擦最大的部分。[Nous Portal](./features/tool-gateway.md) 订阅通过一次 OAuth 登录即可覆盖模型**以及**所有这些工具。安装程序完成后，运行 `hermes setup --portal` 完成配置。
+在 Windows 上，逐个配置工具 API key（Firecrawl、FAL、Browser Use、OpenAI TTS）是获得可用 agent 摩擦最大的部分。[Nous Portal](./features/tool-gateway.md) 订阅通过一次 OAuth 登录即可覆盖模型**以及**所有这些工具。安装程序完成后，运行 `sana setup --portal` 完成配置。
 :::
 
 ## 功能矩阵
@@ -87,8 +87,8 @@ Windows 支持取决于功能和架构。部分可选 SDK 不支持所有 Window
 
 | 功能                                                         | 原生 Windows        | WSL2               |
 | ------------------------------------------------------------ | ------------------- | ------------------ |
-| CLI（`hermes chat`、`hermes setup`、`hermes gateway` 等）    | ✓                   | ✓                  |
-| 交互式 TUI（`hermes --tui`）                                 | ✓                   | ✓                  |
+| CLI（`sana chat`、`sana setup`、`sana gateway` 等）    | ✓                   | ✓                  |
+| 交互式 TUI（`sana --tui`）                                 | ✓                   | ✓                  |
 | 消息 gateway（Telegram、Discord、Slack、WhatsApp，15+ 平台） | ✓                   | ✓                  |
 | Cron 调度器                                                  | ✓                   | ✓                  |
 | 浏览器工具（通过 Node 驱动 Chromium）                        | ✓                   | ✓                  |
@@ -159,12 +159,12 @@ Windows Terminal 将 `Ctrl+Enter` 作为独立按键序列传递。Hermes 将其
 
 ## 在 Windows 登录时运行 gateway
 
-Windows 上的 `hermes gateway install` 使用**计划任务**，并以 Startup 文件夹作为回退——无需管理员权限。
+Windows 上的 `sana gateway install` 使用**计划任务**，并以 Startup 文件夹作为回退——无需管理员权限。
 
 ### 安装
 
 ```powershell
-hermes gateway install
+sana gateway install
 ```
 
 底层发生的事情：
@@ -175,19 +175,19 @@ hermes gateway install
 
 生成时使用的标志：`DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB`。
 
-在终端中，`hermes gateway install` 会询问两个问题，默认都为“是”：是否立即启动 gateway，以及是否在登录时自动启动。可以用 `--start-now` / `--no-start-now` 和 `--start-on-login` / `--no-start-on-login` 预先回答，或将 `HERMES_GATEWAY_INSTALL_START_NOW` / `HERMES_GATEWAY_INSTALL_START_ON_LOGIN` 设为 `1` 或 `0`；没有终端时使用默认值。`--start-on-login --no-start-now` 只注册登录自启动，不立即启动 gateway。`--no-start-on-login` 不注册任何内容：只在后台启动 gateway（若同时传入 `--no-start-now`，则什么也不做，并提示使用 `hermes gateway run`）。
+在终端中，`sana gateway install` 会询问两个问题，默认都为“是”：是否立即启动 gateway，以及是否在登录时自动启动。可以用 `--start-now` / `--no-start-now` 和 `--start-on-login` / `--no-start-on-login` 预先回答，或将 `HERMES_GATEWAY_INSTALL_START_NOW` / `HERMES_GATEWAY_INSTALL_START_ON_LOGIN` 设为 `1` 或 `0`；没有终端时使用默认值。`--start-on-login --no-start-now` 只注册登录自启动，不立即启动 gateway。`--no-start-on-login` 不注册任何内容：只在后台启动 gateway（若同时传入 `--no-start-now`，则什么也不做，并提示使用 `sana gateway run`）。
 
 ### 管理
 
 ```powershell
-hermes gateway status      # 合并视图：schtasks + Startup 文件夹 + 运行中的 PID
-hermes gateway start       # 立即启动计划任务
-hermes gateway stop        # 等效于优雅的 SIGTERM（通过 psutil 调用 TerminateProcess）
-hermes gateway restart
-hermes gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid 文件
+sana gateway status      # 合并视图：schtasks + Startup 文件夹 + 运行中的 PID
+sana gateway start       # 立即启动计划任务
+sana gateway stop        # 等效于优雅的 SIGTERM（通过 psutil 调用 TerminateProcess）
+sana gateway restart
+sana gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid 文件
 ```
 
-`hermes gateway status` 是幂等的——调用一千次也不会意外杀死 gateway。（PR #21561 之前它会静默地这样做，原因是 `os.kill(pid, 0)` 在 C 层与 `CTRL_C_EVENT` 发生碰撞——如果你想了解来龙去脉，请参阅下方"进程管理内部机制"。）
+`sana gateway status` 是幂等的——调用一千次也不会意外杀死 gateway。（PR #21561 之前它会静默地这样做，原因是 `os.kill(pid, 0)` 在 C 层与 `CTRL_C_EVENT` 发生碰撞——如果你想了解来龙去脉，请参阅下方"进程管理内部机制"。）
 
 ### 为什么不用 Windows 服务？
 
@@ -203,13 +203,13 @@ hermes gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid
 | `%LOCALAPPDATA%\hermes\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
 | `%LOCALAPPDATA%\hermes\` | 用户配置、密钥、会话、插件、技能和日志。 |
 
-这些是默认路径，`HERMES_HOME` 可以更改数据位置。
+这些是默认路径，`SANA_HOME` 可以更改数据位置。
 不要删除整个 `%LOCALAPPDATA%\hermes` 来修复应用，否则会丢失共享数据。
 
 ## 浏览器工具
 
 浏览器工具（`browser_exec`）是 Hermes Python 环境的一部分。
-自包含 MSIX 在安装包中预装固定版本的 Chromium，并使用应用证书签名，因此智能应用控制（Smart App Control）会放行。不使用 MSIX 时，Hermes 启动 PM 安装的固定版本 Chromium（`hermes pm install chromium`）；该构建未签名，可能被智能应用控制拦截。设置 `browser.executable_path` 可使用其他 Chromium 系程序。云端浏览器在 `hermes tools` 中选择。
+自包含 MSIX 在安装包中预装固定版本的 Chromium，并使用应用证书签名，因此智能应用控制（Smart App Control）会放行。不使用 MSIX 时，Hermes 启动 PM 安装的固定版本 Chromium（`sana pm install chromium`）；该构建未签名，可能被智能应用控制拦截。设置 `browser.executable_path` 可使用其他 Chromium 系程序。云端浏览器在 `hermes tools` 中选择。
 ARM64 Windows 上固定的 Chromium 是 x64 构建，通过 Windows 的 x64 模拟运行，这与原生 Python 不同。
 详见 [浏览器自动化](./features/browser.md)。
 
@@ -222,13 +222,13 @@ ARM64 Windows 上固定的 Chromium 是 x64 构建，通过 Windows 的 x64 模�
 验证：
 
 ```powershell
-Get-Command hermes        # 应输出 C:\Users\<you>\AppData\Local\hermes\bin\hermes.exe
-hermes --version
+Get-Command hermes        # 应输出 C:\Users\<you>\AppData\Local\sana\bin\sana.exe
+sana --version
 ```
 
 ### 环境变量
 
-Hermes 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\hermes\.env`）——与 Linux 相同：
+Hermes 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `SANA_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\hermes\.env`）——与 Linux 相同：
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -251,19 +251,19 @@ TELEGRAM_BOT_TOKEN=...
 在 PowerShell 中执行：
 
 ```powershell
-hermes uninstall
+sana uninstall
 ```
 
-源码安装可先用 `hermes uninstall --dry-run` 查看范围。`--full` 同时删除数据，`--data` 只删除数据。MSIX/Store 应通过 Windows 设置的“已安装的应用”移除，CLI 不删除包所有的代码。
+源码安装可先用 `sana uninstall --dry-run` 查看范围。`--full` 同时删除数据，`--data` 只删除数据。MSIX/Store 应通过 Windows 设置的“已安装的应用”移除，CLI 不删除包所有的代码。
 
 :::caution[删除用户数据]
-删除前先停止使用所选 `HERMES_HOME` 的全部进程，并备份数据。
-通过 `hermes uninstall --dry-run` 检查范围，再选择数据删除模式。
+删除前先停止使用所选 `SANA_HOME` 的全部进程，并备份数据。
+通过 `sana uninstall --dry-run` 检查范围，再选择数据删除模式。
 不要为了修复一个应用或智能体而递归删除默认数据根目录。
-自定义 `HERMES_HOME` 可以位于其他位置，移除应用包也不会删除这些数据。
+自定义 `SANA_HOME` 可以位于其他位置，移除应用包也不会删除这些数据。
 :::
 
-`hermes uninstall` CLI 子命令还能处理 schtasks 条目以不同任务名注册的情况（旧版安装）——它通过安装路径而非硬编码任务名来搜索。
+`sana uninstall` CLI 子命令还能处理 schtasks 条目以不同任务名注册的情况（旧版安装）——它通过安装路径而非硬编码任务名来搜索。
 
 ## 进程管理内部机制
 
@@ -278,7 +278,7 @@ hermes uninstall
 ## 常见问题
 
 **安装后立即出现 `hermes: command not found`。**
-打开新的 PowerShell 窗口。安装程序已将 `%LOCALAPPDATA%\hermes\bin` 添加到用户 PATH，但现有 shell 需要重启才能获取更新。在此期间可以运行 `& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"`。
+打开新的 PowerShell 窗口。安装程序已将 `%LOCALAPPDATA%\hermes\bin` 添加到用户 PATH，但现有 shell 需要重启才能获取更新。在此期间可以运行 `& "$env:LOCALAPPDATA\sana\bin\sana.exe"`。
 
 **运行工具时出现 `WinError 193: %1 is not a valid Win32 application`。**
 你触发了绕过 `.cmd` 垫片的 shebang 脚本调用。Hermes 通过 `shutil.which(cmd, path=local_bin)` 解析命令，使 PATHEXT 能识别 `.CMD`——如果你通过硬编码路径调用工具，请切换到 `.cmd` 变体（例如使用 `npx.cmd` 而非 `npx`）。
@@ -287,13 +287,13 @@ hermes uninstall
 你下载的 `install.ps1` 携带了 UTF-8 BOM。`irm | iex` 形式会自动剥离 BOM；`[scriptblock]::Create((irm ...))` 不会。请改用简单的 `irm | iex` 形式，或手动下载脚本并通过 `[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))` 保存为不带 BOM 的纯 UTF-8。
 
 **重启后 gateway 无法持续运行。**
-运行 `hermes gateway status`——它会合并 schtasks 条目、Startup 文件夹快捷方式（如有）和运行中的 PID。如果 schtasks 已注册但未运行，组策略可能阻止了 `ONLOGON` 触发器。运行 `schtasks /Query /TN HermesGateway /V /FO LIST` 查看任务失败原因，或通过卸载后使用 `HERMES_GATEWAY_FORCE_STARTUP=1` 重新安装来回退到 Startup 文件夹路径。
+运行 `sana gateway status`——它会合并 schtasks 条目、Startup 文件夹快捷方式（如有）和运行中的 PID。如果 schtasks 已注册但未运行，组策略可能阻止了 `ONLOGON` 触发器。运行 `schtasks /Query /TN HermesGateway /V /FO LIST` 查看任务失败原因，或通过卸载后使用 `HERMES_GATEWAY_FORCE_STARTUP=1` 重新安装来回退到 Startup 文件夹路径。
 
 **设置 `$env:EDITOR` 后 `/edit` 仍然无响应。**
 你只在当前进程中设置了它；请关闭并重新打开 shell，或在系统属性 → 环境变量中以用户作用域设置。在新 PowerShell 窗口中用 `echo $env:EDITOR` 验证。
 
 **浏览器工具启动了，但工具调用超时。**
-运行 `hermes doctor` 和 `hermes pm doctor`，并通过 `hermes tools` 检查所选浏览器提供商。首次启动 Chromium 较慢时，可通过 `browser.command_timeout`（启动超时下限，单位秒）放宽时间。不要向签名包写入另一个 Playwright 版本。
+运行 `sana doctor` 和 `sana pm doctor`，并通过 `hermes tools` 检查所选浏览器提供商。首次启动 Chromium 较慢时，可通过 `browser.command_timeout`（启动超时下限，单位秒）放宽时间。不要向签名包写入另一个 Playwright 版本。
 
 **CLI 中中文/日文/阿拉伯文字符显示为 `?`。**
 UTF-8 stdio 垫片未激活。检查 `HERMES_DISABLE_WINDOWS_UTF8` 是否**未**设置（`Get-ChildItem env:HERMES_DISABLE_WINDOWS_UTF8`）。如果该变量为空但仍然看到 `?`，控制台宿主（非常旧的 `cmd.exe`）可能完全不支持 UTF-8——请切换到 Windows Terminal。

@@ -72,7 +72,7 @@ async def test_only_process_and_delegation_notices_name_their_producer(tmp_path,
     from gateway.session_local import create_local_session
     from hermes_cli.plugin_session import turn_client, turn_origin
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     runner = GatewayRunner(GatewayConfig(sessions_dir=tmp_path / 'sessions'))
     authority = await initialize_session_authority(runner, profile_id='default', instance_id='owner')
     seen = {}
@@ -175,7 +175,7 @@ def test_a_typed_turn_from_a_connection_that_announced_nothing_names_no_origin(t
         'platform_toolsets': {'gui': []}, 'terminal': {'cwd': str(home)},
         'plugins': {'enabled': ['originprobe']},
     }))
-    env = child_env() | dict(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env = child_env() | dict(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home),
         PYTHONPATH=str(root), OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=base, PYTHONUNBUFFERED='1')
 
     async def drive(desc):
@@ -308,7 +308,7 @@ async def test_a_pre_upgrade_local_watch_match_retry_is_acknowledged_and_runs_on
     from gateway.session_local import create_local_session
     from hermes_cli.plugin_session import turn_origin
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     runner = GatewayRunner(GatewayConfig(sessions_dir=tmp_path / 'sessions'))
     authority = await initialize_session_authority(runner, profile_id='default', instance_id='owner')
     seen = []

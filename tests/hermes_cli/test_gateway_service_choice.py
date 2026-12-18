@@ -23,7 +23,7 @@ def supervisor(tmp_path, monkeypatch):
         profile = home / "profile"
         profile.mkdir()
         monkeypatch.setenv("HOME", str(home))
-        monkeypatch.setenv("HERMES_HOME", str(profile))
+        monkeypatch.setenv("SANA_HOME", str(profile))
         runtime = home / "run"
         runtime.mkdir()
         (runtime / "bus").touch()
@@ -424,7 +424,7 @@ def test_launchd_startup_off_then_on_keeps_the_live_gateway(tmp_path, monkeypatc
 
     from hermes_cli import gateway_service_owner
 
-    label, uid = "ai.hermes.gateway", os.getuid()
+    label, uid = "ai.sana.gateway", os.getuid()
     plist = tmp_path / "LaunchAgents" / f"{label}.plist"
     state = SimpleNamespace(pid=4242, disabled={label}, ran=[])
     monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
@@ -479,7 +479,7 @@ def test_launchd_reinstall_leaves_a_disabled_label_alone_unless_login_start_is_a
 
     from hermes_cli import gateway_launchd
 
-    label = "ai.hermes.gateway"
+    label = "ai.sana.gateway"
     plist = tmp_path / "LaunchAgents" / f"{label}.plist"
     ran = []
     monkeypatch.setattr(gateway, "get_launchd_plist_path", lambda: plist)
@@ -523,7 +523,7 @@ def test_service_status_fails_loudly_when_the_enabled_probe_times_out(supervisor
 def test_launchd_enabled_probe_failure_is_not_reported_as_on(tmp_path, monkeypatch):
     import subprocess
 
-    plist = tmp_path / "ai.hermes.gateway.plist"
+    plist = tmp_path / "ai.sana.gateway.plist"
     plist.write_text("<plist/>", encoding="utf-8")
     monkeypatch.setattr(gateway, "get_launchd_plist_path", lambda: plist)
 
@@ -621,7 +621,7 @@ def test_recorded_choice_honours_env_refs_and_the_managed_overlay(supervisor, mo
 @pytest.mark.platforms("linux")
 @pytest.mark.parametrize("marker", [None, "nixos"])
 def test_service_status_cli_writes_nothing_under_hermes_home(tmp_path, marker):
-    """The real ``hermes --profile default gateway service-status --json`` entrypoint answers before
+    """The real ``sana --profile default gateway service-status --json`` entrypoint answers before
     startup logging and boot maintenance, so an empty writable home and a minimal Nix-managed home
     stay exactly as they were. TMPDIR is set like a desktop session's, which keeps the bootstrap's
     temp-dir setup (shared by every command) out of the home."""
@@ -635,7 +635,7 @@ def test_service_status_cli_writes_nothing_under_hermes_home(tmp_path, marker):
     temp.mkdir()
     before = sorted(home.rglob("*"))
     env = {k: v for k, v in os.environ.items() if not k.startswith("HERMES_")}
-    env.update(HOME=str(tmp_path), HERMES_HOME=str(home), TMPDIR=str(temp))
+    env.update(HOME=str(tmp_path), SANA_HOME=str(home), TMPDIR=str(temp))
     result = subprocess.run(
         [sys.executable, "-m", "hermes_cli.main", "--profile", "default", "gateway", "service-status", "--json"],
         cwd=Path(__file__).resolve().parents[2], env=env, capture_output=True, text=True, timeout=120, check=False)
@@ -724,7 +724,7 @@ def test_service_status_is_readonly_on_minimal_managed_home(tmp_path, monkeypatc
     home = tmp_path / "managed-home"
     home.mkdir()
     (home / ".managed").write_text("nix\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr("hermes_constants.is_container", lambda: False)
     monkeypatch.setattr(gateway, "_service_mgmt_blocked", lambda: False)
     monkeypatch.setattr(gateway, "_service_backend", lambda: "systemd")
@@ -749,7 +749,7 @@ def test_decline_flags_on_managed_host_report_managed_once(tmp_path, monkeypatch
     home = tmp_path / "managed-home"
     home.mkdir()
     (home / ".managed").write_text("nix\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     wrapped = setup_service.with_service_choice(gateway.gateway_command)
 
     wrapped(SimpleNamespace(gateway_command="install", decline=True))
@@ -773,7 +773,7 @@ def test_windows_store_alias_enabled_with_stale_launcher_stays_available(monkeyp
     monkeypatch.setattr(store, "_python", lambda: r"C:\Program Files\WindowsApps\Nous.Hermes\python.exe")
     monkeypatch.setattr(store, "is_packaged_program", lambda _p: True)
 
-    monkeypatch.setattr(store, "logon_program", lambda _p: r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\hermes.exe")
+    monkeypatch.setattr(store, "logon_program", lambda _p: r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\sana.exe")
     assert setup_service.service_unavailable_reason() is None
 
     def _raise_unavailable(_p):
@@ -893,7 +893,7 @@ def test_service_status_errors_on_nonzero_launchctl_print_disabled(tmp_path, mon
     import subprocess
     from hermes_cli.gateway_runtime_cli import cmd_gateway_service_status
 
-    plist = tmp_path / "ai.hermes.gateway.plist"
+    plist = tmp_path / "ai.sana.gateway.plist"
     plist.write_text("<plist/>", encoding="utf-8")
     monkeypatch.setattr("hermes_constants.is_container", lambda: False)
     monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
@@ -901,7 +901,7 @@ def test_service_status_errors_on_nonzero_launchctl_print_disabled(tmp_path, mon
     monkeypatch.setattr(gateway, "_service_backend", lambda **kw: "launchd")
     monkeypatch.setattr(gateway, "_is_service_installed", lambda: True)
     monkeypatch.setattr(gateway, "get_launchd_plist_path", lambda: plist)
-    monkeypatch.setattr(gateway, "get_launchd_label", lambda: "ai.hermes.gateway")
+    monkeypatch.setattr(gateway, "get_launchd_label", lambda: "ai.sana.gateway")
     monkeypatch.setattr(setup_service, "_recorded_choice", lambda: None)
     monkeypatch.setattr(
         subprocess, "run",
@@ -979,7 +979,7 @@ def test_install_decline_says_existing_enabled_service_stays_on(supervisor, caps
     args.func(args)
     out = capsys.readouterr().out
     assert "existing login service stays on" in out
-    assert "hermes gateway uninstall --keep-running" in out
+    assert "sana gateway uninstall --keep-running" in out
     assert config_api.load_config()["gateway"]["service_install_choice"] == "decline"
     assert setup_service.service_enabled("systemd") is True
 

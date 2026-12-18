@@ -140,7 +140,7 @@ async def test_debug_nous_upload_never_publishes_to_the_public_paste(platform, t
 @pytest.mark.asyncio
 async def test_local_debug_local_real_collector_opens_no_socket(tmp_path, monkeypatch):
     """The real collector, unpatched: no socket connect and no upload helper is reached."""
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     guard = _NoNetwork()
     with patch('hermes_cli.debug.upload_to_pastebin', guard), \
             patch('hermes_cli.diagnostics_upload.share_to_nous', guard), \

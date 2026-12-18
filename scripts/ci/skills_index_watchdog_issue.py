@@ -52,7 +52,7 @@ This issue was opened by `.github/workflows/skills-index-freshness.yml`. Close i
     "plugin-catalog-cors": Watchdog(
         title_prefix="[plugin-catalog-cors-watchdog]",
         title="Desktop cannot read the plugin catalog ({status})",
-        body="""Hermes Desktop cannot read the plugin catalog.
+        body="""SANA Desktop cannot read the plugin catalog.
 
 **Status:** `{status}`
 **Detail:** {detail}

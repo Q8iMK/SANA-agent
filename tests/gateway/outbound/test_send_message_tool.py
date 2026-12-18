@@ -1495,7 +1495,7 @@ class TestSendViaAdapterStandaloneFallback:
     """Coverage for the out-of-process plugin-platform send path.
 
     When the gateway runner is not in this process (e.g. ``hermes cron``
-    runs separately from ``hermes gateway``), ``_send_via_adapter`` should
+    runs separately from ``sana gateway``), ``_send_via_adapter`` should
     fall through to the plugin's ``standalone_sender_fn`` registered on
     its ``PlatformEntry``.  Without the hook, the existing error string
     is returned (with a more helpful tail).
@@ -1644,7 +1644,7 @@ class TestSendTelegramThreadNotFoundRetry:
 
 def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path, monkeypatch):
     """The 'not configured' error names the files this process actually read (resolved home, not a
-    hardcoded ``~/.hermes``) and what each source held, so a Windows/profile home user can fix the right file."""
+    hardcoded ``~/.sana``) and what each source held, so a Windows/profile home user can fix the right file."""
     from gateway.config import GatewayConfig
     from gateway.outbound.send import _resolve_platform_config
 
@@ -1652,18 +1652,18 @@ def test_not_configured_error_names_resolved_home_and_consulted_sources(tmp_path
     home.mkdir(parents=True)
     (home / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
     (home / "config.yaml").write_text("platforms:\n  discord:\n    enabled: false\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("DISCORD_BOT_TOKEN", raising=False)
 
     _, _, _, err = _resolve_platform_config("discord", GatewayConfig())
 
-    assert "~/.hermes" not in err
+    assert "~/.sana" not in err
     assert str(home / ".env") in err
     assert str(home / "config.yaml") in err
 
 
 def test_not_configured_error_names_default_root_gateway_and_secret_sources(tmp_path, monkeypatch):
-    """Under ``HERMES_HOME=<root>/profiles/<p>`` the error says a live gateway from the default root has the
+    """Under ``SANA_HOME=<root>/profiles/<p>`` the error says a live gateway from the default root has the
     platform connected (its credentials never came from this profile's ``.env``) and lists external secret
     sources by name only (#114272 step 5)."""
     import json
@@ -1680,7 +1680,7 @@ def test_not_configured_error_names_default_root_gateway_and_secret_sources(tmp_
     (profile / ".env").write_text("FIRECRAWL_API_KEY=x\n", encoding="utf-8")
     (profile / "config.yaml").write_text(
         "secrets:\n  bitwarden:\n    enabled: false\n    session_token: SECRET-VALUE\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     monkeypatch.delenv("DISCORD_BOT_TOKEN", raising=False)
 
     _, _, _, err = _resolve_platform_config("discord", GatewayConfig())

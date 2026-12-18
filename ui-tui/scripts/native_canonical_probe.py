@@ -123,7 +123,7 @@ def run():
             'auxiliary': {'title_generation': {'enabled': False}},
         }))
         env = {k: os.environ[k] for k in ('PATH', 'LANG', 'TZ') if k in os.environ}
-        env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+        env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home),
                    PYTHONPATH=str(ROOT), PYTHONUNBUFFERED='1', HERMES_PYTHON=sys.executable,
                    HERMES_PYTHON_SRC_ROOT=str(ROOT), TERM='xterm-256color',
                    OPENAI_API_KEY='loopback-only', OPENAI_BASE_URL=model_url)

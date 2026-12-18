@@ -15,7 +15,7 @@ LOCKED = {"encoding": "safeStorage", "value": "djEwAAAAlocked"}
 
 @pytest.fixture
 def home(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     store.store_path().write_text(json.dumps({
         "version": 2, "revision": 1, "primary": "local", "launchMode": "primary", "lastUsed": "local",
         "connections": [{"id": "local", "kind": "local", "label": "This device"},

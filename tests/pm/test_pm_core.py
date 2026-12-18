@@ -71,7 +71,7 @@ def pm_env(tmp_path, served, monkeypatch):
     docroot, base_url = served
     runtime = tmp_path / "runtime"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(runtime))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     # Policy is pinned open here; the disabled-path tests pin it closed.
@@ -735,7 +735,7 @@ def test_python_package_stably_signs_macos_runtime(tmp_path):
                    check=True, capture_output=True, timeout=30)
     identity = subprocess.run(["codesign", "-d", "-r-", str(binary)],
                               check=True, capture_output=True, text=True, timeout=30)
-    assert 'designated => identifier "com.nousresearch.hermes.managed-python"' in identity.stdout + identity.stderr
+    assert 'designated => identifier "com.q8imk.sana.managed-python"' in identity.stdout + identity.stderr
 
 
 @pytest.mark.platforms("not macos")

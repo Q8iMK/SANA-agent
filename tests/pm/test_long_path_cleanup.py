@@ -323,9 +323,9 @@ def test_remove_tree_and_collect_generations_use_long_root(tmp_path, monkeypatch
 def test_plugin_publication_recovery_removes_through_long_root(tmp_path, monkeypatch, case):
     from hermes_cli import fs_utils
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     target, backup = home / "plugins" / "published", home / "plugins" / ".previous-probe"
     for tree in (target, backup):
         tree.mkdir(parents=True)

@@ -25,7 +25,7 @@ def _probe(child) -> str:
 def test_a_reader_reports_the_generation_a_rebuild_superseded(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     environments = make_generations(repo, "first", "second")
     select(repo, "first")
     booted_before = spawn_reader(repo, PROBE, home=tmp_path)

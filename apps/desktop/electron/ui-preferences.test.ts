@@ -30,14 +30,14 @@ function scratchHome(): string {
 }
 
 function pythonEnv(home: string, hermesHome: string): NodeJS.ProcessEnv {
-  return { HERMES_HOME: hermesHome, HOME: home, PATH: process.env.PATH, PYTHONPATH: repo }
+  return { SANA_HOME: hermesHome, HOME: home, PATH: process.env.PATH, PYTHONPATH: repo }
 }
 
 const PY_PATH = 'from hermes_cli.ui_preferences import store_path; print(store_path())'
 
-/** The file main's IPC registers for this HERMES_HOME (registerUiPreferencesIpc). */
+/** The file main's IPC registers for this SANA_HOME (registerUiPreferencesIpc). */
 const electronStorePath = (home: string, hermesHome: string) =>
-  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { HERMES_HOME: hermesHome }, home })))
+  uiPreferencesPath(uiPreferencesRoot(resolveDesktopHermesHome({ env: { SANA_HOME: hermesHome }, home })))
 
 test('native Desktop and the Webapp server resolve the same store from a profile home', () => {
   const home = scratchHome()
@@ -61,7 +61,7 @@ test.skipIf(process.platform === 'win32')(
   'a symlinked profile directory still resolves its root, the same store on both sides',
   () => {
     const home = scratchHome()
-    const root = path.join(home, '.hermes')
+    const root = path.join(home, '.sana')
     const elsewhere = path.join(home, 'elsewhere', 'coder')
     fs.mkdirSync(path.join(root, 'profiles'), { recursive: true })
     fs.mkdirSync(elsewhere, { recursive: true })
@@ -81,7 +81,7 @@ test.skipIf(process.platform === 'win32')(
 
 test('a custom home inside the default home resolves the same store on both sides', () => {
   const home = scratchHome()
-  const sandbox = path.join(home, '.hermes', 'sandbox')
+  const sandbox = path.join(home, '.sana', 'sandbox')
   fs.mkdirSync(sandbox, { recursive: true })
 
   const electronFile = electronStorePath(home, sandbox)

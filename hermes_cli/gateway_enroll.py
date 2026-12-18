@@ -1,4 +1,4 @@
-"""``hermes gateway enroll`` — enroll a self-hosted gateway with a relay connector.
+"""``sana gateway enroll`` — enroll a self-hosted gateway with a relay connector.
 
 Managed/hosted installs do NOT self-enroll: the orchestrator mints the secret and stamps it into the
 container env, so this refuses to run under ``is_managed()`` (mirrors ``dashboard register``).
@@ -117,7 +117,7 @@ def cmd_gateway_enroll(args) -> None:
     # to write there anyway.
     if is_managed():
         _fail(
-            "✗ `hermes gateway enroll` is not available in a managed/hosted install.\n"
+            "✗ `sana gateway enroll` is not available in a managed/hosted install.\n"
             "  The relay gateway secret is provisioned by the hosting platform."
         )
 
@@ -159,7 +159,7 @@ def cmd_gateway_enroll(args) -> None:
         if getattr(exc, "relogin_required", False):
             _fail(
                 "✗ You're not logged into Nous Portal.",
-                "  Run `hermes setup` (or `hermes auth add nous`) first, then retry.",
+                "  Run `sana setup` (or `hermes auth add nous`) first, then retry.",
             )
         _fail(f"✗ Could not resolve a Nous Portal access token: {exc}")
     except Exception as exc:
@@ -178,7 +178,7 @@ def cmd_gateway_enroll(args) -> None:
     tenant = str(result.get("tenant") or "")
     resolved_gateway_id = str(result.get("gatewayId") or gateway_id)
 
-    # Persist idempotently; save_env_value writes the sensitive values to ~/.hermes/.env and never
+    # Persist idempotently; save_env_value writes the sensitive values to ~/.sana/.env and never
     # logs them. Explicitly supplied URLs are persisted too: the ws(s):// dial target so the runtime
     # needn't re-specify it, and the wake URL so self_provision_relay forwards it to the connector
     # (which pokes it when buffered work arrives while idle; omitted ⇒ drains on next reconnect).

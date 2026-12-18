@@ -1,6 +1,6 @@
 """Subagent iteration budget: unlimited by default (like ``agent.max_turns``), a positive int caps.
 
-Drives the real ``delegate_task`` spawn path against a temp HERMES_HOME config.yaml; only the child
+Drives the real ``delegate_task`` spawn path against a temp SANA_HOME config.yaml; only the child
 ``AIAgent`` class is replaced so no provider is called.
 """
 

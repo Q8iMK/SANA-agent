@@ -19,7 +19,7 @@ from hermes_cli.proxy.server import (
     AIOHTTP_AVAILABLE, DEFAULT_HOST, DEFAULT_PORT, PROXY_TOKEN_ENV, PublicationError,
     proxy_token_is_sendable, run_server,
 )
-from hermes_cli.home_data_layout import PROXY_TOKEN_FILE  # under HERMES_HOME, owner-only
+from hermes_cli.home_data_layout import PROXY_TOKEN_FILE  # under SANA_HOME, owner-only
 from hermes_constants import display_hermes_home, get_hermes_home
 
 logger = logging.getLogger(__name__)
@@ -85,7 +85,7 @@ def _reusable_token(path: Path) -> str | None:
 def cmd_proxy_start(args: Any) -> int:
     """Run the proxy server in the foreground."""
     if not AIOHTTP_AVAILABLE:
-        _err("hermes proxy requires aiohttp. Run `hermes setup` to install it.")
+        _err("hermes proxy requires aiohttp. Run `sana setup` to install it.")
         return 1
     provider = getattr(args, "provider", None) or "nous"
     try:

@@ -1,7 +1,7 @@
 """Tests for the Phase 4 s6 dispatch helper in hermes_cli.gateway.
 
 `_dispatch_via_service_manager_if_s6` decides whether a
-`hermes gateway start/stop/restart` invocation should be routed to
+`sana gateway start/stop/restart` invocation should be routed to
 the in-container S6ServiceManager instead of falling through to the
 host systemd/launchd/windows code path.
 """
@@ -241,13 +241,13 @@ class _UnregisteredRecorder(_CallRecorder):
 
 
 def _arrange(monkeypatch, tmp_path, mgr, *, profile: str, seed_soul: bool):
-    """Force the s6 branch and make ``tmp_path`` the shared HERMES_HOME the slot maps back to."""
+    """Force the s6 branch and make ``tmp_path`` the shared SANA_HOME the slot maps back to."""
     from hermes_cli import gateway as gw
     from hermes_cli import service_manager as sm
 
     monkeypatch.setattr(sm, "detect_service_manager", lambda: "s6")
     monkeypatch.setattr(sm, "get_service_manager", lambda: mgr)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     profile_dir = tmp_path / "profiles" / profile
     profile_dir.mkdir(parents=True)
     if seed_soul:

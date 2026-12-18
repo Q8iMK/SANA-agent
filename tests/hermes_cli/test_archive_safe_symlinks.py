@@ -1,4 +1,4 @@
-"""``hermes profile import`` recreates the symlinks ``hermes profile export`` keeps (#149830).
+"""``sana profile import`` recreates the symlinks ``sana profile export`` keeps (#149830).
 
 Export stages with ``copytree(symlinks=True)``, so a profile with a link (the LSP bundle links
 under ``lsp/bin``) used to export fine and then fail to import. Import now recreates links that
@@ -38,8 +38,8 @@ def test_exported_profile_with_symlinks_imports_with_the_links_kept(tmp_path, mo
     from hermes_cli.profiles import export_profile, import_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = tmp_path / ".sana"
+    monkeypatch.setenv("SANA_HOME", str(home))
     src = home / "profiles" / "rlink"
     (src / "lsp" / "bin").mkdir(parents=True)
     (src / "plugins" / "eng").mkdir(parents=True)
@@ -102,7 +102,7 @@ def test_imported_env_link_becomes_an_owner_only_file(tmp_path, monkeypatch):
     from hermes_cli.profiles import import_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     archive = tmp_path / "p.tar.gz"
     with tarfile.open(archive, "w:gz") as tf:
         info = tarfile.TarInfo("p/keys.txt")

@@ -41,7 +41,7 @@ def home(tmp_path, monkeypatch):
     """A gateway home under tmp_path, with path resolution going through it."""
     root = tmp_path / "hermes"
     root.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return root
 
 

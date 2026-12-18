@@ -11,10 +11,10 @@ def test_tools_configure_uses_live_session_profile(tmp_path, monkeypatch, explic
     from tui_gateway import server
     from hermes_constants import get_hermes_home
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     profile = home / "profiles" / "worker"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     config = {"platform_toolsets": {"cli": ["terminal", "web"]}}
     for path in (home, profile):
@@ -52,10 +52,10 @@ def test_rebuild_preparation_failure_keeps_reachable_owner(tmp_path, monkeypatch
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_session
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     profile = home / "profiles" / "worker"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
     db = open_persistence(profile_scope(home=profile))
     old = SimpleNamespace(_session_db=db if has_agent_db else None,

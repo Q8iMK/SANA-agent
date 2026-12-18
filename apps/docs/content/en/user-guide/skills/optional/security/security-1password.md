@@ -14,10 +14,10 @@ Set up op CLI, sign in, and read or inject secrets.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/security/1password` |
+| Source | Optional — install with `sana skills install official/security/1password` |
 | Path | `optional-skills/security/1password` |
 | Version | `1.2.0` |
-| Author | arceus77-7, enhanced by Hermes Agent |
+| Author | arceus77-7, enhanced by SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `security`, `secrets`, `1password`, `op`, `cli` |
@@ -64,7 +64,7 @@ keys, `hermes secrets onepassword setup`) keep them; to run `op` with them yours
 
 ### Service Account (Hermes's own secret resolution, or your own shell)
 
-A service-account token in `${HERMES_HOME:-~/.hermes}/.env` lets Hermes resolve `op://` references for
+A service-account token in `${SANA_HOME:-~/.sana}/.env` lets Hermes resolve `op://` references for
 its own provider keys at startup (`hermes secrets onepassword setup`). It is stripped from the processes the
 agent spawns, so `op` run through the Hermes terminal does not see it. To use the token with `op`
 directly, run those commands in your own shell, outside Hermes:
@@ -116,7 +116,7 @@ Note: session variables from an `op signin` run before Hermes started, a service
 the Connect settings are never available here (see Requirements). Sign in inside the tmux session.
 
 ```bash
-SOCKET_DIR="${TMPDIR:-${HERMES_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
+SOCKET_DIR="${TMPDIR:-${SANA_HOME:-$HOME/.sana}/cache/scratch}/hermes-tmux-sockets"
 mkdir -p "$SOCKET_DIR"
 SOCKET="$SOCKET_DIR/hermes-op.sock"
 SESSION="op-auth-$(date +%Y%m%d-%H%M%S)"

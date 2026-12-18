@@ -4,7 +4,7 @@ toward the scan verdict there, and nowhere else.
 Only the exact ``(pattern_id, file, line)`` named leaves the verdict; every other finding keeps its
 severity, including the same pattern at another line of the reviewed file. The review reaches the scan only through the catalog entry for a checkout AT its sha
 (catalog admission, catalog install, catalog re-pin), never for a URL install of the same code or
-an off-pin ``--ref`` checkout. Real git, real scanner, file:// repos, temp HERMES_HOME.
+an off-pin ``--ref`` checkout. Real git, real scanner, file:// repos, temp SANA_HOME.
 """
 
 from __future__ import annotations
@@ -172,7 +172,7 @@ def world(request, tmp_path, monkeypatch):
     home = tmp_path / "home"
     plugins_dir = home / "plugins"
     plugins_dir.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(pc, "_plugins_dir", lambda: plugins_dir)
     monkeypatch.setattr(pc, "_console", lambda: type("C", (), {"print": lambda *a, **k: None})())
 

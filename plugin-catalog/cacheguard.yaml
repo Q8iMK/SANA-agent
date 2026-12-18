@@ -17,10 +17,10 @@ description: >-
   what the model receives (saved chats are not changed). Middleware llm_execution reads the token usage of each
   response; the provider call is Hermes's own next_call(), never repeated. Hook post_compaction notes that Hermes
   compacted the chat. Hook transform_llm_output posts a result line with ctx.post_message and never changes the
-  reply. Reads config.yaml (its own settings through ctx.get_config) and, read-only, <HERMES_HOME>/state.db: chat
+  reply. Reads config.yaml (its own settings through ctx.get_config) and, read-only, <SANA_HOME>/state.db: chat
   titles, and messages and tokens per day for the report. Reads the environment variables HERMES_KANBAN_TASK,
   HERMES_PLATFORM, HERMES_INTERACTIVE. Writes its settings with ctx.set_config
-  (/cacheguard set) and, under <HERMES_HOME>/cacheguard/, observations.jsonl (token counts, times, model and
+  (/cacheguard set) and, under <SANA_HOME>/cacheguard/, observations.jsonl (token counts, times, model and
   provider names, session id; no message text), usage.json (calls per day and model), versions.jsonl (Hermes and
   plugin versions), one small json file per chat (hashes and counts), report.html, and two marker files; it only
   reads a blocked.json left by older versions. /cacheguard reset deletes them. /cacheguard report prints a file://

@@ -8,7 +8,7 @@ def homes(tmp_path, monkeypatch):
     home.mkdir()
     managed = tmp_path / "managed"
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     import hermes_cli.config as cfg
     from hermes_cli import managed_scope
@@ -44,7 +44,7 @@ def env_homes(tmp_path, monkeypatch):
     home.mkdir()
     managed = tmp_path / "managed"
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     (managed / ".env").write_text(
         "OPENAI_API_BASE=https://org.example/v1\n", encoding="utf-8"
@@ -86,7 +86,7 @@ def pinned_env(tmp_path, monkeypatch):
     home, managed = tmp_path / "home", tmp_path / "managed"
     home.mkdir()
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     (managed / ".env").write_text(
         f"DEEPSEEK_API_KEY={ADMIN_KEY}\nTELEGRAM_HOME_CHANNEL=111\n", encoding="utf-8")
@@ -147,7 +147,7 @@ def anthropic_homes(tmp_path, monkeypatch):
     home, managed = tmp_path / "home", tmp_path / "managed"
     home.mkdir()
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     for name in _ANTHROPIC_ENV_VARS:
         monkeypatch.delenv(name, raising=False)

@@ -26,7 +26,7 @@ def test_media_input_modes_load_from_config_yaml(tmp_path, monkeypatch, kind, mo
     from agent.media_input import decide_media_input_mode
     from hermes_cli.config import load_config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     agent_cfg = {} if mode is None else {f"{kind}_input_mode": mode}
     (tmp_path / "config.yaml").write_text(yaml.safe_dump({"agent": agent_cfg}), encoding="utf-8")
     monkeypatch.setattr("agent.models_dev.get_model_info", lambda provider, name: SimpleNamespace(

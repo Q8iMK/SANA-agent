@@ -8,7 +8,7 @@ case, this module drives the REAL public entry points over the Cartesian product
 checks named theorems against every state, printing a count and the first counterexamples.
 
 Every input is set through the seam a real caller uses: ``config.yaml`` in the test's
-``HERMES_HOME`` (``approvals.mode`` / ``cron_mode`` / ``single_query_mode`` / ``unattended_mode`` /
+``SANA_HOME`` (``approvals.mode`` / ``cron_mode`` / ``single_query_mode`` / ``unattended_mode`` /
 ``deny``, and ``command_allowlist`` read by the real loader), ``enable_session_yolo`` and
 ``approve_session`` for session state, and the environment / session context variables the CLI,
 gateway, cron and single-query launchers bind. Two answers are inputs, not code under test: the person

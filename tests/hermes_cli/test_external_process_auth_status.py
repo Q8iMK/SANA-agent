@@ -309,7 +309,7 @@ def test_cli_command_for_handlerless_plugin_is_runnable(monkeypatch):
 @pytest.mark.platforms("posix")
 def test_cli_command_is_the_plugins_own_login_when_it_declares_one(monkeypatch, tmp_path):
     """A plugin that declares its CLI's login (``login_args``) gets exactly that command: signing in
-    must not run ``hermes model``, which also makes the provider the default."""
+    must not run ``sana model``, which also makes the provider the default."""
     from hermes_cli.web_server_oauth import _external_process_cli_command
 
     provider_id = _fake_external_process_plugin(monkeypatch)

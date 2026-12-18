@@ -915,7 +915,7 @@ class CLISessionMixin:
         return ""
 
     def _write_terminal_breadcrumb(self) -> None:
-        """Record this terminal's live session for bare ``hermes -c``. Called whenever
+        """Record this terminal's live session for bare ``sana -c``. Called whenever
         ``self.session_id`` is (re)assigned so a later bare ``-c`` in THIS terminal resumes
         this conversation's live tip. Best-effort; no-op without a terminal identity."""
         with contextlib.suppress(Exception):
@@ -1251,13 +1251,13 @@ def _print_resume_hint(cli, session_title):
         return
     print(t("cli.session.exit_resume_hint"))
     # Session IDs are profile-constrained: non-default profiles need `-p <profile>` in
-    # the hint ("default"/"custom" use the standard HERMES_HOME).
+    # the hint ("default"/"custom" use the standard SANA_HOME).
     try:
         from hermes_cli.profiles import get_active_profile_name
         _active_profile = get_active_profile_name()
     except Exception:  # health: allow BLE001 -- moved from _print_exit_summary: the epilogue never fails on it
         _active_profile = "default"
     profile_flag = "" if _active_profile in ("default", "custom") else f" -p {_active_profile}"
-    print(f"  hermes --resume {cli.session_id}{profile_flag}")
+    print(f"  sana --resume {cli.session_id}{profile_flag}")
     if session_title:
-        print(f"  hermes -c \"{session_title}\"{profile_flag}")
+        print(f"  sana -c \"{session_title}\"{profile_flag}")

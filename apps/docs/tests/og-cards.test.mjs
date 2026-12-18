@@ -6,10 +6,10 @@ import { navigation } from '../src/lib/navigation.ts';
 import { indexCardSections, pageCardHref, pageCardSlug } from '../src/lib/og-card.ts';
 
 test('English pages get a card under /docs/og; Chinese pages and the docs home do not', () => {
-  assert.equal(pageCardHref('/user-guide/desktop', 'Hermes Desktop'), '/docs/og/user-guide/desktop/image.png');
+  assert.equal(pageCardHref('/user-guide/desktop', 'SANA Desktop'), '/docs/og/user-guide/desktop/image.png');
   assert.deepEqual(pageCardSlug('/integrations/', 'Integrations'), ['integrations', 'image.png']);
-  assert.equal(pageCardHref('/zh-Hans/user-guide/desktop', 'Hermes Desktop'), undefined);
-  assert.equal(pageCardHref('/', 'Hermes Agent Documentation'), undefined);
+  assert.equal(pageCardHref('/zh-Hans/user-guide/desktop', 'SANA Desktop'), undefined);
+  assert.equal(pageCardHref('/', 'SANA Agent Documentation'), undefined);
 });
 
 test('a title the card fonts cannot draw keeps the site-wide card', () => {

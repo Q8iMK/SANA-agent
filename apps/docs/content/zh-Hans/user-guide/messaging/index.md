@@ -123,7 +123,7 @@ flowchart TB
 配置消息平台最简单的方式是使用交互式向导：
 
 ```bash
-hermes gateway setup        # 交互式配置所有消息平台
+sana gateway setup        # 交互式配置所有消息平台
 ```
 
 该向导引导你通过方向键选择配置各平台，显示哪些平台已配置，并在完成后提示启动/重启网关。
@@ -131,14 +131,14 @@ hermes gateway setup        # 交互式配置所有消息平台
 ## 网关命令
 
 ```bash
-hermes gateway              # 在前台运行
-hermes gateway setup        # 交互式配置消息平台
-hermes gateway install      # 安装为用户服务（Linux）/ launchd 服务（macOS）
-sudo hermes gateway install --system   # 仅 Linux：安装开机启动的系统服务
-hermes gateway start        # 启动默认服务
-hermes gateway stop         # 停止默认服务
-hermes gateway status       # 检查默认服务状态
-hermes gateway status --system         # 仅 Linux：显式检查系统服务
+sana gateway              # 在前台运行
+sana gateway setup        # 交互式配置消息平台
+sana gateway install      # 安装为用户服务（Linux）/ launchd 服务（macOS）
+sudo sana gateway install --system   # 仅 Linux：安装开机启动的系统服务
+sana gateway start        # 启动默认服务
+sana gateway stop         # 停止默认服务
+sana gateway status       # 检查默认服务状态
+sana gateway status --system         # 仅 Linux：显式检查系统服务
 ```
 
 ## 聊天命令（在消息平台内使用）
@@ -167,7 +167,7 @@ hermes gateway status --system         # 仅 Linux：显式检查系统服务
 | `/bg <prompt>` | 在独立后台会话中运行 prompt（提示词） |
 | `/btw <question>` | 在不打断当前对话的情况下，就当前对话提出顺带问题 |
 | `/reload mcp` | 从配置重新加载 MCP 服务器 |
-| `/update` | 将 Hermes Agent 更新至最新版本 |
+| `/update` | 将 SANA Agent 更新至最新版本 |
 | `/help` | 显示可用命令 |
 | `/<skill-name>` | 调用任意已安装的技能 |
 
@@ -291,7 +291,7 @@ display:
 
 ## 工具进度通知
 
-在 `~/.hermes/config.yaml` 中控制显示多少工具活动信息：
+在 `~/.sana/config.yaml` 中控制显示多少工具活动信息：
 
 ```yaml
 display:
@@ -334,7 +334,7 @@ Hermes 立即确认：
 
 ### 后台进程通知
 
-当运行后台会话的 agent 使用 `terminal(background=true)` 启动长时间运行的进程（服务器、构建等）时，网关可以向你的聊天推送状态更新。通过 `~/.hermes/config.yaml` 中的 `display.background_process_notifications` 控制：
+当运行后台会话的 agent 使用 `terminal(background=true)` 启动长时间运行的进程（服务器、构建等）时，网关可以向你的聊天推送状态更新。通过 `~/.sana/config.yaml` 中的 `display.background_process_notifications` 控制：
 
 ```yaml
 display:
@@ -371,20 +371,20 @@ HERMES_BACKGROUND_NOTIFICATIONS=result
 ### Linux（systemd）
 
 ```bash
-hermes gateway install               # 安装为用户服务
-hermes gateway start                 # 启动服务
-hermes gateway stop                  # 停止服务
-hermes gateway status                # 检查状态
-journalctl --user -u hermes-gateway -f  # 查看日志
+sana gateway install               # 安装为用户服务
+sana gateway start                 # 启动服务
+sana gateway stop                  # 停止服务
+sana gateway status                # 检查状态
+journalctl --user -u sana-gateway -f  # 查看日志
 
 # 启用 lingering（注销后保持运行）
 sudo loginctl enable-linger $USER
 
 # 或安装开机启动的系统服务，仍以你的用户身份运行
-sudo hermes gateway install --system
-sudo hermes gateway start --system
-sudo hermes gateway status --system
-journalctl -u hermes-gateway -f
+sudo sana gateway install --system
+sudo sana gateway start --system
+sudo sana gateway status --system
+journalctl -u sana-gateway -f
 ```
 
 笔记本和开发机使用用户服务。VPS 或无头主机（需要开机自动启动而不依赖 systemd linger）使用系统服务。
@@ -392,31 +392,31 @@ journalctl -u hermes-gateway -f
 除非你确实有此需要，否则避免同时安装用户和系统网关单元。Hermes 检测到两者同时存在时会发出警告，因为 start/stop/status 行为会变得不明确。
 
 :::info[多个安装]
-如果你在同一台机器上运行多个 Hermes 安装（使用不同的 `HERMES_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.hermes` 使用 `hermes-gateway`；其他安装使用 `hermes-gateway-<hash>`。`hermes gateway` 命令会自动针对当前 `HERMES_HOME` 对应的正确服务。
+如果你在同一台机器上运行多个 Hermes 安装（使用不同的 `SANA_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.sana` 使用 `sana-gateway`；其他安装使用 `sana-gateway-<hash>`。`sana gateway` 命令会自动针对当前 `SANA_HOME` 对应的正确服务。
 :::
 
 ### macOS（launchd）
 
 ```bash
-hermes gateway install               # 安装为 launchd agent
-hermes gateway start                 # 启动服务
-hermes gateway stop                  # 停止服务
-hermes gateway status                # 检查状态
-tail -f ~/.hermes/logs/gateway.log   # 查看日志
+sana gateway install               # 安装为 launchd agent
+sana gateway start                 # 启动服务
+sana gateway stop                  # 停止服务
+sana gateway status                # 检查状态
+tail -f ~/.sana/logs/gateway.log   # 查看日志
 ```
 
-生成的 plist 文件位于 `~/Library/LaunchAgents/ai.hermes.gateway.plist`。它包含三个环境变量：
+生成的 plist 文件位于 `~/Library/LaunchAgents/ai.sana.gateway.plist`。它包含三个环境变量：
 
 - **PATH** — 安装时你的完整 shell PATH，并在前面添加了 venv `bin/` 和 `node_modules/.bin`。这确保用户安装的工具（Node.js、ffmpeg 等）可供网关子进程（如 WhatsApp 桥接）使用。
 - **VIRTUAL_ENV** — 指向 Python 虚拟环境，使工具能正确解析包。
-- **HERMES_HOME** — 将网关限定到你的 Hermes 安装。
+- **SANA_HOME** — 将网关限定到你的 Hermes 安装。
 
 :::tip[安装后 PATH 变更]
-launchd plist 是静态的——如果你在配置网关后安装了新工具（例如通过 nvm 安装新版 Node.js，或通过 Homebrew 安装 ffmpeg），请重新运行 `hermes gateway install` 以捕获更新后的 PATH。网关会检测到过时的 plist 并自动重新加载。
+launchd plist 是静态的——如果你在配置网关后安装了新工具（例如通过 nvm 安装新版 Node.js，或通过 Homebrew 安装 ffmpeg），请重新运行 `sana gateway install` 以捕获更新后的 PATH。网关会检测到过时的 plist 并自动重新加载。
 :::
 
 :::info[多个安装]
-与 Linux systemd 服务类似，每个 `HERMES_HOME` 目录都有自己的 launchd 标签。默认的 `~/.hermes` 使用 `ai.hermes.gateway`；其他安装使用 `ai.hermes.gateway-<suffix>`。
+与 Linux systemd 服务类似，每个 `SANA_HOME` 目录都有自己的 launchd 标签。默认的 `~/.sana` 使用 `ai.sana.gateway`；其他安装使用 `ai.sana.gateway-<suffix>`。
 :::
 
 ## 平台专属工具集
@@ -477,7 +477,7 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 
 当适配器暂停时，检查：
 
-1. **网关日志**（`~/.hermes/logs/gateway.log` 或 systemd / launchd 单元日志）。搜索平台名称以及 `circuit breaker`、`paused` 或 `disabled`。触发事件包含失败次数和最后一个错误。
+1. **网关日志**（`~/.sana/logs/gateway.log` 或 systemd / launchd 单元日志）。搜索平台名称以及 `circuit breaker`、`paused` 或 `disabled`。触发事件包含失败次数和最后一个错误。
 2. **`/platforms list`** 输出——显示当前状态和最后原因。
 3. **提供商状态页面**（Telegram bot API 状态、Discord 状态等）。熔断器触发是因为平台不健康；在平台恢复之前不要尝试恢复。
 

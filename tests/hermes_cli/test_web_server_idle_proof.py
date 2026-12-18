@@ -110,7 +110,7 @@ TOKEN = "idle-proof-live-token"
 
 def _spawn_desktop_child(tmp_path: Path, name: str, *, busy: bool) -> subprocess.Popen:
     """Mirror the Desktop pool spawn: ``HERMES_DESKTOP=1`` (in-process cron ticker), a per-child
-    HERMES_HOME, an ephemeral port, the session token the Desktop probes with. The busy child
+    SANA_HOME, an ephemeral port, the session token the Desktop probes with. The busy child
     registers a cron run in the scheduler's running-job ledger before it serves — the same
     ledger a real fire uses and the one the probe reads."""
     home = tmp_path / name
@@ -120,7 +120,7 @@ def _spawn_desktop_child(tmp_path: Path, name: str, *, busy: bool) -> subprocess
     for k in ("HERMES_PARENT_PID", "HERMES_PARENT_START_MARKER", "HERMES_PARENT_NONCE"):
         env.pop(k, None)
     env.update(
-        HERMES_HOME=str(home),
+        SANA_HOME=str(home),
         HERMES_SERVE_HEADLESS="1",
         HERMES_DESKTOP="1",
         HERMES_DASHBOARD_SESSION_TOKEN=TOKEN,

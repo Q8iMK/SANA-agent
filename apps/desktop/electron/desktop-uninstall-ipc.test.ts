@@ -5,7 +5,7 @@ import type { DesktopUninstallIpcDeps, DesktopUninstallSummary } from './desktop
 import type { InstallStamp } from './install-stamp'
 
 const fallbackSummary: Omit<DesktopUninstallSummary, 'code_removal_allowed' | 'native_removal_instructions'> = {
-  hermes_home: '/test/.hermes',
+  hermes_home: '/test/.sana',
   agent_installed: true,
   gui_installed: true,
   source_built_artifacts: [],

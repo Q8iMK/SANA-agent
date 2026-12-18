@@ -62,7 +62,7 @@ def _child(home: Path, output: Path) -> tuple[subprocess.Popen[str], Path]:
         backup._run_backup_locked(Namespace(output=sys.argv[2]), Path(sys.argv[1]))
     """
     store_copy_module, store_copy_name = store_copy_seam()
-    env = {**os.environ, "HERMES_HOME": str(home)}
+    env = {**os.environ, "SANA_HOME": str(home)}
     proc: subprocess.Popen[str] = subprocess.Popen(
         [sys.executable, "-c", textwrap.dedent(script), str(home), str(output),
          store_copy_module.__name__, store_copy_name],

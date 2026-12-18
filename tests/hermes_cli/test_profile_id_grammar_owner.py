@@ -105,10 +105,10 @@ def test_launchd_fleet_labels_follow_the_owner(monkeypatch):
                 for name in ("zz.custom", "work", "default", "Bad Name!", "zz.alpha")]
     monkeypatch.setattr(hermes_cli.profiles, "list_profiles", lambda: profiles)
 
-    assert launchd_gateway_labels_for_install() == ["ai.hermes.gateway", "ai.hermes.gateway-work"]
+    assert launchd_gateway_labels_for_install() == ["ai.sana.gateway", "ai.sana.gateway-work"]
     monkeypatch.setattr(hermes_constants, "PROFILE_ID_RE", SWAPPED)
     assert launchd_gateway_labels_for_install() == [
-        "ai.hermes.gateway", "ai.hermes.gateway-zz.alpha", "ai.hermes.gateway-zz.custom",
+        "ai.sana.gateway", "ai.sana.gateway-zz.alpha", "ai.sana.gateway-zz.custom",
     ]
 
 
@@ -117,7 +117,7 @@ def test_session_store_owner_follows_the_owner(tmp_path, monkeypatch):
 
     from persistence.sqlite.conversation._store.sessions import _own_profile_name
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: root)
 
     def owner(name: str):

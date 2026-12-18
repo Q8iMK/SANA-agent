@@ -97,7 +97,7 @@ def prepare(args) -> None:
     values["bootstrap-python"] = sys.executable
     file_commands("GITHUB_OUTPUT", values)
     file_commands("GITHUB_ENV", {
-        "HERMES_HOME": home,
+        "SANA_HOME": home,
         "HERMES_RUNTIME_DIR": home / "tools",
         "PYTHONUTF8": "1",
     })
@@ -302,7 +302,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.toolchain == "node" and (args.extras is not None or args.test_environment):
         parser.error("Python dependencies require the python or all toolchain")
-    os.environ["HERMES_HOME"] = str(args.home.resolve())
+    os.environ["SANA_HOME"] = str(args.home.resolve())
     os.environ["HERMES_RUNTIME_DIR"] = str(args.home.resolve() / "tools")
     phases[args.phase](args)
 

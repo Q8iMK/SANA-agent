@@ -297,7 +297,7 @@ def test_discovered_hookless_kimi_reregistration_keeps_bundled_routing(tmp_path)
         "register_provider(ProviderProfile(name='kimi-coding', display_name='User override'))\n"
     )
     env = os.environ.copy()
-    env.update(HERMES_HOME=str(home), KIMI_API_KEY="sk-kimi-test", HERMES_DISABLE_LAZY_INSTALLS="1")
+    env.update(SANA_HOME=str(home), KIMI_API_KEY="sk-kimi-test", HERMES_DISABLE_LAZY_INSTALLS="1")
     for key in ("KIMI_CODING_API_KEY", "KIMI_BASE_URL", "HERMES_PROFILE"):
         env.pop(key, None)
     root = Path(__file__).resolve().parents[2]
@@ -357,7 +357,7 @@ def test_seed_and_refresh_ignore_active_hook(monkeypatch, tmp_path, path):
     from agent.credential_pool.seeding import _seed_from_env
     from agent.client_lifecycle import ClientLifecycleMixin
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("KIMI_API_KEY", "sk-kimi-test")
     monkeypatch.delenv("KIMI_CODING_API_KEY", raising=False)
     monkeypatch.delenv("KIMI_BASE_URL", raising=False)

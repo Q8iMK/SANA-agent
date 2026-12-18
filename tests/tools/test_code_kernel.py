@@ -303,7 +303,7 @@ class TestKernelLifecycle(unittest.TestCase):
         repo_root = str(Path(__file__).resolve().parents[2])
         host_src = textwrap.dedent(f"""
             import json, os, sys, time
-            os.environ["HERMES_HOME"] = sys.argv[1]
+            os.environ["SANA_HOME"] = sys.argv[1]
             sys.path.insert(0, {repo_root!r})
             from tools.code_kernel import SessionKernel, _spawn
             k = SessionKernel(("parent-death",))

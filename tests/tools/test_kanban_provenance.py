@@ -14,7 +14,7 @@ def test_worker_create_keeps_durable_origin(tmp_path, monkeypatch, linked, expli
     from tools import kanban_tools as kt
     from gateway.session_context import set_session_vars, clear_session_vars
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     kb.init_db()
     with kbc.connect_closing() as conn:
@@ -53,7 +53,7 @@ def test_tool_subscription_captures_conversation_anchors(tmp_path, monkeypatch):
     from tools import kanban_tools as kt
     from gateway.session_context import set_session_vars, clear_session_vars
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     kb.init_db()
     tokens = set_session_vars(platform="discord", chat_id="thread", chat_type="thread",
@@ -79,7 +79,7 @@ def test_tool_create_only_stamps_persisted_ambient_session(tmp_path, monkeypatch
     from tools import kanban_tools as kt
     from gateway.session_context import scoped_current_session_id
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     kb.init_db()
     state = open_persistence(profile_scope(home=tmp_path), eager=True)
@@ -105,7 +105,7 @@ def test_tool_create_stamps_request_scoped_session_over_process_env(tmp_path, mo
     from tools import kanban_tools as kt
     from gateway.session_context import scoped_current_session_id
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     monkeypatch.setenv("HERMES_SESSION_ID", "other-session")
     kb.init_db()

@@ -66,7 +66,7 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       calls.push({ method, params })
 
       if (method === 'image.attach_bytes') {
-        return { attached: true, path: `/root/.hermes/images/${String(params?.filename)}` } as never
+        return { attached: true, path: `/root/.sana/images/${String(params?.filename)}` } as never
       }
 
       if (method === 'image.attach') {
@@ -76,8 +76,8 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       if (method === 'file.attach') {
         return {
           attached: true,
-          path: `/root/.hermes/attachments/${String(params?.name)}`,
-          ref_text: `@file:.hermes/attachments/${String(params?.name)}`,
+          path: `/root/.sana/attachments/${String(params?.name)}`,
+          ref_text: `@file:.sana/attachments/${String(params?.name)}`,
           uploaded: true
         } as never
       }
@@ -118,8 +118,8 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
     expect(calls.filter(call => call.method === 'file.attach')).toHaveLength(2)
 
     const submit = calls.at(-1)?.params
-    expect(submit?.text).toContain('@file:.hermes/attachments/notes.txt')
-    expect(submit?.text).toContain('@file:.hermes/attachments/report.pdf')
+    expect(submit?.text).toContain('@file:.sana/attachments/notes.txt')
+    expect(submit?.text).toContain('@file:.sana/attachments/report.pdf')
     // Legacy images ride agent.pending_images, never the canonical batch field.
     expect(submit?.attachments).toBeUndefined()
   })
@@ -140,7 +140,7 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       kind: 'image',
       label: name,
       mime: 'image/png',
-      path: `/root/.hermes/cache/images/${index + 1}-${name}`
+      path: `/root/.sana/cache/images/${index + 1}-${name}`
     }))
 
     expect(await handle!.submitText('describe all three', { attachments: images })).toBe(true)
@@ -149,9 +149,9 @@ describe('usePromptActions batch attachment submit (HADESK-593)', () => {
       'prompt.submit',
       expect.objectContaining({
         attachments: [
-          { path: '/root/.hermes/cache/images/1-one.png', mime: 'image/png' },
-          { path: '/root/.hermes/cache/images/2-two.png', mime: 'image/png' },
-          { path: '/root/.hermes/cache/images/3-three.png', mime: 'image/png' }
+          { path: '/root/.sana/cache/images/1-one.png', mime: 'image/png' },
+          { path: '/root/.sana/cache/images/2-two.png', mime: 'image/png' },
+          { path: '/root/.sana/cache/images/3-three.png', mime: 'image/png' }
         ],
         text: 'describe all three'
       }),

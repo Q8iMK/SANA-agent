@@ -35,9 +35,9 @@ def _write_sql(store, sql, params=()):
 @pytest.fixture
 def preview_client(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from hermes_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
@@ -161,7 +161,7 @@ def test_all_14_structured_card_tool_kinds_stay_whole(preview_client):
         ("c-beat", "setup_beat", {"beat": "name"}, json.dumps({"answered": True, "note": pad})),
         ("c-bridge", "tool_call", {"calls": [{"name": "set_theme", "arguments": {}}]}, json.dumps({"results": [{"applied": {"layout": "focus"}, "pad": pad}]})),
         ("c-msg-agent", "message_agent", {"target": "scribe"}, json.dumps({"ok": True, "reply": pad})),
-        ("c-delivery", "terminal", {"command": 'hermes -p scribe chat -q "Message from robot: hi"'}, json.dumps({"output": f"Reply body {pad}\nsession_id: s-2", "exit_code": 0})),
+        ("c-delivery", "terminal", {"command": 'sana -p scribe chat -q "Message from robot: hi"'}, json.dumps({"output": f"Reply body {pad}\nsession_id: s-2", "exit_code": 0})),
         ("c-media", "sfx_make", {"prompt": "boom"}, json.dumps({"path": "/tmp/boom.wav", "note": f"MEDIA:/tmp/boom.wav {pad}"})),
     ]
 
@@ -301,12 +301,12 @@ def test_in_process_handler_calls_that_omit_tool_preview_chars_read_full_output(
 def test_multi_profile_scoping_for_preview_and_single_message_fetch(tmp_path, monkeypatch):
     """Profile scoping isolates preview reads and single-message expansion across profile DBs."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     work_home = default_home / "profiles" / "work"
     default_home.mkdir()
     work_home.mkdir(parents=True)
     (work_home / "config.yaml").write_text("model: test\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
 
     from hermes_cli.web_routers.sessions import manage_router
 
@@ -509,7 +509,7 @@ def test_full_only_tool_results_are_found_by_their_turn_not_row_id_distance(prev
     _append_batch(db, "preview-sess", [
         {"role": "user", "content": "ask scribe, then render"},
         {"role": "assistant", "content": "", "tool_calls": [
-            call("c-deliver", "terminal", {"command": 'hermes -p scribe chat -q "Message from robot: hi"'}),
+            call("c-deliver", "terminal", {"command": 'sana -p scribe chat -q "Message from robot: hi"'}),
             call("c-plug", "mcp__meshy__generate", {"prompt": "cube"}),
         ]},
     ])
@@ -595,7 +595,7 @@ def test_agent_delivery_keeps_only_its_own_result_whole(preview_client, delivery
     _append_batch(db, "preview-sess", [
         {"role": "user", "content": "ask scribe and list files"},
         {"role": "assistant", "content": "", "tool_calls": [
-            call(delivery_ids, 'hermes -p scribe chat -q "Message from robot: hi"'), call({"id": ls_id}, "ls -R")]},
+            call(delivery_ids, 'sana -p scribe chat -q "Message from robot: hi"'), call({"id": ls_id}, "ls -R")]},
         {"role": "tool", "content": delivery, "tool_call_id": deliver_id, "tool_name": "terminal"},
         {"role": "tool", "content": listing, "tool_call_id": ls_id, "tool_name": "terminal"},
     ])

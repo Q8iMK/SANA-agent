@@ -27,7 +27,7 @@ absent. `/delegation` switches the backend (`agent.delegation_backends`, below).
 ## Skeleton
 
 ```python
-# ~/.hermes/plugins/delegation-tiers/__init__.py
+# ~/.sana/plugins/delegation-tiers/__init__.py
 from agent.delegation_provider import DelegationProvider, DelegationRouteError
 
 
@@ -78,7 +78,7 @@ delegation:
 ```
 
 ```bash
-hermes plugins enable delegation-tiers
+sana plugins enable delegation-tiers
 ```
 
 ## The interface
@@ -95,7 +95,7 @@ is the default route, and `self.settings(config)` is your backend's own block,
 | `route_task(task, config)` | yes | Return the route dict for one task. `task` carries `goal`, `context`, `index` and the values the model supplied for your parameters. Raise `DelegationRouteError` to refuse; its message is the tool error the model reads. |
 | `task_parameters(config)` | no | `{name: json_schema}` merged into `tasks.items.properties`. Core enforces `enum` before `route_task` runs and refuses core-owned names (`goal`, `context`, `index`, `output_schema`, `images`, `group`, `role`, `toolsets`, `provider`, `model`, `base_url`, `api_key`, `api_mode`, `acp_command`, `acp_args`). |
 | `description(config)` | no | Guidance appended to the `delegate_task` description. |
-| `is_available()` | no | No network calls. `False` fails delegation closed while your backend is selected: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `hermes config set delegation.backend default`); it never switches to `default` on its own. |
+| `is_available()` | no | No network calls. `False` fails delegation closed while your backend is selected: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `sana config set delegation.backend default`); it never switches to `default` on its own. |
 | `settings(config)` | inherited | `delegation.backends.<name>` as a mapping (empty when unset). Do not override. |
 
 ### Routes
@@ -116,7 +116,7 @@ A route is a dict with any of:
   primary model and credentials (a `model.default` alias or named provider resolves exactly as at
   CLI startup), credential pool, fallback chain, reasoning (`agent.reasoning_effort` and
   `agent.reasoning_overrides`), skills, `SOUL.md` and terminal policy. Core binds that agent's
-  scope (HERMES_HOME override, secret scope, multiplex semantics, terminal policy) around the child's
+  scope (SANA_HOME override, secret scope, multiplex semantics, terminal policy) around the child's
   construction, its credential lease and every conversation turn, the same binding a multiplexed
   gateway applies to a routed turn, so a secret missing from the target agent is never read from
   the launching agent's environment. The child's transcript stays in the launching agent's
@@ -202,7 +202,7 @@ runs in the plugin host process.
 
 ## Testing
 
-Load the plugin through the real discovery path against a temporary `HERMES_HOME` whose
+Load the plugin through the real discovery path against a temporary `SANA_HOME` whose
 `config.yaml` sets `plugins.enabled`, `delegation.backend` and `delegation.backends.<name>`, then assert on behaviour: the
 `delegate_task` definition from `tools.registry.registry.get_definitions({"delegate_task"})` carries
 your parameter, and `agent.subagents.spawn.delegate_task(...)` hands each child the route you chose.

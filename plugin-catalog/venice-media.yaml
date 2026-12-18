@@ -17,7 +17,7 @@ description: >-
   HTTP through Hermes's credentialed URL helper, downloads completed private videos from
   pre-signed download_url links without sending VENICE_API_KEY (then revokes them via
   DELETE), validates local edit source paths via Hermes file safety, and saves outputs
-  under $HERMES_HOME/cache/generated/images/ and $HERMES_HOME/cache/generated/videos/.
+  under $SANA_HOME/cache/generated/images/ and $SANA_HOME/cache/generated/videos/.
   No telemetry, shell commands, self-updates, or extra Python dependencies.
 maintainer: veniceai
 tier: community

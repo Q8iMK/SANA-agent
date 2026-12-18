@@ -637,7 +637,7 @@ def test_release_gates_extract_consumer_facing_versions():
         step["run"] for step in nix["flake-check"]["steps"]
         if step.get("name") == "Verify release package runtime identity"
     )
-    assert '"$package/bin/hermes" --version' in nix_check
+    assert '"$package/bin/sana" --version' in nix_check
     assert "actual != expected" in nix_check
     # A path: flake has no git metadata; without ?rev= the stamp has no commit
     # and the packaged CLI reports "unknown".
@@ -866,11 +866,11 @@ def test_sandbox_image_ignores_canary_completions_of_stable_release():
     build_if = workflow("sandbox-image.yml")["jobs"]["build"]["if"]
     base = {
         "event_name": "workflow_run",
-        "repository": "NousResearch/hermes-agent",
+        "repository": "Q8iMK/SANA-agent",
         "event": {
             "workflow_run": {
                 "conclusion": "success",
-                "head_repository": {"full_name": "NousResearch/hermes-agent"},
+                "head_repository": {"full_name": "Q8iMK/SANA-agent"},
                 "display_title": "Stable release rc.1-v0.23.3",
             }
         },

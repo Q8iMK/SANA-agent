@@ -27,7 +27,7 @@ def test_config_check_command_reports_an_invalid_scope(tmp_path, monkeypatch, ca
     (tmp_path / "config.yaml").write_text(
         f"_config_version: {DEFAULT_CONFIG['_config_version']}\nvoice:\n  auto_tts_mode: sometimes\n",
         encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _cmd_config_check(None)
     out = capsys.readouterr().out
     assert "voice.auto_tts_mode must be 'all' or 'voice_only', got 'sometimes'" in out

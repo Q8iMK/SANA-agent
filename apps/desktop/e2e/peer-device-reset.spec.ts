@@ -69,7 +69,7 @@ function isolatedEnv(sandbox: Sandbox): Record<string, string> {
     ...env,
     HOME: sandbox.root,
     USERPROFILE: sandbox.root,
-    HERMES_HOME: sandbox.hermesHome,
+    SANA_HOME: sandbox.hermesHome,
     HERMES_DESKTOP_PYTHON: pythonBinary(),
     PYTHONPATH: REPO_ROOT,
     // On Linux CI, DISPLAY belongs to Xvfb rather than the host Wayland seat.

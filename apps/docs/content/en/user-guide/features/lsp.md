@@ -49,7 +49,7 @@ Concretely, on every successful `write_file` or `patch`:
    diagnostics introduced by your earlier edit of <path>`. If the model
    tries to finish the turn while a check is still running, Hermes waits
    up to 5 s for it. Any problems it finds go to the model as a new
-   message before the answer is accepted, so a one-shot `hermes chat -q`
+   message before the answer is accepted, so a one-shot `sana chat -q`
    run still sees them. Earlier messages are never rewritten. A late
    verdict is dropped when the file was changed since by something other
    than `write_file` / `patch` (a shell command, a script, an editor),
@@ -93,7 +93,7 @@ not for a repository the agent has just cloned.
 Hermes therefore treats every workspace as untrusted unless it is:
 
 - the git worktree of a directory you pointed Hermes at: where you
-  launched it (`cd my-app && hermes`), the worktree `hermes -w`
+  launched it (`cd my-app && hermes`), the worktree `sana -w`
   created, the project a Desktop or TUI session is opened in, or a
   gateway's `terminal.cwd`, or
 - a directory listed under `lsp.trusted_workspaces` (or any
@@ -219,7 +219,7 @@ always wrong and models "fix" it by inventing the attribute.
 For "manual" entries, install the server through whatever toolchain
 manager makes sense for that language (rustup, ghcup, opam, brew,
 …). Hermes auto-detects the binary on PATH or in
-`<HERMES_HOME>/lsp/bin/`.
+`<SANA_HOME>/lsp/bin/`.
 
 ### PowerShell
 
@@ -236,7 +236,7 @@ host. Setup:
    `PowerShellEditorServices/Start-EditorServices.ps1`. Either:
    - set `lsp.servers.powershell.command: ["/path/to/bundle"]` in
      `config.yaml`, or
-   - extract it to `<HERMES_HOME>/lsp/PowerShellEditorServices`, or
+   - extract it to `<SANA_HOME>/lsp/PowerShellEditorServices`, or
    - export `PSES_BUNDLE_PATH=/path/to/bundle`.
 
 `hermes lsp status` reports `installed` once `pwsh` is found; if the
@@ -273,7 +273,7 @@ line only works behind a client-hosted `tsserver` tunnel (the VS Code /
 Neovim setup) that Hermes's generic client does not run, so it never
 publishes diagnostics. If an earlier Hermes installed 3.x, the log shows a
 one-time `vue-language-server: ... 3.x` warning; delete
-`<HERMES_HOME>/lsp/node_modules/@vue` and `<HERMES_HOME>/lsp/bin/vue-language-server*`,
+`<SANA_HOME>/lsp/node_modules/@vue` and `<SANA_HOME>/lsp/bin/vue-language-server*`,
 then run `hermes lsp install vue-language-server` (the recipe co-installs the
 TypeScript SDK).
 
@@ -347,22 +347,22 @@ lsp:
   # trusted_workspaces: ["~/code/my-app"]
 
   # How to handle missing server binaries.
-  #   auto    — install via npm/pip/go install into <HERMES_HOME>/lsp/bin
+  #   auto    — install via npm/pip/go install into <SANA_HOME>/lsp/bin
   #   manual  — only use binaries already on PATH
   install_strategy: auto
 
   # Node package manager for the npm-based servers: npm (default), pnpm
-  # or yarn. Installs still land in <HERMES_HOME>/lsp/node_modules; a
+  # or yarn. Installs still land in <SANA_HOME>/lsp/node_modules; a
   # manager that is configured but not installed — or a value outside
   # npm|pnpm|yarn — skips the install with a warning instead of silently
   # using npm, so a pnpm/yarn supply-chain policy (minimumReleaseAge,
   # allowBuilds, …) is never bypassed. Yarn Berry (2+): its default PnP
   # linker writes no node_modules/.bin, so set `nodeLinker: node-modules`
-  # in <HERMES_HOME>/lsp/.yarnrc.yml. pnpm 11 blocks git-hosted transitive
+  # in <SANA_HOME>/lsp/.yarnrc.yml. pnpm 11 blocks git-hosted transitive
   # deps by default (ERR_PNPM_EXOTIC_SUBDEP); @vue/language-server 2.x pulls
   # one in, so under pnpm that server is skipped with the pnpm error in the
   # log — install it once with npm, or relax block-exotic-subdeps in
-  # <HERMES_HOME>/lsp/.npmrc if your policy allows it.
+  # <SANA_HOME>/lsp/.npmrc if your policy allows it.
   package_manager: npm
 
   # How long an unused language-server client stays alive (seconds).
@@ -429,8 +429,8 @@ affecting the other servers.
 ## Installation locations
 
 When `install_strategy: auto`, Hermes installs binaries into
-`<HERMES_HOME>/lsp/bin/`. NPM packages land in
-`<HERMES_HOME>/lsp/node_modules/` with bin symlinks one level up.
+`<SANA_HOME>/lsp/bin/`. NPM packages land in
+`<SANA_HOME>/lsp/node_modules/` with bin symlinks one level up.
 Go binaries come from `go install` with `GOBIN` pointed at the
 staging dir.
 
@@ -485,7 +485,7 @@ respawned automatically on the next relevant file operation. Set
 for the life of the process.
 
 Servers are also released when their workspace goes away, even if they
-are not idle: removing a Hermes-managed worktree (`hermes -w` session
+are not idle: removing a Hermes-managed worktree (`sana -w` session
 end, Kanban task cleanup, a delegated subagent's pruned worktree) shuts
 down that tree's language servers before `git worktree remove` runs, and
 the periodic sweep shuts down any server whose project root no longer
@@ -520,7 +520,7 @@ lsp:
 
 **`hermes lsp status` shows a server as "missing"**
 
-The binary isn't on PATH and isn't in `<HERMES_HOME>/lsp/bin/`. Run
+The binary isn't on PATH and isn't in `<SANA_HOME>/lsp/bin/`. Run
 `hermes lsp install <server_id>` to attempt an auto-install, or
 install the binary manually through the language's normal toolchain.
 
@@ -541,11 +541,11 @@ scoop install shellcheck    # Windows
 ```
 
 The same warning is logged once at server spawn time in
-`~/.hermes/logs/agent.log`.
+`~/.sana/logs/agent.log`.
 
 **Server starts but never returns diagnostics**
 
-Check `~/.hermes/logs/agent.log` for `[agent.lsp.client]` entries —
+Check `~/.sana/logs/agent.log` for `[agent.lsp.client]` entries —
 both stderr from the language server and protocol errors land
 there. Some servers (rust-analyzer especially) need to finish a
 project-wide index before they emit per-file diagnostics; the first

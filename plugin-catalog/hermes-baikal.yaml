@@ -12,7 +12,7 @@ docs_url: https://github.com/tedlefter/hermes-baikal#readme
 readme: true
 platforms: []
 known_issues:
-  - "Write tools (create, update, complete, delete) register only after `hermes config set plugins.entries.hermes-baikal.settings.allow_write true` and a new session"
+  - "Write tools (create, update, complete, delete) register only after `sana config set plugins.entries.hermes-baikal.settings.allow_write true` and a new session"
   - "When the server cannot expand recurring events (Baïkal returns HTTP 500 if a calendar's calendar-timezone is a bare TZID, which its web admin sets), the plugin expands them itself; rules using BYSETPOS, BYWEEKNO, BYYEARDAY or sub-daily frequencies come back as the stored series with an expand_error note"
   - "Events with per-occurrence overrides can be read but not edited, editing a recurring event changes the whole series, and completing a recurring todo is refused"
 capabilities:

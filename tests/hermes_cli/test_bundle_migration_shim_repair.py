@@ -49,7 +49,7 @@ def _repair(home: Path, platform: str, fn=_available):
 
 def test_locked_windows_cmd_stays_failed_then_unlocked_retry_cleans(env, monkeypatch):
     _, _, home = env
-    shim = _win_cmd(home, "hermes.cmd", home / "hermes-agent")
+    shim = _win_cmd(home, "sana.cmd", home / "hermes-agent")
     real_unlink = Path.unlink
 
     def locked(path, *a, **kw):
@@ -76,7 +76,7 @@ def test_healthy_launchers_and_bundle_links_are_never_removed(env):
     tmp_path, fake_home, home = env
     kept_checkout = tmp_path / "kept-checkout"
     kept_checkout.mkdir()
-    healthy_cmd = _win_cmd(home, "hermes.cmd", kept_checkout)
+    healthy_cmd = _win_cmd(home, "sana.cmd", kept_checkout)
     assert _repair(home, "win32").status == "nothing_to_migrate"
     assert healthy_cmd.exists()
 
@@ -125,7 +125,7 @@ def _inspect(tmp_path: Path, home: Path, monkeypatch, platform="linux"):
     monkeypatch.setattr(
         inspect_mod, "_candidate_shim_paths", lambda h, p: [c for c in original(h, p) if str(c).startswith(str(tmp_path))]
     )
-    bundle = tmp_path / "Applications" / "Hermes Agent.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
+    bundle = tmp_path / "Applications" / "SANA Agent.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
     bundle = bundle if bundle.is_dir() else _fake_bundle_root(tmp_path)
     return inspect_source_install(home, running_bundle_root=bundle, platform=platform).to_dict()
 
@@ -210,13 +210,13 @@ def test_renamed_exe_never_overwrites_an_earlier_backup(env, monkeypatch):
     from hermes_cli._launchers import _launcher_script
 
     _, _, home = env
-    exe = home / "bin" / "hermes.exe"
+    exe = home / "bin" / "sana.exe"
     exe.parent.mkdir()
     exe.write_bytes(f"MZ\0#!{_record_source_python(home)} -I\n".encode())
     with ZipFile(exe, "a") as archive:
         archive.writestr("__main__.py", _launcher_script("hermes", home / "hermes-agent", None))
     stale = exe.read_bytes()
-    earlier = exe.with_name(f"hermes.exe.migrated.{os.getpid()}")
+    earlier = exe.with_name(f"sana.exe.migrated.{os.getpid()}")
     earlier.write_bytes(b"earlier")
     real_unlink = Path.unlink
     monkeypatch.setattr(
@@ -225,12 +225,12 @@ def test_renamed_exe_never_overwrites_an_earlier_backup(env, monkeypatch):
     result = _repair(home, "win32")
     assert result.ok is True and not exe.exists()
     assert earlier.read_bytes() == b"earlier"
-    assert exe.with_name(f"hermes.exe.migrated.{os.getpid()}.1").read_bytes() == stale
+    assert exe.with_name(f"sana.exe.migrated.{os.getpid()}.1").read_bytes() == stale
 
 
 def test_unproven_bundled_cli_fails_closed_and_keeps_launcher(env):
     _, _, home = env
-    shim = _win_cmd(home, "hermes.cmd", home / "hermes-agent")
+    shim = _win_cmd(home, "sana.cmd", home / "hermes-agent")
     result = _repair(home, "win32", lambda _p, _s: "alias is off")
     assert result.ok is False and result.status == "failed"
     assert "alias is off" in (result.error or "") and shim.exists()
@@ -242,7 +242,7 @@ def test_windows_availability_requires_own_package_alias(monkeypatch, tmp_path):
     import hermes_platform.resolver.windows_package as pkg
     from hermes_cli.bundle_migration.shim_repair import bundled_cli_unavailable_reason
 
-    shim = tmp_path / "hermes.cmd"
+    shim = tmp_path / "sana.cmd"
     console = {"LOCALAPPDATA": r"C:\Users\u\AppData\Local", "PATH": r"C:\Users\u\AppData\Local\Microsoft\WindowsApps"}
     monkeypatch.setenv("LOCALAPPDATA", console["LOCALAPPDATA"])
     monkeypatch.setattr(_launchers, "_new_console_environment", lambda: console)
@@ -352,16 +352,16 @@ def test_custom_wrapper_mentioning_managed_command_survives_inspection_and_repai
     shim = (home / "bin" if suffix else fake_home / ".local" / "bin") / f"hermes{suffix}"
     shim.parent.mkdir(parents=True)
     managed = home / "hermes-agent"
-    other = tmp_path / "other-checkout" / "bin" / "hermes.exe"
+    other = tmp_path / "other-checkout" / "bin" / "sana.exe"
     if suffix == ".ps1":
-        stale = f'& "{managed}/.hermes/bin/hermes.exe" @args\n'
-        custom = f'# & "{managed}/venv/Scripts/hermes.exe" @args\n& "{other}" @args\n'
+        stale = f'& "{managed}/.sana/bin/sana.exe" @args\n'
+        custom = f'# & "{managed}/venv/Scripts/sana.exe" @args\n& "{other}" @args\n'
     elif suffix == ".cmd":
-        stale = f'@echo off\n"{managed}/venv/Scripts/hermes.exe" %*\n'
-        custom = f'@echo off\nrem "{managed}/venv/Scripts/hermes.exe" %*\n"{other}" %*\n'
+        stale = f'@echo off\n"{managed}/venv/Scripts/sana.exe" %*\n'
+        custom = f'@echo off\nrem "{managed}/venv/Scripts/sana.exe" %*\n"{other}" %*\n'
     else:
-        stale = f'#!/bin/sh\nexec "{managed}/.hermes/bin/hermes" "$@"\n'
-        custom = f'#!/bin/sh\nprintf "%s" "{managed}/.hermes/bin/hermes"\nexec /bin/echo custom "$@"\n'
+        stale = f'#!/bin/sh\nexec "{managed}/.sana/bin/sana" "$@"\n'
+        custom = f'#!/bin/sh\nprintf "%s" "{managed}/.sana/bin/sana"\nexec /bin/echo custom "$@"\n'
     payload_bin = _payload_command(tmp_path).parent
 
     def change_wrapper(_platform, path):
@@ -395,15 +395,15 @@ def test_windows_forwarder_and_minted_cmd_are_repaired(env, monkeypatch):
     monkeypatch.setattr(_launchers, "_store_script_maker", lambda _py: None)
     python = _record_source_python(home)
     cmd = _launchers.mint_launcher("hermes", managed, bin_dir, python, None)
-    assert cmd is not None and cmd == bin_dir / "hermes.cmd"
+    assert cmd is not None and cmd == bin_dir / "sana.cmd"
     ps1 = bin_dir / "hermes.ps1"
-    ps1.write_text(f"& '{managed}/venv/Scripts/hermes.exe' @args\nexit $LASTEXITCODE\n", encoding="utf-8-sig")
+    ps1.write_text(f"& '{managed}/venv/Scripts/sana.exe' @args\nexit $LASTEXITCODE\n", encoding="utf-8-sig")
     # Discovery can decode the embedded checkout even in a commented-out .cmd.
     original = cmd.read_bytes()
     script = _launchers._launcher_script("hermes", managed, None) + "\nprint('custom')\n"
     cmd.write_bytes(_launchers._cmd_launcher_body(python, script).encode())
     assert _inspect(tmp_path, home, monkeypatch, "win32")["repairable_shims"] == [str(ps1)]
-    cmd.write_bytes(original.replace(b'"', b'rem "', 1) + b'"C:\\other\\hermes.exe" %*\r\n')
+    cmd.write_bytes(original.replace(b'"', b'rem "', 1) + b'"C:\\other\\sana.exe" %*\r\n')
     assert _inspect(tmp_path, home, monkeypatch, "win32")["repairable_shims"] == [str(ps1)]
     cmd.write_bytes(original)
     assert _inspect(tmp_path, home, monkeypatch, "win32")["repairable_shims"] == [str(cmd), str(ps1)]
@@ -420,7 +420,7 @@ def test_commented_managed_path_in_working_custom_wrapper_is_never_repaired(env,
     working.chmod(0o755)
     shim = fake_home / ".local" / "bin" / "hermes"
     shim.parent.mkdir(parents=True)
-    body = f'#!/bin/sh\n# exec {home}/hermes-agent/.hermes/bin/hermes "$@"\nexec {working} --profile work "$@"\n'
+    body = f'#!/bin/sh\n# exec {home}/hermes-agent/.sana/bin/sana "$@"\nexec {working} --profile work "$@"\n'
     shim.write_text(body, encoding="utf-8")
     shim.chmod(0o755)
     payload_bin = _payload_command(tmp_path).parent
@@ -432,7 +432,7 @@ def test_commented_managed_path_in_working_custom_wrapper_is_never_repaired(env,
     assert shim.read_bytes() == body.encode() and not shim.is_symlink()
 
 
-@pytest.mark.parametrize("entry", [".hermes/bin/hermes", "venv/bin/hermes", "venv/bin/python"])
+@pytest.mark.parametrize("entry", [".sana/bin/sana", "venv/bin/sana", "venv/bin/python"])
 def test_real_managed_wrapper_is_replaced_by_bundled_command(env, monkeypatch, entry):
     tmp_path, fake_home, home = env
     shim = fake_home / ".local" / "bin" / "hermes"

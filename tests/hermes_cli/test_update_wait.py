@@ -39,11 +39,11 @@ def test_dedupe_drain_heartbeat_lines_keeps_only_latest_block_and_preserves_cont
         "  ⏳ still waiting for idle — 1855s left of this wait (live work is never interrupted)",
         "     waiting on 2 active work unit(s):",
         "       • chat turn agent:dev:local:dm:local-1 pid 10, running 10m00s",
-        "     finish or kill the work above to restart now, or `hermes update --force` to stop it now",
+        "     finish or kill the work above to restart now, or `sana update --force` to stop it now",
         "  ⏳ still waiting for idle — 1825s left of this wait (live work is never interrupted)",
         "     waiting on 1 active work unit(s):",
         "       • chat turn agent:dev:local:dm:local-1 pid 10, running 10m30s",
-        "     finish or kill the work above to restart now, or `hermes update --force` to stop it now",
+        "     finish or kill the work above to restart now, or `sana update --force` to stop it now",
     ]
     deduped = update_wait.dedupe_drain_heartbeat_lines(lines)
     assert "→ Fetching updates..." in deduped
@@ -59,7 +59,7 @@ def test_detect_update_wait_state_transitions_at_pause_and_commit_gate(tmp_path:
     action_id = "b" * 32
     waiting_lines = [
         f"=== hermes-update started 2026-12-05 02:41:55 {action_id} ===",
-        "  ⏳ Waiting up to 1885s for in-flight turns on hermes-gateway to finish before the update...",
+        "  ⏳ Waiting up to 1885s for in-flight turns on sana-gateway to finish before the update...",
         "  ⏳ still waiting for idle — 1554s left of this wait",
     ]
     state = update_wait.detect_update_wait_state(waiting_lines, running=True, action_id=action_id, log_dir=tmp_path)
@@ -70,7 +70,7 @@ def test_detect_update_wait_state_transitions_at_pause_and_commit_gate(tmp_path:
     committed = update_wait.detect_update_wait_state(waiting_lines, running=True, action_id=action_id, log_dir=tmp_path)
     assert committed == {"waiting_for_idle": False, "can_cancel": False, "cancelling": False, "wait_remaining_s": None}
 
-    paused_lines = [*waiting_lines, "  ⏸ Paused for the update: hermes-gateway"]
+    paused_lines = [*waiting_lines, "  ⏸ Paused for the update: sana-gateway"]
     post_pause = update_wait.detect_update_wait_state(paused_lines, running=True, action_id="c" * 32, log_dir=tmp_path)
     assert post_pause == {"waiting_for_idle": False, "can_cancel": False, "cancelling": False, "wait_remaining_s": None}
 
@@ -81,7 +81,7 @@ def test_detect_update_wait_state_transitions_at_pause_and_commit_gate(tmp_path:
 def test_collect_update_active_work_enriches_session_titles_and_filters_restart_safe_cron(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     dev_home = root / "profiles" / "dev"
     _seed_profile_db(dev_home, "local-abc123", "Fix Webapp update wait UX")
 
@@ -197,7 +197,7 @@ async def test_update_force_and_cancel_endpoints_respect_wait_and_commit_boundar
 
     monkeypatch.setattr(actions, "_spawn_hermes_action", _fake_spawn)
 
-    # 1) Cold force start spawns `hermes update --force`.
+    # 1) Cold force start spawns `sana update --force`.
     res = await actions.update_hermes(_FakeRequest({"force": True}))
     assert res["ok"] is True
     assert res["forced"] is True
@@ -266,7 +266,7 @@ async def test_update_force_and_cancel_endpoints_respect_wait_and_commit_boundar
     procs["hermes-update"] = _FakeProc(pid=889)
     ids["hermes-update"] = "e" * 32
     action_log.write_text(
-        action_log.read_text(encoding="utf-8") + "  ⏸ Paused for the update: hermes-gateway\n",
+        action_log.read_text(encoding="utf-8") + "  ⏸ Paused for the update: sana-gateway\n",
         encoding="utf-8",
     )
     with pytest.raises(HTTPException) as exc2:
@@ -300,7 +300,7 @@ def test_annotate_waiting_prompts_handles_empty_units_and_non_iterable_registry(
 def test_parse_session_route_maps_default_main_and_literal_main_profile(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     main_profile = root / "profiles" / "main"
     _seed_profile_db(root, "local-def", "Default profile chat")
     _seed_profile_db(main_profile, "local-main", "Literal main profile chat")
@@ -332,7 +332,7 @@ def test_parse_session_route_maps_default_main_and_literal_main_profile(
 def test_collect_update_active_work_preserves_named_owners_and_sibling_delegations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     dev_home = root / "profiles" / "dev"
     _seed_profile_db(dev_home, "local-managed-1", "Managed worker chat")
     _seed_profile_db(dev_home, "local-exec-1", "Executing session chat")
@@ -449,9 +449,9 @@ def test_stop_gateways_cancels_pending_pause_and_raises_when_cancel_requested(
     token = {
         "posix_stopped": True,
         "posix_units": [
-            {"pid": 99999, "home": str(gw_cancelled), "unit": "hermes-gateway-a"},
-            {"pid": 88888, "home": str(gw_teardown), "unit": "hermes-gateway-b"},
-            {"pid": 77777, "home": str(gw_pre_stopping), "unit": "hermes-gateway-c"},
+            {"pid": 99999, "home": str(gw_cancelled), "unit": "sana-gateway-a"},
+            {"pid": 88888, "home": str(gw_teardown), "unit": "sana-gateway-b"},
+            {"pid": 77777, "home": str(gw_pre_stopping), "unit": "sana-gateway-c"},
         ],
         "unmapped": [],
         "unmapped_pids": [],
@@ -492,9 +492,9 @@ def test_stop_gateways_cancels_pending_pause_and_raises_when_cancel_requested(
         update_cmd_posix_pause._stop_gateways(
             token,
             [
-                {"pid": 99999, "home": str(gw_cancelled), "unit": "hermes-gateway-a"},
-                {"pid": 88888, "home": str(gw_teardown), "unit": "hermes-gateway-b"},
-                {"pid": 77777, "home": str(gw_pre_stopping), "unit": "hermes-gateway-c"},
+                {"pid": 99999, "home": str(gw_cancelled), "unit": "sana-gateway-a"},
+                {"pid": 88888, "home": str(gw_teardown), "unit": "sana-gateway-b"},
+                {"pid": 77777, "home": str(gw_pre_stopping), "unit": "sana-gateway-c"},
             ],
         )
     # A6: already_stopping gateway is NEVER sent Cancel and NEVER recorded as an owned pause target.
@@ -763,7 +763,7 @@ async def test_live_escalate_and_cancel_reject_stale_actions_and_never_clobber_r
 
     # Once drain has finished (`⏸ Paused for the update:`), live escalate refuses with 409.
     action_log.write_text(
-        action_log.read_text(encoding="utf-8") + "  ⏸ Paused for the update: hermes-gateway\n",
+        action_log.read_text(encoding="utf-8") + "  ⏸ Paused for the update: sana-gateway\n",
         encoding="utf-8",
     )
     with pytest.raises(HTTPException) as post_drain:
@@ -925,7 +925,7 @@ def test_candidate_gateway_homes_includes_named_profiles_and_authority_profile_r
     """A6 & A9: discover all install profile homes and derive standalone named profile from authority home."""
     from gateway.session_runtime_workers import _authority_profile_name
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     dev_home = root / "profiles" / "dev"
     dev_home.mkdir(parents=True)
     (dev_home / "config.yaml").write_text("model: test\n", encoding="utf-8")
@@ -993,7 +993,7 @@ def test_candidate_gateway_homes_includes_named_profiles_and_authority_profile_r
     continued = update_wait.detect_update_wait_state(
         [
             "  ⏳ still waiting for idle — 30s left",
-            "  ⚠ hermes-gateway still running after 1885s — the update continues without the pause",
+            "  ⚠ sana-gateway still running after 1885s — the update continues without the pause",
         ],
         running=True,
         action_id=act,

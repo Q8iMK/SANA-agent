@@ -26,7 +26,7 @@ approvals:
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     from tui_gateway import server
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(server, "_hermes_home", tmp_path)
     server._cfg_cache = server._cfg_sig = server._cfg_path = None
     (tmp_path / "config.yaml").write_text(_CONFIG, encoding="utf-8")
@@ -189,7 +189,7 @@ def test_save_refusal_for_bad_yaml_asks_for_an_edit_not_a_retry(home):
     cfg["display"]["skin"] = "ares"
     with pytest.raises(RuntimeError, match="has a formatting error") as refusal:
         save_config(cfg)
-    assert "hermes config edit" in str(refusal.value) and "Try again" not in str(refusal.value)
+    assert "sana config edit" in str(refusal.value) and "Try again" not in str(refusal.value)
     assert (home / "config.yaml").read_text(encoding="utf-8") == "model: [unclosed\n"
 
 
@@ -198,7 +198,7 @@ def test_authored_nulls_survive_config_writes(tmp_path, monkeypatch, operation):
     from hermes_cli.resource_limits import configured_nofile_soft_limit
     from agent.agent_runtime_helpers import prompt_caching_disabled_from_config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     config_path = tmp_path / "config.yaml"
     seed = {
         "_config_version": DEFAULT_CONFIG["_config_version"] - (operation == "migrate"),
@@ -245,7 +245,7 @@ def test_blank_load_collapse_refused_in_store_basic_auth_and_retry_succeeds(tmp_
     config.yaml with defaults + the caller's edit once the file is back at save_config() time."""
     from hermes_cli import dashboard_password
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
     original = "".join(f"section_{i}:\n  opt_{i}: value_{i}\n" for i in range(32)) + "_config_version: 56\n"
     _fresh_process(tmp_path, original)
@@ -295,7 +295,7 @@ def test_empty_read_guard_allows_first_run_multi_save_and_intentional_shrinks(tm
     section deletions from a populated load, and explicit resets to DEFAULT_CONFIG still succeed."""
     import copy
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
     config_mod._LOAD_CONFIG_CACHE.clear()
     config_mod._RAW_CONFIG_CACHE.clear()
@@ -324,7 +324,7 @@ def test_mirror_voice_and_inherit_model_keep_empty_read_guard(tmp_path, monkeypa
     from hermes_cli import profile_provision
     from hermes_cli.config_backend import ConfigWriteError
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("voice:\n  enabled: true\n", encoding="utf-8")
     dst = tmp_path / "secondary"
     dst.mkdir()

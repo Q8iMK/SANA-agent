@@ -206,7 +206,7 @@ async def test_a_replace_unit_that_replaced_nothing_is_still_refused_when_it_los
     from gateway.restart import GATEWAY_SERVICE_RESTART_EXIT_CODE
     from gateway.run import start_gateway
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     (tmp_path / "home").mkdir()
 
     class _RunnerMustNotStart:

@@ -30,13 +30,13 @@ import pytest
 
 @pytest.fixture
 def hermes_env(tmp_path, monkeypatch, cron_owner):
-    """Isolate HERMES_HOME for each test so jobs/scripts/snapshots don't leak."""
-    home = tmp_path / ".hermes"
+    """Isolate SANA_HOME for each test so jobs/scripts/snapshots don't leak."""
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "scripts").mkdir()
     (home / "cron").mkdir()
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     # Reload modules that cache get_hermes_home() at import time.
     import importlib

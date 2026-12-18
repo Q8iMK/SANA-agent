@@ -22,7 +22,7 @@ from tools.builtin.files.guards import _request_protected_instruction_approval
 @pytest.fixture
 def isolated_session(monkeypatch, tmp_path):
     """Give each test a fresh session_key, clean approval-state, and isolated
-    HERMES_HOME so the real user's command_allowlist doesn't leak in."""
+    SANA_HOME so the real user's command_allowlist doesn't leak in."""
     import approval.gate as _am
     from approval import context as approval_context
 

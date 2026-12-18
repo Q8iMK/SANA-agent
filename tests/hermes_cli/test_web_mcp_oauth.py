@@ -63,7 +63,7 @@ def _fake_worker_factory(recorded: list[dict]):
 @pytest.fixture
 def mcp_webapp(tmp_path, monkeypatch):
     served = serve_webapp(tmp_path, monkeypatch)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     _write_mcp_config(home, {"reports": {"auth": "oauth", "url": "https://mcp.example/reports"}})
     work_home = home / "profiles" / "work"
     _write_mcp_config(work_home, {"work_srv": {"auth": "oauth", "url": "https://mcp.example/work"}})

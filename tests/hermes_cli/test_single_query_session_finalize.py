@@ -75,8 +75,8 @@ def test_finalize_settles_session_before_a_successor_can_take_over(tmp_path, mon
     this test fails."""
     from hermes_cli import active_sessions
 
-    home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = tmp_path / ".sana"
+    monkeypatch.setenv("SANA_HOME", str(home))
     store = storage_handle(tmp_path)
     sid = "s1"
     seed_session(store, sid, "cli")

@@ -1,5 +1,5 @@
 """Full-uninstall macOS sweep: dashboard/serve launchd jobs and Electron/setup
-caches that live OUTSIDE HERMES_HOME and survive the home rmtree (#62209)."""
+caches that live OUTSIDE SANA_HOME and survive the home rmtree (#62209)."""
 from __future__ import annotations
 
 import plistlib
@@ -29,7 +29,7 @@ def test_remove_dashboard_launchd_jobs_boots_out_and_deletes_matching_plists(
         return path
 
     dashboard = job("com.user.hermes-dashboard",
-                    ["/Users/u/.hermes/hermes-agent/venv/bin/hermes", "dashboard", "--port", "9200"],
+                    ["/Users/u/.sana/hermes-agent/venv/bin/sana", "dashboard", "--port", "9200"],
                     agents_dir)
     serve = job("com.user.hermes-serve", ["hermes", "serve"], agents_dir)
     unrelated = job("com.user.keep", ["/usr/bin/say", "hello"], agents_dir)
@@ -70,7 +70,7 @@ def test_remove_dashboard_launchd_jobs_skips_malformed_plists(monkeypatch, tmp_p
 def test_full_uninstall_sweeps_macos_caches_and_dashboard_launchd(monkeypatch, tmp_path):
     """The full-wipe step must reach the caches + launchd sweep, keep-data must not."""
     project_root = tmp_path / "hermes-agent"
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     project_root.mkdir()
     # A .git dir marks the tree as a removable git checkout — without it the
     # install-kind gate refuses before the sweep runs.
@@ -79,8 +79,8 @@ def test_full_uninstall_sweeps_macos_caches_and_dashboard_launchd(monkeypatch, t
 
     removed_caches, removed_jobs = [], []
     cache_dirs = [tmp_path / "caches" / name for name in
-                  ("Hermes", "com.nousresearch.hermes", "hermes-setup",
-                   "com.nousresearch.hermes.setup")]
+                  ("Hermes", "com.q8imk.sana", "hermes-setup",
+                   "com.q8imk.sana.setup")]
     for d in cache_dirs:
         d.mkdir(parents=True)
         (d / "Cache").write_text("x", encoding="utf-8")
@@ -118,12 +118,12 @@ def test_full_uninstall_sweeps_macos_caches_and_dashboard_launchd(monkeypatch, t
 def _args(hermes_home, project_root, *, full, yes):
     from types import SimpleNamespace
     import hermes_constants
-    monkey = {"HERMES_HOME": str(hermes_home)}
+    monkey = {"SANA_HOME": str(hermes_home)}
     real_get = hermes_constants.get_hermes_home
-    hermes_constants.get_hermes_home = (lambda: Path(monkey["HERMES_HOME"]))
+    hermes_constants.get_hermes_home = (lambda: Path(monkey["SANA_HOME"]))
     try:
-        # run_uninstall reads HERMES_HOME via the module-level import in uninstall.py
-        uninstall.get_hermes_home = lambda: Path(monkey["HERMES_HOME"])
+        # run_uninstall reads SANA_HOME via the module-level import in uninstall.py
+        uninstall.get_hermes_home = lambda: Path(monkey["SANA_HOME"])
         return SimpleNamespace(dry_run=False, yes=yes, full=full, data=False, gui=False)
     finally:
         hermes_constants.get_hermes_home = real_get

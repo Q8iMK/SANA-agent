@@ -11,16 +11,16 @@ description: >-
   evidence and duplicate detection without editing original documents. Supports PDF,
   DOCX, PPTX, XLSX, Markdown and Korean HWP/HWPX; existing integrations include Slack,
   Discord, Telegram, WhatsApp, KakaoTalk, email, Notion and Obsidian. Bundles four
-  skills and a Hermes Desktop Finder pane.
+  skills and a SANA Desktop Finder pane.
   Disclosure — local mode requires Node.js 24+ and runs pinned @autorag/librarian@2.16.4
   through npx stdio; the Desktop pane installs that same pinned package once under
-  $HERMES_HOME/plugin-data/autorag with npm lifecycle scripts disabled, though its
+  $SANA_HOME/plugin-data/autorag with npm lifecycle scripts disabled, though its
   dependencies use version ranges (plus an xlsx tarball from cdn.sheetjs.com allowed
   via npm_config_allow_remote=all) resolved at install time. First refresh can provision
   minsync and download local embedding models (~1.5 GB). Reads only configured folders
   and crawler archives; writes its own index/report state under workspace .autorag/ and
   plugin data. On request, schedule/automate skills write rule/scripts under
-  $HERMES_HOME/scripts/ and create Hermes cron jobs (remove deletes them). No telemetry,
+  $SANA_HOME/scripts/ and create Hermes cron jobs (remove deletes them). No telemetry,
   self-update, or stored-login discovery. Remote mode uses the hosted Dazzi
   streamable-http MCP relay at https://relay.dazziapp.com/mcp (OAuth 2.1 with PKCE,
   Client ID Metadata Document, and Dynamic Client Registration, or a 10-minute

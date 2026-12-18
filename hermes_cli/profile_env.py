@@ -24,7 +24,7 @@ from hermes_cli import profiles_run_elsewhere
 # value is a profile secret. Membership is exact name OR prefix.
 _GLOBAL_ENV_EXACT = frozenset({
     # Hermes runtime / deployment
-    "HERMES_HOME", "HERMES_PROFILE", "HERMES_GATEWAY_LOCK_DIR",
+    "SANA_HOME", "HERMES_PROFILE", "HERMES_GATEWAY_LOCK_DIR",
     "HERMES_MAX_ITERATIONS", "HERMES_API_TIMEOUT",
     "HERMES_REDACT_SECRETS", "HERMES_NOUS_TIMEOUT_SECONDS",
     "_HERMES_GATEWAY",
@@ -70,7 +70,7 @@ def is_global_env(name: str) -> bool:
 
 def is_process_home(hermes_home: Path) -> bool:
     """Is *hermes_home* the profile this process serves as its own? Same launch-home identity as
-    ``serves_routed_profile()``: a host that mirrors a served profile into ``HERMES_HOME`` would
+    ``serves_routed_profile()``: a host that mirrors a served profile into ``SANA_HOME`` would
     otherwise seed the launch profile's bridged allow-all grant into that profile's scope.
     Both sides compare through ``hermes_home_key`` (the resolved-key cache the registry overlays
     and MCP trust already key on), not a raw ``Path.resolve()`` per call: this runs on the gateway
@@ -108,7 +108,7 @@ def global_env_snapshot(home: Optional[Path] = None) -> dict[str, str]:
     """Process-global environment variables safe for a routed/satellite profile's ``${VAR}`` lookup."""
     snap = {k: v for k, v in os.environ.items() if is_global_env(k)}
     if home is not None:
-        snap["HERMES_HOME"] = str(home)
+        snap["SANA_HOME"] = str(home)
     return snap
 
 

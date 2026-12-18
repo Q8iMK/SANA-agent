@@ -55,7 +55,7 @@ def _boot(root: Path, env: dict) -> str:
 
 
 def test_boot_collects_day_young_superseded_generations_but_never_a_leased_one(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     environments = make_generations(REPO, "superseded", "leased")
     pinned = spawn_reader(REPO, LEASE, home=tmp_path, args=("leased",))
     try:

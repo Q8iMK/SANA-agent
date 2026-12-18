@@ -1,7 +1,7 @@
 """Tests for the env-write denylist on the memory-setup ``.env`` writer.
 
 ``hermes_cli.memory_setup._write_env_vars`` persists provider plugin
-credentials to ``~/.hermes/.env``. It previously called ``Path.write_text``
+credentials to ``~/.sana/.env``. It previously called ``Path.write_text``
 directly, bypassing the ``_ENV_VAR_NAME_DENYLIST`` / ``_ENV_VAR_NAME_RE`` /
 CR-LF-stripping gates that ``save_env_value`` enforces for every other
 ``.env`` writer in the codebase, and left the file at the default umask
@@ -26,7 +26,7 @@ from hermes_cli.memory_setup import _write_env_vars
 
 
 def _env_file_keys() -> set[str]:
-    """Parse ``~/.hermes/.env`` directly and return the set of keys present.
+    """Parse ``~/.sana/.env`` directly and return the set of keys present.
 
     Used by tests that want to verify a key was NOT written to disk without
     going through ``load_env()`` (whose sanitization/caching could mask the
@@ -46,7 +46,7 @@ def _env_file_keys() -> set[str]:
 
 @pytest.fixture(autouse=True)
 def _hermes_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     ensure_hermes_home()
     return tmp_path
 
@@ -63,7 +63,7 @@ def _hermes_home(tmp_path, monkeypatch):
         "PATH",
         "EDITOR",
         "GIT_SSH_COMMAND",
-        "HERMES_HOME",
+        "SANA_HOME",
         "HERMES_PROFILE",
         "HERMES_CONFIG",
         "HERMES_ENV",

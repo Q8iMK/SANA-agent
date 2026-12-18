@@ -46,7 +46,7 @@ def _home(path, idle_minutes):
 
 @pytest.fixture
 def backends(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(_home(tmp_path / "main", 1)))
+    monkeypatch.setenv("SANA_HOME", str(_home(tmp_path / "main", 1)))
     monkeypatch.setattr(desktop, "_launcher_pid", lambda: 1)  # the device boundary only
     monkeypatch.setattr(browser, "executable", lambda: None)
     created = []

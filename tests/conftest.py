@@ -5,7 +5,7 @@ Hermetic-test invariants enforced here (see AGENTS.md for rationale):
 1. **No credential env vars.** All provider/credential-shaped env vars
    (ending in _API_KEY, _TOKEN, _SECRET, _PASSWORD, _CREDENTIALS, etc.)
    are unset before every test. Local developer keys cannot leak in.
-2. **Isolated Hermes homes.** HERMES_HOME and the platform-default root
+2. **Isolated Hermes homes.** SANA_HOME and the platform-default root
    resolve inside a per-test tempdir. Profile/root resolution can inspect
    both without probing production state. HOME and Path.home() stay intact
    for subprocesses and non-Hermes paths. Explicit test overrides still win.
@@ -56,14 +56,14 @@ _SEEDED_VERSION_INFO = _version_info.VersionInfo(
 _version_info._cached_version_info = _SEEDED_VERSION_INFO
 
 
-# ── Sandbox HERMES_HOME before ANY test module is imported ──────────────────
+# ── Sandbox SANA_HOME before ANY test module is imported ──────────────────
 # `hermes_cli/main.py` calls `setup_logging()` at MODULE level, which resolves
 # `get_hermes_home()` and attaches rotating file handlers to the ROOT logger.
 # So merely importing it - which many test modules do, directly or
 # transitively - points the whole pytest session's logging at the operator's
-# real `~/.hermes/logs/agent.log` and `errors.log`.
+# real `~/.sana/logs/agent.log` and `errors.log`.
 #
-# The `_isolate_env` fixture below also sandboxes HERMES_HOME, but fixtures run
+# The `_isolate_env` fixture below also sandboxes SANA_HOME, but fixtures run
 # AFTER collection imports test modules, by which point the handler already
 # holds an absolute path to the real log. Measured on a live install: 126
 # warnings in the operator's agent.log came from test runs, not the gateway -
@@ -73,11 +73,11 @@ _version_info._cached_version_info = _SEEDED_VERSION_INFO
 # window. The per-test fixture still applies for everything after import.
 #
 # ORDER MATTERS: the kanban write guard's deny-list (further down) must know
-# the REAL Hermes root — capture it BEFORE the sandbox rewires HERMES_HOME,
+# the REAL Hermes root — capture it BEFORE the sandbox rewires SANA_HOME,
 # otherwise the deny-list would point at the throwaway tempdir and the guard
-# would silently stop protecting the operator's actual ~/.hermes (#69385).
+# would silently stop protecting the operator's actual ~/.sana (#69385).
 _PRE_SANDBOX_KANBAN_OVERRIDE = os.environ.get("HERMES_KANBAN_HOME", "").strip()
-_PRE_SANDBOX_HERMES_HOME = os.environ.get("HERMES_HOME", "")
+_PRE_SANDBOX_SANA_HOME = os.environ.get("SANA_HOME", "")
 
 # Capture before any test fixture can override Path.home()/LOCALAPPDATA.
 from hermes_constants import _get_platform_default_hermes_home
@@ -86,29 +86,29 @@ _NATIVE_HERMES_PARENT = _get_platform_default_hermes_home().parent
 
 
 def _hermes_home_points_at_production(value: str) -> bool:
-    """True when a pre-set HERMES_HOME resolves to the real production root.
+    """True when a pre-set SANA_HOME resolves to the real production root.
 
     Gateway-launched shells (and developer shells that ``export
-    HERMES_HOME=~/.hermes``) hand pytest the PRODUCTION home. Historically
+    SANA_HOME=~/.sana``) hand pytest the PRODUCTION home. Historically
     the session sandbox below honored any pre-set value, so collection-time
     imports (logging handlers, module-level home paths) froze paths
-    inside the real ``~/.hermes`` — the escape vector that landed pytest
+    inside the real ``~/.sana`` — the escape vector that landed pytest
     fixture rows (chat-1 / wx-chat sessions, /tmp/pytest-of-* routing
     scopes) in the live state.db and flipped its journal mode under the
     WAL-mode gateway writer. Only a genuinely custom (non-production)
-    HERMES_HOME is honored now.
+    SANA_HOME is honored now.
     """
     if not value:
         return True
     try:
-        # The platform-default root, not a hardcoded ``~/.hermes``: Windows installs live under
+        # The platform-default root, not a hardcoded ``~/.sana``: Windows installs live under
         # ``%LOCALAPPDATA%\hermes``, and a dev shell exporting that path used to be honored as
         # "custom", pinning import-time paths (``tui_gateway.server._hermes_home``) to the live
         # install so the state.db guard tripped on every store-touching test (#112692).
         from persistence.sqlite._state.guard import _real_platform_state_root
 
         resolved = Path(value).expanduser().resolve()
-        real_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+        real_root = _real_platform_state_root() or (Path.home() / ".sana").resolve()
     except Exception:
         return True
     if resolved == real_root:
@@ -119,7 +119,7 @@ def _hermes_home_points_at_production(value: str) -> bool:
 
 # ``import hermes_bootstrap`` (transitively: any entry-point module) runs
 # ``export_scratch_tmp_env()``, which points TMPDIR/TMP/TEMP at
-# ``<HERMES_HOME>/cache/scratch`` unless a temp var is already set — and a
+# ``<SANA_HOME>/cache/scratch`` unless a temp var is already set — and a
 # Hermes-launched shell (agent terminal, ``hermes`` child) arrives with that
 # redirect already applied, tagged by HERMES_SCRATCH_DIR. Either way the tmp
 # root ends up INSIDE a guarded real home (the operator's, or a custom one
@@ -148,9 +148,9 @@ if _HERMES_EXPORTED_TMP:
 
 from persistence.sqlite._state.guard import _real_platform_state_root
 
-_real_test_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+_real_test_root = _real_platform_state_root() or (Path.home() / ".sana").resolve()
 _guarded_tmp_roots = [_real_test_root]
-_custom_test_home = os.environ.get("HERMES_HOME")
+_custom_test_home = os.environ.get("SANA_HOME")
 if _custom_test_home:
     _guarded_tmp_roots.append(Path(_custom_test_home).expanduser().resolve())
 for _key in SCRATCH_TMP_ENV_VARS:
@@ -162,14 +162,14 @@ for _key in SCRATCH_TMP_ENV_VARS:
 tempfile.tempdir = None  # re-resolve after stripping guarded temp directories
 os.environ.setdefault("TMPDIR", tempfile.gettempdir())
 
-if _hermes_home_points_at_production(os.environ.get("HERMES_HOME", "")):
-    _SESSION_HERMES_HOME = tempfile.mkdtemp(prefix="hermes-test-home-")
-    os.environ["HERMES_HOME"] = _SESSION_HERMES_HOME
+if _hermes_home_points_at_production(os.environ.get("SANA_HOME", "")):
+    _SESSION_SANA_HOME = tempfile.mkdtemp(prefix="hermes-test-home-")
+    os.environ["SANA_HOME"] = _SESSION_SANA_HOME
     # Marker for re-imported conftest module bodies (xdist workers exec this
     # file more than once): the second import sees the already-redirected
     # sandbox in the env and must not register it as a guarded "real" root.
-    os.environ["HERMES_TEST_SANDBOX_HOME"] = _SESSION_HERMES_HOME
-    atexit.register(shutil.rmtree, _SESSION_HERMES_HOME, True)
+    os.environ["HERMES_TEST_SANDBOX_HOME"] = _SESSION_SANA_HOME
+    atexit.register(shutil.rmtree, _SESSION_SANA_HOME, True)
 
 # PYTHONPYCACHEPREFIX is a bytecode-mirror escape hatch: when set (the
 # bundled desktop app exports it as %LOCALAPPDATA%\hermes\pycache),
@@ -188,7 +188,7 @@ except AttributeError:
 # PYTEST_VERSION are pytest's own vars, and tests that spawn children
 # routinely rebuild the child env and strip them ("the subprocess must look
 # like a real CLI") — which used to disarm the live-DB guard in
-# the child at the same moment the child lost the HERMES_HOME redirect.
+# the child at the same moment the child lost the SANA_HOME redirect.
 # HERMES_TEST_ISOLATION is OUR marker: exported here (before any test module
 # imports), inherited by every child by default, and honored by
 # persistence.sqlite._state.guard._running_under_pytest() as a test-context signal. A child
@@ -196,7 +196,7 @@ except AttributeError:
 # Tests that legitimately need a child to look like a non-test process AND
 # open a real DB must export HERMES_STATE_DB_GUARD_BYPASS=1 in that child's
 # env instead of stripping markers.
-os.environ["HERMES_TEST_ISOLATION"] = os.environ.get("HERMES_HOME", "") or "1"
+os.environ["HERMES_TEST_ISOLATION"] = os.environ.get("SANA_HOME", "") or "1"
 
 # Lazy-install kill-switch, set before any test module is imported. The per-test
 # fixture below sets it too, but collection runs first: agent/bedrock_adapter.py
@@ -215,18 +215,18 @@ from persistence.core.io_guard import set_mode as _set_io_guard_mode
 
 _set_io_guard_mode("raise")
 
-#: HERMES_HOME as it stood when conftest was imported - i.e. before any test
+#: SANA_HOME as it stood when conftest was imported - i.e. before any test
 #: module could import code that configures logging. Recorded so the guard in
 #: tests/test_log_isolation.py can assert the sandbox existed AT THAT MOMENT.
 #: Reading os.environ from inside a test is useless here: the per-test
 #: `_isolate_env` fixture has sandboxed it by then, so the check would pass
 #: even with this block removed.
-HERMES_HOME_AT_CONFTEST_IMPORT = os.environ.get("HERMES_HOME", "")
+SANA_HOME_AT_CONFTEST_IMPORT = os.environ.get("SANA_HOME", "")
 
 # ── Host-rendezvous isolation ───────────────────────────────────────────────
 # ``gateway/host_rendezvous.py`` publishes ONE record per role per OS USER, in
 # ``$HERMES_GATEWAY_LOCK_DIR`` else ``$XDG_STATE_HOME/hermes/gateway-locks`` —
-# deliberately outside HERMES_HOME, because the host singleton spans profiles.
+# deliberately outside SANA_HOME, because the host singleton spans profiles.
 # Under the per-file parallel runner that directory is shared by ~40 pytest
 # subprocesses: one test that boots a real gateway publishes a record, and every
 # other file's lifecycle code then correctly attaches to a gateway that has
@@ -324,8 +324,8 @@ def pytest_sessionfinish(session, exitstatus):
 def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     """Blank out all credential/behavioral env vars so local and CI match.
 
-    Also redirects HOME and HERMES_HOME to per-test tempdirs so code that
-    reads ``~/.hermes/*`` can't touch the real one, and pins TZ/LANG so
+    Also redirects HOME and SANA_HOME to per-test tempdirs so code that
+    reads ``~/.sana/*`` can't touch the real one, and pins TZ/LANG so
     datetime/locale-sensitive tests are deterministic.
     """
     # 1. Blank every credential-shaped env var that's currently set.
@@ -347,7 +347,7 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     # custom host resolution override/delete this explicitly.
     monkeypatch.setenv("HERMES_HONCHO_HOST", "hermes")
 
-    # 3. Isolate both inputs to profile/root resolution. HERMES_HOME alone
+    # 3. Isolate both inputs to profile/root resolution. SANA_HOME alone
     #    is insufficient: get_default_hermes_root() resolves the native root
     #    too, to distinguish standard profiles from custom deployments.
     #    Patch only the Hermes default, not HOME/Path.home(). Subprocesses need
@@ -371,15 +371,15 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     (fake_hermes_home / "cron").mkdir()
     (fake_hermes_home / "memories").mkdir()
     (fake_hermes_home / "skills").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(fake_hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(fake_hermes_home))
     # A test that pins the process home (hermes_constants.pin_process_hermes_home) must not
     # leak that module-global into the next test's routed-profile decisions.
     try:
         import hermes_constants as _hc
-        monkeypatch.setattr(_hc, "_PINNED_PROCESS_HERMES_HOME", None, raising=False)
+        monkeypatch.setattr(_hc, "_PINNED_PROCESS_SANA_HOME", None, raising=False)
     except Exception:
         pass
-    # The install probe looks past HERMES_HOME (other roots, gateway services, the launcher on
+    # The install probe looks past SANA_HOME (other roots, gateway services, the launcher on
     # PATH) and writes a marker at a fixed per-user path: confine it to this test's directory.
     from hermes_cli import install_state
 
@@ -468,14 +468,14 @@ def _hermetic_environment(tmp_path, tmp_path_factory, monkeypatch):
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
 
     # 5. Reset plugin singleton so tests don't leak plugins from
-    #    ~/.hermes/plugins/ (which, per step 3, is now empty — but the
+    #    ~/.sana/plugins/ (which, per step 3, is now empty — but the
     #    singleton might still be cached from a previous test).
     try:
         import hermes_cli.plugins as _plugins_mod
         monkeypatch.setattr(_plugins_mod, "_plugin_manager", None)
         # Also clear the keyed per-home manager cache (and any plugin
         # submodules it left in sys.modules) so a manager built for a
-        # previous test's tmp_path HERMES_HOME can't leak forward. Paths
+        # previous test's tmp_path SANA_HOME can't leak forward. Paths
         # are unique per test, so collisions are unlikely, but a full
         # reset keeps this fixture the single source of plugin-state
         # hygiene rather than relying on path uniqueness.
@@ -699,7 +699,7 @@ def _neutralize_macos_keychain_creds(request, monkeypatch):
 # fixture patches ``kanban_db_connect.connect`` to refuse writes whose resolved DB
 # path lands under the REAL kanban root (captured at import time, before any
 # fixture rewires the environment). A deny-list is used instead of an
-# allow-list because test-level fixtures legitimately move HERMES_HOME to
+# allow-list because test-level fixtures legitimately move SANA_HOME to
 # sibling directories — an allow-list captured at setup time would see the
 # stale autouse-set value and falsely reject hermetic tests (#69385 review).
 
@@ -708,7 +708,7 @@ def _capture_real_kanban_root() -> Path:
     """Resolve the REAL kanban root from the pre-test environment.
 
     Uses the pre-sandbox environment snapshot taken at the very top of this
-    file (before the session HERMES_HOME sandbox rewired the env), so the
+    file (before the session SANA_HOME sandbox rewired the env), so the
     deny-list keeps pointing at the operator's actual root. Mirrors
     ``kanban_db.kanban_home()`` resolution order:
     1. ``HERMES_KANBAN_HOME`` env var when set and non-empty
@@ -716,19 +716,19 @@ def _capture_real_kanban_root() -> Path:
     """
     if _PRE_SANDBOX_KANBAN_OVERRIDE:
         return Path(_PRE_SANDBOX_KANBAN_OVERRIDE).expanduser().resolve()
-    if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(
-        _PRE_SANDBOX_HERMES_HOME
+    if _PRE_SANDBOX_SANA_HOME and not _hermes_home_points_at_production(
+        _PRE_SANDBOX_SANA_HOME
     ):
-        # HERMES_HOME was genuinely set to a CUSTOM root before the sandbox
+        # SANA_HOME was genuinely set to a CUSTOM root before the sandbox
         # (production-pointing values are sandboxed away above, in which case
         # the env still holds the tempdir and the resolver would be wrong) —
         # honor it via the normal resolver (it may be a profile dir whose
         # root matters).
         from hermes_constants import get_default_hermes_root
         return get_default_hermes_root().resolve()
-    # No pre-existing HERMES_HOME: the real root is the platform default,
+    # No pre-existing SANA_HOME: the real root is the platform default,
     # NOT the sandbox tempdir now sitting in the env.
-    return (Path.home() / ".hermes").resolve()
+    return (Path.home() / ".sana").resolve()
 
 
 _REAL_KANBAN_ROOT = _capture_real_kanban_root()
@@ -740,8 +740,8 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
 
     Uses a **deny-list**: only blocks writes where the resolved DB path
     (explicit ``db_path`` or ``kanban_db_path()``) lands under the real
-    ``~/.hermes`` captured at import time. Hermetic tests that legitimately
-    move HERMES_HOME to sibling tempdirs are unaffected.
+    ``~/.sana`` captured at import time. Hermetic tests that legitimately
+    move SANA_HOME to sibling tempdirs are unaffected.
 
     Only patches when ``hermes_cli.kanban_db_connect`` is *already imported*
     — a ``sys.modules`` probe, not an import — so the guard never drags the
@@ -811,7 +811,7 @@ def scratch_prune_spawns(monkeypatch):
 #   • honors ``@pytest.mark.live_system_guard_bypass`` (the established
 #     escape-hatch marker) by disabling the state-db guard for that test;
 #   • injects the pre-sandbox CUSTOM production root (Docker/portable
-#     installs where HERMES_HOME is not ~/.hermes) into the guard's
+#     installs where SANA_HOME is not ~/.sana) into the guard's
 #     deny-list, mirroring the kanban deny-list capture above.
 # The guard itself is env-activated (PYTEST_CURRENT_TEST / PYTEST_VERSION),
 # so subprocess children that open a store directly are covered even
@@ -837,11 +837,11 @@ def _state_db_write_guard(request, monkeypatch):
         yield
         return
     extra_roots = []
-    if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(
-        _PRE_SANDBOX_HERMES_HOME
+    if _PRE_SANDBOX_SANA_HOME and not _hermes_home_points_at_production(
+        _PRE_SANDBOX_SANA_HOME
     ):
         extra_roots.append(
-            Path(_PRE_SANDBOX_HERMES_HOME).expanduser().resolve()
+            Path(_PRE_SANDBOX_SANA_HOME).expanduser().resolve()
         )
     for module in guarded:
         monkeypatch.setattr(module, "_STATE_DB_GUARD_EXTRA_DENY_ROOTS", tuple(extra_roots))
@@ -1012,7 +1012,7 @@ def _checkout_home_guard(monkeypatch):
 
 @pytest.fixture()
 def mock_config():
-    """Return a minimal hermes config dict suitable for unit tests."""
+    """Return a minimal sana config dict suitable for unit tests."""
     return {
         "model": "test/mock-model",
         "toolsets": ["terminal", "file"],
@@ -1166,8 +1166,8 @@ def _relocate_basetemp_outside_operator_home(config) -> None:
     """Move pytest's basetemp out of the operator's platform-native Hermes home.
 
     Every per-test sandbox is ``<basetemp>/.../hermes_test``. ``get_default_hermes_root()``
-    prefers the platform-native home whenever ``HERMES_HOME`` sits *under* it, so a basetemp
-    inside ``~/.hermes`` (or ``%LOCALAPPDATA%\\hermes``, where ``TEMP`` commonly lives on
+    prefers the platform-native home whenever ``SANA_HOME`` sits *under* it, so a basetemp
+    inside ``~/.sana`` (or ``%LOCALAPPDATA%\\hermes``, where ``TEMP`` commonly lives on
     Windows) turns the sandbox back into the live install and ``get_profile_dir("default")``
     writes fixtures over the operator's config.yaml / .env / MEMORY.md (#111101).
     """
@@ -1183,7 +1183,7 @@ def _relocate_basetemp_outside_operator_home(config) -> None:
         return
     # The system temp dir may itself be inside the home (Windows TEMP under the
     # Hermes home). The repo is no escape either: the default install checks it
-    # out *inside* the home (~/.hermes/hermes-agent). The relocated basetemp goes
+    # out *inside* the home (~/.sana/hermes-agent). The relocated basetemp goes
     # into ONE prunable root outside the home, never loose into the operator's
     # $HOME (123 ``hermes-pytest-basetemp-*`` dirs piled up there in a day, one per
     # test file the per-file runner spawned). It is removed when this pytest exits
@@ -1221,7 +1221,7 @@ def _remove_relocated_basetemp(config) -> None:
 
 
 def _processes_with_hermes_home_under(roots) -> list[int]:
-    """PIDs (never this process) whose environment names a ``HERMES_HOME`` inside one of *roots*.
+    """PIDs (never this process) whose environment names a ``SANA_HOME`` inside one of *roots*.
 
     POSIX (psutil's exec-time environment; another user's processes are unreadable and skipped).
     Windows is out of scope: no leak observed there, and SIGTERM there is TerminateProcess.
@@ -1237,7 +1237,7 @@ def _processes_with_hermes_home_under(roots) -> list[int]:
         if proc.pid == me:
             continue
         try:
-            home = proc.environ().get("HERMES_HOME")
+            home = proc.environ().get("SANA_HOME")
         # SystemError: psutil's macOS C extension can fail sysctl(KERN_PROCARGS2) without raising
         # its own AccessDenied ("proc_environ returned a result with an exception set").
         except (psutil.Error, OSError, SystemError):
@@ -1256,7 +1256,7 @@ def _processes_with_hermes_home_under(roots) -> list[int]:
 def _reap_session_hermes_processes(config) -> list[int]:
     """SIGTERM every process still running against a Hermes home this session created.
 
-    Tests that run a real ``hermes chat -q`` child get a grandchild ``gateway run`` (detached, own
+    Tests that run a real ``sana chat -q`` child get a grandchild ``gateway run`` (detached, own
     session) that no per-test subprocess patch can see, and pytest's tmp cleanup removes only
     directories: each one used to outlive the run at ~250 MB. The session basetemp and the session
     sandbox home bound exactly what this run created, so nothing else is ever signalled.
@@ -1737,8 +1737,8 @@ def _moa_caches_isolated():
 
 # ── Real-home tripwire (universal read/write guard) ──────────────────────────
 # The hermetic sandbox redirects get_hermes_home(), but TWO escape classes
-# remain: (a) code hardcoding Path.home()/".hermes" (the exact restatement
-# class AGENTS.md bans — the Path.home()/.hermes/profiles bug the 2026-09-03
+# remain: (a) code hardcoding Path.home()/".sana" (the exact restatement
+# class AGENTS.md bans — the Path.home()/.sana/profiles bug the 2026-09-03
 # deployment review caught in pm/plugins_state.py), and (b) imports freezing
 # real-home paths before fixtures run. The kanban guard (#69283) covers one
 # subsystem; this covers EVERY file operation: any open()/mkdir/stat-family
@@ -1748,14 +1748,14 @@ def _moa_caches_isolated():
 # into test assertions).
 #
 # The real root is captured at conftest import (pre-sandbox), honoring a
-# genuinely-custom pre-set HERMES_HOME exactly like the kanban deny-list
+# genuinely-custom pre-set SANA_HOME exactly like the kanban deny-list
 # (_hermes_home_points_at_production governs which values count).
 _REAL_HERMES_ROOT_CANDIDATES: list[Path] = []
 
 
 def _capture_real_hermes_root() -> list[Path]:
-    """The real root(s) to refuse: the default ~/.hermes plus a pre-sandbox
-    custom HERMES_HOME when one was set. Both are guarded — the default
+    """The real root(s) to refuse: the default ~/.sana plus a pre-sandbox
+    custom SANA_HOME when one was set. Both are guarded — the default
     because hardcoded restatements hit it; the custom one because
     deployment-shaped tests (Docker /opt/data) must not touch the operator's
     real custom root either."""
@@ -1763,7 +1763,7 @@ def _capture_real_hermes_root() -> list[Path]:
 
     roots: list[Path] = []
     try:
-        default_root = (Path.home() / ".hermes").resolve()
+        default_root = (Path.home() / ".sana").resolve()
         roots.append(default_root)
     except Exception:
         pass
@@ -1777,13 +1777,13 @@ def _capture_real_hermes_root() -> list[Path]:
                 roots.append(win_root)
         except Exception:
             pass
-    if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(
-        _PRE_SANDBOX_HERMES_HOME
+    if _PRE_SANDBOX_SANA_HOME and not _hermes_home_points_at_production(
+        _PRE_SANDBOX_SANA_HOME
     ):
         try:
-            custom = Path(_PRE_SANDBOX_HERMES_HOME).expanduser().resolve()
+            custom = Path(_PRE_SANDBOX_SANA_HOME).expanduser().resolve()
             # The live session sandbox is test-owned, never a guarded root
-            # (a re-imported conftest body sees it as _PRE_SANDBOX_HERMES_HOME).
+            # (a re-imported conftest body sees it as _PRE_SANDBOX_SANA_HOME).
             sandbox = os.environ.get("HERMES_TEST_SANDBOX_HOME", "")
             if sandbox and custom == Path(sandbox).expanduser().resolve():
                 return roots
@@ -1807,7 +1807,7 @@ def _hermes_exported_pythonpath(entries: list[str], roots: list[Path]) -> list[s
     I/O against the REAL hermes home``, an environment leak that reads as a product bug. Both spellings are
     resolved, so a short (8.3) form of the same directory is recognised; this checkout is never one of them,
     because the default install checks the repo out under the home. Nor is a root itself: it holds no package,
-    and ``scripts/run_tests.sh`` puts ``~/.hermes`` there for ``PYTEST_PLUGINS=pytest_live_guard``, which every
+    and ``scripts/run_tests.sh`` puts ``~/.sana`` there for ``PYTEST_PLUGINS=pytest_live_guard``, which every
     child pytest of a test inherits and must still import.
     """
     owned = {os.path.normcase(os.path.realpath(str(root))) for root in roots}

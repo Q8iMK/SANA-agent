@@ -18,7 +18,7 @@ from zipfile import BadZipFile, ZipFile
 from hermes_cli.bundle_migration._paths import _norm_path_key, _profile_homes
 from hermes_cli.bundle_migration.models import DowngradeRisk, SourceGitState
 
-_OFFICIAL_ORIGIN_SLUGS = frozenset({"nousresearch/hermes-agent"})
+_OFFICIAL_ORIGIN_SLUGS = frozenset({"Q8iMK/SANA-agent"})
 _SEMVER_RE = re.compile(
     r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$"
@@ -87,7 +87,7 @@ def _parse_porcelain_status(status_out: str) -> tuple[bool, bool]:
 
 
 def is_official_origin_url(url: str | None) -> bool:
-    """True only when *url* points at ``NousResearch/hermes-agent`` on github.com."""
+    """True only when *url* points at ``Q8iMK/SANA-agent`` on github.com."""
     if not url or not isinstance(url, str):
         return False
     raw = url.strip()
@@ -331,7 +331,7 @@ def _is_link_or_junction(path: Path) -> bool:
 
 
 def _default_path_redirects_outside_home(default_candidate: Path, hermes_home: Path) -> bool:
-    """True when ``HERMES_HOME/hermes-agent`` is a symlink, Windows junction, or reparse point."""
+    """True when ``SANA_HOME/hermes-agent`` is a symlink, Windows junction, or reparse point."""
     if _is_link_or_junction(default_candidate):
         return True
     if not default_candidate.exists():
@@ -496,17 +496,17 @@ def _only_installer_outputs(root: Path, status: str, commit: str | None, branch:
     }
     release = "apps/desktop/release"
     frontends = {"hermes_cli/web_dist": "web", "apps/desktop/dist-webapp": "webapp"}
-    known = {".hermes", release, "install-stamp.json", ".bytecode-fingerprint", ".web_ui_build.lock", *frontends}
-    if ".hermes" not in ignored or ignored - known:
+    known = {".sana", release, "install-stamp.json", ".bytecode-fingerprint", ".web_ui_build.lock", *frontends}
+    if ".sana" not in ignored or ignored - known:
         return False
-    local = root / ".hermes"
+    local = root / ".sana"
     commands = local / "bin"
     try:
         if _is_link_or_junction(local) or _is_link_or_junction(commands) or set(local.iterdir()) != {commands}:
             return False
         if not are_generated_launchers(root, tuple(commands.iterdir())):
             return False
-        if ignored == {".hermes"}:
+        if ignored == {".sana"}:
             return True
         receipt = root / BOOTSTRAP_RECEIPT
         if not commit or not _regular_output(root, receipt):

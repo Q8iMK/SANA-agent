@@ -13,7 +13,7 @@ def hermes_command(args=()) -> list[str]:
     """The argv that runs this Hermes install with *args*, for a child process or a client that
     keeps it: the install's launcher file when it has one, else this interpreter with an inline
     bootstrap. It needs no extra environment (no ``PYTHONPATH``); the child serves the profile
-    named by the inherited ``HERMES_HOME``. The first item is always a file a child process can
+    named by the inherited ``SANA_HOME``. The first item is always a file a child process can
     start without a shell."""
     from hermes_cli._launchers import installation_command, runtime_command
     from hermes_cli.main import PROJECT_ROOT
@@ -21,9 +21,9 @@ def hermes_command(args=()) -> list[str]:
     launcher = Path(command[0])
     if os.name != "nt" or launcher.name != "hermes":
         return command
-    # Windows publishes ``hermes.exe``, or ``hermes.cmd`` when it could not make one. Neither is
+    # Windows publishes ``sana.exe``, or ``sana.cmd`` when it could not make one. Neither is
     # the extensionless path, and a batch file is not startable without a shell.
-    exe = launcher.with_name("hermes.exe")
+    exe = launcher.with_name("sana.exe")
     return [str(exe), *command[1:]] if exe.is_file() else runtime_command(PROJECT_ROOT, args)
 
 
@@ -71,7 +71,7 @@ def _print_resume_commands(command, resume_id, title, profile_flag, unsaved):
 
 def print_exit_summary(session_id: str, *, command: str, unsaved: str | None = None) -> None:
     """Print the lines a chat launcher shows after its client exits: how to resume the session
-    with *command* (for example ``hermes --tui``), its id, title, message count and tokens. Prints
+    with *command* (for example ``sana --tui``), its id, title, message count and tokens. Prints
     nothing when the profile's store has no such session or the session has no messages. *unsaved*
     (the client's latest reply was not saved; its storage cause) replaces the resume commands."""
     try:
@@ -94,7 +94,7 @@ def print_exit_summary(session_id: str, *, command: str, unsaved: str | None = N
     except Exception:  # health: allow BLE001 -- the epilogue never fails the launcher
         return
 
-    # Sessions live under the profile's HERMES_HOME — mirror cli_session_mixin::_print_exit_summary.
+    # Sessions live under the profile's SANA_HOME — mirror cli_session_mixin::_print_exit_summary.
     from hermes_cli.profiles import get_active_profile_name
     active_profile = get_active_profile_name()
     profile_flag = "" if active_profile in ("default", "custom") else f" -p {active_profile}"

@@ -96,9 +96,9 @@ class _FakeAsyncAdapter(BasePlatformAdapter):
 
 
 def _make_runner(tmp_path: Path, monkeypatch, *, multiplex: bool = True) -> tuple[GatewayRunner, Path]:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "profiles").mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr("hermes_cli.profiles.get_active_profile_name", lambda: "default")
     monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
@@ -145,7 +145,7 @@ async def _drain_background_tasks(runner: GatewayRunner) -> None:
 @pytest.mark.asyncio
 async def test_secondary_profiles_connect_concurrently_with_isolated_scopes(tmp_path, monkeypatch):
     """Three secondary profiles must reach connect() together (barrier proof) while each
-    task observes only its own HERMES_HOME and secret scope across the await boundary."""
+    task observes only its own SANA_HOME and secret scope across the await boundary."""
     runner, home = _make_runner(tmp_path, monkeypatch)
     profiles = {
         "alpha": _mkprofile(home, "alpha", "TELEGRAM_BOT_TOKEN=tok-alpha\n"),

@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def _run(args: list[str], hermes_home: Path, **extra_env: str) -> subprocess.CompletedProcess:
     env = hermes_child_env(lambda k: not k.startswith(("HERMES_", "TERMUX_")))
-    env.update({"HERMES_HOME": str(hermes_home), "PYTHONPATH": str(REPO), **extra_env})
+    env.update({"SANA_HOME": str(hermes_home), "PYTHONPATH": str(REPO), **extra_env})
     return subprocess.run(
         [sys.executable, *args], cwd=REPO, env=env, capture_output=True, text=True, timeout=120, check=False)
 
@@ -123,7 +123,7 @@ def test_in_place_relaunch_still_writes_the_profile(tmp_path: Path):
 @pytest.mark.platforms("posix")  # Windows reroutes through Popen + wait, which atexit already covers
 def test_named_profile_dashboard_reroute_still_writes_the_profile(tmp_path: Path):
     """A named profile's dashboard re-execs into the machine dashboard (atexit skipped); the profile must be written."""
-    profile_home = tmp_path / ".hermes" / "profiles" / "work"
+    profile_home = tmp_path / ".sana" / "profiles" / "work"
     profile_home.mkdir(parents=True)
     (profile_home / "config.yaml").write_text("model: {}\n", encoding="utf-8")
     target = tmp_path / "dashboard.prof"

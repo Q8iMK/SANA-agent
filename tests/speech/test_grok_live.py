@@ -43,7 +43,7 @@ def xai(tmp_path, monkeypatch):
     spent allowance)."""
     from hermes_cli.config import invalidate_env_cache
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("XAI_API_KEY", API_KEY)
     invalidate_env_cache()
     row = SimpleNamespace(access_token=OAUTH, runtime_api_key=None, runtime_base_url=None, base_url="")

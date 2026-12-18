@@ -9,7 +9,7 @@ the generic file tools (``write_file``/``patch``) do not consult it (#60440
 tracks closing that gap). ``false`` (default) writes freely; ``true`` never
 commits directly: it prompts inline (memory, interactive CLI only) or **stages**
 the write under
-``<HERMES_HOME>/pending/{memory,skills}/<id>.json`` for out-of-band review.
+``<SANA_HOME>/pending/{memory,skills}/<id>.json`` for out-of-band review.
 """
 
 from __future__ import annotations
@@ -227,7 +227,7 @@ def _prompt_inline_memory_approval(summary: str, detail: str) -> Optional[bool]:
     prompt_toolkit; silent deny in gateway sessions) and turns callback errors into a deny, whereas
     here a missing channel or failed prompt must stage instead.
 
-    ``hermes chat -q`` (and so every kanban worker), cron and unattended platforms can register a callback too,
+    ``sana chat -q`` (and so every kanban worker), cron and unattended platforms can register a callback too,
     but nobody answers it: stage at once instead of waiting the approval timeout. See #15216.
     """
     from approval.context import _no_user_can_answer

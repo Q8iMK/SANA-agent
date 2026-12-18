@@ -276,7 +276,7 @@ def test_profile_overlay_provider_is_reported_only_for_its_profile(listener, tmp
     register_provider(_ProfileIssuerProvider(), scope=str(profile_home))
 
     default_body = _status("http://127.0.0.1:9120")
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     profile_body = _status("http://127.0.0.1:9120")
 
     assert "profile-idp" not in default_body["auth_providers"]

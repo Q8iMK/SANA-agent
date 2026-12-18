@@ -66,13 +66,13 @@ def world(monkeypatch, tmp_path):
                         raising=False)
     monkeypatch.setattr("time.sleep", lambda seconds: calls.setdefault("slept", []).append(seconds))
     root = _home(tmp_path / "root", "webapp:\n  enabled: true\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return {"calls": calls, "answers": answers, "root": root, "tmp": tmp_path, "monkeypatch": monkeypatch,
             "states": states, "restarts": restarts}
 
 
 def _use_home(world, home):
-    world["monkeypatch"].setenv("HERMES_HOME", str(home))
+    world["monkeypatch"].setenv("SANA_HOME", str(home))
 
 
 def test_the_webapp_opens_from_a_one_use_link_its_gateway_mints(world, capsys):
@@ -154,14 +154,14 @@ def test_a_webapp_the_gateway_could_not_serve_reports_why_and_how_to_retry(world
                                                                "reason": reason}}
     assert launcher.cmd_webapp(_args()) == 1
     out = capsys.readouterr().out
-    assert reason in out and "hermes gateway restart" in out
+    assert reason in out and "sana gateway restart" in out
     assert launcher.cmd_webapp(_args(status=True)) == 0
     out = capsys.readouterr().out
-    assert reason in out and "hermes gateway restart" in out
+    assert reason in out and "sana gateway restart" in out
 
 
 def test_a_launch_refused_for_a_stale_bundle_asks_for_a_build_not_a_restart(world, capsys):
-    """A bundle that is missing or that hermes update could not rebuild is served as soon as it is
+    """A bundle that is missing or that sana update could not rebuild is served as soon as it is
     built, and a restart keeps the stale mark: the refusal says to build it and never sends the user
     to restart the gateway, as --status already does."""
     from gateway.webapp_listener import NOT_REBUILT
@@ -405,7 +405,7 @@ def test_a_home_whose_gateway_never_ran_reads_as_having_none(tmp_path):
 @pytest.mark.parametrize("deleted", ["removed", "tombstoned"])
 @pytest.mark.parametrize("action", [{"sign_out": True}, {"status": True}, {}])
 def test_a_hermes_home_at_a_deleted_profile_is_refused_like_its_profile_flag(world, capsys, deleted, action):
-    """``HERMES_HOME`` naming a deleted profile is refused exactly as ``-p <name>`` is, so signing
+    """``SANA_HOME`` naming a deleted profile is refused exactly as ``-p <name>`` is, so signing
     out never replaces the default gateway's credential instead."""
     from gateway.webapp_listener import TOKEN_PATH, browser_session_token
     from hermes_constants import mark_named_profile_deleted
@@ -420,7 +420,7 @@ def test_a_hermes_home_at_a_deleted_profile_is_refused_like_its_profile_flag(wor
     refused = capsys.readouterr()
     # A tombstoned home that still holds its files is a delete that did not finish (#141466).
     expected = (f"Error: Deletion of profile 'gone' did not finish: {gone}" if deleted == "tombstoned"
-                else "Error: Profile 'gone' does not exist. Create it with: hermes profile create gone")
+                else "Error: Profile 'gone' does not exist. Create it with: sana profile create gone")
     assert expected in refused.err
     assert "Signed out" not in refused.out
     assert (world["calls"]["control"], world["calls"]["ensure"], world["calls"]["build"]) == ([], [], 0)

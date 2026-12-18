@@ -53,7 +53,7 @@ def test_dotenv_apply_restore_and_revoke_share_canonical_home_key(tmp_path, monk
             "secrets:\n  homekeyprobe:\n    enabled: true\n    override_existing: true\n", encoding="utf-8")
     canonical = hermes_home_key(home)
     monkeypatch.setattr(env_loader, "hermes_home_key", lambda _home: canonical)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HOME_KEY_PROBE_TOKEN", raising=False)
     fetches = []
 

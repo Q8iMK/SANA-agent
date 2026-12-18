@@ -532,7 +532,7 @@ def test_a_crash_restart_after_the_launch_profiles_link_is_renamed_keeps_its_env
     profiles = tmp_path / "root" / "profiles"
     profiles.mkdir(parents=True)
     (profiles / "ops").symlink_to(outside, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(profiles / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(profiles / "ops"))
     monkeypatch.setenv("PLUGIN_RUNNER", str(runner))
     monkeypatch.setenv("LAUNCH_ONLY_TAG", "from-launch-env")
     monkeypatch.setenv("OPENAI_API_KEY", "from-the-service")  # e.g. systemd Environment=, no .env line

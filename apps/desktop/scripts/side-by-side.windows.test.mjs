@@ -83,7 +83,7 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
       fs.symlinkSync(path.join(repo, dir, 'node_modules'), path.join(work, dir, 'node_modules'), 'junction')
     }
   }
-  const env = { ...process.env, HERMES_HOME: path.join(root, 'home'), HERMES_RUNTIME_DIR: path.join(root, 'runtime') }
+  const env = { ...process.env, SANA_HOME: path.join(root, 'home'), HERMES_RUNTIME_DIR: path.join(root, 'runtime') }
   for (const key of ['_HERMES_CHANNEL_REQUEST_JSON', 'HERMES_BUILD_COMMIT', 'HERMES_PAYLOAD_TAG', 'HERMES_PAYLOAD_VERSION', 'HERMES_DESKTOP_VARIANT', 'BUILD_NUMBER']) delete env[key]
   const gitEnv = { ...env, GIT_AUTHOR_NAME: 'Native fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid', GIT_COMMITTER_NAME: 'Native fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid', GIT_AUTHOR_DATE: '2026-09-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-09-01T00:00:00Z' }
   const git = (...args) => checked('git', args, { cwd: work, env: gitEnv })
@@ -123,11 +123,11 @@ foreach ($asset in @(@('Square44x44Logo.png',44,44), @('Square150x150Logo.png',1
     const manifestDir = path.join(desktop, 'build/agent-payload')
     fs.rmSync(manifestDir, { recursive: true, force: true })
     fs.mkdirSync(path.join(manifestDir, 'bin'), { recursive: true })
-    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/hermes.exe'))
+    fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/sana.exe'))
     fs.copyFileSync(path.join(process.env.SystemRoot, 'System32/where.exe'), path.join(manifestDir, 'bin/hermes-acp.exe'))
     fs.writeFileSync(path.join(manifestDir, 'manifest.json'), JSON.stringify({
       target: `win32-${process.arch}`, launchers: ['hermes', 'hermes-acp'],
-      runtime: { commands: { hermes: 'bin/hermes.exe', 'hermes-acp': 'bin/hermes-acp.exe' } },
+      runtime: { commands: { hermes: 'bin/sana.exe', 'hermes-acp': 'bin/hermes-acp.exe' } },
     }))
     // Fresh processes match the per-build module cache boundary. No fabricated
     // product identity/config; these are the production hook and generators.

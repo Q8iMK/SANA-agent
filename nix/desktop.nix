@@ -1,4 +1,4 @@
-# nix/desktop.nix — Hermes Desktop (Electron) app build + wrapper
+# nix/desktop.nix — SANA Desktop (Electron) app build + wrapper
 #
 # `hermesAgent` is the fully-built `.#default` package — it ships the
 # `hermes` binary with the venv, runtime PATH, bundled skills/plugins, etc.
@@ -20,7 +20,7 @@
   # Environment to bake into the launcher. A GUI launcher reads none of the
   # shell profile, so a variable that an interactive shell exports does not
   # reach an app that the desktop menu starts. The Home Manager module passes
-  # HERMES_HOME and HERMES_MANAGED here, which gives the app the same state
+  # SANA_HOME and HERMES_MANAGED here, which gives the app the same state
   # directory as the services.
   extraEnv ? { },
   # Shell lines to run before the app starts. A secret belongs here and never
@@ -33,7 +33,7 @@
 let
   wrapperEnv = {
     # set HERMES_DESKTOP_HERMES to the absolute path of the nix-built `hermes`
-    # binary so the deployment override selects our fully wrapped hermes install.
+    # binary so the deployment override selects our fully wrapped sana install.
     HERMES_DESKTOP_HERMES = lib.getExe hermesAgent;
     ELECTRON_IS_DEV = "0";
   }
@@ -227,8 +227,8 @@ stdenv.mkDerivation {
   };
 
   meta = with lib; {
-    description = "Native Electron desktop shell for Hermes Agent";
-    homepage = "https://github.com/NousResearch/hermes-agent";
+    description = "Native Electron desktop shell for SANA Agent";
+    homepage = "https://github.com/Q8iMK/SANA-agent";
     license = licenses.mit;
     platforms = platforms.unix;
     mainProgram = "hermes-desktop";

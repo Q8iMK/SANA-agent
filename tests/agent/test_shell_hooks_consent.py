@@ -22,7 +22,7 @@ from agent import shell_hooks
 
 @pytest.fixture(autouse=True)
 def _isolated_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes_home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes_home"))
     monkeypatch.delenv("HERMES_ACCEPT_HOOKS", raising=False)
     shell_hooks.reset_for_tests()
     yield
@@ -156,7 +156,7 @@ def _tty_stdin_that_nobody_answers(monkeypatch) -> list:
 
 def _write_config_with_hook(tmp_path: Path) -> Path:
     script = _write_hook_script(tmp_path)
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         f"hooks:\n  on_session_start:\n    - command: {json.dumps(str(script))}\n", encoding="utf-8")

@@ -1,4 +1,4 @@
-"""Configuration-file checks for hermes doctor: .env, config.yaml validation, drift, deprecations.
+"""Configuration-file checks for sana doctor: .env, config.yaml validation, drift, deprecations.
 Split out of ``hermes_cli/doctor.py``."""
 
 from __future__ import annotations
@@ -164,18 +164,18 @@ def _check_mcp_security(should_fix: bool, f: Finding) -> None:
 
 @doctor_check()
 def _check_env_file(should_fix: bool, f: Finding) -> None:
-    """Managed scope plus ~/.hermes/.env presence and provider credentials."""
+    """Managed scope plus ~/.sana/.env presence and provider credentials."""
     from hermes_cli.config_effective import load_user_config_effective
-    from hermes_cli.doctor import HERMES_HOME, PROJECT_ROOT, _DHH
+    from hermes_cli.doctor import SANA_HOME, PROJECT_ROOT, _DHH
     managed_scope_check()
-    env_path = HERMES_HOME / '.env'
+    env_path = SANA_HOME / '.env'
     if env_path.exists():
         check_ok(f"{_DHH}/.env file exists")
-        if source := _config_credential_source(load_user_config_effective(HERMES_HOME / "config.yaml")):
+        if source := _config_credential_source(load_user_config_effective(SANA_HOME / "config.yaml")):
             check_ok("API key or custom endpoint configured", f"({source})")
         else:
             check_warn(f"No API key found in {_DHH}/.env, config.yaml or the credential pool")
-            f.issues.append("Run 'hermes setup' to configure API keys")
+            f.issues.append("Run 'sana setup' to configure API keys")
     elif (PROJECT_ROOT / '.env').exists():  # project root as fallback
         check_ok(".env file exists (in project directory)")
     else:
@@ -187,11 +187,11 @@ def _check_env_file(should_fix: bool, f: Finding) -> None:
             with warn_on_error(""):
                 os.chmod(str(env_path), 0o600)
             check_ok(f"Created empty {_DHH}/.env")
-            check_info("Run 'hermes setup' to configure API keys")
+            check_info("Run 'sana setup' to configure API keys")
             f.fixed += 1
         else:
-            check_info("Run 'hermes setup' to create one")
-            f.issues.append("Run 'hermes setup' to create .env")
+            check_info("Run 'sana setup' to create one")
+            f.issues.append("Run 'sana setup' to create .env")
 
 
 def _known_provider_ids(cfg: dict) -> tuple[set, list, Optional[Callable[..., Any]], Optional[Callable[..., Any]], Optional[Callable[..., Any]]]:
@@ -429,7 +429,7 @@ def _validate_model_config(config_path, issues: list) -> None:
         known_list = ", ".join(sorted(known_providers)) if known_providers else "(unavailable)"
         _fail_and_issue(f"model.provider '{provider_raw}' is not a recognised provider", f"(known: {known_list})",
                         f"model.provider '{provider_raw}' is unknown. Valid providers: {known_list}. "
-                        f"Fix: run 'hermes config set model.provider <valid_provider>'", issues)
+                        f"Fix: run 'sana config set model.provider <valid_provider>'", issues)
     policy_id = str(runtime_provider or catalog_provider or "").strip().lower()
     accepts_vendor_slug = policy_id in _VENDOR_SLUG_PROVIDERS or policy_id == "custom" or policy_id.startswith("custom:")
     # openai-api pointed at a non-OpenAI endpoint (local router, proxy) is an aggregator in all but name:
@@ -449,9 +449,9 @@ def _validate_model_config(config_path, issues: list) -> None:
         with warn_on_error(""):
             if not _provider_has_credentials(runtime_provider):
                 _fail_and_issue(f"model.provider '{runtime_provider}' is set but no API key is configured",
-                                f"(add it to {_DHH}/.env or run 'hermes setup')",
-                                f"No credentials found for provider '{runtime_provider}'. Run 'hermes setup' or set the provider's "
-                                f"API key in {_DHH}/.env, or switch providers with 'hermes config set model.provider <name>'", issues)
+                                f"(add it to {_DHH}/.env or run 'sana setup')",
+                                f"No credentials found for provider '{runtime_provider}'. Run 'sana setup' or set the provider's "
+                                f"API key in {_DHH}/.env, or switch providers with 'sana config set model.provider <name>'", issues)
     with warn_on_error(""):
         # Presence-sensitive: the key must be read where a turn reads it (managed overlay, ${VAR}).
         from hermes_cli.config_effective import load_user_config_effective
@@ -472,7 +472,7 @@ def _warn_builtin_name_owned_by_entry(provider_raw: str, providers, issues: list
         check_warn(f"model.provider '{provider_raw}' runs on your providers.{owner} endpoint, not the built-in",
                    f"({url})")
         issues.append(f"model.provider '{provider_raw}' names a built-in, but providers.{owner} declares its own base_url, "
-                      f"so requests go to {url} (with that entry's credential when it declares one). Run 'hermes config set model.provider "
+                      f"so requests go to {url} (with that entry's credential when it declares one). Run 'sana config set model.provider "
                       f"{slug}' to say so explicitly, or remove providers.{owner}.base_url to use the built-in provider.")
 
 
@@ -510,10 +510,10 @@ def _validate_auxiliary_config(config_path, issues: list) -> None:
 def _check_config_file(should_fix: bool, f: Finding) -> None:
     """config.yaml presence; model/provider validation."""
     from hermes_cli.config_backend import config_exists, get_config_backend
-    from hermes_cli.doctor import HERMES_HOME, PROJECT_ROOT, _DHH
-    config_path = HERMES_HOME / 'config.yaml'
+    from hermes_cli.doctor import SANA_HOME, PROJECT_ROOT, _DHH
+    config_path = SANA_HOME / 'config.yaml'
     backend = get_config_backend()
-    if not backend.supports_file_tooling() and not _check_config_backend(backend, HERMES_HOME, f):
+    if not backend.supports_file_tooling() and not _check_config_backend(backend, SANA_HOME, f):
         return
     if config_exists(config_path):
         if backend.supports_file_tooling():
@@ -563,7 +563,7 @@ def _drift_config_version(f: Finding, should_fix: bool, config_path) -> None:
     if check_bool(not migration_due(current_ver, latest_ver), f"Config version up to date (v{current_ver})", outdated):
         return
     if not should_fix:
-        f.issues.append("Run 'hermes doctor --fix' or 'hermes setup' to migrate config")
+        f.issues.append("Run 'sana doctor --fix' or 'sana setup' to migrate config")
         return
     try:
         results = migrate_config(interactive=False, quiet=False)
@@ -576,7 +576,7 @@ def _drift_config_version(f: Finding, should_fix: bool, config_path) -> None:
         f.fixed += 1
     except Exception as mig_err:
         check_warn(f"Auto-migration failed: {mig_err}")
-        f.issues.append("Run 'hermes setup' to migrate config")
+        f.issues.append("Run 'sana setup' to migrate config")
 
 
 def _failing_boot_migration():
@@ -599,7 +599,7 @@ def _drift_stale_root_keys(f: Finding, should_fix: bool, config_path) -> None:
         return
     check_warn(f"Stale root-level config keys: {', '.join(stale_root_keys)}", "(should be under 'model:' section)")
     if not should_fix:
-        f.issues.append("Stale root-level provider/base_url in config.yaml — run 'hermes doctor --fix'")
+        f.issues.append("Stale root-level provider/base_url in config.yaml — run 'sana doctor --fix'")
         return
     # Coerce scalar/None ``model:`` into a dict before mutation (setdefault would hand back a scalar).
     raw_model = raw_config.get("model")
@@ -638,9 +638,9 @@ def _drift_max_iterations_ghost(f: Finding, should_fix: bool, config_path) -> No
     if cfg_max_turns is None or env_ghost is None or str(cfg_max_turns).strip() == str(env_ghost).strip():
         return
     check_warn(f"HERMES_MAX_ITERATIONS={env_ghost} in .env shadows agent.max_turns={cfg_max_turns} in config.yaml",
-               "(stale ghost from an earlier `hermes setup` run)")
+               "(stale ghost from an earlier `sana setup` run)")
     if not should_fix:
-        f.issues.append("Stale HERMES_MAX_ITERATIONS in .env shadows config.yaml — run 'hermes doctor --fix'")
+        f.issues.append("Stale HERMES_MAX_ITERATIONS in .env shadows config.yaml — run 'sana doctor --fix'")
     elif remove_env_value("HERMES_MAX_ITERATIONS"):
         check_ok(f"Removed stale HERMES_MAX_ITERATIONS from .env (config.yaml agent.max_turns={cfg_max_turns} is now authoritative)")
         f.fixed += 1
@@ -741,10 +741,10 @@ def _warn_ignored_profile_channel_records() -> None:
         named = isinstance(channel, str) and channel.strip()
         if sha16 != here:  # --set-channel sets the checkout it runs from: a bare command would retarget this one
             reapply = f"It names the checkout at {record.get('path') or '<no path>'}" + (
-                f" on channel {channel}; set it there with that checkout's own `hermes update --set-channel` "
+                f" on channel {channel}; set it there with that checkout's own `sana update --set-channel` "
                 "if intended, and " if named else "; ")
         elif named:
-            reapply = f"Run `hermes update --set-channel {channel}` to apply it at the root if intended, and "
+            reapply = f"Run `sana update --set-channel {channel}` to apply it at the root if intended, and "
         else:
             reapply = ""
         detail = (
@@ -798,8 +798,8 @@ def _check_config_drift(should_fix: bool, f: Finding) -> None:
     Each step is independent and best-effort: a failure in one never hides the next.
     """
     from hermes_cli.config_backend import config_exists
-    from hermes_cli.doctor import HERMES_HOME
-    config_path = HERMES_HOME / 'config.yaml'
+    from hermes_cli.doctor import SANA_HOME
+    config_path = SANA_HOME / 'config.yaml'
     if not config_exists(config_path):
         config_path = None
     for step in _CONFIG_DRIFT_STEPS if config_path else (_drift_deprecations,):

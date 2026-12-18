@@ -1,7 +1,7 @@
 """A running gateway starts, restarts and stops ONE platform adapter when the profile's platform config
 changes, without a gateway restart, single-profile gateways included (no multiplexer involved).
 
-Live: a real ``hermes gateway run`` on a disposable root; the webhook adapter binds a real loopback-
+Live: a real ``sana gateway run`` on a disposable root; the webhook adapter binds a real loopback-
 reachable port, so "started" is a socket that accepts and "stopped" is one that refuses.
 """
 import asyncio
@@ -47,7 +47,7 @@ def test_single_profile_gateway_starts_restarts_and_stops_a_platform_live(tmp_pa
     (root / "config.yaml").write_text("gateway:\n  multiplex_profiles: false\n", encoding="utf-8")
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1")
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1")
     mux = {"root": root, "env": env, "log": tmp_path / "gateway.log"}
     proc, _desc = start_daemon(mux)
     try:
@@ -87,7 +87,7 @@ def test_a_platform_configured_by_the_launch_environment_survives_a_reconcile(tm
     port = _free_port()
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
                WEBHOOK_ENABLED="true", WEBHOOK_PORT=str(port))
     mux = {"root": root, "env": env, "log": tmp_path / "gateway.log"}
     proc, _desc = start_daemon(mux)
@@ -140,7 +140,7 @@ def test_an_edit_while_the_gateway_boots_is_applied_once_it_runs(tmp_path, befor
     (root / ".env").write_text(before.format(old=old), encoding="utf-8")
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1")
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1")
     mux = {"root": root, "env": env, "log": tmp_path / "gateway.log"}
     booting = threading.Thread(target=lambda: mux.update(started=start_daemon(mux)), daemon=True)
     booting.start()
@@ -186,7 +186,7 @@ def test_named_profile_restart_with_the_same_token_comes_back_up_live(tmp_path):
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
     closed = _closed_port()
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
                HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"), HTTPS_PROXY=closed, HTTP_PROXY=closed,
                https_proxy=closed, http_proxy=closed, NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
                **_default_listener_env())
@@ -221,7 +221,7 @@ def test_a_named_profile_rescan_leaves_its_restart_for_the_next_answer(tmp_path)
     dotenv.write_text("LINE_CHANNEL_ACCESS_TOKEN=same-token\nLINE_CHANNEL_SECRET=first\n", encoding="utf-8")
     env = hermes_child_env(("PATH", "LANG", "TZ"))
     closed = _closed_port()
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(Path(__file__).resolve().parents[2]),
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(Path(__file__).resolve().parents[2]),
                PYTHONUNBUFFERED="1", HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"), HTTPS_PROXY=closed,
                HTTP_PROXY=closed, https_proxy=closed, http_proxy=closed, NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
                **_default_listener_env())
@@ -932,7 +932,7 @@ def test_an_unreadable_config_keeps_the_running_platforms_until_it_is_fixed(tmp_
     config.write_text(_webhook_yaml(first), encoding="utf-8")
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1")
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1")
     mux = {"root": root, "env": env, "log": tmp_path / "gateway.log"}
     proc, _desc = start_daemon(mux)
     try:
@@ -976,7 +976,7 @@ def test_a_named_profile_port_binder_with_no_default_listener_is_not_started_liv
     repo = Path(__file__).resolve().parents[2]
     env = {k: os.environ[k] for k in ("PATH", "LANG", "TZ") if k in os.environ}
     closed = _closed_port()
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
                HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"), HTTPS_PROXY=closed, HTTP_PROXY=closed,
                https_proxy=closed, http_proxy=closed, NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
     mux = {"root": root, "env": env, "log": tmp_path / "gateway.log"}
@@ -1008,7 +1008,7 @@ def test_an_unreadable_named_profile_config_keeps_its_platforms(tmp_path):
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(("PATH", "LANG", "TZ"))
     closed = _closed_port()
-    env.update(HOME=str(user), HERMES_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
+    env.update(HOME=str(user), SANA_HOME=str(root), PYTHONPATH=str(repo), PYTHONUNBUFFERED="1",
                HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"), HTTPS_PROXY=closed, HTTP_PROXY=closed,
                https_proxy=closed, http_proxy=closed, NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
                **_default_listener_env())
@@ -1035,7 +1035,7 @@ def test_a_home_channel_change_is_live_without_a_reconnect(tmp_path, monkeypatch
     rebuild, yet the running gateway must deliver to the new destination, not keep the old one."""
     from gateway.config import load_gateway_config
     from gateway.run import GatewayRunner
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     config = tmp_path / "config.yaml"
     config.write_text(_webhook_yaml(_free_port()), encoding="utf-8")
     runner = GatewayRunner(load_gateway_config())
@@ -1057,12 +1057,12 @@ def test_a_home_channel_change_is_live_without_a_reconnect(tmp_path, monkeypatch
 
 def test_explicit_gateway_config_is_not_reconciled_from_home_files(tmp_path, monkeypatch):
     """A ``GatewayRunner`` launched with an explicit ``GatewayConfig`` (``gateway --config <file>`` or
-    programmatic injection) is not backed by ``$HERMES_HOME/config.yaml``: unrelated writes to the home's
+    programmatic injection) is not backed by ``$SANA_HOME/config.yaml``: unrelated writes to the home's
     config (such as onboarding state on the first turn) must never retire or rebuild its adapters."""
     from gateway.config import GatewayConfig
     from gateway.run import GatewayRunner
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("platforms: {}\n", encoding="utf-8")
     explicit = GatewayConfig(platforms={Platform.WEBHOOK: PlatformConfig(enabled=True, token="explicit-token")})
     runner = GatewayRunner(explicit)
@@ -1079,7 +1079,7 @@ def test_explicit_gateway_config_is_not_reconciled_from_home_files(tmp_path, mon
 
     runner._retire_primary_platform = _retire
     asyncio.run(runner._note_boot_platform_signature())
-    # First turn writes unrelated state into $HERMES_HOME/config.yaml.
+    # First turn writes unrelated state into $SANA_HOME/config.yaml.
     (tmp_path / "config.yaml").write_text("onboarding:\n  seen:\n    profile_build_offered: true\n", encoding="utf-8")
 
     asyncio.run(runner._reconcile_primary_platforms_if_changed(reason="watcher"))
@@ -1098,7 +1098,7 @@ def test_a_value_edited_while_the_gateway_boots_restarts_the_adapter_built_befor
     from gateway.run import GatewayRunner
     from gateway.run_platform_reconcile import boot_platform_baseline
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("platforms: {}\n", encoding="utf-8")
     env = tmp_path / ".env"
     for key, value in (("SLACK_BOT_TOKEN", "xoxb-1"), ("SLACK_APP_TOKEN", "xapp-1")):
@@ -1140,7 +1140,7 @@ def test_a_platform_plugin_that_loaded_while_the_gateway_started_is_started(tmp_
     from gateway.platform_registry import PlatformEntry, platform_registry
     from gateway.run import GatewayRunner
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("platforms:\n  latechat:\n    enabled: true\n", encoding="utf-8")
     runner = GatewayRunner(load_gateway_config())  # boot's read: nobody registers latechat yet
     assert "latechat" not in {p.value for p in runner.config.platforms}

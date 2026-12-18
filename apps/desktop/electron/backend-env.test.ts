@@ -48,7 +48,7 @@ test('backend runs the store toolchain even after the login-shell PATH is merged
   // `hermes desktop` hands Electron a PATH with the PM store first; the
   // login-shell merge then puts nvm/Homebrew ahead of it in process.env.
   const env: Record<string, string> = {
-    PATH: '/Users/u/.hermes/tools/node-26.7.0-darwin-arm64/bin:/Users/u/.hermes/tools/uv-0.12.3-darwin-arm64:/usr/bin:/bin'
+    PATH: '/Users/u/.sana/tools/node-26.7.0-darwin-arm64/bin:/Users/u/.sana/tools/uv-0.12.3-darwin-arm64:/usr/bin:/bin'
   }
 
   const loginPath = '/Users/u/.nvm/versions/node/v20.0.0/bin:/opt/homebrew/bin:/usr/bin'
@@ -65,8 +65,8 @@ test('backend runs the store toolchain even after the login-shell PATH is merged
   const backend = buildDesktopBackendEnv({ currentEnv: env, platform: 'darwin', homedir: '/Users/u' })
 
   assert.deepEqual(backend.PATH.split(':').slice(0, 5), [
-    '/Users/u/.hermes/tools/node-26.7.0-darwin-arm64/bin',
-    '/Users/u/.hermes/tools/uv-0.12.3-darwin-arm64',
+    '/Users/u/.sana/tools/node-26.7.0-darwin-arm64/bin',
+    '/Users/u/.sana/tools/uv-0.12.3-darwin-arm64',
     '/Users/u/.nvm/versions/node/v20.0.0/bin',
     '/opt/homebrew/bin',
     '/usr/bin'
@@ -79,7 +79,7 @@ test('HERMES_RUNTIME_DIR names the store; look-alike prefixes are not Hermes-own
   const backend = buildDesktopBackendEnv({
     currentEnv: {
       HERMES_RUNTIME_DIR: store,
-      PATH: `/opt/homebrew/bin:/Users/u/.hermes/tools-old/bin:${store}/npm-12.0.2-darwin-arm64/bin:/usr/bin`
+      PATH: `/opt/homebrew/bin:/Users/u/.sana/tools-old/bin:${store}/npm-12.0.2-darwin-arm64/bin:/usr/bin`
     },
     platform: 'darwin',
     homedir: '/Users/u'
@@ -88,7 +88,7 @@ test('HERMES_RUNTIME_DIR names the store; look-alike prefixes are not Hermes-own
   assert.deepEqual(backend.PATH.split(':').slice(0, 4), [
     `${store}/npm-12.0.2-darwin-arm64/bin`,
     '/opt/homebrew/bin',
-    '/Users/u/.hermes/tools-old/bin',
+    '/Users/u/.sana/tools-old/bin',
     '/usr/bin'
   ])
 })
@@ -121,30 +121,30 @@ test('buildDesktopBackendEnv forces PYTHONUTF8 unless the user set it explicitly
 
 test('normalizeHermesHomeRoot expands a literal leading ~ against the home directory, not cwd', () => {
   assert.equal(
-    normalizeHermesHomeRoot('~/.hermes', { pathModule: path.posix, homedir: '/Users/test' }),
-    '/Users/test/.hermes'
+    normalizeHermesHomeRoot('~/.sana', { pathModule: path.posix, homedir: '/Users/test' }),
+    '/Users/test/.sana'
   )
   assert.equal(
-    normalizeHermesHomeRoot('~/.hermes/profiles/oracle', { pathModule: path.posix, homedir: '/Users/test' }),
-    '/Users/test/.hermes'
+    normalizeHermesHomeRoot('~/.sana/profiles/oracle', { pathModule: path.posix, homedir: '/Users/test' }),
+    '/Users/test/.sana'
   )
   assert.equal(
-    normalizeHermesHomeRoot('~\\.hermes', { pathModule: path.win32, homedir: 'C:\\Users\\test' }),
-    'C:\\Users\\test\\.hermes'
+    normalizeHermesHomeRoot('~\\.sana', { pathModule: path.win32, homedir: 'C:\\Users\\test' }),
+    'C:\\Users\\test\\.sana'
   )
   assert.equal(normalizeHermesHomeRoot('~', { pathModule: path.posix, homedir: '/Users/test' }), '/Users/test')
 })
 
 test('normalizeHermesHomeRoot maps profile homes back to the global Hermes root', () => {
   assert.equal(
-    normalizeHermesHomeRoot('/Users/test/.hermes/profiles/oracle', { pathModule: path.posix }),
-    '/Users/test/.hermes'
+    normalizeHermesHomeRoot('/Users/test/.sana/profiles/oracle', { pathModule: path.posix }),
+    '/Users/test/.sana'
   )
   assert.equal(
     normalizeHermesHomeRoot('C:\\Users\\test\\AppData\\Local\\hermes\\profiles\\oracle', { pathModule: path.win32 }),
     'C:\\Users\\test\\AppData\\Local\\hermes'
   )
-  assert.equal(normalizeHermesHomeRoot('/Users/test/.hermes', { pathModule: path.posix }), '/Users/test/.hermes')
+  assert.equal(normalizeHermesHomeRoot('/Users/test/.sana', { pathModule: path.posix }), '/Users/test/.sana')
 })
 
 test('pathEnvKey finds the platform-cased PATH key', () => {
@@ -244,14 +244,14 @@ test('Desktop launched from a named profile keeps that profile out of the defaul
     },
     root => {
       const currentEnv = {
-        HERMES_HOME: path.join(root, 'profiles', 'work'),
+        SANA_HOME: path.join(root, 'profiles', 'work'),
         TLON_SHIP_CODE: 'work-code',
         OP_SERVICE_ACCOUNT_TOKEN: 'work-op',
         OPENAI_API_KEY: 'shell-key'
       }
 
       assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'default', currentEnv }), {
-        HERMES_HOME: currentEnv.HERMES_HOME,
+        SANA_HOME: currentEnv.SANA_HOME,
         OPENAI_API_KEY: 'shell-key'
       })
       assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'work', currentEnv }), currentEnv)
@@ -274,7 +274,7 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
   }
 
   const currentEnv = {
-    HERMES_HOME: 'c:\\users\\test\\appdata\\local\\HERMES',
+    SANA_HOME: 'c:\\users\\test\\appdata\\local\\HERMES',
     Path: 'C:\\Windows',
     Telegram_Bot_Token: 'root-token'
   }
@@ -283,5 +283,5 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
     profileBackendParentEnv({ hermesHome: root, profile, currentEnv, platform: 'win32', fsModule })
 
   assert.deepEqual(scoped('default'), currentEnv)
-  assert.deepEqual(scoped('urbot'), { HERMES_HOME: currentEnv.HERMES_HOME, Path: 'C:\\Windows' })
+  assert.deepEqual(scoped('urbot'), { SANA_HOME: currentEnv.SANA_HOME, Path: 'C:\\Windows' })
 })

@@ -265,7 +265,7 @@ def test_grok_mint_is_short_lived_and_the_socket_url_carries_the_model(keys, ven
 
 
 def test_grok_waits_out_a_comma_pause_before_answering(keys, vendor, monkeypatch):
-    # Rig: "Go to the Hermes Agent repo on GitHub, find ..." has a 0.53-0.68 s comma pause, and
+    # Rig: "Go to the SANA Agent repo on GitHub, find ..." has a 0.53-0.68 s comma pause, and
     # xAI's 200 ms server-VAD default answered into it ("I'll head to the."). A turn may not end in
     # under 650 ms of silence, nor wait past 1 s (every reply's latency pays it).
     keys.available = {"grok-live"}

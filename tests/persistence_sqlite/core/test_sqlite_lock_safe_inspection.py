@@ -274,7 +274,7 @@ def test_probe_and_connect_do_not_race(tmp_path, clean_registry, monkeypatch):
 
 def test_read_only_holder_is_tracked(tmp_path, clean_registry, monkeypatch):
     """End-to-end: a real read-only store holder blocks byte-probes."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     db_path = tmp_path / "state.db"
     seed = StoreHolder(db_path)
     create_session(seed, "s1", "cli")
@@ -303,7 +303,7 @@ def test_repair_connections_are_tracked_for_byte_probe_safety(tmp_path, clean_re
     (``howtocorrupt`` §2.2), letting an external writer commit into the database
     the repair still believed it owned.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from persistence.sqlite._state.repair import _connect_repair_durable, _repair_conn
 
     db_path = tmp_path / "state.db"

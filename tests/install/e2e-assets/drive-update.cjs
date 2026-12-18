@@ -68,7 +68,7 @@ async function main() {
   const { runUpdateWindowChat } = await import('./update-window-chat.mjs')
   const { isolateUpdateWindowEnvironment, isolatedElectronArgs, updateWindowEnvironment } = await import('./smoke-env.mjs')
   const origin = nativeHandoff ? 'bundled' : 'source'
-  const root = nativeHandoff ? path.join(path.dirname(exePath), 'resources', 'agent-payload') : path.join(process.env.HERMES_HOME, 'hermes-agent')
+  const root = nativeHandoff ? path.join(path.dirname(exePath), 'resources', 'agent-payload') : path.join(process.env.SANA_HOME, 'hermes-agent')
   const capturedEnv = updateWindowEnvironment(process.env, root, origin)
   const launchEnv = isolateUpdateWindowEnvironment(capturedEnv)
   if (!nativeHandoff) {
@@ -84,7 +84,7 @@ async function main() {
     executablePath: exePath,
     args: isolatedElectronArgs(['--disable-gpu', '--no-sandbox', '--force-renderer-accessibility'], userData),
     cwd: path.dirname(exePath),
-    // Inherit the driver's env: HERMES_HOME (isolated install) and
+    // Inherit the driver's env: SANA_HOME (isolated install) and
     // GIT_CONFIG_GLOBAL (URL redirect to the staged serve repo) MUST reach
     // the main process so its update check fetches from the staged repo.
     env: launchEnv,
@@ -151,18 +151,18 @@ async function main() {
 
   // ── Wait for the hand-off to take over ────────────────────────────────
   // Clicking Update now spawns the detached updater (desktop-update.ps1 or
-  // the staged binary), which claims HERMES_HOME/.hermes-update-in-progress
+  // the staged binary), which claims SANA_HOME/.hermes-update-in-progress
   // and then the desktop quits. We do NOT rely on Playwright's app 'close'
   // event: when the app self-quits for the hand-off that event is
   // unreliable (attempt 8 timed out on it even though the hand-off log
-  // proved the desktop had exited and `hermes update` was already running).
+  // proved the desktop had exited and `sana update` was already running).
   //
   // The authoritative "hand-off started" signal is the marker file (or the
   // result JSON, if the whole update finished fast). Poll for either, and
   // also accept a genuine app close. Any one is success — the PowerShell
   // driver owns asserting the update's OUTCOME (sha, marker cleanup,
   // relaunch) after we return.
-  const hermesHome = process.env.HERMES_HOME
+  const hermesHome = process.env.SANA_HOME
   const markerPath = hermesHome ? path.join(hermesHome, '.hermes-update-in-progress') : null
   const resultPath = hermesHome ? path.join(hermesHome, '.hermes-update-result.json') : null
 

@@ -93,7 +93,7 @@ async def test_local_viewer_silence(case, tmp_path, monkeypatch, record_property
     held = case.startswith("E-")
     answer, scripts = _scripted_replies(case)
     managed = case.startswith(("M-", "N-"))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("gateway.run._hermes_home", tmp_path)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-fake-e2e")
     checks = []
@@ -291,7 +291,7 @@ async def test_late_steer_seals_only_the_visible_first_reply(first, tmp_path, mo
     from types import SimpleNamespace
     from gateway.session_busy_controls import correct
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setattr('gateway.run._hermes_home', tmp_path)
     monkeypatch.setenv('OPENAI_API_KEY', 'sk-fake-e2e')
     plugins._reset_plugin_managers_for_tests()

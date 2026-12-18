@@ -32,7 +32,7 @@ def _owner(home, monkeypatch):
     from gateway.session_controls import AuthorityConnection
     home.mkdir(parents=True, exist_ok=True)
     (home / 'config.yaml').write_text(json.dumps({'model': {'default': 'm'}}))
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     monkeypatch.setattr(run, '_hermes_home', home)
     store = SessionStore(home / 'sessions', GatewayConfig())
     runner = SimpleNamespace(session_store=store, _session_db=store.persistence, adapters={}, _draining=False,

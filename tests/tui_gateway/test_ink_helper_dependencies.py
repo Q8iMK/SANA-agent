@@ -5,7 +5,7 @@ Ink runs ``ui-tui/scripts/gateway_bootstrap.py`` (``localGatewayBootstrap.ts``) 
 ``PYTHONPATH=<root>`` only. On a source install ``HERMES_PYTHON`` is PM's store Python, which owns no
 packages, so the launcher's own activation never reaches these children. Each child here runs with
 ``-S`` -- the test interpreter's site-packages are out of reach, exactly like the store Python's --
-and its dependencies are importable only through a generation committed in the temp HERMES_HOME.
+and its dependencies are importable only through a generation committed in the temp SANA_HOME.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def _ink_child(script: str, *args: str, scripts: Path = _SCRIPTS, **env: str) ->
 def test_gateway_bootstrap_reaches_a_verdict_on_the_store_python():
     """With no owner running, discovery's fallback imports a dependency (gateway.status -> utils ->
     hermes_yaml -> ruamel). The bootstrap must answer with its bounded gateway verdict, not die on
-    the import -- which left a fresh `hermes --tui` unable to start or recover a gateway at all."""
+    the import -- which left a fresh `sana --tui` unable to start or recover a gateway at all."""
     _commit_generation()
 
     child = _ink_child("gateway_bootstrap.py")
@@ -99,7 +99,7 @@ def test_store_python_without_a_generation_names_the_remedy():
     lines = bootstrap.stderr.strip().splitlines()
     assert bootstrap.returncode == 1
     assert lines[0] == "gateway unavailable: bootstrap_dependencies", bootstrap.stderr
-    assert lines[-1] == "gateway unavailable: run `hermes pm repair`, then restart the TUI", bootstrap.stderr
+    assert lines[-1] == "gateway unavailable: run `sana pm repair`, then restart the TUI", bootstrap.stderr
 
 
 def test_clipboard_helper_without_a_generation_answers_false(tmp_path):

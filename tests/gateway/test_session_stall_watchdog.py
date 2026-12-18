@@ -525,7 +525,7 @@ async def test_stall_policy_owner_latch_and_source_log_conservation(tmp_path, mo
     owner.mkdir(); launch.mkdir()
     (owner / "config.yaml").write_text(yaml.safe_dump({} if setting is None else {"display": {"suppress_warning_notifications": setting}}))
     (launch / "config.yaml").write_text(yaml.safe_dump({"display": {"suppress_warning_notifications": setting is not True}}))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     for home, muted in [(owner, setting is True), (launch, setting is not True), (owner, setting is True)]:
         adapter = _FakeAdapter()
         runner = _runner_for_stall(adapter)

@@ -66,16 +66,16 @@ def _branches(repo):
 
 def test_an_orphan_branch_lives_as_long_as_its_owning_session(tmp_path, monkeypatch):
     repo = _repo(tmp_path, "main")
-    runner_home = Path(os.environ["HERMES_HOME"])
+    runner_home = Path(os.environ["SANA_HOME"])
     owner_home = tmp_path / "other-profile"
     owner_home.mkdir()
 
     # Created by a session another profile has since archived: that profile's store decides,
     # not the one running the pass, so it is reaped however fresh.
-    monkeypatch.setenv("HERMES_HOME", str(owner_home))
+    monkeypatch.setenv("SANA_HOME", str(owner_home))
     _session(owner_home, "done", archived=True)
     done = _session_lane(repo, monkeypatch, "done")
-    monkeypatch.setenv("HERMES_HOME", str(runner_home))
+    monkeypatch.setenv("SANA_HOME", str(runner_home))
     _session(runner_home, "live")
     live = _session_lane(repo, monkeypatch, "live")  # live owner: kept however idle
     _backdate(repo, live)
@@ -95,7 +95,7 @@ def test_an_orphan_branch_lives_as_long_as_its_owning_session(tmp_path, monkeypa
 def test_an_orphan_branch_holding_unpushed_commits_is_never_reaped(tmp_path, monkeypatch):
     """No remote, trunk ``master``: the local trunk is what counts as already-kept."""
     repo = _repo(tmp_path, "master")
-    _session(Path(os.environ["HERMES_HOME"]), "done", archived=True)
+    _session(Path(os.environ["SANA_HOME"]), "done", archived=True)
     finished = _session_lane(repo, monkeypatch, "done", work=True)
     _git(repo, "branch", "hermes/hermes-redundant")
     _backdate(repo, "hermes/hermes-redundant")

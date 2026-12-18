@@ -11,7 +11,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerPluginFilesIpc } from './plugin-files-ipc'
 
 const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-plugin-files-ipc-')))
-const hermesHome = path.join(scratch, '.hermes')
+const hermesHome = path.join(scratch, '.sana')
 const vault = path.join(scratch, 'Vault')
 fs.mkdirSync(hermesHome)
 fs.mkdirSync(vault)

@@ -3,7 +3,7 @@ rebuilds it from after the process is gone, the record says how it may resume, a
 startup sweep for the record's life.
 
 Only the model is scripted; the child build, registry, store, async dispatch, boot recovery and the worktree
-sweep are the real ones, against a temp HERMES_HOME.
+sweep are the real ones, against a temp SANA_HOME.
 """
 
 import json

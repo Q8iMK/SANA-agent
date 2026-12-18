@@ -22,7 +22,7 @@
 #   added     programs.hermes-agent    the CLI and the desktop application,
 #                                      because Home Manager separates an
 #                                      installation from a daemon
-#   changed   stateDir (+ "/.hermes")  -> hermesHome, set directly
+#   changed   stateDir (+ "/.sana")  -> hermesHome, set directly
 #
 # To use the module:
 #   imports = [ hermes-agent.homeManagerModules.default ];
@@ -73,7 +73,7 @@
 
       # ── The desktop launcher ───────────────────────────────────────────
       # A GUI launcher reads no shell profile, so home.sessionVariables does
-      # not reach it, and the application would open ~/.hermes while the
+      # not reach it, and the application would open ~/.sana while the
       # services use hermesHome. Thus the launcher carries the value itself.
       #
       # HERMES_MANAGED rides along only when the services are enabled. That
@@ -82,7 +82,7 @@
       # activation and no managed configuration, so the application must not
       # claim one and refuse an edit that nothing else owns.
       desktopEnvironment = {
-        HERMES_HOME = cfg.hermesHome;
+        SANA_HOME = cfg.hermesHome;
       }
       // lib.optionalAttrs cfg.enable {
         inherit (processEnvironment) HERMES_MANAGED;
@@ -207,9 +207,9 @@
       # from it, and never the reverse.
       options.programs.hermes-agent = {
         enable = lib.mkEnableOption ''
-          the Hermes Agent command line application.
+          the SANA Agent command line application.
 
-          This adds `hermes` to home.packages, and exports HERMES_HOME with
+          This adds `hermes` to home.packages, and exports SANA_HOME with
           home.sessionVariables. An interactive shell then uses the same
           state as `services.hermes-agent`
         '';
@@ -231,11 +231,11 @@
 
         desktop = {
           enable = lib.mkEnableOption ''
-            the Hermes Desktop application (Electron).
+            the SANA Desktop application (Electron).
 
             This adds `hermes-desktop` to home.packages, with an XDG
             launcher entry on Linux. The launcher starts the same Hermes
-            runtime that `package` gives, and reads the HERMES_HOME of
+            runtime that `package` gives, and reads the SANA_HOME of
             `services.hermes-agent`. Thus the application, the interactive
             shell and the services share one state directory.
 
@@ -273,16 +273,16 @@
         // {
           hermesHome = lib.mkOption {
             type = lib.types.str;
-            default = "${config.home.homeDirectory}/.hermes";
-            defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.hermes"'';
+            default = "${config.home.homeDirectory}/.sana";
+            defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/.sana"'';
             description = ''
-              The value of HERMES_HOME. This state directory holds
+              The value of SANA_HOME. This state directory holds
               config.yaml, .env, auth.json, the sessions, the skills, the
               memory and the cron jobs.
 
-              The NixOS module takes a `stateDir` and adds `/.hermes` to it.
-              This module sets HERMES_HOME directly. Thus an existing
-              ~/.hermes continues to work, and you can give the directory any
+              The NixOS module takes a `stateDir` and adds `/.sana` to it.
+              This module sets SANA_HOME directly. Thus an existing
+              ~/.sana continues to work, and you can give the directory any
               name.
             '';
             example = "/home/alice/.hermes-work";
@@ -315,13 +315,13 @@
         # daemon at all.
         (lib.mkIf cfgPrograms.enable {
           home.packages = [ cfgPrograms.package ];
-          home.sessionVariables.HERMES_HOME = cfg.hermesHome;
+          home.sessionVariables.SANA_HOME = cfg.hermesHome;
         })
 
         # A launcher from the desktop menu reads no shell profile, so the
-        # HERMES_HOME that `programs.enable` exports does not reach it. Home
+        # SANA_HOME that `programs.enable` exports does not reach it. Home
         # Manager writes only systemd.user.sessionVariables into
-        # environment.d, and this module does not put HERMES_HOME there,
+        # environment.d, and this module does not put SANA_HOME there,
         # because that file applies to each user unit. Thus the launcher
         # carries the value itself. See desktopEnvironment above.
         (lib.mkIf cfgPrograms.desktop.enable {
@@ -413,7 +413,7 @@
             # ── Linux: systemd user services ───────────────────────────────
             (lib.mkIf (isLinux && cfg.gateway.enable) {
               systemd.user.services.hermes-agent = mkUnit {
-                description = "Hermes Agent Gateway";
+                description = "SANA Agent Gateway";
                 argv = common.gatewayArgv cfg;
               };
             })

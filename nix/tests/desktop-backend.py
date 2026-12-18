@@ -29,7 +29,7 @@ def _processes_under(home: Path) -> list[int]:
 desktop, expected = sys.argv[1:]
 with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
     home = Path(temporary)
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     legacy = hermes_home / "hermes-agent"
     (legacy / "hermes_cli").mkdir(parents=True)
     (legacy / "hermes_cli" / "main.py").touch()
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
     env = {
         "PATH": os.environ["PATH"],
         "HOME": str(home),
-        "HERMES_HOME": str(hermes_home),
+        "SANA_HOME": str(hermes_home),
         "HERMES_DESKTOP_USER_DATA_DIR": str(home / "electron"),
         "XDG_RUNTIME_DIR": str(runtime),
         "XDG_CONFIG_HOME": str(home / ".config"),
@@ -79,7 +79,7 @@ with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
                     output += desktop_log.read_text()
                 assert "WRONG_BACKEND_SELECTED" not in output, output
                 assert child.poll() is None, output
-                # Desktop attaches to `hermes gateway ensure` (the daemon serves the dashboard), so
+                # Desktop attaches to `sana gateway ensure` (the daemon serves the dashboard), so
                 # readiness is Desktop's own attach line, not a spawned `hermes serve` sentinel.
                 if "[backend] Hermes gateway is ready" in output:
                     assert f"[backend] using existing Hermes CLI at {expected}" in output, output
@@ -97,7 +97,7 @@ with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
                 child.wait(timeout=5)
             # The desktop spawns its backend in its own session (hermes serve outlives a
             # window close on purpose), so killing cage's group leaves that gateway writing
-            # under HERMES_HOME while the tempdir is removed. Stop everything still rooted
+            # under SANA_HOME while the tempdir is removed. Stop everything still rooted
             # in this home before cleanup; the sandbox has no other processes to confuse.
             survivors = _processes_under(home)
             for pid in survivors:

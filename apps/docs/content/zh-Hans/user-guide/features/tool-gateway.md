@@ -31,7 +31,7 @@ Tool Gateway 仅对 **[付费](https://portal.nousresearch.com/manage-subscripti
 检查当前状态：
 
 ```bash
-hermes status
+sana status
 ```
 
 在输出中找到 **Nous Tool Gateway** 小节：会标明哪些工具经订阅网关启用、哪些使用直连 Key、哪些尚未配置。
@@ -40,7 +40,7 @@ hermes status
 
 ### 在模型配置流程中
 
-运行 `hermes model` 并选择 Nous Portal 作为提供商时，Hermes 会主动询问是否启用 Tool Gateway：
+运行 `sana model` 并选择 Nous Portal 作为提供商时，Hermes 会主动询问是否启用 Tool Gateway：
 
 ```
 Your Nous subscription includes the Tool Gateway.
@@ -102,7 +102,7 @@ browser:
 3. **TTS** — `text_to_speech` 走网关的 OpenAI Audio 端点  
 4. **浏览器** — `browser_exec` 等浏览器工具驱动网关 Browser Use 端点提供的云端浏览器会话  
 
-网关使用 Nous Portal 凭据认证（在 `hermes model` 完成后写入 `~/.hermes/auth.json`）。
+网关使用 Nous Portal 凭据认证（在 `sana model` 完成后写入 `~/.sana/auth.json`）。
 
 ### 优先级
 
@@ -134,7 +134,7 @@ web:
 ## 查看状态
 
 ```bash
-hermes status
+sana status
 ```
 
 **Nous Tool Gateway** 小节示例：
@@ -153,7 +153,7 @@ hermes status
 
 ## 进阶：自建网关
 
-若使用自建或自定义网关，可在 `~/.hermes/.env` 中用环境变量覆盖端点：
+若使用自建或自定义网关，可在 `~/.sana/.env` 中用环境变量覆盖端点：
 
 ```bash
 TOOL_GATEWAY_DOMAIN=nousresearch.com     # 网关路由基础域名
@@ -184,4 +184,4 @@ FIRECRAWL_GATEWAY_URL=https://...         # 单独覆盖 Firecrawl 端点
 
 ### Modal 算在 Tool Gateway 里吗？
 
-Modal（无服务器终端后端）可作为 Nous 订阅的可选附加能力，但**不会**由 Tool Gateway 安装向导一并打开——请单独通过 `hermes setup terminal` 或在 `config.yaml` 中配置。
+Modal（无服务器终端后端）可作为 Nous 订阅的可选附加能力，但**不会**由 Tool Gateway 安装向导一并打开——请单独通过 `sana setup terminal` 或在 `config.yaml` 中配置。

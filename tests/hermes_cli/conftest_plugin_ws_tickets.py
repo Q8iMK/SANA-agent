@@ -111,7 +111,7 @@ def plugin_webapp_context(tmp_path, monkeypatch):
 
     _reset_for_tests()
     served = serve_webapp(tmp_path, monkeypatch)
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     beta = launch / "profiles" / "beta"
     beta.mkdir(parents=True)
     (launch / ".env").write_text("PLG_TICKET_SENTINEL=launch-secret\n", encoding="utf-8")

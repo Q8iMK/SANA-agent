@@ -45,9 +45,9 @@ def is_secret_env_name(name: str) -> bool:
 # Non-secret runtime-location flags that repo-root modules a sandbox script
 # imports may read at import time. HERMES_DELEGATED_CHILD_CONTEXT must ride
 # along or a child that imports Hermes code loses the Kanban mutation guard
-# while still inheriting HERMES_HOME.
+# while still inheriting SANA_HOME.
 _HERMES_CHILD_ALLOWED = frozenset({
-    "HERMES_HOME", "HERMES_PROFILE", "HERMES_CONFIG", "HERMES_ENV", "HERMES_DELEGATED_CHILD_CONTEXT",
+    "SANA_HOME", "HERMES_PROFILE", "HERMES_CONFIG", "HERMES_ENV", "HERMES_DELEGATED_CHILD_CONTEXT",
 })
 
 # Windows-only: without these the CRT itself fails — socket.socket() raises
@@ -169,13 +169,13 @@ def _build_child_env(*, rpc_endpoint: str, rpc_token: str, tmpdir: str,
     child_env.pop("HERMES_TIMEZONE", None)
     apply_subprocess_home_env(child_env)
     # Multiplexed gateway/Desktop (#110303): the server process env carries the machine-default
-    # HERMES_HOME, but this turn runs under a per-profile override (ContextVar bound per turn).
+    # SANA_HOME, but this turn runs under a per-profile override (ContextVar bound per turn).
     # The scrub above passed the stale default through; rewrite it so skill scripts see the
     # active profile's home — the same per-turn rewrite apply_subprocess_home_env does for HOME.
     # No override (dedicated per-profile process) → leave the inherited value untouched.
     _home_override = get_hermes_home_override()
     if _home_override:
-        child_env["HERMES_HOME"] = _home_override
+        child_env["SANA_HOME"] = _home_override
         apply_scratch_tmp_env(child_env)  # TMPDIR follows the routed home, like HOME does
     # PYTHONPATH: the staging dir (hermes_tools.py) must always be importable even when project
     # mode changes CWD. Hermes's root is added ONLY when the child runs in Hermes's Python env —

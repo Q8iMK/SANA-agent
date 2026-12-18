@@ -139,12 +139,12 @@ def scrub_kanban_env(env: Mapping[str, str] | MutableMapping[str, str]) -> dict[
 
     The marker's value is the fenced board ROOT, so the fence applies to the lineage's
     board and not to every Kanban DB the descendant touches: a child running a repro
-    against a temp ``HERMES_HOME`` got a silently read-only board there. An inherited
-    path-valued marker is kept (a grandchild that moved HERMES_HOME must not re-fence
+    against a temp ``SANA_HOME`` got a silently read-only board there. An inherited
+    path-valued marker is kept (a grandchild that moved SANA_HOME must not re-fence
     onto its scratch root and unfence the real one).
     """
     cleaned = {k: v for k, v in env.items() if k not in KANBAN_ENV_KEYS}
-    # Only the gateway mints ``kanban`` sessions: a descendant ``hermes chat`` sending it is refused.
+    # Only the gateway mints ``kanban`` sessions: a descendant ``sana chat`` sending it is refused.
     if cleaned.get("HERMES_SESSION_SOURCE") == "kanban":
         del cleaned["HERMES_SESSION_SOURCE"]
     inherited = str(env.get(DELEGATED_CHILD_ENV_MARKER) or "")

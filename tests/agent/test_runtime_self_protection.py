@@ -166,7 +166,7 @@ def test_normal_command_unaffected(fake_runtime, monkeypatch):
 # A relative target used to be resolved against the process cwd only, so the
 # shell's own `cd` was ignored: `cd <project>; rm -rf .` was blocked whenever the
 # process cwd happened to be an ancestor of the install (the gateway's cwd is
-# usually the user's home), while `cd ~/.hermes/hermes-agent && rm -rf venv` —
+# usually the user's home), while `cd ~/.sana/hermes-agent && rm -rf venv` —
 # the delete this floor exists for — passed.
 
 

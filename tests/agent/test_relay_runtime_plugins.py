@@ -1279,7 +1279,7 @@ agent_version = "test"
     try:
         for profile in ("profile-a", "profile-b"):
             session_id = f"native-export-{profile}"
-            monkeypatch.setenv("HERMES_HOME", str(tmp_path / profile))
+            monkeypatch.setenv("SANA_HOME", str(tmp_path / profile))
             profile_key = relay_runtime.current_profile_key()
             lease = relay_runtime.SESSION_COORDINATOR.acquire_conversation(
                 profile_key=profile_key,

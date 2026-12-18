@@ -18,8 +18,8 @@ Playwright suites in `apps/desktop` stay cheaper.
 
 - **App legs**: one headless Electron + Vite dev server per leg, each at a git ref (`origin/main`,
   a sha, `<sha>~2`, `v1.0.2`, `pr:<number>`) or an existing checkout path. Each leg has its own
-  fake `HOME`/`HERMES_HOME`/XDG dirs, its own Electron `userData`, and a CDP port.
-- **Fake machines**: a `hermes gateway run` + `hermes serve` pair per machine, at any ref or tag
+  fake `HOME`/`SANA_HOME`/XDG dirs, its own Electron `userData`, and a CDP port.
+- **Fake machines**: a `sana gateway run` + `hermes serve` pair per machine, at any ref or tag
   (`HEAD` means the last leg's tree). Every leg gets its own copy of each machine, pre-saved as a
   token connection, because a backend trusts exactly one dev-renderer origin
   (`HERMES_DESKTOP_DEV_SERVER`), and because one leg's update checks or chats must not leak into
@@ -92,14 +92,14 @@ downloads its binary at `require` time, so a plain `pnpm install` leaves
 preparation after the install, which unpacks the lock-pinned binary from the download cache.
 
 **Python:** app legs run their tree's own activation (`scripts/hermes-python`), which syncs that
-tree's PM env and stages `<tree>/.hermes/bin/hermes`; Electron's backend then runs on that env's
+tree's PM env and stages `<tree>/.sana/bin/sana`; Electron's backend then runs on that env's
 `venv/bin/python`. Machines use the venv of the env `desktop-rig` itself runs in
 (`--machine-python` overrides). A fake home needs a venv interpreter: PM's store Python with a
 site-packages `PYTHONPATH` refuses to start without a committed env for the fake home.
 
 **About's "Desktop app" version:** a dev (unpackaged) Electron has no install stamp, so the row
-comes from `<tree>/.hermes/bin/hermes --version` run with the app's `HERMES_HOME`. That launcher
-finds its env through `<HERMES_HOME>/installs/<key>`, which a fake home lacks, so the row would
+comes from `<tree>/.sana/bin/sana --version` run with the app's `SANA_HOME`. That launcher
+finds its env through `<SANA_HOME>/installs/<key>`, which a fake home lacks, so the row would
 read "Version unavailable". The rig links the fake home's `installs/<key>` to the tree's own
 record so legs show their real version.
 
@@ -116,7 +116,7 @@ its environment. `down`:
    starts in its own session), TERM then KILL;
 3. checks every recorded port is free and deletes the run's socket dir.
 
-Nothing is matched by command-line substring, no `hermes gateway stop`, no service manager: the
+Nothing is matched by command-line substring, no `sana gateway stop`, no service manager: the
 user's own gateway and app carry no run tag and are out of reach.
 
 Chromium puts unix sockets under `TMPDIR`, and a socket path is capped at 108 bytes, so legs use a

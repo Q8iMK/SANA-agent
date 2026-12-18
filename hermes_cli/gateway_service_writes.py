@@ -29,7 +29,7 @@ def write_account_here() -> str | None:
     """``gateway_service_owner.foreign_service_home_account`` for the process home, with the previous
     release's placeholder for an unknown account read as ``UNKNOWN_ACCOUNT``."""
     from hermes_cli import gateway_service_owner as owner
-    account = owner.foreign_service_home_account(os.environ.get("HERMES_HOME", ""))
+    account = owner.foreign_service_home_account(os.environ.get("SANA_HOME", ""))
     return UNKNOWN_ACCOUNT if account in _PREVIOUS_UNKNOWN else account
 
 
@@ -90,7 +90,7 @@ def skips_write(what: str, instead: str, command: tuple[str, ...] = ()) -> bool:
         who = f"#{account}" if account.isdigit() else account  # sudo -u reads a bare number as a name
         run = (f" To do it now, run `{shlex.join(('sudo', '-u', who, '--', *command))}`."
                if command and account != UNKNOWN_ACCOUNT else "")
-        print(f"  ⚠ Not writing {what} in {os.environ['HERMES_HOME']}, the service home of {account}. "
+        print(f"  ⚠ Not writing {what} in {os.environ['SANA_HOME']}, the service home of {account}. "
               + instead.format(account=account) + run)
     return True
 
@@ -125,26 +125,26 @@ def account_groups(account: str) -> set[int]:
 
 
 def launcher_root(root: Path, owner: tuple[int, str] | None) -> tuple[Path, Path] | None:
-    """The real checkout and real ``.hermes/bin`` to publish *root*'s launchers into, or None when
+    """The real checkout and real ``.sana/bin`` to publish *root*'s launchers into, or None when
     *owner* ``(uid, name)``, another account, can change the route to either (``_checked_route``)."""
     if owner is None or owner[0] == os.geteuid():  # windows-footgun: ok — owner is set for systemd units only
-        return root.resolve(), (root / ".hermes" / "bin").resolve()
+        return root.resolve(), (root / ".sana" / "bin").resolve()
     groups = account_groups(owner[1])
     if (real := _checked_route(root, groups, create=False)) is None:
         return None
-    out = _checked_route(real / ".hermes" / "bin", groups, create=True)
+    out = _checked_route(real / ".sana" / "bin", groups, create=True)
     return (real, out) if out is not None else None
 
 
 def open_launcher_dirs(real: Path, out: Path, owner: tuple[int, str]) -> None:
-    """Make ``<real>/.hermes`` and *out* for *owner* ``(uid, name)``'s service to reach its launcher while
+    """Make ``<real>/.sana`` and *out* for *owner* ``(uid, name)``'s service to reach its launcher while
     they stay this process's. A missing one is created 0700 (a umask can only narrow that, so it is never
     group- or other-writable), opened without following links, checked to be the directory just made and
     this process's, and set to 0755 on that descriptor. An existing one is never changed: when the
     account cannot search it, RuntimeError names the chmod for the class (owner, group, other) that
     applies to the account."""
     groups = account_groups(owner[1])
-    for path in dict.fromkeys((real / ".hermes", out)):
+    for path in dict.fromkeys((real / ".sana", out)):
         try:
             os.mkdir(path, 0o700)
         except FileExistsError:
@@ -206,8 +206,8 @@ def _checked_route(path: Path, groups: set[int], *, create: bool) -> Path | None
 def keep_account_launcher(root: Path, account: str) -> None:
     """Name the command publishing *root*'s launcher as *account*; RuntimeError if it has none yet."""
     from hermes_cli._launchers import _store_python, store_root
-    local = root / ".hermes" / "bin"
-    # The store the tree records, under the service's HERMES_HOME (the caller binds it), never this
+    local = root / ".sana" / "bin"
+    # The store the tree records, under the service's SANA_HOME (the caller binds it), never this
     # process's HERMES_RUNTIME_DIR.
     python = _store_python(store_root(root, honor_runtime_override=False)) or "python3"
     who = f"#{account}" if account.isdigit() else account  # sudo -u reads a bare number as a name
@@ -234,7 +234,7 @@ def refuse_unknown_unit_account(unit_path: Path) -> bool:
         return True
     print(f"✗ Not rewriting {unit_path}: its [Service] User= or DynamicUser= could not be read, so the "
           "account it runs as is "
-          f"unknown. Fix that line, or reinstall the unit for its account:\n  {prefix} hermes gateway install "
+          f"unknown. Fix that line, or reinstall the unit for its account:\n  {prefix} sana gateway install "
           f"--system --force --run-as-user {shlex.quote(named) if named else '<account>'}")
     return True
 

@@ -45,7 +45,7 @@ def cli_app(monkeypatch, tmp_path, request):
 
     from hermes_cli.web_routers import oauth as oauth_router
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
     cli = tmp_path / "fake-cli"
     cli.write_text(f"#!{sys.executable}\n{_CLI}", encoding="utf-8")

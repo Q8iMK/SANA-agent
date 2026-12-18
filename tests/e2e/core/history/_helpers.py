@@ -1,7 +1,7 @@
 """Transcript-ledger harness for the conversation-history (C3) and prompt-cache (C17) suites.
 
 Everything real except the model: a real ``AIAgent`` + its store on disk in-process, the
-real ``tui_gateway`` stdio JSON-RPC server and the real ``hermes chat -q`` oneshot CLI as
+real ``tui_gateway`` stdio JSON-RPC server and the real ``sana chat -q`` oneshot CLI as
 subprocesses, all pointed at one recording ``FakeLLMServer``. The invariants below read the
 three durable/observable projections of a conversation and cross-check them:
 
@@ -322,7 +322,7 @@ def assert_usage_matches(hermes_home: Path, sids: list[str], records: list[dict[
 def child_env(home: Path, hermes_home: Path, workdir: Path) -> dict[str, str]:
     env = hermes_child_env(_ENV_ALLOW)
     env.update(
-        HOME=str(home), HERMES_HOME=str(hermes_home), PWD=str(workdir),
+        HOME=str(home), SANA_HOME=str(hermes_home), PWD=str(workdir),
         HERMES_TEST_ISOLATION=str(hermes_home),
         # The child's state.db IS this test's sandbox db; the live-DB guard would refuse it
         # because a pytest ancestor is present.
@@ -358,7 +358,7 @@ _SID_RE = re.compile(r"^session_id:\s*(\S+)\s*$", re.MULTILINE)
 
 def run_oneshot(env: dict[str, str], cwd: Path, prompt: str, spawned: Spawned, *,
                 resume: str | None = None, timeout: float = 180.0) -> tuple[str, str]:
-    """``hermes chat -q PROMPT -Q [--resume SID]`` in a fresh process -> (stdout, durable sid)."""
+    """``sana chat -q PROMPT -Q [--resume SID]`` in a fresh process -> (stdout, durable sid)."""
     cmd = [sys.executable, "-m", "hermes_cli.main", "chat", "-q", prompt, "-Q"]
     if resume:
         cmd += ["--resume", resume]
@@ -395,7 +395,7 @@ class TuiGateway:
         self.stored: dict[str, str] = {}
 
     def __enter__(self) -> TuiGateway:
-        # A ``hermes chat -q`` hop leaves the always-on gateway owning this home, and the standalone
+        # A ``sana chat -q`` hop leaves the always-on gateway owning this home, and the standalone
         # stdio entry refuses a home a gateway owns (it would be a second state.db writer). Stop
         # the owner first so each "gw" hop is still a fresh process on the same durable store.
         subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "stop"], cwd=self.cwd,

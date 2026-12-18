@@ -32,7 +32,7 @@ PIPELINE = ("received", "admitted", "claimed", "worker_start", "agent_ready", "p
 async def test_a_streamed_gateway_turn_logs_its_hops_in_order(monkeypatch, caplog):
     import gateway.run as gateway_run
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     authority = MagicMock()
     authority.sessions = {"sid": MagicMock()}
     authority.db.get_session.return_value = {"runtime_generation": 1}

@@ -22,13 +22,13 @@ def two_profiles(monkeypatch, tmp_path):
     from gateway.session_authority import SessionAuthority
     from hermes_cli import web_server as server
 
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     beta = launch / "profiles" / "beta"
     beta.mkdir(parents=True)
     for home in (launch, beta):
         (home / "config.yaml").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     registry = SessionAuthorities(launch, multiplexed=True)
     runner = SimpleNamespace(_draining=False, session_authorities=registry)
     authorities = {}

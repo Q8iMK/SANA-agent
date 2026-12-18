@@ -7,7 +7,7 @@ def test_creator_origin_survives_without_dependency_parent(tmp_path, monkeypatch
     from hermes_cli import kanban_db as kb, kanban_db_connect as kbc, kanban_db_notify as kn
     from hermes_cli.kanban_db_graph import decompose_triage_task
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     kb.init_db()
     with kbc.connect_closing() as conn:

@@ -3,7 +3,7 @@
 Run from a checkout (Python dependencies installed):
 
 ```sh
-HERMES_HOME=$(mktemp -d) FULL_OUTPUT_CAP_SURFACES=1 \
+SANA_HOME=$(mktemp -d) FULL_OUTPUT_CAP_SURFACES=1 \
   VERIFY_OUTPUT_CAP_REMOVAL=1 PYTHONPATH=$PWD \
   .venv/bin/python evals/output_caps_local_capture.py
 ```
@@ -13,7 +13,7 @@ harness runs against the unchanged baseline with `VERIFY_OUTPUT_CAP_REMOVAL`
 unset, using that checkout's working directory and `PYTHONPATH`. Capture bodies,
 not the fake response length, are the oracle. The fixture exercises installed
 OpenAI, Anthropic and boto3 SDKs; the latter is a local Converse capture, **not an
-AWS call**. The PTY transcript is saved under the disposable `HERMES_HOME`.
+AWS call**. The PTY transcript is saved under the disposable `SANA_HOME`.
 
 ## Boundary
 

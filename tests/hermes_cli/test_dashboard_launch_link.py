@@ -3,7 +3,7 @@
 Any process that can open the loopback port can fetch ``GET /``: another OS account on the host, or a
 networked container on Docker Desktop, whose connections reach host loopback through a VM proxy running
 as the owner's own user. The browser instead receives the token through the one-use launch link
-``hermes dashboard`` prints (``/webapp/launch``), the same handoff the Webapp uses.
+``sana dashboard`` prints (``/webapp/launch``), the same handoff the Webapp uses.
 """
 import io
 import os
@@ -130,23 +130,23 @@ def _printed_link(state) -> str:
 
 
 def test_a_dashboard_started_without_a_terminal_writes_no_live_link(dashboard):
-    """Service-manager output and pipes end up in logs: the start points at `hermes dashboard` instead."""
+    """Service-manager output and pipes end up in logs: the start points at `sana dashboard` instead."""
     printed = _announced(dashboard, io.StringIO())
     assert "/webapp/launch" not in printed and "ticket" not in printed
-    assert "hermes dashboard" in printed
+    assert "sana dashboard" in printed
     assert dashboard.webapp_window_tickets == {}
 
 
 def test_piped_stdout_gets_no_link_even_when_stderr_is_a_terminal(dashboard):
-    """`hermes dashboard | tee log`: the link would land in the log, and printing it on the terminal
+    """`sana dashboard | tee log`: the link would land in the log, and printing it on the terminal
     stderr instead (where ``sys.stdout`` points once the TUI gateway is imported) is not asked for."""
     printed = _announced(dashboard, io.StringIO(), redirected=_Terminal())
-    assert "/webapp/launch" not in printed and "hermes dashboard" in printed
+    assert "/webapp/launch" not in printed and "sana dashboard" in printed
     assert dashboard.webapp_window_tickets == {}
 
 
 def test_a_terminal_stdout_gets_the_link_even_when_stderr_is_piped(dashboard):
-    """`hermes dashboard 2>log`: stdout is the terminal, so the link goes there and never to stderr."""
+    """`sana dashboard 2>log`: stdout is the terminal, so the link goes there and never to stderr."""
     printed = _announced(dashboard, _Terminal(), redirected=io.StringIO())
     assert len(re.findall(r"http://\S+/webapp/launch#\S+", printed)) == 1, printed
 
@@ -198,7 +198,7 @@ def test_the_printed_launch_link_signs_one_tab_in_once(dashboard, monkeypatch):
 
     launch = client.get(urlsplit(link).path)
     assert launch.status_code == 200 and web_server._SESSION_TOKEN not in launch.text
-    assert "hermes dashboard" in launch.text
+    assert "sana dashboard" in launch.text
 
     spent = _spend(client, _ticket(link))
     assert spent.status_code == 200, spent.text
@@ -291,11 +291,11 @@ def test_a_second_hermes_dashboard_without_a_terminal_prints_no_live_link(dashbo
 
     printed = redirected.getvalue() + real_stdout.getvalue()
     monkeypatch.undo()
-    assert "/webapp/launch" not in printed and "hermes dashboard" in printed
+    assert "/webapp/launch" not in printed and "sana dashboard" in printed
 
 
 def test_the_reattach_link_opens_the_profile_and_signs_one_tab_in(dashboard, monkeypatch):
-    """A second `hermes dashboard` in a terminal prints a launch link at the running origin whose
+    """A second `sana dashboard` in a terminal prints a launch link at the running origin whose
     fragment carries its window ticket and the profile the page opens on."""
     import httpx
     from types import SimpleNamespace
@@ -340,5 +340,5 @@ def test_the_reattach_names_the_link_fallback_after_opening_a_browser(dashboard,
 
     out = capsys.readouterr().out
     assert "Opened it in your browser." in out
-    assert "hermes dashboard --no-open" in out
+    assert "sana dashboard --no-open" in out
     assert "/webapp/launch#" not in out

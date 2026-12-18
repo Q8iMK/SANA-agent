@@ -25,7 +25,7 @@ def client(tmp_path, monkeypatch):
     from tui_gateway import server
     from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(server, "_hermes_home", tmp_path)
     server._cfg_cache = server._cfg_sig = server._cfg_path = None
     config_mod._LOAD_CONFIG_CACHE.clear()

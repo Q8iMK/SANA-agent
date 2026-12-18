@@ -48,16 +48,16 @@ describe('pathLeaf', () => {
 
 describe('displayProfilePath', () => {
   it('collapses the home the profile folder lives under, wherever that is', () => {
-    expect(displayProfilePath('/srv/sandbox/home/.hermes')).toBe('~/.hermes')
-    expect(displayProfilePath('/srv/sandbox/home/.hermes/profiles/ops')).toBe('~/.hermes/profiles/ops')
-    expect(displayProfilePath('C:\\Users\\me\\.hermes')).toBe('~/.hermes')
+    expect(displayProfilePath('/srv/sandbox/home/.sana')).toBe('~/.sana')
+    expect(displayProfilePath('/srv/sandbox/home/.sana/profiles/ops')).toBe('~/.sana/profiles/ops')
+    expect(displayProfilePath('C:\\Users\\me\\.sana')).toBe('~/.sana')
   })
 
   it('keeps every character of a dotted path', () => {
     expect(displayProfilePath('/home/me/.cache/x/.hermes-custom')).toBe('~/.cache/x/.hermes-custom')
   })
 
-  it('leaves a custom HERMES_HOME outside a home untouched', () => {
+  it('leaves a custom SANA_HOME outside a home untouched', () => {
     expect(displayProfilePath('/opt/hermes')).toBe('/opt/hermes')
   })
 })

@@ -14,10 +14,10 @@ Karpathy's LLM Wiki: build/query interlinked markdown KB.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/research/llm-wiki` |
+| Source | Optional — install with `sana skills install official/research/llm-wiki` |
 | Path | `optional-skills/research/llm-wiki` |
 | Version | `2.2.0` |
-| Author | Hermes Agent |
+| Author | SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `wiki`, `knowledge-base`, `research`, `notes`, `markdown`, `rag-alternative` |
@@ -54,7 +54,7 @@ Use this skill when the user:
 
 ## Wiki Location
 
-**Location:** Set via `WIKI_PATH` environment variable (e.g. in `${HERMES_HOME:-~/.hermes}/.env`).
+**Location:** Set via `WIKI_PATH` environment variable (e.g. in `${SANA_HOME:-~/.sana}/.env`).
 
 If unset, defaults to `~/wiki`.
 

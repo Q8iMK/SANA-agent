@@ -20,7 +20,7 @@ def _write_key_from_another_process(home: Path, key: str, value: str) -> None:
             "from hermes_cli.config_backend import write_config_key\n"
             "write_config_key(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))\n")
     subprocess.run([sys.executable, "-c", code, str(home / "config.yaml"), key, value],
-                   cwd=_REPO, env={"HERMES_HOME": str(home), "HOME": str(home.parent), "PATH": "/usr/bin:/bin",
+                   cwd=_REPO, env={"SANA_HOME": str(home), "HOME": str(home.parent), "PATH": "/usr/bin:/bin",
                                    "PYTHONPATH": str(_REPO)}, check=True, timeout=120)
 
 
@@ -30,7 +30,7 @@ def prepared(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     repo = tmp_path / "repo"
     repo.mkdir()
     monkeypatch.setattr(paths, "repo_root", lambda: repo)

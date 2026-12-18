@@ -546,8 +546,8 @@ class ProfileCreate(BaseModel):
     # The Desktop bot page's "Share keys & accounts" defaults (hermes_cli.profile_provision).
     mirror_credentials: bool = True
     share_auth: bool = True
-    # Installed async via `hermes -p <name> skills install` (skills_hub.SKILLS_DIR is import-time-bound,
-    # so HERMES_HOME can't redirect it); PIDs go back for the UI to poll.
+    # Installed async via `sana -p <name> skills install` (skills_hub.SKILLS_DIR is import-time-bound,
+    # so SANA_HOME can't redirect it); PIDs go back for the UI to poll.
     hub_skills: list[str] = []
 
 class ProfileRename(BaseModel):
@@ -555,7 +555,7 @@ class ProfileRename(BaseModel):
 
 class ProfileExport(BaseModel):
     extra_files: dict[str, str] = {}  # extra root-level files, filename → text
-    output: str = ""  # archive path; empty → a staging path under HERMES_HOME
+    output: str = ""  # archive path; empty → a staging path under SANA_HOME
 
 class ProfileImport(BaseModel):
     archive: str  # profile .tar.gz on the backend's filesystem

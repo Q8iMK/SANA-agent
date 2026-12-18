@@ -101,7 +101,7 @@ def _notifications_on() -> bool:
 
 
 def finite_turn_delivers_completions() -> bool:
-    """Whether the running turn is a finite one (``hermes chat -q`` / ``-z``) that delivers its owned
+    """Whether the running turn is a finite one (``sana chat -q`` / ``-z``) that delivers its owned
     ``notify_on_complete`` completions itself before it ends (``agent.turn_finite_completions``).
 
     The one rule for every path that arranges delivery: the spawn, a poll promoted to a notify, a
@@ -167,7 +167,7 @@ def _claim_notify_if_running(registry, session) -> bool:
 def _promote(registry, session) -> None:
     """Wire completion delivery for a process just claimed by ``_claim_notify_if_running``.
 
-    CLI, TUI/Desktop and ``hermes chat -q`` drain ``completion_queue``, which the exit path fills
+    CLI, TUI/Desktop and ``sana chat -q`` drain ``completion_queue``, which the exit path fills
     whenever the flag is set. The messaging gateway delivers only through a per-process watcher, so a
     process started silently also needs the chat routing stamped and a watcher armed (the finite-turn
     hold is already installed by the caller before claiming ``notify_on_complete``)."""

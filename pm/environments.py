@@ -79,7 +79,7 @@ def owning_home_root(project_root: Path) -> Path | None:
 
     Dependency state is scoped per data root (``<root>/installs/<install_key>``), but a source
     checkout -- its launchers, product builds and install stamp -- exists once. A launch under
-    another root (a test's temporary ``HERMES_HOME``, a per-task home, a CI service home) borrows
+    another root (a test's temporary ``SANA_HOME``, a per-task home, a CI service home) borrows
     it: the root that installed it already holds committed state for it, under the root the
     checkout sits in (``<root>/hermes-agent``) or else the platform default root. ``None`` when
     the active root's state is that state (the owner itself, or one of its profiles), and when no
@@ -112,8 +112,8 @@ def _launcher_bound_root(project_root: Path, candidates: list[Path]) -> Path | N
     """The candidate whose ``tools/`` holds the live interpreter the checkout's launcher execs."""
     from hermes_cli._launchers import _launcher_python
 
-    local = project_root / ".hermes" / "bin"
-    for name in (("hermes.exe", "hermes.cmd") if os.name == "nt" else ("hermes",)):
+    local = project_root / ".sana" / "bin"
+    for name in (("sana.exe", "sana.cmd") if os.name == "nt" else ("sana",)):
         python = _launcher_python(local / name)
         if python is None or not python.is_file():
             continue
@@ -203,7 +203,7 @@ def _payload_manifest(root: Path) -> tuple[dict, Path] | None:
         runtime = manifest.get("runtime", {})
         commands = runtime.get("commands", {}) if isinstance(runtime, dict) else None
         well_formed = (isinstance(commands, dict)
-                       and isinstance(commands.get("hermes", ""), str)
+                       and isinstance(commands.get("sana", ""), str)
                        and all(isinstance(manifest.get(key, ""), str) for key in ("venv", "store")))
         if well_formed and (path.parent / manifest["repo"]).resolve() == root:
             return manifest, path.parent
@@ -239,7 +239,7 @@ def _payload_hermes_command(root: Path) -> Path | None:
     payload = _payload_manifest(root)
     if not payload:
         return None
-    command = payload[0].get("runtime", {}).get("commands", {}).get("hermes")
+    command = payload[0].get("runtime", {}).get("commands", {}).get("sana")
     return _payload_path(payload[1], command, "launcher") if command else None
 
 
@@ -256,7 +256,7 @@ def cli_command_name(project_root: Path) -> str:
     (``hermes-canary``) so it never shadows another install's ``hermes``.
     """
     command = _payload_hermes_command(Path(project_root).resolve())
-    return command.name.removesuffix(".exe") if command else "hermes"
+    return command.name.removesuffix(".exe") if command else "sana"
 
 
 def own_cli_command_name() -> str:
@@ -268,16 +268,16 @@ def own_cli_command_name() -> str:
     try:
         return cli_command_name(Path(project_root_str()))
     except (RuntimeError, ValueError, OSError):
-        return "hermes"
+        return "sana"
 
 
 @functools.cache
 def cli_launcher_names() -> frozenset[str]:
-    """Lowercased file names that start THIS install's CLI: ``hermes``/``hermes.exe``, and a desktop
+    """Lowercased file names that start THIS install's CLI: ``hermes``/``sana.exe``, and a desktop
     channel build's qualified launcher (``hermes-canary.exe``), which a Microsoft Store install's
     sign-in launcher runs through its app execution alias (#154335). Read once per process."""
     name = own_cli_command_name().lower()
-    return frozenset({"hermes", "hermes.exe", name, f"{name}.exe"})
+    return frozenset({"sana", "sana.exe", name, f"{name}.exe"})
 
 
 def base_venv(project_root: Path) -> Path:
@@ -399,7 +399,7 @@ def own_install_state_dir(project_root: Path) -> Path:
 
 
 def committed_venv_under(project_root: Path, home: Path) -> Path | None:
-    """``own_state_committed_venv`` as a process started with ``HERMES_HOME=home`` would see it.
+    """``own_state_committed_venv`` as a process started with ``SANA_HOME=home`` would see it.
 
     A client that starts a daemon for a home asks this before it picks the daemon's interpreter:
     the daemon selects from that home's root, whatever home the client runs under. Raises
@@ -662,7 +662,7 @@ def _warn_publication_recovery_failure(project_root: Path, exc: RuntimeError) ->
     import logging
 
     logging.getLogger(__name__).warning(
-        "%s; continuing on the last committed dependency environment (run `hermes pm repair` to resolve)",
+        "%s; continuing on the last committed dependency environment (run `sana pm repair` to resolve)",
         exc)
 
 
@@ -753,7 +753,7 @@ def activate_dependencies(project_root: Path) -> None:
     # the build-time source snapshot, not this checkout (#124627): a child that resolves
     # `hermes` off PATH must hit the checkout's own launcher first, never the venv's copy.
     # A sealed payload's launchers live in <payload>/bin instead.
-    directories = [payload_command_dir(project_root) or project_root.resolve() / ".hermes" / "bin"]
+    directories = [payload_command_dir(project_root) or project_root.resolve() / ".sana" / "bin"]
     # A sealed payload's Windows venv redirectors never go on PATH: a shipped venv's still
     # names the build machine, and a generation built since names PM's writable Python copy,
     # which cannot start the package's executables (see venv_command).

@@ -107,12 +107,12 @@ class HomeLayout:
 
     @classmethod
     def active(cls) -> HomeLayout:
-        """Layout for the active Hermes home (respects ``HERMES_HOME`` and context overrides)."""
+        """Layout for the active Hermes home (respects ``SANA_HOME`` and context overrides)."""
         return cls(hermes_constants.get_hermes_home())
 
     @classmethod
     def root(cls, *, home: Optional[PathLike] = None) -> HomeLayout:
-        """Layout for the root Hermes home (``~/.hermes`` or custom installation root)."""
+        """Layout for the root Hermes home (``~/.sana`` or custom installation root)."""
         resolved_root = hermes_constants.get_default_hermes_root(
             home=None if home is None else Path(home)
         )

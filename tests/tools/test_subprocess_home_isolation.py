@@ -1,13 +1,13 @@
 """Tests for subprocess HOME handling in profile mode.
 
-Hermes state stays profile-scoped through HERMES_HOME. Host subprocesses should
+Hermes state stays profile-scoped through SANA_HOME. Host subprocesses should
 keep the user's real HOME by default so external CLIs find existing credentials.
 Containers still use the profile home for persistence, and users can explicitly
 opt into profile HOME isolation on the host.
 
-See: https://github.com/NousResearch/hermes-agent/issues/25114
-See: https://github.com/NousResearch/hermes-agent/issues/36144
-See: https://github.com/NousResearch/hermes-agent/issues/29015
+See: https://github.com/Q8iMK/SANA-agent/issues/25114
+See: https://github.com/Q8iMK/SANA-agent/issues/36144
+See: https://github.com/Q8iMK/SANA-agent/issues/29015
 """
 
 from pathlib import Path
@@ -39,11 +39,11 @@ class TestGetSubprocessHome:
         """Host installs should not hide real ~/.ssh, ~/.gitconfig, ~/.azure, etc."""
         self._host_mode(monkeypatch)
         real_home = tmp_path / "real-home"
-        hermes_home = real_home / ".hermes" / "profiles" / "coder"
+        hermes_home = real_home / ".sana" / "profiles" / "coder"
         profile_home = hermes_home / "home"
         profile_home.mkdir(parents=True)
         monkeypatch.setenv("HOME", str(real_home))
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         from hermes_constants import get_subprocess_home
         assert get_subprocess_home() is None
 
@@ -51,12 +51,12 @@ class TestGetSubprocessHome:
         """A systemd system unit with no HOME at all should still get real HOME repaired."""
         self._host_mode(monkeypatch)
         real_home = tmp_path / "real-home"
-        hermes_home = real_home / ".hermes" / "profiles" / "coder"
+        hermes_home = real_home / ".sana" / "profiles" / "coder"
         profile_home = hermes_home / "home"
         profile_home.mkdir(parents=True)
         monkeypatch.delenv("HOME", raising=False)
         monkeypatch.setenv("HERMES_REAL_HOME", str(real_home))
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         from hermes_constants import get_subprocess_home
         assert get_subprocess_home() == str(real_home)
 
@@ -72,40 +72,40 @@ class TestGetSubprocessHome:
         real_home.mkdir()
         monkeypatch.delenv("HOME", raising=False)
         monkeypatch.setenv("HERMES_REAL_HOME", str(real_home))
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
         from terminal_backends.local import build_subprocess_env
         assert build_subprocess_env()["HOME"] == str(real_home)
 
     def test_container_auto_uses_profile_home_when_home_dir_exists(self, tmp_path, monkeypatch):
         self._container_mode(monkeypatch)
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         profile_home = hermes_home / "home"
         profile_home.mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         from hermes_constants import get_subprocess_home
         assert get_subprocess_home() == str(profile_home)
 
     def test_returns_profile_specific_path(self, tmp_path, monkeypatch):
         """Explicit profile mode keeps the old per-profile HOME behavior."""
         self._host_mode(monkeypatch)
-        profile_dir = tmp_path / ".hermes" / "profiles" / "coder"
+        profile_dir = tmp_path / ".sana" / "profiles" / "coder"
         profile_dir.mkdir(parents=True)
         profile_home = profile_dir / "home"
         profile_home.mkdir()
         monkeypatch.setenv("TERMINAL_HOME_MODE", "profile")
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        monkeypatch.setenv("SANA_HOME", str(profile_dir))
         from hermes_constants import get_subprocess_home
         assert get_subprocess_home() == str(profile_home)
 
     def test_real_mode_repairs_parent_home_already_pointing_at_profile(self, tmp_path, monkeypatch):
         self._host_mode(monkeypatch)
-        profile_dir = tmp_path / ".hermes" / "profiles" / "coder"
+        profile_dir = tmp_path / ".sana" / "profiles" / "coder"
         profile_home = profile_dir / "home"
         profile_home.mkdir(parents=True)
         real_home = tmp_path / "real-home"
         real_home.mkdir()
         monkeypatch.setenv("TERMINAL_HOME_MODE", "real")
-        monkeypatch.setenv("HERMES_HOME", str(profile_dir))
+        monkeypatch.setenv("SANA_HOME", str(profile_dir))
         monkeypatch.setenv("HOME", str(profile_home))
         monkeypatch.setenv("HERMES_REAL_HOME", str(real_home))
 
@@ -117,7 +117,7 @@ class TestGetSubprocessHome:
 
     def test_two_profiles_get_different_homes(self, tmp_path, monkeypatch):
         self._container_mode(monkeypatch)
-        base = tmp_path / ".hermes" / "profiles"
+        base = tmp_path / ".sana" / "profiles"
         for name in ("alpha", "beta"):
             p = base / name
             p.mkdir(parents=True)
@@ -125,10 +125,10 @@ class TestGetSubprocessHome:
 
         from hermes_constants import get_subprocess_home
 
-        monkeypatch.setenv("HERMES_HOME", str(base / "alpha"))
+        monkeypatch.setenv("SANA_HOME", str(base / "alpha"))
         home_a = get_subprocess_home()
 
-        monkeypatch.setenv("HERMES_HOME", str(base / "beta"))
+        monkeypatch.setenv("SANA_HOME", str(base / "beta"))
         home_b = get_subprocess_home()
 
         assert home_a is not None
@@ -153,7 +153,7 @@ class TestMakeRunEnvHomeInjection:
         real_home = tmp_path / "real-home"
         real_home.mkdir()
         monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.setenv("HOME", str(real_home))
         monkeypatch.setenv("PATH", "/usr/bin:/bin")
 
@@ -171,7 +171,7 @@ class TestMakeRunEnvHomeInjection:
         real_home.mkdir()
         monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
         monkeypatch.setenv("TERMINAL_HOME_MODE", "profile")
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.setenv("HOME", str(real_home))
         monkeypatch.setenv("PATH", "/usr/bin:/bin")
 
@@ -185,7 +185,7 @@ class TestMakeRunEnvHomeInjection:
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir()
         # No home/ subdirectory
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.setenv("HOME", "/root")
         monkeypatch.setenv("PATH", "/usr/bin:/bin")
 
@@ -195,7 +195,7 @@ class TestMakeRunEnvHomeInjection:
         assert result["HOME"] == "/root"
 
     def test_no_injection_when_hermes_home_unset(self, monkeypatch):
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("SANA_HOME", raising=False)
         monkeypatch.setenv("HOME", "/home/user")
         monkeypatch.setenv("PATH", "/usr/bin:/bin")
 
@@ -220,7 +220,7 @@ class TestSanitizeSubprocessEnvHomeInjection:
         real_home = tmp_path / "real-home"
         real_home.mkdir()
         monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         base_env = {"HOME": str(real_home), "PATH": "/usr/bin", "USER": "root"}
         from terminal_backends.local import _sanitize_subprocess_env
@@ -237,7 +237,7 @@ class TestSanitizeSubprocessEnvHomeInjection:
         real_home.mkdir()
         monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
         monkeypatch.setenv("TERMINAL_HOME_MODE", "profile")
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         base_env = {"HOME": str(real_home), "PATH": "/usr/bin", "USER": "root"}
         from terminal_backends.local import _sanitize_subprocess_env
@@ -249,7 +249,7 @@ class TestSanitizeSubprocessEnvHomeInjection:
     def test_no_injection_when_home_dir_missing(self, tmp_path, monkeypatch):
         hermes_home = tmp_path / "hermes"
         hermes_home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
         base_env = {"HOME": "/root", "PATH": "/usr/bin"}
         from terminal_backends.local import _sanitize_subprocess_env
@@ -269,10 +269,10 @@ class TestProfileBootstrap:
 
     def test_create_profile_bootstraps_home_dir(self, tmp_path, monkeypatch):
         """create_profile() should create home/ inside the profile dir."""
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".sana"
         home.mkdir()
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
 
         from hermes_cli.profiles import create_profile
         profile_dir = create_profile("testbot", no_alias=True)
@@ -292,12 +292,12 @@ def test_bound_profile_home_mode_beats_the_launch_profiles_bridged_value(tmp_pat
     from terminal_backends.local import _make_run_env
 
     monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
-    launch = tmp_path / "fakehome" / ".hermes"
+    launch = tmp_path / "fakehome" / ".sana"
     served = launch / "profiles" / "w"
     (served / "home").mkdir(parents=True)
     (served / "config.yaml").write_text("terminal:\n  home_mode: profile\n", encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_HOME_MODE", "auto")  # the launch profile's gateway bridge
 
     with bind_profile_scope(served):
@@ -313,10 +313,10 @@ def test_policy_frozen_before_home_mode_keeps_the_bridged_mode(tmp_path, monkeyp
     from terminal_backends.terminal_scope import build_profile_terminal_scope
 
     monkeypatch.setattr(hermes_constants, "is_container", lambda: False)
-    launch = tmp_path / "fakehome" / ".hermes"
+    launch = tmp_path / "fakehome" / ".sana"
     (launch / "home").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path / "fakehome"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("TERMINAL_HOME_MODE", "profile")  # the gateway's bridge of home_mode: profile
     frozen = {k: v for k, v in build_profile_terminal_scope(launch).items() if k != "TERMINAL_HOME_MODE"}
 

@@ -1,4 +1,4 @@
-"""`hermes gateway status` must not print child-process argv credentials (#143938).
+"""`sana gateway status` must not print child-process argv credentials (#143938).
 
 systemctl's own CGroup tree lists every child's full command line, so the status path runs a
 real stand-in ``systemctl`` process and asserts on what reaches the terminal.
@@ -17,8 +17,8 @@ pytestmark = pytest.mark.platforms("linux")
 _FAKE_SYSTEMCTL = """\
 import os, sys
 if "status" in sys.argv[1:]:
-    print("● hermes-gateway.service - Hermes Agent Gateway")
-    print("     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/hermes-gateway.service")
+    print("● sana-gateway.service - SANA Agent Gateway")
+    print("     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/sana-gateway.service")
     print(os.environ["FAKE_TREE_LINE"])
     print(os.environ["FAKE_TREE_LINE"], file=sys.stderr)
 elif "is-active" in sys.argv[1:]:
@@ -30,7 +30,7 @@ elif "is-active" in sys.argv[1:]:
 def fake_systemctl(tmp_path, monkeypatch):
     script = tmp_path / "fake_systemctl.py"
     script.write_text(_FAKE_SYSTEMCTL, encoding="utf-8")
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\n", encoding="utf-8")
     monkeypatch.setattr(gateway, "_systemctl_cmd", lambda system=False: [sys.executable, str(script)])
     monkeypatch.setattr(gateway, "_select_systemd_scope", lambda system=False: system)

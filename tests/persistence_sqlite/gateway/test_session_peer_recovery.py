@@ -165,7 +165,7 @@ def test_peer_fallback_never_adopts_a_sibling_profiles_row(tmp_path, monkeypatch
     """
     root = tmp_path / "hermes"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     scope = ProfileScope(profile_dir=root, name="default")
     backend = SQLiteBackend({scope.hermes_home_key: root / "state.db"})  # owner: default
     try:
@@ -202,7 +202,7 @@ def test_peer_fallback_reset_boundary_is_profile_fenced(tmp_path, monkeypatch):
     """
     root = tmp_path / "hermes"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     scope = ProfileScope(profile_dir=root, name="default")
     backend = SQLiteBackend({scope.hermes_home_key: root / "state.db"})  # owner: default
     try:
@@ -339,13 +339,13 @@ class TestGatewayRoutingPkHeal:
 
     def test_legacy_pk_rebuilt_to_composite(self, backend, scope_a):
         self._make_legacy_db(
-            store_for(scope_a), rows=[("/home/u/.hermes/sessions", "agent:main:telegram:dm:1", "{}", 1.0)]
+            store_for(scope_a), rows=[("/home/u/.sana/sessions", "agent:main:telegram:dm:1", "{}", 1.0)]
         )
         store = backend.open(scope_a)
         db = store.holder()
         assert self._pk_cols(db) == ["scope", "session_key"]
         # Existing rows survive the rebuild.
-        entries = store.routing.load_routing_entries(routing_scope="/home/u/.hermes/sessions")
+        entries = store.routing.load_routing_entries(routing_scope="/home/u/.sana/sessions")
         assert entries == {"agent:main:telegram:dm:1": "{}"}
 
     def test_current_shape_left_untouched(self, db, store):

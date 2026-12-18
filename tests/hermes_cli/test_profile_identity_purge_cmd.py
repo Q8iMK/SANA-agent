@@ -1,6 +1,6 @@
-"""The `hermes profile purge-identity` retry path: dispatched, and honest about failure.
+"""The `sana profile purge-identity` retry path: dispatched, and honest about failure.
 
-`hermes profile delete` reports a pending identity settlement when it cannot purge and names this
+`sana profile delete` reports a pending identity settlement when it cannot purge and names this
 command as the retry — so the command must actually reach a handler, and must fail loudly when the
 settlement still cannot be made. Regression for the delete side of #111926.
 """
@@ -16,9 +16,9 @@ from hermes_cli import profile_cmd
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     default_home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     return tmp_path
 
 
@@ -44,7 +44,7 @@ def test_purge_identity_exits_nonzero_when_settlement_stays_pending(
         profile_cmd.cmd_profile(Namespace(profile_action="purge-identity", profile_name="gone"))
 
     assert exc.value.code not in (0, None)
-    assert "hermes profile purge-identity gone" in capsys.readouterr().err
+    assert "sana profile purge-identity gone" in capsys.readouterr().err
 
 
 def test_purge_identity_refuses_a_same_name_profile_created_after_the_delete(profile_env, capsys):
@@ -61,8 +61,8 @@ def test_purge_identity_refuses_a_same_name_profile_created_after_the_delete(pro
     from persistence_assembly import open_persistence, profile_scope
 
     create_profile("gone", no_alias=True)
-    scope = str(profile_env / ".hermes" / "sessions")
-    with open_persistence(profile_scope(home=profile_env / ".hermes")) as store:
+    scope = str(profile_env / ".sana" / "sessions")
+    with open_persistence(profile_scope(home=profile_env / ".sana")) as store:
         store.routing.upsert_routing_entry(
             "agent:gone:feishu:dm:chatA",
             json.dumps({"session_key": "agent:gone:feishu:dm:chatA"}), routing_scope=scope)
@@ -71,7 +71,7 @@ def test_purge_identity_refuses_a_same_name_profile_created_after_the_delete(pro
         profile_cmd.cmd_profile(Namespace(profile_action="purge-identity", profile_name="gone"))
 
     assert exc.value.code not in (0, None)
-    with open_persistence(profile_scope(home=profile_env / ".hermes")) as check:
+    with open_persistence(profile_scope(home=profile_env / ".sana")) as check:
         # The recreated profile still owns its routing key.
         assert set(check.routing.load_routing_entries(routing_scope=scope)) == {
             "agent:gone:feishu:dm:chatA"}

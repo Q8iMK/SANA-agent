@@ -29,7 +29,7 @@ class Peer:
 
 async def _restarted_owner_with_unknown_head(tmp_path, monkeypatch, executed):
     """Real authority + SQLite: a started turn interrupted by an owner epoch change plus a queued follower."""
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     store = SessionStore(tmp_path / 'sessions', GatewayConfig())
     db = store.persistence
 

@@ -1002,7 +1002,7 @@ class TestHeadTailTruncation(unittest.TestCase):
     @pytest.mark.platforms("posix")
     def test_spill_keeps_group_bits_of_existing_cache_dir(self):
         """Tightening an existing cache/exec drops world bits only: a shared-group home
-        (HERMES_HOME_MODE=2770) keeps group access; the spill file itself is 0600."""
+        (SANA_HOME_MODE=2770) keeps group access; the spill file itself is 0600."""
         import stat as stat_mod
         from hermes_constants import get_hermes_dir
         from tools.code_execution_tool import _spill_full_stdout

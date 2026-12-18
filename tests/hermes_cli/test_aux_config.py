@@ -1,4 +1,4 @@
-"""Tests for the auxiliary-model configuration UI in ``hermes model``.
+"""Tests for the auxiliary-model configuration UI in ``sana model``.
 
 Covers the helper functions:
   - ``_save_aux_choice`` writes to config.yaml without touching main model config
@@ -24,9 +24,9 @@ from hermes_cli.main_provider_setup import _DELEGATION_TASK_KEY, _delegation_cfg
 def test_save_aux_choice_persists_to_config_yaml(tmp_path, monkeypatch):
     """Saving a task writes provider/model/base_url/api_key to auxiliary.<task>."""
     from pathlib import Path
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    (tmp_path / ".hermes").mkdir(exist_ok=True)
+    (tmp_path / ".sana").mkdir(exist_ok=True)
 
     _save_aux_choice(
         "vision", provider="openrouter", model="google/gemini-2.5-flash",
@@ -47,9 +47,9 @@ def test_save_aux_choice_persists_to_config_yaml(tmp_path, monkeypatch):
 def _isolate_home(tmp_path, monkeypatch):
     from pathlib import Path
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    (tmp_path / ".hermes").mkdir(exist_ok=True)
+    (tmp_path / ".sana").mkdir(exist_ok=True)
 
 def test_save_delegation_writes_top_level_section(tmp_path, monkeypatch):
     """Delegation picks write to delegation.*, never auxiliary.delegation."""
@@ -125,7 +125,7 @@ def test_picker_provider_switch_drops_old_endpoint_credentials(tmp_path, monkeyp
     from agent.auxiliary_client import _resolve_task_provider_model
     _isolate_home(tmp_path, monkeypatch)
     monkeypatch.setenv("OLD_ENDPOINT_KEY", "sk-old-endpoint")
-    (tmp_path / ".hermes" / "config.yaml").write_text(yaml.safe_dump({"auxiliary": {"vision": {
+    (tmp_path / ".sana" / "config.yaml").write_text(yaml.safe_dump({"auxiliary": {"vision": {
         "provider": "custom", "base_url": "https://api.openai.com/v1",
         "key_env": "OLD_ENDPOINT_KEY", "api_mode": "codex_responses"}}}))
 

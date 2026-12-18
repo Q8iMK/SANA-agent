@@ -99,7 +99,7 @@ def test_url_token_and_query_ticket_are_rejected_on_webapp_plugin_ws(plugin_weba
     _expect_refused(
         client,
         "ws://localhost/api/plugins/probe/events",
-        subprotocols=["hermes-gateway-v1", f"hermes-gateway-ticket.{gw}"],
+        subprotocols=["sana-gateway-v1", f"sana-gateway-ticket.{gw}"],
     )
 
     # Smuggling ?token=, ?ticket=, or ?relay_ticket= alongside a valid subprotocol ticket must also be refused.
@@ -282,7 +282,7 @@ def test_cross_endpoint_and_cross_plugin_scope_isolation(plugin_webapp):
 
     # 2. A plugin ticket cannot open /api/ws, /api/host-terminal, voice streams, or /api/events.
     for path, subprotocols in (
-        ("/api/ws?native_dial=browser", ["hermes-gateway-v1", f"hermes-gateway-ticket.{_mint_plugin(client, 'probe')}"]),
+        ("/api/ws?native_dial=browser", ["sana-gateway-v1", f"sana-gateway-ticket.{_mint_plugin(client, 'probe')}"]),
         ("/api/ws?native_dial=browser", _plugin_protocols(_mint_plugin(client, "probe"))),
         (f"/api/ws?ticket={_mint_plugin(client, 'probe')}", None),
         (f"/api/audio/speak-stream?ticket={_mint_plugin(client, 'probe')}", None),
@@ -320,7 +320,7 @@ def test_cross_endpoint_and_cross_plugin_scope_isolation(plugin_webapp):
         client,
         "ws://localhost/api/plugins/probe/events",
         headers=_origin(),
-        subprotocols=["hermes-gateway-v1", f"hermes-gateway-ticket.{gw_ticket}"],
+        subprotocols=["sana-gateway-v1", f"sana-gateway-ticket.{gw_ticket}"],
     )
     # Unnamed ticket and bot-desktop display ticket must be refused.
     unnamed = mint_ticket(user_id="native", provider="stub")

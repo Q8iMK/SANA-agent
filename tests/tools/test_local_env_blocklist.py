@@ -117,7 +117,7 @@ def test_adapter_and_provider_profile_secrets_never_reach_children(child_env, mo
     from providers import list_providers
     from terminal_backends.env_passthrough import is_env_passthrough, register_env_passthrough
     secrets = set(ADAPTER_SECRETS)
-    # child_env's HERMES_HOME has no provider plugins, so these are the bundled profiles.
+    # child_env's SANA_HOME has no provider plugins, so these are the bundled profiles.
     secrets.update(name for profile in list_providers() for name in (profile.env_vars or ()))
     secrets.discard("CLAUDE_CODE_OAUTH_TOKEN")  # operator's subscription, not Hermes inference
     for name in [*secrets, *OPERATOR_SECRETS]:
@@ -376,9 +376,9 @@ def test_runtime_adapter_secret_follows_the_bound_profiles_registry(child_env, m
         assert child_sees() == {name: None, "MY_APP_KEY": "operator"}
         register_env_passthrough([name])
         assert not is_env_passthrough(name)
-        monkeypatch.setenv("HERMES_HOME", str(home_b))  # B has no such adapter: operator-owned
+        monkeypatch.setenv("SANA_HOME", str(home_b))  # B has no such adapter: operator-owned
         assert child_sees() == {name: "fake-secret", "MY_APP_KEY": "operator"}
-        monkeypatch.setenv("HERMES_HOME", str(home_a))
+        monkeypatch.setenv("SANA_HOME", str(home_a))
         assert child_sees() == {name: None, "MY_APP_KEY": "operator"}
     finally:
         platform_registry.unregister("acme-chat", scope=scope_a)
@@ -611,7 +611,7 @@ def test_launcher_alias_provenance(child_env, monkeypatch, link_at, profile):
     unrelated = child_env / "user-tools/hermes-agent"
     unrelated.mkdir(parents=True)
     lexical_root = configured / "hermes-agent"
-    monkeypatch.setenv("HERMES_HOME", str(configured))
+    monkeypatch.setenv("SANA_HOME", str(configured))
     assert Path(resolve_profile_env("default")) == configured
     assert Path(resolve_profile_env("coder")) == configured / "profiles/coder"
     if link_at == "home":
@@ -1085,7 +1085,7 @@ class TestNativeEnvironmentContracts:
             _make_directory_link(configured_home, physical_home)
         except OSError as exc:
             pytest.skip(f"directory link unavailable on this host: {exc}")
-        monkeypatch.setenv("HERMES_HOME", str(configured_home))
+        monkeypatch.setenv("SANA_HOME", str(configured_home))
 
         launcher_entry = Path(_preserve_hermes_home_path(physical_root))
         aliases = local_pythonpath._build_hermes_repo_root_aliases(
@@ -1116,9 +1116,9 @@ class TestNativeEnvironmentContracts:
     def test_profile_rehome_keeps_junction_lexical_alias(self, tmp_path, monkeypatch):
         """Profile re-home must not lose the launcher's lexical repo-root spelling.
 
-        The desktop/CLI spawn children with HERMES_HOME and PYTHONPATH in the
+        The desktop/CLI spawn children with SANA_HOME and PYTHONPATH in the
         configured (junction) spelling, but --profile / sticky active_profile
-        re-home HERMES_HOME through resolve_profile_env() before the
+        re-home SANA_HOME through resolve_profile_env() before the
         sanitizer loads.  Regression (junction + profile re-home): the alias
         builder must still recover the lexical root so the inherited lexical
         repo-root entry is stripped.
@@ -1139,7 +1139,7 @@ class TestNativeEnvironmentContracts:
             pytest.skip(f"directory link unavailable on this host: {exc}")
 
         # Launcher contract: the configured spelling is the env and the root.
-        monkeypatch.setenv("HERMES_HOME", str(configured_home))
+        monkeypatch.setenv("SANA_HOME", str(configured_home))
         lexical_root = configured_home / "hermes-agent"
 
         # Profile re-home keeps the configured spelling (physically identical
@@ -1147,7 +1147,7 @@ class TestNativeEnvironmentContracts:
         assert Path(resolve_profile_env("default")) == configured_home
         assert Path(resolve_profile_env("coder")) == configured_home / "profiles" / "coder"
 
-        # The sanitizer now runs under the re-homed (profile) HERMES_HOME.
+        # The sanitizer now runs under the re-homed (profile) SANA_HOME.
         aliases = local_pythonpath._build_hermes_repo_root_aliases(
             physical_root.resolve(),
             physical_root,
@@ -1615,7 +1615,7 @@ class TestSanePathIncludesHomebrew:
         from terminal_backends.local import _make_run_env
         # Keep the real home vars: the adapter-secret lookup resolves the profile home.
         windows_env = {"Path": r"C:\Windows\System32;C:\Program Files\Git\bin",
-                       **{k: os.environ[k] for k in ("USERPROFILE", "HOMEDRIVE", "HOMEPATH", "HERMES_HOME")
+                       **{k: os.environ[k] for k in ("USERPROFILE", "HOMEDRIVE", "HOMEPATH", "SANA_HOME")
                           if k in os.environ}}
         monkeypatch.setattr(local_mod, "_git_bash_bin_dirs", list)
         with patch.object(local_mod.os, "environ", windows_env):

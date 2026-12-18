@@ -49,7 +49,7 @@ test('the local pool spawn path is unreachable, and the escape hatches still rea
   assert.equal(resolveProfileBackendRoute('worker', { ...LOCAL, profileRemoteOverride: true }).backend, 'pool')
 
   // A mutating request the server cannot profile-scope is the third way
-  // through: the pooled backend's HERMES_HOME is its only scope, so the guard
+  // through: the pooled backend's SANA_HOME is its only scope, so the guard
   // must let that spawn happen instead of refusing a legitimate route.
   assert.equal(sharesHostBackend({ unscopableRequest: true }), false)
   assertNoSecondLocalBackend('worker', { unscopableRequest: true })

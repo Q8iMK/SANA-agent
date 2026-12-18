@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fat .deb assembly for the Termux hermes-agent bundle (Task 4 of
-# .hermes/plans/2026-08-31_termux-deb.md). Runs AFTER termux_build.sh
+# .sana/plans/2026-08-31_termux-deb.md). Runs AFTER termux_build.sh
 # (wheelhouse) and build_cpython.sh / build_node.sh have populated the
 # payload dir. No opt-out flags: a skipped step is a different artifact.
 #
@@ -19,7 +19,7 @@
 # Staged payload layout: python/ and node/ are pm-staged termux .deb
 # trees ($PREFIX-shaped: data/data/com.termux/files/usr/...). The
 # installed layout is $PREFIX/lib/hermes-agent/{tools,app,venv,pm-runtime,bin} with
-# exactly one leak: $PREFIX/bin/hermes -> lib/hermes-agent/bin/hermes.
+# exactly one leak: $PREFIX/bin/sana -> lib/hermes-agent/bin/hermes.
 
 set -Eeuo pipefail
 
@@ -188,8 +188,8 @@ docker run --rm --platform linux/arm64 \
         ROOT="$PREFIX/lib/hermes-agent"
         export HERMES_RUNTIME_DIR="$ROOT/tools"
         mkdir -p "$PREFIX/tmp"
-        HERMES_HOME="$(mktemp -d "$PREFIX/tmp/hermes-pm-XXXXXX")"
-        export HERMES_HOME
+        SANA_HOME="$(mktemp -d "$PREFIX/tmp/hermes-pm-XXXXXX")"
+        export SANA_HOME
         "$PY" "$ROOT/app/scripts/termux/build_environment.py" assemble \
             --root "$ROOT" --python "$PY" --requirements "$ROOT/.work/resolved-reqs.txt"
     ' || fail "venv assembly failed inside the container (offline wheelhouse install)"
@@ -201,7 +201,7 @@ rm -rf "$ASSEMBLY"
 
 # The install-method stamp (code-scoped, next to hermes_cli/): the deb IS
 # the Termux apt distribution, and detect_install_method reads this marker
-# to route hermes update -> pkg upgrade remediation.
+# to route sana update -> pkg upgrade remediation.
 printf 'apt\n' > "$PAYLOAD_ABS/app/.install_method"
 
 # The shared stamp writer records the apt-termux update owner.
@@ -246,7 +246,7 @@ Package: $PKG
 Version: $DEB_VERSION
 Architecture: aarch64
 Maintainer: Nous Research
-Description: Hermes Agent CLI for Termux (self-contained bundled python/node/venv)
+Description: SANA Agent CLI for Termux (self-contained bundled python/node/venv)
 Installed-Size: $(du -sk "$STAGE/$ROOT_IN_DEB" | cut -f1)
 EOF
 # Self-contained: no Depends line at all. Our python, node and venv ship inside.

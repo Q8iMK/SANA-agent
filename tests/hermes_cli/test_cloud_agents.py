@@ -93,7 +93,7 @@ def client(tmp_path, monkeypatch, portal):
     state.reset()  # the process-lifetime Cloud store: each test is a fresh gateway
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", portal[2])
     expires = (datetime.now(UTC) + timedelta(hours=1)).isoformat()

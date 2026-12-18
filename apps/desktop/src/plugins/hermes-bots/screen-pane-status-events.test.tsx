@@ -73,7 +73,7 @@ const bot: RosterRow = { name: 'ops', sourceScoped: true, connectionId: 'host-a'
 
 const stopped: DisplayStatus = {
   profile: 'ops',
-  profile_key: '/home/hermes/.hermes',
+  profile_key: '/home/hermes/.sana',
   supported: true,
   installed: true,
   missing: [],

@@ -102,7 +102,7 @@ def test_a_named_profiles_worker_tip_is_checked_in_that_profiles_store(tmp_path,
     """The tip is not in the route index yet, so only the route key names the store that holds it."""
     from hermes_cli.profiles import get_profile_dir
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_BASE_HOME", str(tmp_path))
     import gateway.run as gw
     monkeypatch.setattr(gw, "_hermes_home", tmp_path)

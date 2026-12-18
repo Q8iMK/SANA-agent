@@ -68,7 +68,7 @@ def test_retained_result_lookup_does_not_initialize_session_store(tmp_path, monk
     from terminal_backends import process_registry_results as receipts
 
     db_path = tmp_path / "state.db"
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(receipts, "get_hermes_home", lambda: tmp_path)
     directory = tmp_path / "logs" / "process-results"
     directory.mkdir(parents=True)
@@ -170,7 +170,7 @@ def test_headless_terminal_result_survives_cli_exit(tmp_path, request):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     url = f"http://127.0.0.1:{server.server_port}/v1"
-    env = {**os.environ, "HERMES_HOME": str(home), "HOME": str(tmp_path),
+    env = {**os.environ, "SANA_HOME": str(home), "HOME": str(tmp_path),
            "USERPROFILE": str(tmp_path), "TERMINAL_CWD": str(tmp_path),
            "OPENAI_BASE_URL": url, "OPENAI_API_KEY": "local-test-only",
            "PYTHONPATH": str(REPO_ROOT)}
@@ -237,7 +237,7 @@ def test_headless_terminal_result_survives_cli_exit(tmp_path, request):
     ''')
     def read_result(profile):
         result = subprocess.run([sys.executable, "-c", consumer, process_id],
-                                cwd=tmp_path, env={**env, "HERMES_HOME": str(profile)},
+                                cwd=tmp_path, env={**env, "SANA_HOME": str(profile)},
                                 check=True, stdin=subprocess.DEVNULL, capture_output=True,
                                 text=True, encoding="utf-8", timeout=30)
         return json.loads(result.stdout)

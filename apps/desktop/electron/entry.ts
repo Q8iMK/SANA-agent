@@ -34,7 +34,7 @@ releasePackagedWorkingDirectory(app.isPackaged || Boolean(process.env.HERMES_DES
 
 function configuredElectronFlags(env: NodeJS.ProcessEnv): string[] {
   // Resolve the home exactly like main.ts does, through the shared resolver:
-  // HERMES_DATA_DIR_SUFFIX channel installs and profiles/-rooted HERMES_HOME
+  // HERMES_DATA_DIR_SUFFIX channel installs and profiles/-rooted SANA_HOME
   // values must pick the same config.yaml before the relaunch and inside the
   // app, or desktop.electron_flags silently never reaches the relaunch.
   const home = resolveDesktopHermesHome({

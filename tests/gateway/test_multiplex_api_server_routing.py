@@ -125,7 +125,7 @@ async def test_hermes_handle_reaches_the_default_profile_only_when_no_hermes_pro
         (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     if legacy_hermes == "parked":
         (root / "profiles" / "hermes" / "gateway.parked").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root / gateway_home))
+    monkeypatch.setenv("SANA_HOME", str(root / gateway_home))
     adapter = _make_adapter(multiplex=multiplex)
 
     async def handler(request):
@@ -161,7 +161,7 @@ async def test_profile_prefix_names_the_same_profile_in_any_case(tmp_path, monke
     for home in [root, root / "profiles" / "worker"] + ([root / "profiles" / "hermes"] if legacy_hermes else []):
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     adapter = _make_adapter(multiplex=multiplex)
 
     async def handler(request):

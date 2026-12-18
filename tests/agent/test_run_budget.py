@@ -34,7 +34,7 @@ def _write_config(tmp_path: Path, body: str) -> None:
     (tmp_path / "config.yaml").write_text(body or "{}\n", encoding="utf-8")
 
 def _make_agent(tmp_path, monkeypatch, config_body: str = "", **overrides):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / ".env").write_text("", encoding="utf-8")
     monkeypatch.delenv("HERMES_API_CALL_STALE_TIMEOUT", raising=False)
     monkeypatch.delenv("HERMES_STREAM_STALE_TIMEOUT", raising=False)

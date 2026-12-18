@@ -100,7 +100,7 @@ def _same_file(mod: Any, init_file: Path) -> bool:
 
 
 def user_plugins_dir() -> Optional[Path]:
-    """Return ``$HERMES_HOME/plugins/`` or None if unavailable."""
+    """Return ``$SANA_HOME/plugins/`` or None if unavailable."""
     try:
         from hermes_constants import get_hermes_home
         d = get_hermes_home() / "plugins"
@@ -216,14 +216,14 @@ def describe_without_import(name: str, plugin_dir: Path) -> tuple[str, str, bool
 
 
 def enable_command(name: str) -> str:
-    """``plugins enable`` for the active home from any shell, so HERMES_HOME names that home. A
-    profile-shaped HERMES_HOME already beats the sticky profile; any other home needs ``-p default``,
-    which resolves to HERMES_HOME itself (:func:`hermes_cli.profiles.profile_root_for_env_home`)."""
+    """``plugins enable`` for the active home from any shell, so SANA_HOME names that home. A
+    profile-shaped SANA_HOME already beats the sticky profile; any other home needs ``-p default``,
+    which resolves to SANA_HOME itself (:func:`hermes_cli.profiles.profile_root_for_env_home`)."""
     from hermes_cli.profiles import profile_root_for_env_home
     from hermes_constants import get_hermes_home
     home = get_hermes_home()
     selector = "" if profile_root_for_env_home(str(home), home) != home else "-p default "
-    return f"`hermes {selector}plugins enable {name}` with HERMES_HOME set to {home}"
+    return f"`hermes {selector}plugins enable {name}` with SANA_HOME set to {home}"
 
 
 def refused_as_disabled(name: str, plugin_dir: Path, *, bundled: bool, kind: str,

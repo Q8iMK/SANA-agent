@@ -61,7 +61,7 @@ def test_seed_one_refuses_symlinked_destinations(
 
     script = (
         "set -e\n"
-        f'HERMES_HOME="{home}"\n'
+        f'SANA_HOME="{home}"\n'
         f'INSTALL_DIR="{install_dir}"\n'
         "as_hermes() { \"$@\"; }\n"
         f"{_path_guard_functions(stage2_text)}\n"
@@ -100,7 +100,7 @@ def test_seed_one_is_quiet_for_existing_symlinked_files(
 
     script = (
         "set -e\n"
-        f'HERMES_HOME="{home}"\n'
+        f'SANA_HOME="{home}"\n'
         f'INSTALL_DIR="{install_dir}"\n'
         "as_hermes() { \"$@\"; }\n"
         f"{_path_guard_functions(stage2_text)}\n"
@@ -118,7 +118,7 @@ def test_seed_one_is_quiet_for_existing_symlinked_files(
 
 def _auth_seed_block(text: str) -> str:
     m = re.search(
-        r'(?m)^if \[ ! -f "\$HERMES_HOME/auth\.json" \] && '
+        r'(?m)^if \[ ! -f "\$SANA_HOME/auth\.json" \] && '
         r'\[ -n "\$\{HERMES_AUTH_JSON_BOOTSTRAP:-\}" \]; then\n'
         r"(?:.*\n)*?^fi\n",
         text,
@@ -141,7 +141,7 @@ def _run_auth_seed(stage2_text: str, tmp_path: Path, chmod_stub: str) -> tuple:
     script = (
         "set -eu\n"
         "umask 022\n"
-        f'HERMES_HOME="{home}"\n'
+        f'SANA_HOME="{home}"\n'
         "HERMES_AUTH_JSON_BOOTSTRAP='{\"providers\":{}}'\n"
         f"{chmod_stub}\n"
         f"{_path_guard_functions(stage2_text)}\n"
@@ -198,7 +198,7 @@ def test_env_seed_is_owner_only_under_ambient_umask(stage2_text: str, tmp_path: 
     script = (
         "set -eu\n"
         "umask 022\n"
-        f'HERMES_HOME="{home}"\n'
+        f'SANA_HOME="{home}"\n'
         f'INSTALL_DIR="{install_dir}"\n'
         "as_hermes() { \"$@\"; }\n"
         f"{_path_guard_functions(stage2_text)}\n"
@@ -215,7 +215,7 @@ def test_env_seed_is_owner_only_under_ambient_umask(stage2_text: str, tmp_path: 
 
 def _gateway_state_seed_block(text: str) -> str:
     m = re.search(
-        r'(?m)^if \[ ! -f "\$HERMES_HOME/gateway_state\.json" \] && \\\n'
+        r'(?m)^if \[ ! -f "\$SANA_HOME/gateway_state\.json" \] && \\\n'
         r"(?:.*\n)*?^fi\n",
         text,
     )
@@ -235,7 +235,7 @@ def test_gateway_state_seed_survives_failing_chmod(stage2_text: str, tmp_path: P
     script = (
         "set -eu\n"
         "umask 022\n"
-        f'HERMES_HOME="{home}"\n'
+        f'SANA_HOME="{home}"\n'
         "HERMES_GATEWAY_BOOTSTRAP_STATE=running\n"
         "chmod() { return 1; }\n"
         f"{_path_guard_functions(stage2_text)}\n"

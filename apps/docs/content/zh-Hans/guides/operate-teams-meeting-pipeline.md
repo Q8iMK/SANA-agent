@@ -5,7 +5,7 @@ description: "Microsoft Teams 会议流水线的运行手册、上线检查清�
 
 # 操作 Teams 会议流水线
 
-本指南适用于已安装 `teams-pipeline` 目录插件（`hermes plugins install teams-pipeline --enable`）并通过 [Teams Meetings](../user-guide/messaging/teams-meetings.md) 启用该功能之后的操作阶段。
+本指南适用于已安装 `teams-pipeline` 目录插件（`sana plugins install teams-pipeline --enable`）并通过 [Teams Meetings](../user-guide/messaging/teams-meetings.md) 启用该功能之后的操作阶段。
 
 本页内容：
 - 操作员 CLI 流程
@@ -54,15 +54,15 @@ hermes teams-pipeline maintain-subscriptions --dry-run
 
 #### 方式一：Hermes cron（若已运行 Hermes gateway，推荐此方式）
 
-Hermes 内置 cron 调度器。`--no-agent` 模式以脚本作为任务执行（而非使用 LLM），`--script` 必须指向 `~/.hermes/scripts/` 下的文件。首先创建脚本：
+Hermes 内置 cron 调度器。`--no-agent` 模式以脚本作为任务执行（而非使用 LLM），`--script` 必须指向 `~/.sana/scripts/` 下的文件。首先创建脚本：
 
 ```bash
-mkdir -p ~/.hermes/scripts
-cat > ~/.hermes/scripts/maintain-teams-subscriptions.sh <<'EOF'
+mkdir -p ~/.sana/scripts
+cat > ~/.sana/scripts/maintain-teams-subscriptions.sh <<'EOF'
 #!/usr/bin/env bash
 exec hermes teams-pipeline maintain-subscriptions
 EOF
-chmod +x ~/.hermes/scripts/maintain-teams-subscriptions.sh
+chmod +x ~/.sana/scripts/maintain-teams-subscriptions.sh
 ```
 
 然后注册一个每 12 小时运行一次的纯脚本 cron 任务（相对于 72 小时过期窗口有 6 倍余量）：
@@ -95,7 +95,7 @@ After=network-online.target
 Type=oneshot
 User=hermes
 EnvironmentFile=/etc/hermes/env
-ExecStart=/usr/local/bin/hermes teams-pipeline maintain-subscriptions
+ExecStart=/usr/local/bin/sana teams-pipeline maintain-subscriptions
 ```
 
 以及 `/etc/systemd/system/hermes-teams-pipeline-maintain.timer`：
@@ -124,10 +124,10 @@ systemctl list-timers hermes-teams-pipeline-maintain.timer
 #### 方式三：普通 crontab
 
 ```cron
-0 */12 * * * /usr/local/bin/hermes teams-pipeline maintain-subscriptions >> /var/log/hermes/teams-pipeline-maintain.log 2>&1
+0 */12 * * * /usr/local/bin/sana teams-pipeline maintain-subscriptions >> /var/log/hermes/teams-pipeline-maintain.log 2>&1
 ```
 
-确保 cron 环境中包含 `MSGRAPH_*` 凭据。最简单的方法：在 crontab 调用的包装脚本顶部 source `~/.hermes/.env`。
+确保 cron 环境中包含 `MSGRAPH_*` 凭据。最简单的方法：在 crontab 调用的包装脚本顶部 source `~/.sana/.env`。
 
 #### 验证续期是否正常工作
 

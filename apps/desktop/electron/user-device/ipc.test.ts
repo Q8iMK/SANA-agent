@@ -33,7 +33,7 @@ describe('deviceExecEnv', () => {
         GITHUB_TOKEN: 'g',
         GOOGLE_APPLICATION_CREDENTIALS: '/c.json',
         HERMES_DESKTOP_REMOTE_TOKEN: 'r',
-        HERMES_HOME: '/h',
+        SANA_HOME: '/h',
         HF_TOKEN: 'hf',
         HOME: '/home/u',
         LANG: 'en_US.UTF-8',

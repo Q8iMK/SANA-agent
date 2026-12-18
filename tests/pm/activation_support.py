@@ -182,7 +182,7 @@ def bash_env(store: Path) -> dict:
     env = child_env()
     home = store.parent / "home"
     home.mkdir(exist_ok=True)
-    env.update(HOME=posix(home), USERPROFILE=str(home), HERMES_HOME=posix(home / "hermes"))
+    env.update(HOME=posix(home), USERPROFILE=str(home), SANA_HOME=posix(home / "hermes"))
     for key in ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV", "BASH_ENV", "__HERMES_ACTIVATED"):
         env.pop(key, None)
     env["HERMES_RUNTIME_DIR"] = posix(store)

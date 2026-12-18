@@ -58,7 +58,7 @@ def test_tui_bootstrap_starts_the_correct_supervised_owner(
             "print(json.dumps({'profile_id': grant['profile_id']}))"
         ),
         timeout=90,
-        extra_docker_args=("-e", f"HERMES_HOME={home}"),
+        extra_docker_args=("-e", f"SANA_HOME={home}"),
     )
     if probe.returncode != 0:
         # Whether the gateway was still booting at the deadline (slow) or had stopped (stuck).

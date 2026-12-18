@@ -1,7 +1,7 @@
 ---
 sidebar_position: 9
 title: "使用 Ollama 在本地运行 Hermes — 零 API 费用"
-description: "使用 Ollama 和 Gemma 4 等开放权重模型在本机完整运行 Hermes Agent 的分步指南，无需云端 API 密钥或付费订阅"
+description: "使用 Ollama 和 Gemma 4 等开放权重模型在本机完整运行 SANA Agent 的分步指南，无需云端 API 密钥或付费订阅"
 ---
 
 # 使用 Ollama 在本地运行 Hermes — 零 API 费用
@@ -12,7 +12,7 @@ description: "使用 Ollama 和 Gemma 4 等开放权重模型在本机完整运�
 
 ## 本指南解决什么
 
-你将在自己的硬件上完整运行 Hermes Agent，使用 [Ollama](https://ollama.com) 作为模型后端。无需 API 密钥，无需订阅，数据不会离开你的机器。配置完成后，Hermes 的使用体验与 OpenRouter 或 Anthropic 完全一致——终端命令、文件编辑、网页浏览、任务委派——只是模型在本地运行。
+你将在自己的硬件上完整运行 SANA Agent，使用 [Ollama](https://ollama.com) 作为模型后端。无需 API 密钥，无需订阅，数据不会离开你的机器。配置完成后，Hermes 的使用体验与 OpenRouter 或 Anthropic 完全一致——终端命令、文件编辑、网页浏览、任务委派——只是模型在本地运行。
 
 完成后，你将拥有：
 
@@ -34,7 +34,7 @@ description: "使用 Ollama 和 Gemma 4 等开放权重模型在本机完整运�
 Ollama 可在纯 CPU 服务器上运行。现代 8 核 CPU 运行 9B 模型约可达 ~10 tokens/sec。31B 模型在 CPU 上更慢（~2–5 tokens/sec）——每次响应需要 30–120 秒，但可以正常工作。GPU 能大幅改善这一情况。对于纯 CPU 环境，通过环境变量（而非 `config.yaml` 键）放宽 API 超时时间：
 
 ```bash
-# ~/.hermes/.env
+# ~/.sana/.env
 HERMES_API_TIMEOUT=1800   # 30 分钟 — 为慢速本地模型留出充裕时间
 ```
 :::
@@ -96,7 +96,7 @@ curl http://localhost:11434/v1/chat/completions \
 运行 Hermes 设置向导：
 
 ```bash
-hermes setup
+sana setup
 ```
 
 当提示选择提供商时，选择 **Custom Endpoint**，并输入：
@@ -105,7 +105,7 @@ hermes setup
 - **API Key：** 留空或输入 `no-key`（Ollama 不需要密钥）
 - **Model：** `gemma4:31b`（或你拉取的模型）
 
-也可以直接编辑 `~/.hermes/config.yaml`：
+也可以直接编辑 `~/.sana/config.yaml`：
 
 ```yaml
 model:
@@ -205,7 +205,7 @@ ollama ps   # 显示已加载的模型及 GPU 层数
 ### Telegram
 
 1. 通过 [@BotFather](https://t.me/BotFather) 创建机器人并获取 token
-2. 添加到 `~/.hermes/config.yaml`：
+2. 添加到 `~/.sana/config.yaml`：
 
 ```yaml
 model:
@@ -222,7 +222,7 @@ platforms:
 3. 启动 gateway：
 
 ```bash
-hermes gateway
+sana gateway
 ```
 
 现在在 Telegram 上给你的机器人发消息——它将使用你的本地模型进行响应。
@@ -239,7 +239,7 @@ platforms:
     token: "YOUR_DISCORD_BOT_TOKEN"
 ```
 
-3. 启动：`hermes gateway`
+3. 启动：`sana gateway`
 
 ## 第八步：设置回退方案（可选）
 

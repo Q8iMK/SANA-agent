@@ -9,7 +9,7 @@ $repoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvoca
 $installer = Join-Path $repoRoot 'scripts/install.ps1'
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) ('hermes-utf8-' + [guid]::NewGuid())
 $savedEncoding = [Console]::OutputEncoding
-$envNames = @('HERMES_HOME', 'HERMES_RUNTIME_DIR', 'UTF8_PROBE_PYTHON', 'UTF8_PROBE_CALLS', 'UTF8_PROBE_PM', 'UTF8_PROBE_NEEDS_INSTALL', 'UTF8_PROBE_FIND_EXIT', 'UTF8_PROBE_GIT_EXEC_PATH')
+$envNames = @('SANA_HOME', 'HERMES_RUNTIME_DIR', 'UTF8_PROBE_PYTHON', 'UTF8_PROBE_CALLS', 'UTF8_PROBE_PM', 'UTF8_PROBE_NEEDS_INSTALL', 'UTF8_PROBE_FIND_EXIT', 'UTF8_PROBE_GIT_EXEC_PATH')
 $savedEnv = @{}
 foreach ($name in $envNames) { $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name) }
 
@@ -73,7 +73,7 @@ public static class HermesUtf8Host {
     $profileName = ([string][char]0x5F20) + [char]0x4E09 + ' Ren' + [char]0xE9 + " O'Brien Pawe" + [char]0x142
     $profileDir = Join-Path $testRoot $profileName
     New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
-    $env:HERMES_HOME = Join-Path $profileDir 'hermes-home'
+    $env:SANA_HOME = Join-Path $profileDir 'hermes-home'
     $testInstallDir = Join-Path $profileDir 'hermes-agent'
     $packageDir = Join-Path $testInstallDir 'pm'
     New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
@@ -136,7 +136,7 @@ class Fixture {
     }
     $env:UTF8_PROBE_FIND_EXIT = '0'
 
-    . $installer -InstallDir $testInstallDir -HermesHome $env:HERMES_HOME
+    . $installer -InstallDir $testInstallDir -HermesHome $env:SANA_HOME
     # Override acquisition only. Production Get-BootstrapPython, both native
     # find call sites, caching and Stage-PythonDeps still execute unchanged.
     function Get-Uv { return $env:UTF8_PROBE_PYTHON }

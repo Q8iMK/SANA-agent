@@ -55,7 +55,7 @@ def test_non_retryable_reasons_stop(reason):
 
 # ── delivery surfaces never run their own retry loop ─────────────────────────
 #
-# Retired: the relay handler and local runner used to re-run a `hermes -p ...`
+# Retired: the relay handler and local runner used to re-run a `sana -p ...`
 # CLI turn on transient failure. Execution now belongs to the profile
 # authority's canonical admission; retry policy applies inside that turn.
 # These surfaces must only forward/refuse with a typed reason, never spawn.
@@ -63,10 +63,10 @@ def test_non_retryable_reasons_stop(reason):
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".sana"
     (h / "profiles" / "ops").mkdir(parents=True)
     (h / "profiles" / "ops" / "config.yaml").touch()  # identity marker: bare dirs are not profiles
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     return h
 
 
@@ -85,7 +85,7 @@ def test_relay_deliver_refuses_with_typed_reason_and_never_spawns(home, monkeypa
     assert "error" in out
     assert out["error"]["data"]["reason"] == "runtime_unavailable"
     assert "authority" in out["error"]["message"]
-    spawned = [argv for argv in calls if argv and argv[0].rsplit("/", 1)[-1] in ("hermes", "hermes.exe")]
+    spawned = [argv for argv in calls if argv and argv[0].rsplit("/", 1)[-1] in ("hermes", "sana.exe")]
     assert spawned == [], "no CLI turn may be started by the relay bridge"
 
 

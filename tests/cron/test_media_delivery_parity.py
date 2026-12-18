@@ -91,8 +91,8 @@ def slack_platform_config(monkeypatch, tmp_path):
     (home / "config.yaml").write_text(
         "platforms:\n  slack:\n    enabled: true\n    token: xoxb-test\n"
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    # Config caches are process-global; clear them so the temp HERMES_HOME wins.
+    monkeypatch.setenv("SANA_HOME", str(home))
+    # Config caches are process-global; clear them so the temp SANA_HOME wins.
     try:
         from gateway import config as gwconfig
 
@@ -231,7 +231,7 @@ class TestMediaPolicyEnvBridge:
             "  strict: true\n"
             f"  media_delivery_allow_dirs: [{str(allow_dir)!r}]\n"
         )
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         for var in ("HERMES_MEDIA_DELIVERY_STRICT", "HERMES_MEDIA_ALLOW_DIRS"):
             monkeypatch.delenv(var, raising=False)
 
@@ -266,7 +266,7 @@ class TestMediaPolicyEnvBridge:
             f"  media_delivery_allow_dirs: [{media_dir!r}]\n"
             "  trust_recent_files: false\n"
         )
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         # Strict comes from the shared .env in both processes...
         monkeypatch.setenv("HERMES_MEDIA_DELIVERY_STRICT", "1")
         monkeypatch.setenv("HERMES_MEDIA_TRUST_RECENT_FILES", "0")

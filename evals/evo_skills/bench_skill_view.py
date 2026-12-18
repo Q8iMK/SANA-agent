@@ -30,8 +30,8 @@ from pathlib import Path
 
 
 def build(out: Path, repo: Path, stress: int) -> None:
-    out, repo = out.resolve(), repo.resolve()  # Hermes resolves relative external_dirs under HERMES_HOME
-    hermes = out / ".hermes"
+    out, repo = out.resolve(), repo.resolve()  # Hermes resolves relative external_dirs under SANA_HOME
+    hermes = out / ".sana"
     out.mkdir(parents=True, exist_ok=False)
     shutil.copytree(repo / "skills", hermes / "skills", ignore=shutil.ignore_patterns("index-cache"))
     ext = out / "ext"
@@ -63,7 +63,7 @@ def build(out: Path, repo: Path, stress: int) -> None:
 
 def worker(home: str, op: str, name: str, reps: int) -> None:
     os.environ["HOME"] = home
-    os.environ["HERMES_HOME"] = str(Path(home) / ".hermes")
+    os.environ["SANA_HOME"] = str(Path(home) / ".sana")
     sys.path.insert(0, os.getcwd())  # the tree under test (cwd), never an installed copy
     from tools import skills_tool as st
     from tools.registry import registry

@@ -14,8 +14,8 @@ KEY = "agent:main:telegram:dm:1"
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
-    (tmp_path / ".hermes").mkdir()
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
+    (tmp_path / ".sana").mkdir()
     goals._DB_CACHE.clear()
     goals._get_session_db()
     yield

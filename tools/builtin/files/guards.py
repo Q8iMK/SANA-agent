@@ -54,8 +54,8 @@ def _get_hermes_config_resolved() -> str | None:
 def _get_real_hermes_home() -> str | None:
     """Realpath of the authoritative Hermes home for the ACTIVE profile.
 
-    Resolved per call so it tracks the per-turn ``HERMES_HOME`` scope (#107327).
-    ``None`` fails closed at the consumer: the ``~/.hermes`` exemption is skipped,
+    Resolved per call so it tracks the per-turn ``SANA_HOME`` scope (#107327).
+    ``None`` fails closed at the consumer: the ``~/.sana`` exemption is skipped,
     so the gate runs. Consumers exempting a whole TREE want ``_hermes_exempt_homes()``:
     under a named profile this home is ``<root>/profiles/<name>`` and the root is
     exempt too."""
@@ -69,13 +69,13 @@ def _hermes_exempt_homes() -> tuple[str, ...]:
     """Realpaths of the Hermes home tree(s) the protected-instruction gate must stay out of:
     the ACTIVE profile's home, plus the Hermes ROOT when that home is a named profile
     (``<root>/profiles/<name>``). Exempting only the profile dir left the root's DIRECT files
-    (LEDGER.md / MEMORY.md / USER.md ...) to the ``.hermes`` component rule, which
-    gated them like a project-local ``<repo>/.hermes/config.yaml`` — fail-closed headless
+    (LEDGER.md / MEMORY.md / USER.md ...) to the ``.sana`` component rule, which
+    gated them like a project-local ``<repo>/.sana/config.yaml`` — fail-closed headless
     (#110630). They are the agent's own store, governed by their own guards, exactly like
-    ``~/.hermes`` under the default profile. The root is added only when the shape really is a
+    ``~/.sana`` under the default profile. The root is added only when the shape really is a
     named profile (``named_profile_home``), so a coincidental ``profiles/`` dir elsewhere never
-    exempts its parent; the home comes from the ACTIVE scope, never ``HERMES_HOME`` alone.
-    The exemption only skips the ``.hermes`` component rule: instruction files (SOUL.md,
+    exempts its parent; the home comes from the ACTIVE scope, never ``SANA_HOME`` alone.
+    The exemption only skips the ``.sana`` component rule: instruction files (SOUL.md,
     AGENTS.md, ...) and ``extra_patterns`` are still gated inside these homes (#92146)."""
     home = _get_real_hermes_home()
     if not home:
@@ -153,8 +153,8 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
             # The CLI is the sanctioned route (a change to the approval policy through it asks
             # first), not editing this same file, and the profile's path differs per platform
             # (%LOCALAPPDATA%\hermes on Windows), so none is named here (#150443).
-            "Change a setting with 'hermes config set <key> <value>' and read it back with "
-            "'hermes config get <key>'; 'hermes config path' prints where the file is.")
+            "Change a setting with 'sana config set <key> <value>' and read it back with "
+            "'sana config get <key>'; 'sana config path' prints where the file is.")
     # A hosted path names the tenant's sandbox, and its skills are not this host's: resolving it
     # against this profile's locked skills would stat host paths and name host skills.
     from tools.context import host_feature_enabled
@@ -168,7 +168,7 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
 
 # ── Protected agent-instruction files (always-ask approval gate) ─────────
 # Files that steer FUTURE agent behavior are a prompt-injection persistence
-# vector (AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules / project .hermes tree).
+# vector (AGENTS.md / CLAUDE.md / SOUL.md / .cursorrules / project .sana tree).
 # Writes ALWAYS require human approval — even under --yolo — and fail closed
 # without a human channel. Basenames match in ANY directory, case-insensitively.
 # Ported from: RooCodeInc/Roo-Code RooProtectedController (Apache-2.0). Companion: the terminal-tool vector
@@ -249,8 +249,8 @@ def _protected_instruction_reason(filepath: str, task_id: str = "default",
                 for key, norm in zip(keys, (str.lower, _name_key))):
             return base
 
-    # The ``.hermes`` component rule below targets PROJECT-LOCAL config, and the home
-    # itself is usually named ``.hermes``; without this every state/cache/session write
+    # The ``.sana`` component rule below targets PROJECT-LOCAL config, and the home
+    # itself is usually named ``.sana``; without this every state/cache/session write
     # there would prompt. ``_hermes_exempt_homes`` also covers the ROOT when the active
     # home is a named profile (#110630).
     for real_home in _hermes_exempt_homes():
@@ -258,11 +258,11 @@ def _protected_instruction_reason(filepath: str, task_id: str = "default",
             return None
 
     for candidate in (normalized, resolved):
-        # Project-local .hermes config dirs (<repo>/.hermes/config.yaml) steer
+        # Project-local .sana config dirs (<repo>/.sana/config.yaml) steer
         # behavior too. Only the IMMEDIATE parent counts — matching any ancestor
         # would gate every write inside a checkout living under ~/.hermes.
         parts = candidate.replace("\\", "/").rstrip("/").split("/")
-        if len(parts) >= 2 and deny_key(parts[-2]) == ".hermes":
+        if len(parts) >= 2 and deny_key(parts[-2]) == ".sana":
             return candidate
     return None
 
@@ -452,12 +452,12 @@ def _get_container_mirror_prefix_for_task(task_id: str = "default") -> str | Non
         if env is not None:
             persistent_docker = (env.__class__.__name__ == "DockerEnvironment"
                                  and bool(getattr(env, "_persistent", False)))
-            return "/root/.hermes" if persistent_docker else None
+            return "/root/.sana" if persistent_docker else None
         config = _get_env_config()
     except Exception:
         return None
     if config.get("env_type") == "docker" and config.get("container_persistent", True):
-        return "/root/.hermes"
+        return "/root/.sana"
     return None
 
 

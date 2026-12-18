@@ -399,7 +399,7 @@ class TestCodexAppServerAnchor:
         from persistence.workers.vocabulary import CONTEXT_ROUTE_MODEL_CONFIG_KEY
         from gateway.session_tui_reads import _idle_lookup
 
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         url, model = "https://gateway.example/v1", "gpt-6-sol"
         monkeypatch.setattr(model_metadata, "fetch_endpoint_model_metadata", lambda *a, **k: {model: {"id": model}})
         monkeypatch.setattr(model_metadata, "_query_ollama_api_show", lambda *a, **k: None, raising=False)

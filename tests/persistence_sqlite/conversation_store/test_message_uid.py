@@ -473,9 +473,9 @@ def test_a_branch_copy_writes_the_uids_its_live_history_keeps(tmp_path, monkeypa
     from persistence_assembly import open_persistence, profile_scope
     from tui_gateway import server
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with open_persistence(profile_scope(home=home), eager=True) as handle:
         db = raw_holder(handle)
         create_session(db, "parent", source="desktop", model="m")

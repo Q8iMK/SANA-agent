@@ -3,7 +3,7 @@
  * seats a bot from a NAMED profile on a second computer's gateway.
  *
  * "This device" (owner A) is the Electron-managed local backend with `default` + `scribe`.
- * "Homelab" (lender B) is a REAL `hermes gateway run` on its own HOME lending its named
+ * "Homelab" (lender B) is a REAL `sana gateway run` on its own HOME lending its named
  * profile `coder` (catalog at `<room_link_url>/p/coder`), plus the `hermes serve` viewer
  * Desktop connects to. A plain `hermes serve` Homelab (no lender) must make the dialog say
  * what is missing instead of creating anything.
@@ -68,10 +68,10 @@ async function freePort(): Promise<number> {
 }
 
 /** A real second gateway: its own HOME (the host singleton is per HOME) and
- *  HERMES_HOME, this tree's code, the runtime venv's interpreter. */
+ *  SANA_HOME, this tree's code, the runtime venv's interpreter. */
 async function startRemoteGateway(root: string, mockUrl: string, config = MULTIPLEX) {
   const fakeHome = path.join(root, 'homelab-root')
-  const home = path.join(fakeHome, '.hermes')
+  const home = path.join(fakeHome, '.sana')
   fs.mkdirSync(home, { recursive: true })
   provision(home, mockUrl, config)
   const port = await freePort()
@@ -81,7 +81,7 @@ async function startRemoteGateway(root: string, mockUrl: string, config = MULTIP
   const child: ChildProcess = spawn(python, ['-m', 'hermes_cli.main', 'serve', '--host', '127.0.0.1', '--port', String(port), '--skip-build'], {
     cwd: REPO_ROOT,
     detached: true,
-    env: { ...process.env, HOME: fakeHome, HERMES_HOME: home, PYTHONPATH: REPO_ROOT, HERMES_DASHBOARD_SESSION_TOKEN: REMOTE_TOKEN },
+    env: { ...process.env, HOME: fakeHome, SANA_HOME: home, PYTHONPATH: REPO_ROOT, HERMES_DASHBOARD_SESSION_TOKEN: REMOTE_TOKEN },
     stdio: ['ignore', 'pipe', 'pipe']
   })
 
@@ -613,7 +613,7 @@ test.describe('every new group chat runs on a gateway (real model turns)', () =>
 async function startPeerGateway(root: string, mockUrl: string, lent = '') {
   const apiPort = await freePort()
   const fakeHome = path.join(root, 'homelab-root')
-  const home = path.join(fakeHome, '.hermes')
+  const home = path.join(fakeHome, '.sana')
   fs.mkdirSync(home, { recursive: true })
 
   const config = [MULTIPLEX.trimEnd(), `  room_link_url: http://127.0.0.1:${apiPort}`,
@@ -632,7 +632,7 @@ async function startPeerGateway(root: string, mockUrl: string, lent = '') {
 
   const child = spawn(python, ['-m', 'hermes_cli.main', 'gateway', 'run'], {
     cwd: REPO_ROOT,
-    env: { ...process.env, HOME: fakeHome, HERMES_HOME: home, PYTHONPATH: REPO_ROOT,
+    env: { ...process.env, HOME: fakeHome, SANA_HOME: home, PYTHONPATH: REPO_ROOT,
       API_SERVER_KEY: REMOTE_TOKEN, API_SERVER_ENABLED: 'true', API_SERVER_PORT: String(apiPort) },
     stdio: ['ignore', 'pipe', 'pipe']
   })

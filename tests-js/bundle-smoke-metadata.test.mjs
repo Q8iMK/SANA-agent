@@ -51,7 +51,7 @@ test('channel smoke binds the complete admitted request, not a commit-build iden
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'channel-smoke-'))
   const token = randomBytes(8).toString('hex'), sequence = 65537
   const request = { schema: 1, buildId: randomBytes(16).toString('hex'), channel: `smoke-${token}`,
-    repository: 'NousResearch/hermes-agent', publicBase: 'https://releases.example.test', commit,
+    repository: 'Q8iMK/SANA-agent', publicBase: 'https://releases.example.test', commit,
     sourceVersion: '1.2.3', sequence, version: `0.0.${sequence}`,
     windowsVersion: `0.${Math.floor(sequence / 65536)}.${sequence % 65536}.0`, bundleEnv: {},
     identity: { token, displayName: 'Smoke Channel', appId: `com.example.preview-${token}`,
@@ -123,7 +123,7 @@ test.skipIf(process.platform === 'win32')('channel admission validates each dist
     const calls = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).length : 0
     const token = randomBytes(8).toString('hex')
     const request = { schema: 1, buildId: randomBytes(16).toString('hex'), channel: `smoke-${token}`,
-      repository: 'NousResearch/hermes-agent', publicBase: 'https://releases.example.test', commit,
+      repository: 'Q8iMK/SANA-agent', publicBase: 'https://releases.example.test', commit,
       sourceVersion: '1.2.3', sequence: 1, version: '0.0.1', windowsVersion: '0.0.1.0', bundleEnv: {},
       identity: { token, displayName: 'Smoke Channel', appId: `com.example.preview-${token}`,
         appNamePascal: `Smoke${token}`, artifactNamePascal: `Artifact${token}`,
@@ -246,7 +246,7 @@ test('verifyLinuxHeader and verifyLinuxMetadata enforce type-2 ELF arch, desktop
   }
   const desktop = [
     '[Desktop Entry]',
-    'Name=Hermes Agent Canary',
+    'Name=SANA Agent Canary',
     'Exec=AppRun --no-sandbox %U',
     `StartupWMClass=${expected.appId}`,
     `X-AppImage-Version=${version}`,
@@ -280,12 +280,12 @@ test('shouldRequireStapledMacApp relaxes only canary DMG-extracted apps and veri
 
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-smoke-'))
   try {
-    const app = path.join(temp, 'Hermes Agent Canary.app')
+    const app = path.join(temp, 'SANA Agent Canary.app')
     const expected = bundleIdentity(commit, canaryTag)
     const version = releaseVersion(canaryTag)
     fs.mkdirSync(path.join(app, 'Contents/MacOS'), { recursive: true })
     fs.mkdirSync(path.join(app, 'Contents/Resources/agent-payload'), { recursive: true })
-    const exe = path.join(app, 'Contents/MacOS/Hermes Agent Canary')
+    const exe = path.join(app, 'Contents/MacOS/SANA Agent Canary')
     fs.writeFileSync(exe, '#!/bin/sh\n', { mode: 0o755 })
     fs.writeFileSync(path.join(app, 'Contents/Resources/install-stamp.json'), JSON.stringify({
       commit, tag: canaryTag, source: 'git', branch: canaryTag, dirty: false,
@@ -296,7 +296,7 @@ test('shouldRequireStapledMacApp relaxes only canary DMG-extracted apps and veri
     const plist = JSON.stringify({
       CFBundleIdentifier: expected.appId,
       CFBundleShortVersionString: version,
-      CFBundleExecutable: 'Hermes Agent Canary',
+      CFBundleExecutable: 'SANA Agent Canary',
     })
     const makeDeps = (calls) => ({
       exec: (cmd, args) => {

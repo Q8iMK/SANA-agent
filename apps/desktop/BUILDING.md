@@ -9,7 +9,7 @@ commands package the current desktop build; they do not stage a fresh runtime.
 |---|---|---|
 | Windows x64 / ARM64, sideload | Signed per-architecture MSIX packages, combined into a universal `.msixbundle`; `.appinstaller` descriptor | Windows App Installer |
 | Windows x64 / ARM64, Store | Store-identity MSIX packages and a separate Store bundle | Microsoft Store |
-| macOS ARM64 (Apple Silicon) | Signed, notarized `Hermes Agent.app` in DMG and ZIP artifacts | `electron-updater` with Squirrel.Mac |
+| macOS ARM64 (Apple Silicon) | Signed, notarized `SANA Agent.app` in DMG and ZIP artifacts | `electron-updater` with Squirrel.Mac |
 | Linux x64 / ARM64 | AppImage (`x86_64` and `arm64`), built and install-smoked on canary tags and opt-in `--with linux` stable claims; the local builder (`scripts/build-bundle.sh`) builds them without the smoke | Canary and opt-in stable builds: `electron-updater` (`AppImageUpdater`) from `releases/linux/<channel>/<channel>-linux{,-arm64}.yml`, published only when both arches pass smoke (stable reconciled post-publication via `linux-evidence.json`). Local builds without a baked feed URL: external replacement |
 
 The current MSIX manifest requires Windows 11 22H2 (`10.0.22621.0`) for both
@@ -229,8 +229,8 @@ defaults into the desktop app, for example:
 ```sh
 python scripts/release.py --build-commit REV --remote fork --publish \
   --bundle-env HERMES_PREVIEW_FULL_CONNECTORS=1 \
-  --bundle-env HERMES_DATA_DIR_SUFFIX=magic-test \
-  --bundle-unset HERMES_HOME
+  --bundle-env SANA_DATA_DIR_SUFFIX=magic-test \
+  --bundle-unset SANA_HOME
 ```
 
 These defaults run before Electron initializes its paths and are inherited by
@@ -240,17 +240,17 @@ and packaged JavaScript. This option affects desktop bundles, not Termux.
 The suffix is appended literally; include a leading hyphen if desired.
 `--bundle-unset NAME` explicitly clears an inherited value at app launch, even
 if the caller supplied it. Internally it sets the value to an empty string, not
-an absent key. Clearing `HERMES_HOME` also disables the Windows registry fallback:
+an absent key. Clearing `SANA_HOME` also disables the Windows registry fallback:
 older installers saved that variable permanently, which otherwise takes priority
 over the test suffix. It does not edit the registry or the existing install.
 For full data-path isolation, also clear `HERMES_DESKTOP_USER_DATA_DIR` if that
 machine uses an explicit Electron directory. Ordinary defaults still preserve
-runtime overrides; `--bundle-env HERMES_HOME=` is a default, not a forced clear.
+runtime overrides; `--bundle-env SANA_HOME=` is a default, not a forced clear.
 
 For local commit builds, `HERMES_BUNDLE_ENV_JSON` accepts a JSON object whose
 string values are defaults and whose `null` values are explicit clears. For example,
-`{"HERMES_HOME":null,"HERMES_DATA_DIR_SUFFIX":"magic-test"}`. Only
-`HERMES_HOME`, `HERMES_DATA_DIR_SUFFIX`, `HERMES_DESKTOP_USER_DATA_DIR`,
+`{"SANA_HOME":null,"SANA_DATA_DIR_SUFFIX":"magic-test"}`. Only
+`SANA_HOME`, `SANA_DATA_DIR_SUFFIX`, `HERMES_DESKTOP_USER_DATA_DIR`,
 `HERMES_SHARED_AUTH_DIR`, and `HERMES_PREVIEW_FULL_CONNECTORS` are accepted. Process-control variables such as `NODE_OPTIONS` and `PATH`
 are rejected. These settings are not applied to the build runner itself.
 Commit archive keys still use the SHA, so use a fresh commit for different

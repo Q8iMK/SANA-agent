@@ -1,4 +1,4 @@
-"""``hermes profile create --clone`` leaves messaging channels behind (``hermes_cli.profile_channels``).
+"""``sana profile create --clone`` leaves messaging channels behind (``hermes_cli.profile_channels``).
 
 Invariant, not snapshot: the clone's credential fingerprint set — computed by the gateway's own
 ``_adapter_credential_fingerprint`` through the migrate preflight — is DISJOINT from the source's,
@@ -47,10 +47,10 @@ _SOURCE_CONFIG = {
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
     for name in ("TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "API_SERVER_KEY", "WHATSAPP_ENABLED",
                  "GATEWAY_MULTIPLEX_PROFILES", "TELEGRAM_ALLOWED_USERS"):
@@ -371,7 +371,7 @@ def _push_plugin(home: Path, exclusive) -> None:
 @pytest.mark.parametrize(("exclusive", "warns"), [(False, False), (None, True)])
 def test_profile_list_and_clone_refuse_only_a_credential_the_platform_declares_single_owner(
         home, monkeypatch, exclusive, warns):
-    """``hermes profile list`` and the live-multiplexer ``--clone-channels`` refusal name a shared
+    """``sana profile list`` and the live-multiplexer ``--clone-channels`` refusal name a shared
     credential only for a platform whose credential has one owner; a platform declaring
     ``credential_exclusive=False`` (one adapter per profile, nothing parked) is not named, and an
     undeclared platform still is."""

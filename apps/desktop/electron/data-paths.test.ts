@@ -24,7 +24,7 @@ test('default data roots append the suffix literally on each platform', (): void
     const home: string = platform === 'win32' ? 'C:\\Users\\test' : '/home/test'
     const local: string = paths.join(home, 'AppData', 'Local')
     const userData: string = paths.join(home, 'app-data', 'Hermes')
-    const base: string = platform === 'win32' ? paths.join(local, 'hermes') : paths.join(home, '.hermes')
+    const base: string = platform === 'win32' ? paths.join(local, 'hermes') : paths.join(home, '.sana')
 
     for (const suffix of ['', '-asdfasdf', 'magic-test', ' spaced ']) {
       const env: NodeJS.ProcessEnv = { LOCALAPPDATA: local, HERMES_DATA_DIR_SUFFIX: suffix }
@@ -44,13 +44,13 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
 
   const env: NodeJS.ProcessEnv = {
     HERMES_DATA_DIR_SUFFIX: 'magic-test',
-    HERMES_HOME: '/explicit/home',
+    SANA_HOME: '/explicit/home',
     HERMES_DESKTOP_USER_DATA_DIR: '/explicit/electron'
   }
 
   assert.equal(resolveDesktopUserData('/default/electron', env), path.resolve(env.HERMES_DESKTOP_USER_DATA_DIR!))
-  assert.equal(resolveDesktopHermesHome({ home, env, platform: 'linux' }), env.HERMES_HOME)
-  delete env.HERMES_HOME
+  assert.equal(resolveDesktopHermesHome({ home, env, platform: 'linux' }), env.SANA_HOME)
+  delete env.SANA_HOME
   assert.equal(resolveDesktopHermesHome({ home, env, platform: 'linux' }), '/explicit/electron/hermes-home')
 
   const windowsHome: string = 'C:\\Users\\test'

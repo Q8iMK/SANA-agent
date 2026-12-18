@@ -36,7 +36,7 @@ def store_update(request, tmp_path, monkeypatch):
     home), any other root a hashed suffix."""
     home = hermes_constants._get_platform_default_hermes_home() if request.param == "default" else tmp_path / "custom-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     old, new = _payload(tmp_path / "WindowsApps", "2026.7363.3271.0"), _payload(tmp_path / "WindowsApps", "2026.7411.3516.0")
     suffix = service.service_suffix(home)
     name = f"Hermes_Gateway{'_' + suffix if suffix else ''}"  # what install names the task for this home
@@ -119,7 +119,7 @@ def test_a_named_profile_client_renders_the_root_launcher_for_the_root(store_upd
     installed = gateway_windows._render_launchers(gateway_windows._launcher_settings(store_update.home), store_update.cmd)
     profile = store_update.home / "profiles" / "work"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
 
     assert gateway_windows_store.refresh_dead_launcher(store_update.home, store_update.name)
 
@@ -134,7 +134,7 @@ def test_the_repair_keeps_the_installed_home_spelling(store_update, monkeypatch)
         link.symlink_to(store_update.home, target_is_directory=True)
     except OSError:
         pytest.skip("filesystem does not allow symlinks")
-    monkeypatch.setenv("HERMES_HOME", str(link))
+    monkeypatch.setenv("SANA_HOME", str(link))
     cmd = link / "gateway-service" / store_update.cmd.name
     monkeypatch.setattr(gateway, "get_python_path", lambda: str(store_update.old))
     gateway_windows._write_launcher_scripts(gateway_windows._render_launchers(gateway_windows._launcher_settings(link), cmd))

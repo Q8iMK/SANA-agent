@@ -16,9 +16,9 @@ hermes memory status     # 查看当前激活状态
 hermes memory off        # 禁用外部提供者
 ```
 
-也可以通过 `hermes plugins` → Provider Plugins → Memory Provider 选择激活的记忆提供者。
+也可以通过 `sana plugins` → Provider Plugins → Memory Provider 选择激活的记忆提供者。
 
-或在 `~/.hermes/config.yaml` 中手动设置：
+或在 `~/.sana/config.yaml` 中手动设置：
 
 ```yaml
 memory:
@@ -51,7 +51,7 @@ AI 原生的跨会话用户建模，具备辩证推理、会话范围上下文�
 | | |
 |---|---|
 | **适合场景** | 具有跨会话上下文的多 Agent 系统、用户-Agent 对齐 |
-| **依赖** | `hermes plugins install honcho`（同时安装 `honcho-ai` SDK）；[API key](https://app.honcho.dev) 或自托管实例 |
+| **依赖** | `sana plugins install honcho`（同时安装 `honcho-ai` SDK）；[API key](https://app.honcho.dev) 或自托管实例 |
 | **数据存储** | Honcho Cloud 或自托管 |
 | **费用** | Honcho 定价（云端）/ 免费（自托管） |
 
@@ -72,7 +72,7 @@ hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装�
 
 旧版 `hermes honcho setup` 命令仍然有效（现在会重定向到 `hermes memory setup`），但只有在 Honcho 被选为激活记忆提供者后才会注册。
 
-**配置：** `$HERMES_HOME/honcho.json`（智能体本地）或 `~/.honcho/config.json`（全局）。解析顺序：`$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`。参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/hermes)。
+**配置：** `$SANA_HOME/honcho.json`（智能体本地）或 `~/.honcho/config.json`（全局）。解析顺序：`$SANA_HOME/honcho.json` > `~/.sana/honcho.json` > `~/.honcho/config.json`。参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/hermes)。
 
 <details>
 <summary>完整配置参考</summary>
@@ -160,7 +160,7 @@ Honcho 将对话建模为 peer 之间的消息交换——每个 Hermes 智能�
 ### 新建智能体，创建新 Honcho peer [#新建-profile创建新-honcho-peer]
 
 ```bash
-hermes profile create coder --clone
+sana profile create coder --clone
 ```
 
 `--clone` 在 `honcho.json` 中创建一个 `hermes.coder` host 块，包含 `aiPeer: "coder"`、共享的 `workspace`、继承的 `peerName`、`recallMode`、`writeFrequency`、`observation` 等。AI peer 会在 Honcho 中提前创建，确保在第一条消息之前就已存在。
@@ -263,7 +263,7 @@ hermes honcho sync
 
 #### 从内置 Honcho 升级
 
-早期 Hermes 版本内置了 Honcho。如果某个智能体仍配置 `memory.provider: honcho`，Hermes 会在下次启动或运行 `hermes update` 时自动安装插件目录中的插件——你的 `~/.honcho/config.json`（或 `$HERMES_HOME/honcho.json`）、host 块、peer 和会话映射都按原样读取，记忆不会丢失。如需手动安装，或启动时机器无法联网，请运行 `hermes plugins install honcho`。
+早期 Hermes 版本内置了 Honcho。如果某个智能体仍配置 `memory.provider: honcho`，Hermes 会在下次启动或运行 `sana update` 时自动安装插件目录中的插件——你的 `~/.honcho/config.json`（或 `$SANA_HOME/honcho.json`）、host 块、peer 和会话映射都按原样读取，记忆不会丢失。如需手动安装，或启动时机器无法联网，请运行 `sana plugins install honcho`。
 
 
 ---
@@ -291,8 +291,8 @@ openviking-server
 # 然后配置 Hermes
 hermes memory setup    # 选择 "openviking"
 # 或手动配置：
-hermes config set memory.provider openviking
-echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
+sana config set memory.provider openviking
+echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.sana/.env
 ```
 
 当端点为本地地址且没有进程在监听时，Hermes 会在后台启动 `openviking-server`。该服务器会获得你的模型提供商密钥（供其嵌入和 VLM 模型使用）、你的 `HOME` 与 `OPENVIKING_CONFIG_FILE`，但绝不会获得机器人、网关或中继令牌，也不会获得 Hermes 的 `PYTHONPATH`。服务器需要的其他设置请写入 `ov.conf`。
@@ -321,11 +321,11 @@ echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
 ```bash
 hermes memory setup    # 选择 "mem0"
 # 或手动配置：
-hermes config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
+sana config set memory.provider mem0
+echo "MEM0_API_KEY=your-key" >> ~/.sana/.env
 ```
 
-**配置：** `$HERMES_HOME/mem0.json`
+**配置：** `$SANA_HOME/mem0.json`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
@@ -351,15 +351,15 @@ echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
 ```bash
 hermes memory setup    # 选择 "hindsight"
 # 或手动配置：
-hermes config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
+sana config set memory.provider hindsight
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.sana/.env
 ```
 
 安装向导会自动安装依赖，并仅安装所选模式所需的内容（云端用 `hindsight-client`，本地用 `hindsight-all`）。需要 `hindsight-client >= 0.4.22`（会话启动时若版本过旧则自动升级）。
 
 **本地模式 UI：** `hindsight-embed -p hermes ui start`
 
-**配置：** `$HERMES_HOME/hindsight/config.json`
+**配置：** `$SANA_HOME/hindsight/config.json`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
@@ -370,14 +370,14 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 | `auto_retain` | `true` | 自动保留对话轮次 |
 | `auto_recall` | `true` | 每轮对话前自动召回记忆 |
 | `retain_async` | `true` | 在服务器上异步处理保留操作 |
-| `retain_context` | `conversation between Hermes Agent and the User` | 保留记忆的上下文标签 |
+| `retain_context` | `conversation between SANA Agent and the User` | 保留记忆的上下文标签 |
 | `retain_tags` | — | 应用于保留记忆的默认标签；与每次工具调用的标签合并 |
 | `retain_source` | — | 附加到保留记忆的可选 `metadata.source` |
 | `retain_user_prefix` | `User` | 自动保留的对话记录中用户轮次前的标签 |
 | `retain_assistant_prefix` | `Assistant` | 自动保留的对话记录中助手轮次前的标签 |
 | `recall_tags` | — | 召回时用于过滤的标签 |
 
-完整配置参考参见[插件 README](https://github.com/NousResearch/hermes-agent/blob/main/plugins/memory/hindsight/README.md)。
+完整配置参考参见[插件 README](https://github.com/Q8iMK/SANA-agent/blob/main/plugins/memory/hindsight/README.md)。
 
 ---
 
@@ -398,14 +398,14 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 ```bash
 hermes memory setup    # 选择 "holographic"
 # 或手动配置：
-hermes config set memory.provider holographic
+sana config set memory.provider holographic
 ```
 
 **配置：** `plugins.hermes-memory-store` 下的 `config.yaml`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
-| `db_path` | `$HERMES_HOME/memory_store.db` | SQLite 数据库路径 |
+| `db_path` | `$SANA_HOME/memory_store.db` | SQLite 数据库路径 |
 | `auto_extract` | `false` | 会话结束时自动提取事实 |
 | `default_trust` | `0.5` | 默认信任评分（0.0–1.0） |
 
@@ -427,16 +427,16 @@ ByteRover 和 RetainDB 曾内置于 Hermes，现在作为 [Hermes Labs](https://
 
 ```bash
 npm install -g byterover-cli          # brv CLI（需单独安装）
-hermes plugins install byterover
-hermes config set memory.provider byterover
+sana plugins install byterover
+sana config set memory.provider byterover
 ```
 
 **RetainDB**：云端记忆 API（付费 RetainDB 账号，`RETAINDB_API_KEY`；自托管实例用 `RETAINDB_BASE_URL`），混合搜索覆盖 7 种记忆类型。
 
 ```bash
-hermes plugins install retaindb
-hermes config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+sana plugins install retaindb
+sana config set memory.provider retaindb
+echo "RETAINDB_API_KEY=your-key" >> ~/.sana/.env
 ```
 
 ---
@@ -458,8 +458,8 @@ echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
 ```bash
 hermes memory setup    # 选择 "supermemory"
 # 或手动配置：
-hermes config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.hermes/.env
+sana config set memory.provider supermemory
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.sana/.env
 ```
 
 自托管安装：
@@ -469,7 +469,7 @@ npx supermemory local
 ```
 
 在运行 `hermes memory setup` **之前**，先在
-`$HERMES_HOME/supermemory.json` 中设置 `base_url`：
+`$SANA_HOME/supermemory.json` 中设置 `base_url`：
 
 ```json
 {
@@ -479,7 +479,7 @@ npx supermemory local
 
 然后运行 `hermes memory setup` 并输入本地服务器打印的 API key。先配置端点可确保安装连接探测也只访问本地服务器。
 
-**配置：** `$HERMES_HOME/supermemory.json`
+**配置：** `$SANA_HOME/supermemory.json`
 
 | 键 | 默认值 | 描述 |
 |-----|---------|-------------|
@@ -534,19 +534,19 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 | **Hindsight** | 云端/本地 | 免费/付费 | 3 | `hindsight-client` | 知识图谱 + reflect 合成 |
 | **Holographic** | 本地 | 免费 | 2 | 无 | HRR 代数 + 信任评分 |
 | **Supermemory** | 云端/自托管 | 免费/付费 | 4 | `supermemory` | 上下文隔离 + 会话图谱导入 + 多容器 |
-| **ByteRover**（Hermes Labs，不提供支持） | 本地/云端 | 免费/付费 | 3 | `hermes plugins install byterover` + `brv` CLI | 预压缩提取 |
-| **RetainDB**（Hermes Labs，不提供支持） | 云端 | 付费 | 10 | `hermes plugins install retaindb` | 增量压缩 |
+| **ByteRover**（Hermes Labs，不提供支持） | 本地/云端 | 免费/付费 | 3 | `sana plugins install byterover` + `brv` CLI | 预压缩提取 |
+| **RetainDB**（Hermes Labs，不提供支持） | 云端 | 付费 | 10 | `sana plugins install retaindb` | 增量压缩 |
 
 ## 智能体隔离 [#profile-隔离]
 
 每个提供者的数据按 [智能体](../profiles.md) 隔离：
 
-- **本地存储提供者**（Holographic、ByteRover）使用 `$HERMES_HOME/` 路径，各智能体路径不同
-- **配置文件提供者**（Honcho、Mem0、Hindsight、Supermemory）将配置存储在 `$HERMES_HOME/` 中，每个智能体拥有独立凭证
+- **本地存储提供者**（Holographic、ByteRover）使用 `$SANA_HOME/` 路径，各智能体路径不同
+- **配置文件提供者**（Honcho、Mem0、Hindsight、Supermemory）将配置存储在 `$SANA_HOME/` 中，每个智能体拥有独立凭证
 - **云端提供者**（RetainDB）自动派生智能体范围的项目名称
 - **环境变量提供者**（OpenViking）通过每个智能体的 `.env` 文件配置
 
-ByteRover 和 RetainDB 没有找到维护者，因此移入 [Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) 仓库（由 Nous Research 构建，不提供支持）。`hermes update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Hermes Labs 插件。你的配置、数据目录和密钥保持不变。
+ByteRover 和 RetainDB 没有找到维护者，因此移入 [Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) 仓库（由 Nous Research 构建，不提供支持）。`sana update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Hermes Labs 插件。你的配置、数据目录和密钥保持不变。
 
 ## 构建记忆提供者
 

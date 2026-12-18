@@ -29,7 +29,7 @@ def _descriptor(*homes: Path, instance="instance-a", state="ready", **extra) -> 
 
 @pytest.fixture()
 def layout(tmp_path):
-    root = tmp_path / "r" / ".hermes"
+    root = tmp_path / "r" / ".sana"
     secondary = root / "profiles" / "work"
     secondary.mkdir(parents=True, mode=0o700)
     (root / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
@@ -347,7 +347,7 @@ def test_the_gateway_bootstrap_installs_the_verb_over_its_identify_descriptor(tm
     home = tmp_path / "boot"
     home.mkdir(mode=0o700)
     home = home.resolve()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     descriptor = _descriptor(home, instance="instance-boot")
     runner = SimpleNamespace(session_runtime_descriptor=descriptor, _draining=False,
                              session_ticket_store=TicketStore("instance-boot", frozenset({str(home)})),

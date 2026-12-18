@@ -74,7 +74,7 @@ def _gateway_fixture(tmp_path, monkeypatch, portal):
     home.mkdir()
     for name in ("HERMES_DASHBOARD_OAUTH_CLIENT_ID", "HERMES_DASHBOARD_PUBLIC_URL", "HERMES_HOSTING"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", portal[1])
     expires = (datetime.now(UTC) + timedelta(hours=1)).isoformat()

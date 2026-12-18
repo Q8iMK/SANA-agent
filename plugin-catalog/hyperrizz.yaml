@@ -21,7 +21,7 @@ description: >-
   starter templates. Use it for product promos, release announcements, music-led
   cuts, and restyling or rescuing an existing film. To start, you need Hermes
   0.23.0 or newer, Node 22 or newer, Python 3.11 or newer and FFmpeg; Linux is
-  the tested platform. Run hermes plugins install hyperrizz and hermes plugins
+  the tested platform. Run sana plugins install hyperrizz and sana plugins
   enable hyperrizz, enable Hyperrizz under Capabilities → Plugins to show the
   pane, then ask: "Use Hyperrizz to make a 30-second film about this release.
   Show the live project as you work, then deliver the MP4." The first build

@@ -9,7 +9,7 @@ description: "AI-native persistent memory via Honcho — dialectic reasoning, mu
 [Honcho](https://github.com/plastic-labs/honcho) is an AI-native memory backend that adds dialectic reasoning and deep user modeling on top of Hermes's built-in memory system. Instead of simple key-value storage, Honcho maintains a running model of who the user is — their preferences, communication style, goals, and patterns — by reasoning about conversations after they happen.
 
 :::info[Honcho is a catalog Memory Provider Plugin]
-Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./plugins.md) (`hermes plugins install honcho`); source lives in [plastic-labs/honcho](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho). It plugs into the [Memory Providers](./memory-providers.md) system, so all features below are available through the unified memory provider interface. Homes upgraded from a release that bundled Honcho get the plugin installed automatically — config and memory carry over untouched.
+Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./plugins.md) (`sana plugins install honcho`); source lives in [plastic-labs/honcho](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho). It plugs into the [Memory Providers](./memory-providers.md) system, so all features below are available through the unified memory provider interface. Homes upgraded from a release that bundled Honcho get the plugin installed automatically — config and memory carry over untouched.
 :::
 
 ## What Honcho Adds
@@ -33,20 +33,20 @@ Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./p
 ## Setup
 
 ```bash
-hermes plugins install honcho   # from the plugin catalog
+sana plugins install honcho   # from the plugin catalog
 hermes memory setup             # select "honcho" from the provider list
 ```
 
 Or configure manually:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 memory:
   provider: honcho
 ```
 
 ```bash
-echo 'HONCHO_API_KEY=***' >> ~/.hermes/.env
+echo 'HONCHO_API_KEY=***' >> ~/.sana/.env
 ```
 
 Get an API key at [honcho.dev](https://honcho.dev).
@@ -105,7 +105,7 @@ The auto-injected dialectic scales `dialecticReasoningLevel` by query length: +1
 
 ## Configuration Options
 
-Honcho is configured in `~/.honcho/config.json` (global) or `$HERMES_HOME/honcho.json` (agent-local). The setup wizard handles this for you.
+Honcho is configured in `~/.honcho/config.json` (global) or `$SANA_HOME/honcho.json` (agent-local). The setup wizard handles this for you.
 
 ### Self-Hosted Honcho with Authentication
 

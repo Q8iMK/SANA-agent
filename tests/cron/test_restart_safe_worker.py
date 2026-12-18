@@ -817,7 +817,7 @@ runpy.run_module("cron.scheduler", run_name="__main__", alter_sys=True)
 def test_relaunch_replays_the_worker_before_its_ack(tmp_path, cause):
     """Importing ``hermes_bootstrap`` may relaunch the process: finishing a source
     update (into an ``-I`` interpreter that ignores the pinned PYTHONPATH), or the restore of a
-    tree a killed ``hermes update`` half-wrote. Reached inside ``run_one_job``, either came after
+    tree a killed ``sana update`` half-wrote. Reached inside ``run_one_job``, either came after
     the ack: the payload was deleted, the marker consumed, and the new process died on ``ruamel``
     or found no payload, leaving the adopted run ``unknown``. The relaunch must instead replay
     the whole worker: payload unread, no ack, marker set, the same worker re-run."""
@@ -947,7 +947,7 @@ def test_marked_worker_boots_on_committed_generation_when_publication_recovery_f
     other_profile = home / "profiles" / "other"
     locked_profile.mkdir(parents=True)
     other_profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     repo_root = Path(worker_bootstrap.__file__).resolve().parent.parent
     generation = _commit_generation(repo_root, "g1", with_site_packages=True).parent
 
@@ -970,7 +970,7 @@ def test_marked_worker_boots_on_committed_generation_when_publication_recovery_f
         "print(json.dumps({'sentinel': _generation_sentinel.NAME, 'jobs': 'cron.jobs' in sys.modules}), flush=True)\n"
         "sys.stdin.read()\n"
     )
-    env = dict(os.environ, HERMES_HOME=str(other_profile), PYTHONPATH=str(repo_root))
+    env = dict(os.environ, SANA_HOME=str(other_profile), PYTHONPATH=str(repo_root))
     env[worker_bootstrap.WORKER_MARKER] = "1"
     stderr_path = tmp_path / "worker.stderr"
     with stderr_path.open("w", encoding="utf-8") as stderr:
@@ -994,7 +994,7 @@ def test_marked_worker_boots_on_committed_generation_when_publication_recovery_f
     assert child.returncode == 0, stderr_text
     assert journal.is_file()
     assert stderr_text.count("cannot recover dependency publication") == 1
-    assert "hermes pm repair" in stderr_text
+    assert "sana pm repair" in stderr_text
 
 
 def test_marked_worker_refuses_boot_when_plugin_publication_left_uncommitted_code(tmp_path, monkeypatch):
@@ -1010,7 +1010,7 @@ def test_marked_worker_refuses_boot_when_plugin_publication_left_uncommitted_cod
     plugins = home / "profiles" / "locked" / "plugins"
     (plugins / "example").mkdir(parents=True)
     (plugins / ".previous-old").mkdir()  # the pre-update tree, moved aside by the swap
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     repo_root = Path(worker_bootstrap.__file__).resolve().parent.parent
     _commit_generation(repo_root, "g1", with_site_packages=True)
     metadata = plugins / ".install-metadata.json"
@@ -1028,7 +1028,7 @@ def test_marked_worker_refuses_boot_when_plugin_publication_left_uncommitted_cod
              "from pm.environments import activate_dependencies\n"
              "activate_dependencies(Path(sys.argv[1]))\n"
              "print('booted', flush=True)\n")
-    env = dict(os.environ, HERMES_HOME=str(home / "profiles" / "other"), PYTHONPATH=str(repo_root))
+    env = dict(os.environ, SANA_HOME=str(home / "profiles" / "other"), PYTHONPATH=str(repo_root))
     env[worker_bootstrap.WORKER_MARKER] = "1"
     result = subprocess.run([sys.executable, "-c", probe, str(repo_root)], cwd=repo_root, env=env,
                             capture_output=True, text=True, timeout=60, check=False)
@@ -1295,7 +1295,7 @@ def test_managed_gateway_restart_preserves_active_worker_and_single_side_effect(
         "print('completed')\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with use_cron_store(home):
         job = create_job(
             prompt=None,
@@ -1341,7 +1341,7 @@ def test_managed_gateway_restart_preserves_active_worker_and_single_side_effect(
 
     harness = (
         "import json, os, pathlib, time\n"
-        f"os.environ['HERMES_HOME'] = {str(home)!r}\n"
+        f"os.environ['SANA_HOME'] = {str(home)!r}\n"
         "os.environ['INVOCATION_ID'] = 'restart-fixture'\n"
         "from cron import scheduler\n"
         "from gateway import systemd_scope\n"
@@ -1447,7 +1447,7 @@ def test_restart_wait_counts_exclude_only_scoped_workers(tmp_path, monkeypatch):
     """
     from cron import scheduler
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     jobs = ("job-scoped", "job-degraded", "job-scoped-wedged")
     for job_id in jobs:
@@ -1493,7 +1493,7 @@ def test_launch_external_worker_restart_safety_depends_on_where_work_runs(
     from cron import scheduler
     from gateway.systemd_scope import GatewayChildDispatch
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     monkeypatch.setattr(
         "gateway.systemd_scope.restart_safe_gateway_child_argv",

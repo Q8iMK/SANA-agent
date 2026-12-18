@@ -27,7 +27,7 @@ description: "将你的 Nous Portal 订阅（或其他 OAuth 提供商）用作�
 hermes portal
 ```
 
-这会打开浏览器进行 Nous Portal OAuth 流程。Hermes 将刷新令牌存储在 `~/.hermes/auth.json` 中——与所有 Hermes 提供商登录信息存放在同一位置。
+这会打开浏览器进行 Nous Portal OAuth 流程。Hermes 将刷新令牌存储在 `~/.sana/auth.json` 中——与所有 Hermes 提供商登录信息存放在同一位置。
 
 ### 2. 启动代理
 
@@ -40,10 +40,10 @@ Hermes proxy for Nous Portal
   Listening on:  http://127.0.0.1:8645/v1
   Forwarding to: (resolved per-request from your subscription)
   API key:       9f3k...
-                 (minted; also in ~/.hermes/proxy_token, reused until that file is deleted)
+                 (minted; also in ~/.sana/proxy_token, reused until that file is deleted)
 ```
 
-同一配置文件中之后的启动会改为打印 `(reused from ~/.hermes/proxy_token; delete that file to rotate it)`，因此你在一个配置文件中运行的所有代理都接受同一个密钥。
+同一配置文件中之后的启动会改为打印 `(reused from ~/.sana/proxy_token; delete that file to rotate it)`，因此你在一个配置文件中运行的所有代理都接受同一个密钥。
 
 保持在前台运行。如需在注销后继续运行，请使用 `tmux`、`nohup` 或 systemd 单元。当 stderr 不是终端时（例如 systemd 单元或重定向到文件），启动信息不会打印密钥，而是给出令牌文件的路径；请从该文件读取密钥。
 
@@ -53,11 +53,11 @@ Hermes proxy for Nous Portal
 
 ```
 Base URL:   http://127.0.0.1:8645/v1
-API key:    ~/.hermes/proxy_token 中的令牌（在终端运行时 hermes proxy start 也会显示它）
+API key:    ~/.sana/proxy_token 中的令牌（在终端运行时 hermes proxy start 也会显示它）
 Model:      Hermes-4-70B    # 或 Hermes-4.3-36B、Hermes-4-405B
 ```
 
-本机的其他操作系统账户也能访问回环端口，因此代理只响应在 `Authorization` 请求头中以 Bearer 令牌形式发送其令牌的调用方。首次启动会生成令牌，并在成功监听端口后以仅属主可读（POSIX 上为 0600；Windows 上该文件继承所在目录的权限）的方式写入当前配置文件目录下的 `proxy_token`（默认 `~/.hermes/proxy_token`）。该配置文件中之后的启动（包括在另一个端口或提供商上运行的第二个代理）都会复用它，因此令牌在重启后保持不变，直到你删除该文件。若该文件是链接、其他账户可读，或不是可用的令牌，则会被新令牌替换。若要自行指定，请在该配置文件的 `.env` 中设置 `HERMES_PROXY_TOKEN`（不能带首尾空白、控制字符或非 ASCII 字符），它优先于该文件。令牌不会离开代理：代理会改为将你真实的 Portal 凭据附加到上游请求中。当 bearer 令牌临近过期时，刷新会自动进行。
+本机的其他操作系统账户也能访问回环端口，因此代理只响应在 `Authorization` 请求头中以 Bearer 令牌形式发送其令牌的调用方。首次启动会生成令牌，并在成功监听端口后以仅属主可读（POSIX 上为 0600；Windows 上该文件继承所在目录的权限）的方式写入当前配置文件目录下的 `proxy_token`（默认 `~/.sana/proxy_token`）。该配置文件中之后的启动（包括在另一个端口或提供商上运行的第二个代理）都会复用它，因此令牌在重启后保持不变，直到你删除该文件。若该文件是链接、其他账户可读，或不是可用的令牌，则会被新令牌替换。若要自行指定，请在该配置文件的 `.env` 中设置 `HERMES_PROXY_TOKEN`（不能带首尾空白、控制字符或非 ASCII 字符），它优先于该文件。令牌不会离开代理：代理会改为将你真实的 Portal 凭据附加到上游请求中。当 bearer 令牌临近过期时，刷新会自动进行。
 
 ## 可用提供商
 
@@ -111,7 +111,7 @@ Hermes proxy upstream adapters
 }
 ```
 
-将 `api_key` 设为 `hermes proxy start` 打印的令牌（也保存在 `~/.hermes/proxy_token` 中）。它在重启后保持不变，直到删除该文件或用 `HERMES_PROXY_TOKEN` 固定另一个值。
+将 `api_key` 设为 `hermes proxy start` 打印的令牌（也保存在 `~/.sana/proxy_token` 中）。它在重启后保持不变，直到删除该文件或用 `HERMES_PROXY_TOKEN` 固定另一个值。
 
 然后在终端中与 `openviking-server` 一起启动代理：
 

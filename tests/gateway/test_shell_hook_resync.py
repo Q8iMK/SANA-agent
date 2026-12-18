@@ -18,7 +18,7 @@ from agent import shell_hooks
 def home(tmp_path, monkeypatch):
     h = tmp_path / "home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     for name in ("HERMES_ACCEPT_HOOKS", "HERMES_TUI_GATEWAY_URL", "HERMES_SAFE_MODE", "HERMES_IGNORE_USER_CONFIG"):
         monkeypatch.delenv(name, raising=False)
     from hermes_cli import plugins

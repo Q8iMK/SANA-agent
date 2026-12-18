@@ -568,7 +568,7 @@ def test_ssh_workspace_probes_succeed_under_multiplex_with_env_passthrough(monke
     (work_home / "config.yaml").write_text(ssh_cfg, encoding="utf-8")
     (tmp_path / ".env").write_text("MY_SERVICE_KEY=default-secret\n", encoding="utf-8")
     (work_home / ".env").write_text("MY_SERVICE_KEY=work-secret\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(profiles_mod, "_get_default_hermes_home", lambda: tmp_path)
     invalidate_env_cache()
     monkeypatch.setattr(env_passthrough, "_config_passthrough", {})

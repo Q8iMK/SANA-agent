@@ -30,7 +30,7 @@ _WILDCARDS = {
 
 
 def _layout(tmp_path: Path) -> dict[str, str]:
-    root = tmp_path / "mux" / ".hermes"
+    root = tmp_path / "mux" / ".sana"
     (root / "profiles" / "work").mkdir(parents=True)
     (root / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
     solo = tmp_path / "solo"

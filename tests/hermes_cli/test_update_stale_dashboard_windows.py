@@ -1,4 +1,4 @@
-"""Windows relaunch of the backends ``hermes update`` stops.
+"""Windows relaunch of the backends ``sana update`` stops.
 
 Windows has no systemd or launchd owner to restart a stopped backend, so the update brings each one
 back from its own argv and reports the ones it does not. Every test here needs the interpreter to be
@@ -16,7 +16,7 @@ from hermes_cli import _subprocess_compat, dashboard_procs, gateway_migrate_back
 
 
 def _argv(port: int) -> list[str]:
-    return [r"C:\h\tools\python\python.exe", "-I", r"C:\h\bin\hermes.exe", "dashboard", "--no-open",
+    return [r"C:\h\tools\python\python.exe", "-I", r"C:\h\bin\sana.exe", "dashboard", "--no-open",
             "--port", str(port)]
 
 
@@ -44,7 +44,7 @@ def _stop(argvs: dict[int, list[str] | None], *, restart_managed: bool = True, e
 
 
 def _respawn_with_popen(tmp_path, monkeypatch, popen_cls) -> list[list[str]]:
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     with patch.object(main_dashboard.subprocess, "Popen", popen_cls), \
          patch.object(main_dashboard.time, "sleep"):
         return main_dashboard._respawn_dashboard_processes([_argv(9230)])
@@ -68,7 +68,7 @@ class TestWindowsRelaunchAfterUpdate:
         assert result["unrecovered"] == [4242]
 
     def test_without_restart_managed_nothing_is_respawned(self):
-        """``hermes dashboard --stop`` stops and never relaunches."""
+        """``sana dashboard --stop`` stops and never relaunches."""
         _result, respawn, _ = _stop({4242: _argv(9230)}, restart_managed=False)
 
         respawn.assert_not_called()
@@ -136,7 +136,7 @@ class TestWindowsRelaunchReview:
         """``-p work`` in the argv decides that backend's home, as on POSIX: whatever the scan order, the
         update brings back this home's dashboard rather than another profile's."""
         root = tmp_path / "Local" / "hermes"
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         own, work = _argv(9230), [*_argv(9231)[:3], "-p", "work", *_argv(9231)[3:]]
         argvs = {1001: work, 1002: own} if work_first else {1001: own, 1002: work}
         result, respawn, _ = _stop(argvs, environ={"LOCALAPPDATA": str(tmp_path / "Local")})
@@ -144,10 +144,10 @@ class TestWindowsRelaunchReview:
         assert result["unrecovered"] == [1001 if work_first else 1002]
 
     def test_the_hermes_exe_launcher_and_its_child_are_one_backend(self):
-        """A hand-started ``hermes dashboard`` is the ``hermes.exe`` launcher plus its Python child with the
+        """A hand-started ``sana dashboard`` is the ``sana.exe`` launcher plus its Python child with the
         same hermes argv. Only the child is stopped and relaunched; the pair is never reported as one
         backend brought back and one left down."""
-        launcher, child = [r"C:\h\bin\hermes.exe", *_argv(9230)[3:]], _argv(9230)
+        launcher, child = [r"C:\h\bin\sana.exe", *_argv(9230)[3:]], _argv(9230)
         result, respawn, _ = _stop({1001: launcher, 1002: child}, parents={1002: 1001})
         respawn.assert_called_once_with([child])
         assert result["killed"] == [1002] and result["unrecovered"] == []

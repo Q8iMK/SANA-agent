@@ -1,4 +1,4 @@
-"""`hermes gateway install` from a macOS bundle leaves the signed app untouched.
+"""`sana gateway install` from a macOS bundle leaves the signed app untouched.
 
 Anything written into ``Hermes.app`` breaks its code seal, and macOS then holds the next update
 on a Gatekeeper prompt. The service runs the app's own signed ``bin/hermes`` instead.
@@ -58,10 +58,10 @@ def test_gateway_service_runs_the_apps_own_launcher_and_writes_nothing_into_it(t
     from hermes_cli.gateway_runtime_service_identity import verify_launchd_plist
 
     app, repo, launcher = _mac_bundle(tmp_path)
-    home = tmp_path / "home" / ".hermes"
+    home = tmp_path / "home" / ".sana"
     home.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home.parent))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
     monkeypatch.delenv("PYTHONPYCACHEPREFIX", raising=False)
     monkeypatch.delenv("XDG_CACHE_HOME", raising=False)

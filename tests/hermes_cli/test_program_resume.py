@@ -26,12 +26,12 @@ def _no_claimed_token(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _stock_hermes_root(monkeypatch):
-    """The profiles live under ~/.hermes (no custom root): the tests' HERMES_HOME is a temp dir."""
+    """The profiles live under ~/.sana (no custom root): the tests' SANA_HOME is a temp dir."""
     from pathlib import Path
 
     import hermes_constants
 
-    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: Path.home() / ".hermes")
+    monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: Path.home() / ".sana")
 
 
 @pytest.fixture
@@ -49,7 +49,7 @@ def _fresh_resume_prefix():
     program_resume._cached_prefix.cache_clear()
 
 
-def _resume_env(monkeypatch, *, profile="default", argv0="/usr/local/bin/hermes", bin_path="/usr/local/bin/hermes"):
+def _resume_env(monkeypatch, *, profile="default", argv0="/usr/local/bin/sana", bin_path="/usr/local/bin/sana"):
     import hermes_cli.profiles as profiles_mod
     import hermes_cli.relaunch as relaunch_mod
     from hermes_cli import program_resume
@@ -67,12 +67,12 @@ def _resume_env(monkeypatch, *, profile="default", argv0="/usr/local/bin/hermes"
 
 def test_resume_argv_pins_the_profile_and_surface(monkeypatch):
     pr = _resume_env(monkeypatch)
-    assert pr.resume_argv(None, "cli") == ("/usr/local/bin/hermes", "-p", "default", "--cli")
-    assert pr.resume_argv("sess-1", "cli") == ("/usr/local/bin/hermes", "-p", "default", "--cli", "--resume", "sess-1")
+    assert pr.resume_argv(None, "cli") == ("/usr/local/bin/sana", "-p", "default", "--cli")
+    assert pr.resume_argv("sess-1", "cli") == ("/usr/local/bin/sana", "-p", "default", "--cli", "--resume", "sess-1")
 
     pr = _resume_env(monkeypatch, profile="work")
     assert pr.resume_argv("sess-2", "tui", "--tui-native", "--dev") == (
-        "/usr/local/bin/hermes", "-p", "work", "--tui", "--tui-native", "--dev", "--resume", "sess-2"
+        "/usr/local/bin/sana", "-p", "work", "--tui", "--tui-native", "--dev", "--resume", "sess-2"
     )
 
 
@@ -81,7 +81,7 @@ def test_resume_argv_names_a_profile_called_custom(monkeypatch):
 
     pr = _resume_env(monkeypatch, profile="custom")
     monkeypatch.setattr(profiles_mod, "profile_matches_home", lambda name, home=None: True)
-    assert pr.resume_argv("s", "cli") == ("/usr/local/bin/hermes", "-p", "custom", "--cli", "--resume", "s")
+    assert pr.resume_argv("s", "cli") == ("/usr/local/bin/sana", "-p", "custom", "--cli", "--resume", "s")
 
 
 def test_bypass_launch_repeats_its_flag_and_reports_only_a_saved_session(monkeypatch):
@@ -89,7 +89,7 @@ def test_bypass_launch_repeats_its_flag_and_reports_only_a_saved_session(monkeyp
     monkeypatch.setenv("HERMES_SAFE_MODE", "1")
     monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
     assert pr.resume_argv(None, "cli") is None  # restarted bare it needs its explicit model back
-    assert pr.resume_argv("s", "cli") == ("/usr/local/bin/hermes", "-p", "default", "--cli", "--safe-mode", "--resume", "s")
+    assert pr.resume_argv("s", "cli") == ("/usr/local/bin/sana", "-p", "default", "--cli", "--safe-mode", "--resume", "s")
 
     pr = _resume_env(monkeypatch)
     monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
@@ -150,11 +150,11 @@ def test_gateway_chat_view_reports_once_saved_and_never_when_finite(written, mon
     view = GatewayChatView(_DummyClient(), {"stored_session_id": "gw-1", "info": {"lazy": False, "title": "t"}},
                            program_resume=True)
     view._sync_program_resume()
-    assert _argv(written[-1]) == ["/usr/local/bin/hermes", "-p", "default", "--cli"]
+    assert _argv(written[-1]) == ["/usr/local/bin/sana", "-p", "default", "--cli"]
 
     store.saved.add("gw-1")  # the store now holds its row
     view._sync_program_resume()
-    assert _argv(written[-1]) == ["/usr/local/bin/hermes", "-p", "default", "--cli", "--resume", "gw-1"]
+    assert _argv(written[-1]) == ["/usr/local/bin/sana", "-p", "default", "--cli", "--resume", "gw-1"]
 
     view._clear_program_resume()
     assert ":clear=1:mac=" in written[-1]
@@ -231,7 +231,7 @@ def test_gateway_chat_view_honours_the_opt_out(written, monkeypatch):
     assert written == []  # program_resume defaults off: gateway_chat passes the launch's setting
 
     GatewayChatView(object(), snapshot, program_resume=True)._sync_program_resume()
-    assert _argv(written[-1]) == ["/usr/local/bin/hermes", "-p", "default", "--cli", "--resume", "gw-1"]
+    assert _argv(written[-1]) == ["/usr/local/bin/sana", "-p", "default", "--cli", "--resume", "gw-1"]
 
 
 def test_program_resume_enabled_reads_the_token_and_setting(written, monkeypatch):
@@ -258,7 +258,7 @@ def test_a_config_file_opt_out_writes_no_report(written, monkeypatch, tmp_path):
 
     for name in ("HERMES_SAFE_MODE", "HERMES_IGNORE_USER_CONFIG"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("display:\n  program_resume: false\n", encoding="utf-8")
     enabled = gateway_chat.program_resume_enabled(Namespace())  # the real loader reads the file
     GatewayChatView(object(), {"stored_session_id": "gw-1", "messages": [{"role": "user"}]},
@@ -338,13 +338,13 @@ def test_session_saved_separates_no_row_from_unreadable():
 
 # Same table as ui-tui/src/__tests__/programResume.test.ts ("argv[0] rules match the Python reporter").
 ARGV0_CASES = [
-    ("/usr/local/bin/hermes", True),
+    ("/usr/local/bin/sana", True),
     ("hermes", True),
-    ("C:\\Program Files\\hermes.exe", True),
-    ("c:/hermes/hermes.exe", True),
-    ("\\\\server\\share\\hermes.exe", True),
-    ("\\hermes.exe", False),
-    ("C:hermes.exe", True),  # no separator: a bare command name
+    ("C:\\Program Files\\sana.exe", True),
+    ("c:/hermes/sana.exe", True),
+    ("\\\\server\\share\\sana.exe", True),
+    ("\\sana.exe", False),
+    ("C:sana.exe", True),  # no separator: a bare command name
     ("./hermes", False),
     ("bin/hermes", False),
     ("-hermes", False),
@@ -414,7 +414,7 @@ def classic(written, monkeypatch):
 def test_classic_reports_resume_only_for_a_saved_row_even_when_resumed(classic, written):
     classic._resumed = True  # --resume of an id is not proof of its row
     classic._sync_program_resume()
-    assert _argv(written[-1]) == ["/usr/local/bin/hermes", "-p", "default", "--cli"]
+    assert _argv(written[-1]) == ["/usr/local/bin/sana", "-p", "default", "--cli"]
     classic._session_db.saved.add("s1")
     classic._sync_program_resume()
     assert _argv(written[-1])[-2:] == ["--resume", "s1"]
@@ -485,7 +485,7 @@ def test_reporter_orders_a_threaded_report_before_the_users_clear(monkeypatch):
         written.append(seq)
 
     reporter = ProgramResumeReporter(write)
-    report = threading.Thread(target=reporter.sync, args=(["/usr/local/bin/hermes", "--cli"],), kwargs={"force": True})
+    report = threading.Thread(target=reporter.sync, args=(["/usr/local/bin/sana", "--cli"],), kwargs={"force": True})
     report.start()  # a SIGCONT re-report, mid-write
     entered.wait(5)
     quit_ = threading.Thread(target=reporter.clear)
@@ -504,7 +504,7 @@ def test_a_data_dir_suffix_root_reports_nothing(monkeypatch):
     pr = _resume_env(monkeypatch)
     monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: Path.home() / ".hermes-canary")
     monkeypatch.setenv("HERMES_DATA_DIR_SUFFIX", "-canary")
-    assert pr.resume_argv("sess-1", "cli") is None  # a fresh -p default opens ~/.hermes, not ~/.hermes-canary
+    assert pr.resume_argv("sess-1", "cli") is None  # a fresh -p default opens ~/.sana, not ~/.hermes-canary
 
 
 def test_reporter_resolves_a_callable_target_under_its_lock(monkeypatch):
@@ -514,7 +514,7 @@ def test_reporter_resolves_a_callable_target_under_its_lock(monkeypatch):
     written = []
     reporter = ProgramResumeReporter(written.append)
     held = []
-    reporter.sync(lambda: held.append(reporter._lock.locked()) or ["/usr/local/bin/hermes", "--cli"])
+    reporter.sync(lambda: held.append(reporter._lock.locked()) or ["/usr/local/bin/sana", "--cli"])
     assert held == [True] and len(written) == 1
 
 
@@ -539,7 +539,7 @@ def test_a_custom_hermes_root_reports_nothing(monkeypatch, tmp_path):
 
     pr = _resume_env(monkeypatch)
     monkeypatch.setattr(hermes_constants, "get_default_hermes_root", lambda: tmp_path)  # Docker's /opt/data
-    assert pr.resume_argv("sess-1", "cli") is None  # its -p default would mean ~/.hermes in a fresh env
+    assert pr.resume_argv("sess-1", "cli") is None  # its -p default would mean ~/.sana in a fresh env
 
 
 def test_gateway_chat_bypass_flags_come_from_its_args(written, monkeypatch):
@@ -559,7 +559,7 @@ def test_gateway_chat_bypass_flags_come_from_its_args(written, monkeypatch):
     assert written == []  # unsaved: no bare form
     view._session_durable = True
     view._sync_program_resume()
-    assert _argv(written[-1]) == ["/usr/local/bin/hermes", "-p", "default", "--cli", "--safe-mode", "--resume", "gw-1"]
+    assert _argv(written[-1]) == ["/usr/local/bin/sana", "-p", "default", "--cli", "--safe-mode", "--resume", "gw-1"]
 
     monkeypatch.setenv("HERMES_SAFE_MODE", "1")  # flag and env together: one --safe-mode
     pr._cached_prefix.cache_clear()

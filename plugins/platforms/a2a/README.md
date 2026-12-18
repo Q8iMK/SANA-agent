@@ -8,11 +8,11 @@ no `a2a-sdk` dependency.
 ## Enable
 
 ```bash
-hermes gateway setup      # pick A2A, or:
+sana gateway setup      # pick A2A, or:
 ```
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 gateway:
   platforms:
     a2a:
@@ -85,8 +85,8 @@ via `tasks/get`.
   card can instead drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE` to
   also reject unsigned or unfetchable peer cards.
 - Push callbacks are SSRF-guarded and HMAC-SHA256 signed (`X-A2A-Signature`).
-- Every exchange is logged to `~/.hermes/a2a_audit.jsonl`.
-- Conversations persist to `~/.hermes/a2a_conversations/` — they survive context
+- Every exchange is logged to `~/.sana/a2a_audit.jsonl`.
+- Conversations persist to `~/.sana/a2a_conversations/` — they survive context
   compaction and restarts (`a2a_history` recalls them).
 
 ## Env vars

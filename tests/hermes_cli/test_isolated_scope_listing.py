@@ -62,7 +62,7 @@ def _cron_ids(client):
 
 
 def _launch_in(monkeypatch, home, *, isolated=True, desktop_owned=False):
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return isolated_scope.record_launch_scope(isolated=isolated, desktop_owned=desktop_owned)
 
 
@@ -143,7 +143,7 @@ def test_profiles_endpoint_names_unfinished_deletes_like_profile_list(client, ho
     assert "gone" not in {p["name"] for p in body["profiles"]}
     [row] = body["unfinished_deletes"]
     assert row["name"] == "gone" and Path(row["path"]).resolve() == gone.resolve()
-    assert "`hermes profile delete gone`" in row["message"] and "`hermes profile rename gone" in row["message"]
+    assert "`sana profile delete gone`" in row["message"] and "`sana profile rename gone" in row["message"]
 
     assert _launch_in(monkeypatch, homes["worker"]) == "worker"
     assert client.get("/api/profiles").json()["unfinished_deletes"] == []
@@ -214,7 +214,7 @@ def test_real_profile_flag_isolated_serve_lists_only_its_profile(tmp_path):
     for home in (root, root / "profiles" / "worker"):
         home.mkdir(parents=True)
         (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    env = {**os.environ, "HERMES_HOME": str(root), "HERMES_GATEWAY_LOCK_DIR": str(tmp_path / "locks"),
+    env = {**os.environ, "SANA_HOME": str(root), "HERMES_GATEWAY_LOCK_DIR": str(tmp_path / "locks"),
            "HERMES_DASHBOARD_SESSION_TOKEN": "isolated-scope-test-token"}
     for key in ("HERMES_DESKTOP", "HERMES_PARENT_PID", "HERMES_PARENT_START_MARKER", "HERMES_SPAWN"):
         env.pop(key, None)

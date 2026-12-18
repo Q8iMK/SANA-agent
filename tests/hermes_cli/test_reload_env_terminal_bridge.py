@@ -52,7 +52,7 @@ def test_reload_env_keeps_config_backend_over_a_stale_dotenv_value():
     env_path.write_text("", encoding="utf-8")
     assert terminal_tool._get_env_config()["env_type"] == "ssh"
 
-    env_path.write_text("TERMINAL_ENV=local\n", encoding="utf-8")  # e.g. left by an older `hermes setup`
+    env_path.write_text("TERMINAL_ENV=local\n", encoding="utf-8")  # e.g. left by an older `sana setup`
     reload_env()
 
     assert terminal_tool._get_env_config()["env_type"] == "ssh"

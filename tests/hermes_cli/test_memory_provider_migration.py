@@ -10,7 +10,7 @@ from hermes_cli import memory_provider_migration as mig
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("memory:\n  provider: honcho\n  honcho:\n    workspace: keep-me\n")
     monkeypatch.setattr(mig, "provider_present", lambda name, home: (home / "plugins" / name).is_dir())
     return tmp_path
@@ -63,7 +63,7 @@ def test_presence_is_checked_in_the_home_being_migrated(tmp_path, monkeypatch):
         h.mkdir(); (h / "config.yaml").write_text("memory:\n  provider: twin\n")
     (b / "plugins" / "twin").mkdir(parents=True)
     (b / "plugins" / "twin" / "__init__.py").write_text("class Twin(MemoryProvider): ...\n")
-    monkeypatch.setenv("HERMES_HOME", str(a))
+    monkeypatch.setenv("SANA_HOME", str(a))
     monkeypatch.setattr(mig, "catalog_source", lambda name: name)
     installs: list[Path] = []
     assert mig.migrate_home(b, install=lambda n: installs.append(b) or {"ok": True}, say=lambda s: None) is None
@@ -159,7 +159,7 @@ def test_startup_recovery_never_asks_a_dependency_question(tmp_path, monkeypatch
             return True
 
     (tmp_path / "config.yaml").write_text(f"memory:\n  provider: {name}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("sys.stdin", _Tty())
     monkeypatch.setattr("sys.stdout", _Tty())
     monkeypatch.setattr(mig, "_attempted", set())
@@ -171,7 +171,7 @@ def test_startup_recovery_never_asks_a_dependency_question(tmp_path, monkeypatch
     said: list[str] = []
     mig.recover_at_startup(name, say=said.append)
     assert [kw["assume_deps_consent"] for kw in seen] == ([True] if installs else [])
-    assert installs or f"`hermes plugins install {name}`" in said[-1]
+    assert installs or f"`sana plugins install {name}`" in said[-1]
 
 
 def test_update_asks_once_and_names_each_profile(tmp_path, monkeypatch):
@@ -179,12 +179,12 @@ def test_update_asks_once_and_names_each_profile(tmp_path, monkeypatch):
     (#125794); every line names its profile, and a decline names the rest once with their commands."""
     from hermes_cli import plugins_cmd_install
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     homes = [root, root / "profiles" / "work-a", root / "profiles" / "work-b"]
     for profile_home in homes:
         profile_home.mkdir(parents=True, exist_ok=True)
         (profile_home / "config.yaml").write_text("memory:\n  provider: twin\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr("pm.plugins_state.dependency_homes", lambda: homes)
     monkeypatch.setattr(mig, "provider_present", lambda name, home: (home / "plugins" / name).is_dir())
@@ -215,8 +215,8 @@ def test_update_asks_once_and_names_each_profile(tmp_path, monkeypatch):
         assert len(prompts) == 1
         if answer == "n":
             assert "[profile 'default']" in said[1] and "dependency install declined" in said[1]
-            assert "hermes -p work-a plugins install twin" in said[2]
-            assert "hermes -p work-b plugins install twin" in said[2]
+            assert "sana -p work-a plugins install twin" in said[2]
+            assert "sana -p work-b plugins install twin" in said[2]
             assert not any((h / "plugins").exists() for h in homes)
         else:
             assert [line.split("]")[0] for line in said[1:]] == [
@@ -224,12 +224,12 @@ def test_update_asks_once_and_names_each_profile(tmp_path, monkeypatch):
 
 
 def _profile_homes(tmp_path, monkeypatch, *names):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     homes = [root, *(root / "profiles" / n for n in names)]
     for profile_home in homes:
         profile_home.mkdir(parents=True, exist_ok=True)
         (profile_home / "config.yaml").write_text("memory:\n  provider: twin\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr(mig, "provider_present", lambda name, home: (home / "plugins" / name).is_dir())
     monkeypatch.setattr(mig, "catalog_source", lambda name: name)
@@ -248,7 +248,7 @@ def test_unattended_update_refusal_in_one_profile_does_not_skip_the_others(tmp_p
 
     default, work = _profile_homes(tmp_path, monkeypatch, "work")
     monkeypatch.setattr("pm.plugins_state.dependency_homes", lambda: [default, work])
-    monkeypatch.setattr("sys.stdin", io.StringIO())  # Desktop / scripted `hermes update`: no terminal
+    monkeypatch.setattr("sys.stdin", io.StringIO())  # Desktop / scripted `sana update`: no terminal
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: get_hermes_home() == work)
 
     def install(*_a, catalog_name, assume_deps_consent, **_kw):
@@ -265,16 +265,16 @@ def test_unattended_update_refusal_in_one_profile_does_not_skip_the_others(tmp_p
 
 
 def test_startup_hint_installs_into_the_profile_that_printed_it(tmp_path, monkeypatch):
-    """A bare `hermes plugins install` from a shell targets the sticky profile, so the hint an agent
-    started for a named profile (Desktop, gateway, `hermes -p`) prints must carry `-p`."""
+    """A bare `sana plugins install` from a shell targets the sticky profile, so the hint an agent
+    started for a named profile (Desktop, gateway, `sana -p`) prints must carry `-p`."""
     from pm import install as pm_install
 
     default, work = _profile_homes(tmp_path, monkeypatch, "work")
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: False)
-    for profile_home, command in ((work, "hermes -p work plugins install twin"),
-                                  (default, "hermes plugins install twin")):
+    for profile_home, command in ((work, "sana -p work plugins install twin"),
+                                  (default, "sana plugins install twin")):
         monkeypatch.setattr(mig, "_attempted", set())
-        monkeypatch.setenv("HERMES_HOME", str(profile_home))
+        monkeypatch.setenv("SANA_HOME", str(profile_home))
         said: list[str] = []
         assert mig.recover_at_startup("twin", say=said.append) is False
         assert f"`{command}`" in said[0]
@@ -291,8 +291,8 @@ def test_missing_catalog_provider_recovery_names_the_profile_install_command(tmp
     home = tmp_path / "profiles" / "work"
     home.mkdir(parents=True)
     (home / "config.yaml").write_text("memory:\n  provider: honcho\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    want = "hermes -p work plugins install honcho"
+    monkeypatch.setenv("SANA_HOME", str(home))
+    want = "sana -p work plugins install honcho"
 
     doctor_state._memory_provider_generic("honcho")
     memory_setup.cmd_status(SimpleNamespace())
@@ -307,8 +307,8 @@ def test_missing_catalog_provider_recovery_names_the_profile_install_command(tmp
 def test_recovery_copy_without_a_catalog_memory_entry_keeps_the_generic_hint(tmp_path, monkeypatch, capsys):
     from hermes_cli import doctor_state
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))  # not a profile home: no -p to add
-    assert mig.catalog_install_hint("honcho", category="memory") == "hermes plugins install honcho"
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))  # not a profile home: no -p to add
+    assert mig.catalog_install_hint("honcho", category="memory") == "sana plugins install honcho"
     assert mig.catalog_install_hint("honcho", category="tools") is None
     assert mig.catalog_install_hint("no-such-provider") is None
     doctor_state._memory_provider_generic("no-such-provider")
@@ -316,12 +316,12 @@ def test_recovery_copy_without_a_catalog_memory_entry_keeps_the_generic_hint(tmp
 
 
 def test_startup_recovery_backs_off_after_a_failed_install(tmp_path, monkeypatch):
-    """A failed agent-start install is not retried by every following process start (each `hermes chat`,
-    cron run, Desktop restart): one failure, then a quiet hour; `hermes update` still retries."""
+    """A failed agent-start install is not retried by every following process start (each `sana chat`,
+    cron run, Desktop restart): one failure, then a quiet hour; `sana update` still retries."""
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: hindsight\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
     attempts: list[str] = []
@@ -331,7 +331,7 @@ def test_startup_recovery_backs_off_after_a_failed_install(tmp_path, monkeypatch
         monkeypatch.setattr(mig, "_attempted", set())  # a fresh process each time
         assert mig.recover_at_startup("hindsight", say=said.append) is False
     assert attempts == ["hindsight"]
-    assert "`hermes plugins install hindsight`" in said[-1]  # still told memory is off, and the fix
+    assert "`sana plugins install hindsight`" in said[-1]  # still told memory is off, and the fix
     monkeypatch.setattr(mig, "STARTUP_RETRY_SECONDS", 0.0)
     monkeypatch.setattr(mig, "_attempted", set())
     mig.recover_at_startup("hindsight")
@@ -348,7 +348,7 @@ def test_labs_provider_is_installed_once_with_the_unsupported_notice(tmp_path, m
 
     config = f"memory:\n  provider: {name}\n"
     (tmp_path / "config.yaml").write_text(config, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -386,7 +386,7 @@ def _labs_profile(tmp_path, monkeypatch, name="byterover"):
     work = launch / "profiles" / "work"
     work.mkdir(parents=True)
     (work / "config.yaml").write_text(f"memory:\n  provider: {name}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     return work
 
@@ -400,8 +400,8 @@ def test_labs_provider_messages_aim_every_command_at_the_affected_profile(tmp_pa
     assert mig.migrate_home(work, install=lambda n: (work / "plugins" / n).mkdir(parents=True) or {"ok": True},
                             say=said.append) == "byterover"
     failed, installed = said
-    assert "`hermes -p work plugins install byterover`" in failed and "not supported" in failed
-    assert "`hermes -p work memory status`" in installed and "not supported" in installed
+    assert "`sana -p work plugins install byterover`" in failed and "not supported" in failed
+    assert "`sana -p work memory status`" in installed and "not supported" in installed
 
 
 @pytest.mark.parametrize("allow_lazy_installs", [True, False])
@@ -424,7 +424,7 @@ def test_labs_notice_reaches_startup_whether_or_not_lazy_installs_are_allowed(tm
         reset_hermes_home_override(token)
     assert len(said) == 1
     assert "ByteRover is now a Hermes Labs plugin: built by Nous Research, not supported" in said[0]
-    assert "`hermes -p work plugins install byterover`" in said[0]
+    assert "`sana -p work plugins install byterover`" in said[0]
 
 
 def test_install_waits_for_another_installer_and_installs_once(tmp_path, monkeypatch):
@@ -436,7 +436,7 @@ def test_install_waits_for_another_installer_and_installs_once(tmp_path, monkeyp
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -468,13 +468,13 @@ def test_install_waits_for_another_installer_and_installs_once(tmp_path, monkeyp
 
 
 def test_a_disabled_labs_provider_is_never_installed_or_enabled(tmp_path, monkeypatch):
-    """`plugins.disabled` naming the provider is the user's own off switch: neither `hermes update` nor
+    """`plugins.disabled` naming the provider is the user's own off switch: neither `sana update` nor
     an agent start installs (and so enables) it, and the user is told why external memory is off."""
     from pm import install as pm_install
 
     config = "memory:\n  provider: byterover\nplugins:\n  disabled:\n  - byterover\n"
     (tmp_path / "config.yaml").write_text(config, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -496,7 +496,7 @@ def test_a_selection_changed_while_waiting_for_the_installer_lock_installs_nothi
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -532,7 +532,7 @@ def test_a_labs_notice_from_a_cron_migration_waits_for_the_next_watched_turn(tmp
     from run_agent import AIAgent
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -563,7 +563,7 @@ def test_a_labs_notice_from_a_cron_migration_waits_for_the_next_watched_turn(tmp
 
 def test_an_unusable_installer_lock_is_reported_and_the_update_goes_on(tmp_path, monkeypatch):
     """A lock file that cannot be opened is one profile's reported failure, not an exception that ends
-    `hermes update`'s migration before the other profiles are looked at."""
+    `sana update`'s migration before the other profiles are looked at."""
     from contextlib import contextmanager
     from hermes_cli import default_plugins
     from pm import plugins_state
@@ -572,7 +572,7 @@ def test_an_unusable_installer_lock_is_reported_and_the_update_goes_on(tmp_path,
     for home, provider in zip(homes, ("retaindb", "byterover")):
         home.mkdir()
         (home / "config.yaml").write_text(f"memory:\n  provider: {provider}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(homes[0]))
+    monkeypatch.setenv("SANA_HOME", str(homes[0]))
     monkeypatch.setattr(plugins_state, "dependency_homes", lambda: homes)
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr("pm.install.lazy_installs_allowed", lambda: True)
@@ -604,7 +604,7 @@ def test_a_start_that_found_the_lock_busy_retries_in_the_same_process_without_wa
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -661,7 +661,7 @@ def test_an_install_that_failed_while_this_start_waited_is_not_run_again(tmp_pat
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -703,7 +703,7 @@ def test_a_managed_memory_selection_is_the_one_migrated(tmp_path, monkeypatch):
     home.mkdir()
     (home / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     installs: list[str] = []
     assert mig.migrate_home(home, install=lambda n: installs.append(n) or (home / "plugins" / n).mkdir(
@@ -716,7 +716,7 @@ def test_a_cron_start_that_installs_nothing_leaves_the_report_to_the_next_watche
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: False)
     assert mig.recover_at_startup("byterover", say=None) is False
@@ -730,7 +730,7 @@ def test_another_kind_of_plugin_with_the_same_leaf_name_does_not_park_the_provid
     is another plugin and leaves the ByteRover memory provider's migration alone."""
     (tmp_path / "config.yaml").write_text(
         "memory:\n  provider: byterover\nplugins:\n  disabled:\n  - observability/byterover\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     installs: list[str] = []
     assert mig.migrate_home(tmp_path, install=lambda n: installs.append(n) or (tmp_path / "plugins" / n).mkdir(
@@ -739,7 +739,7 @@ def test_another_kind_of_plugin_with_the_same_leaf_name_does_not_park_the_provid
 
 
 def test_scanning_a_profile_for_a_missing_provider_writes_nothing_into_it(tmp_path, monkeypatch):
-    """`hermes update` reads every profile's memory selection: the read must not set the profile up
+    """`sana update` reads every profile's memory selection: the read must not set the profile up
     (directories, SOUL.md, config backups) or ask its secret sources (a vault, a helper) for anything
     when there is nothing to migrate."""
     from hermes_cli import env_loader
@@ -747,7 +747,7 @@ def test_scanning_a_profile_for_a_missing_provider_writes_nothing_into_it(tmp_pa
     other = tmp_path / "other"
     other.mkdir()
     (other / "config.yaml").write_text("model:\n  default: m\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "launch"))
     monkeypatch.setattr(env_loader, "hydrate_profile_secret_sources",
                         lambda home: pytest.fail("the scan must not fetch secrets"))
     assert mig.migrate_home(other, install=lambda n: pytest.fail("must not install"), say=lambda s: None) is None
@@ -764,7 +764,7 @@ def test_a_provider_reference_is_migrated_by_its_own_profile_not_guessed_by_the_
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("memory:\n  provider: ${MEMORY_BACKEND}\n", encoding="utf-8")
     (profile / ".env").write_text("MEMORY_BACKEND=retaindb\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "launch"))
     monkeypatch.setenv("MEMORY_BACKEND", "byterover")
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     installs: list[str] = []
@@ -788,7 +788,7 @@ def test_a_busy_lock_met_by_cron_is_explained_to_the_next_watched_start(tmp_path
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -814,7 +814,7 @@ def test_an_unusable_lock_met_by_cron_is_explained_as_such_to_the_next_watched_s
     from pm import install as pm_install
 
     (tmp_path / "config.yaml").write_text("memory:\n  provider: retaindb\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     monkeypatch.setattr(pm_install, "lazy_installs_allowed", lambda: True)
@@ -841,7 +841,7 @@ def test_a_managed_pin_over_a_user_reference_is_migrated_by_the_scan(tmp_path, m
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("memory:\n  provider: ${MEMORY_BACKEND}\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "launch"))
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     installs: list[str] = []
     assert mig.migrate_home(profile, install=lambda n: installs.append(n) or (profile / "plugins" / n).mkdir(
@@ -859,7 +859,7 @@ def test_a_managed_reference_is_left_to_the_profile_agent_start_too(tmp_path, mo
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("memory:\n  provider: byterover\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "launch"))
     monkeypatch.setenv("MEMORY_BACKEND", "retaindb")
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     assert mig.migrate_home(profile, install=lambda n: pytest.fail("must not install"), say=lambda s: None) is None
@@ -875,7 +875,7 @@ def test_a_config_edit_between_the_scan_reads_installs_nothing_stale(tmp_path, m
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("memory:\n  provider: ${MEMORY_BACKEND}\n", encoding="utf-8")
     (profile / ".env").write_text("MEMORY_BACKEND=byterover\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "launch"))
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     real, edited = plugins_state.read_home_selection, []
 
@@ -900,12 +900,12 @@ def _update_without_dependency_prompts(tmp_path, monkeypatch, name, *, tty, lazy
     from hermes_constants import get_hermes_home
     from pm import install as pm_install
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     work = root / "profiles" / "work"
     work.mkdir(parents=True)
     (root / "config.yaml").write_text("{}\n", encoding="utf-8")
     (work / "config.yaml").write_text(f"memory:\n  provider: {name}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr("pm.plugins_state.dependency_homes", lambda: [work])
     monkeypatch.setattr(mig, "provider_present", lambda n, home: (home / "plugins" / n).is_dir())
@@ -937,7 +937,7 @@ def test_unattended_update_fetches_no_provider_code_where_lazy_installs_are_off(
     said: list[str] = []
     assert mig.migrate_all_homes(say=said.append) == []
     assert installs == [] and not (work / "plugins").exists()
-    assert any("allow_lazy_installs" in line and "`hermes -p work plugins install byterover`" in line
+    assert any("allow_lazy_installs" in line and "`sana -p work plugins install byterover`" in line
                for line in said)
 
 
@@ -949,7 +949,7 @@ def test_update_never_installs_a_provider_that_never_shipped_with_hermes(tmp_pat
     said: list[str] = []
     assert mig.migrate_all_homes(say=said.append) == []
     assert installs == [] and not (work / "plugins").exists()
-    assert any("never shipped with Hermes" in line and "`hermes -p work plugins install someplugin`" in line
+    assert any("never shipped with Hermes" in line and "`sana -p work plugins install someplugin`" in line
                for line in said)
 
 
@@ -968,14 +968,14 @@ def test_lazy_installs_turned_off_while_waiting_for_the_installer_lock_installs_
     import io
     import threading
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     work = root / "profiles" / "work"
     work.mkdir(parents=True)
     (root / "config.yaml").write_text("{}\n", encoding="utf-8")
     allowed = "memory:\n  provider: byterover\nsecurity:\n  allow_lazy_installs: true\n"
     (work / "config.yaml").write_text(allowed, encoding="utf-8")
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(work if path == "startup" else root))
+    monkeypatch.setenv("SANA_HOME", str(work if path == "startup" else root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr("pm.plugins_state.dependency_homes", lambda: [work])
     monkeypatch.setattr(mig, "_attempted", set())
@@ -1012,7 +1012,7 @@ def test_lazy_installs_turned_off_while_waiting_for_the_installer_lock_installs_
         reached.set()
         holder.join(10)
     assert installs == [] and not (work / "plugins").exists()
-    assert any("allow_lazy_installs is off" in line and "`hermes -p work plugins install byterover`" in line
+    assert any("allow_lazy_installs is off" in line and "`sana -p work plugins install byterover`" in line
                for line in said), said
     assert not mig._failure_stamp(work, "byterover").exists()
 
@@ -1031,7 +1031,7 @@ def test_a_cron_start_whose_install_did_not_run_under_the_lock_leaves_the_attemp
     allowed = "memory:\n  provider: byterover\nsecurity:\n  allow_lazy_installs: true\n"
     (tmp_path / "config.yaml").write_text(allowed, encoding="utf-8")
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "_lock_busy", {})
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
@@ -1080,7 +1080,7 @@ def test_a_watched_start_refused_under_the_lock_is_told_once_per_process(tmp_pat
     allowed = "memory:\n  provider: byterover\nsecurity:\n  allow_lazy_installs: true\n"
     (tmp_path / "config.yaml").write_text(allowed, encoding="utf-8")
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mig, "_attempted", set())
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
     real = default_plugins.installer_lock
@@ -1117,7 +1117,7 @@ def test_a_disable_reference_is_left_to_the_profile_agent_start(tmp_path, monkey
         (tmp_path / "managed").mkdir()
         (tmp_path / "managed" / "config.yaml").write_text(off, encoding="utf-8")
         monkeypatch.setenv("HERMES_MANAGED_DIR", str(tmp_path / "managed"))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "launch"))
     monkeypatch.delenv("OFF_PLUGIN", raising=False)
     monkeypatch.setattr(mig, "catalog_source", lambda n: n)
 
@@ -1148,7 +1148,7 @@ def test_a_disable_reference_is_left_to_the_profile_agent_start(tmp_path, monkey
 @pytest.mark.parametrize("config", ["memory:\n  provider: byterover\nplugins:\n  disabled:\n  - ${OFF_PLUGIN}\n",
                                     "memory:\n  provider: ${MEMORY_BACKEND}\n"])
 def test_the_update_scan_leaves_a_reference_in_its_own_home_to_the_agent_start(tmp_path, monkeypatch, config, when):
-    """`hermes update` loads no external secret sources, its own home included, so a reference in the
+    """`sana update` loads no external secret sources, its own home included, so a reference in the
     home it runs for is as unknown to the scan as one in another profile: nothing is installed for it and
     nothing is said about it (with lazy installs off, not even that it was not fetched), also when the
     reference is written while the update waits for the installer lock."""

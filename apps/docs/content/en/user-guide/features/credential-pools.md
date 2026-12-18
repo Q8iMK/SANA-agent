@@ -155,7 +155,7 @@ position when that rule changes it. Other strategies may override priority, and
 reordering does not rebind credentials already held by a running session.
 
 Every successful pool selection increments `request_count`, regardless of strategy.
-Refresh-only lookups and peeks do not count. Status reads (`hermes doctor`, the `/model`
+Refresh-only lookups and peeks do not count. Status reads (`sana doctor`, the `/model`
 picker's provider rows, dashboard auth cards) are peeks: they never refresh, rotate, or
 bench a pool credential, so a token endpoint hiccup while the picker is open cannot hide
 a provider that is still serving requests. These are selection counters, not
@@ -269,8 +269,8 @@ imports the Codex CLI's `~/.codex/auth.json` automatically only to *repair a log
 (see [Borrowed CLI logins](../security.md#borrowed-cli-logins)). A pool whose Codex entries are
 all `dead` (or removed) has nothing left to repair, so a headless gateway or cron agent stays
 without a Codex credential until you run `hermes auth add openai-codex` in *that* home
-(`hermes -p <profile> auth add openai-codex` for a named agent), which offers the Codex CLI import
-interactively. Agents that should share one login can point at the same `HERMES_HOME` instead of
+(`sana -p <profile> auth add openai-codex` for a named agent), which offers the Codex CLI import
+interactively. Agents that should share one login can point at the same `SANA_HOME` instead of
 each holding a copy of a single-use refresh token.
 
 **A cooling-down or dead credential is not a blank install.** When a configured agent starts the
@@ -287,10 +287,10 @@ A provider plugin that runs an agent CLI (for example the Claude Subscription Di
 
 Custom OpenAI-compatible endpoints (Together.ai, RunPod, local servers) get their own pools, keyed by the endpoint name from the `providers:` dict in config.yaml (or the legacy `custom_providers` list, which is auto-migrated).
 
-When you set up a custom endpoint via `hermes model`, it auto-generates a name like "Together.ai" or "Local (localhost:8080)". This name becomes the pool key.
+When you set up a custom endpoint via `sana model`, it auto-generates a name like "Together.ai" or "Local (localhost:8080)". This name becomes the pool key.
 
 ```bash
-# After setting up a custom endpoint via hermes model:
+# After setting up a custom endpoint via sana model:
 hermes auth list
 # Shows:
 #   Together.ai (1 credential):
@@ -325,7 +325,7 @@ Hermes automatically discovers credentials from multiple sources and seeds the p
 | Numbered env siblings | `OPENROUTER_API_KEY_2`, `OPENROUTER_API_KEY_3`, … | Yes (see below) |
 | OAuth tokens (auth.json) | Codex device code, Nous device code | Yes |
 | Claude Code credentials | `~/.claude/.credentials.json` | Yes (Anthropic) |
-| Hermes PKCE OAuth | `~/.hermes/auth.json` | Yes (Anthropic) |
+| Hermes PKCE OAuth | `~/.sana/auth.json` | Yes (Anthropic) |
 | Custom endpoint config | `model.api_key` in config.yaml | Yes (custom endpoints) |
 | Manual entries | Added via `hermes auth add` | Persisted in auth.json |
 
@@ -371,7 +371,7 @@ The credential pool integrates at the provider resolution layer:
 
 ## Storage
 
-Pool state is stored in `~/.hermes/auth.json` under the `credential_pool` key:
+Pool state is stored in `~/.sana/auth.json` under the `credential_pool` key:
 
 ```json
 {

@@ -16,7 +16,7 @@ def store(tmp_path, monkeypatch):
     holds the alias paths that exist."""
     home = tmp_path / "custom-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("ProgramFiles", r"C:\Program Files")
     monkeypatch.delenv("ProgramW6432", raising=False)
     monkeypatch.setenv("LOCALAPPDATA", r"C:\Users\Sam\AppData\Local")
@@ -43,7 +43,7 @@ def broken(store, monkeypatch):
     real_exists = Path.exists
     monkeypatch.setattr(Path, "exists", lambda path, *a, **k: str(path) == PYTHON or real_exists(path, *a, **k))
     # The verified launcher runs ``hermes-canary.exe``: the process-table matcher must know that name.
-    monkeypatch.setattr(gateway_status, "cli_launcher_names", lambda: frozenset({"hermes", "hermes.exe", "hermes-canary.exe"}))
+    monkeypatch.setattr(gateway_status, "cli_launcher_names", lambda: frozenset({"hermes", "sana.exe", "hermes-canary.exe"}))
     gateway_status._gateway_command_subcommand.cache_clear()
     yield SimpleNamespace(**vars(store), name=name, cmd=cmd, vbs=cmd.with_suffix(".vbs"), startup=startup)
     gateway_status._gateway_command_subcommand.cache_clear()

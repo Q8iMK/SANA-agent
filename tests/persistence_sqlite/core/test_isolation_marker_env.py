@@ -3,7 +3,7 @@
 ``PYTEST_CURRENT_TEST`` / ``PYTEST_VERSION`` are pytest's vars: tests that
 spawn children and rebuild the child environment routinely strip them so the
 child "looks like a real CLI" — which used to disarm the live-DB guard in the
-child at the same moment the child lost the ``HERMES_HOME`` redirect. That
+child at the same moment the child lost the ``SANA_HOME`` redirect. That
 pairing is exactly how fixture rows (dm:123 / chat-1 / wx-chat) landed in a
 developer's production state.db.
 
@@ -87,7 +87,7 @@ def test_no_signals_reports_production(monkeypatch):
 
 def test_child_with_rebuilt_env_keeping_marker_refuses_production_db():
     """THE regression: a child whose env was rebuilt from scratch (PYTEST_*
-    stripped, HERMES_HOME lost) but which keeps the marker must still refuse
+    stripped, SANA_HOME lost) but which keeps the marker must still refuse
     to open the production state.db."""
     env = _minimal_env(HERMES_TEST_ISOLATION="/tmp/pytest-isolation-root")
     result = _spawn_probe(env)

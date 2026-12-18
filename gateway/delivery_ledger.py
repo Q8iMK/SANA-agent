@@ -170,7 +170,7 @@ def _scope():
     # Launch home, not get_hermes_home(): a multiplexed gateway records a served profile's replies
     # under that profile's home override, but the boot sweep reads from the launch context, so both
     # must open the one shared store (adapter_profile tells the bots apart). No get_hermes_home()
-    # fallback for an unset HERMES_HOME: a default gateway run in the foreground has none.
+    # fallback for an unset SANA_HOME: a default gateway run in the foreground has none.
     from persistence_assembly import profile_scope
     return profile_scope(home=get_process_hermes_home())
 

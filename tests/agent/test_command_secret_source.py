@@ -2,7 +2,7 @@
 
 These exercise the REAL resolution path: real helper shell scripts written
 to a temp dir (chmod +x), real ``/bin/sh -c`` subprocesses, and a real temp
-HERMES_HOME with a config.yaml routing ``secrets.provider: command`` through
+SANA_HOME with a config.yaml routing ``secrets.provider: command`` through
 ``hermes_cli.env_loader._apply_external_secret_sources``.
 
 Security invariants under test (ported from the desktop TS provider):
@@ -165,7 +165,7 @@ def test_parse_dotenv_map_delegates_to_dotenv_parser_without_var_expansion(caplo
 
 
 # ---------------------------------------------------------------------------
-# Dispatch E2E through env_loader against a real temp HERMES_HOME
+# Dispatch E2E through env_loader against a real temp SANA_HOME
 # ---------------------------------------------------------------------------
 
 
@@ -178,7 +178,7 @@ def _clean_registry():
 
 
 def test_registry_command_source_applies_and_records_source(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     helper = _write_helper(
         tmp_path, "printf 'CMDTEST_API_KEY=sk-dispatch\\nCMDTEST_TOKEN=tok-dispatch\\n'"
     )
@@ -202,7 +202,7 @@ def test_registry_command_source_applies_and_records_source(tmp_path, monkeypatc
 
 
 def test_registry_status_line_printed_once_per_home(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     helper = _write_helper(tmp_path, "printf 'CMDTEST_API_KEY=sk-once\\n'")
     (tmp_path / "config.yaml").write_text(
         "secrets:\n  command:\n    enabled: true\n"
@@ -218,7 +218,7 @@ def test_registry_status_line_printed_once_per_home(tmp_path, monkeypatch, capsy
 
 
 def test_registry_failing_helper_does_not_block_startup(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(
         "secrets:\n  command:\n    enabled: true\n    command: exit 9\n",
         encoding="utf-8",
@@ -229,7 +229,7 @@ def test_registry_failing_helper_does_not_block_startup(tmp_path, monkeypatch):
 
 
 def test_registry_helper_error_prints_remediation(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text(
         "secrets:\n  command:\n    enabled: true\n    command: ''\n",
         encoding="utf-8",

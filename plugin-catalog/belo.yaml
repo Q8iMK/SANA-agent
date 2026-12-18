@@ -40,7 +40,7 @@ screenshots:
 readme: true
 platforms: []
 known_issues:
-  - "Requires connecting the hosted Belo MCP server (`hermes mcp add belo --url https://belo.ai/mcp --auth oauth`, or adding `https://belo.ai/mcp` with `auth: oauth` in `config.yaml` and running `hermes mcp login belo`). Then run `hermes config set mcp_servers.belo.trust untrusted` (or add `trust: untrusted` to that block) so Hermes asks before the server's write tools run."
+  - "Requires connecting the hosted Belo MCP server (`hermes mcp add belo --url https://belo.ai/mcp --auth oauth`, or adding `https://belo.ai/mcp` with `auth: oauth` in `config.yaml` and running `hermes mcp login belo`). Then run `sana config set mcp_servers.belo.trust untrusted` (or add `trust: untrusted` to that block) so Hermes asks before the server's write tools run."
   - "For business WhatsApp numbers, use the official WhatsApp Cloud API rather than the WhatsApp Web (Baileys) bridge."
 capabilities:
   provides_tools: []

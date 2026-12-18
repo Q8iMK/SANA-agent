@@ -10,7 +10,7 @@ description: >-
   offline). Disclosure — local-only with zero network calls, subprocesses, or background
   services; persists bounded session telemetry counters and transition history (capped at
   1000 sessions and 256 tool keys per session) in SQLite WAL at
-  <HERMES_HOME>/plugin-data/autobot-governor/governor.db (0600, symlink-refused, with
+  <SANA_HOME>/plugin-data/autobot-governor/governor.db (0600, symlink-refused, with
   PRAGMA integrity_check auto-quarantine to governor.db.corrupt.<ts> on power-loss
   corruption); observes on_session_start, post_tool_call, post_api_request,
   post_compaction, pre_llm_call, and on_session_end; auto_nudge is off by default and when

@@ -6,8 +6,8 @@ the platform, refuse while a remote install update is in progress, reuse a prova
 fresh detached one under the update-marker mutex and scrape its READY port, and reap a stale
 backend only when its argv proves it is ours.
 
-The remote paths below (``~/.hermes/desktop-ssh/...``) are REMOTE path strings: the remote
-``serve`` validates ``--ssh-session-token-file`` against ``$HOME/.hermes/desktop-ssh`` on its own
+The remote paths below (``~/.sana/desktop-ssh/...``) are REMOTE path strings: the remote
+``serve`` validates ``--ssh-session-token-file`` against ``$HOME/.sana/desktop-ssh`` on its own
 host (``hermes_cli/main_dashboard.py::_read_ssh_session_token_file``).
 """
 
@@ -30,7 +30,7 @@ LOCKFILE_SCHEMA_VERSION = 2
 PROTOCOL_VERSION = 1
 # The remote log is `>> log 2>&1`: merged output, not line-accurate (backend-ready.ts).
 READY_RE = re.compile(r"(?<!\w)HERMES_(?:BACKEND|DASHBOARD)_READY port=(\d+)")
-REMOTE_LOCK_DIR = "~/.hermes/desktop-ssh"
+REMOTE_LOCK_DIR = "~/.sana/desktop-ssh"
 SUPPORTED_REMOTE_OS = ("Linux", "Darwin")
 # A busy remote's cold boot can take 60-150s before READY; a warm start announces in <1s.
 DEFAULT_READY_TIMEOUT_S = 120.0
@@ -160,10 +160,10 @@ def probe_remote_platform(ssh: SshConnection) -> tuple[str, str]:
 
 def probe_remote_hermes_home(ssh: SshConnection) -> str:
     try:
-        out = ssh.exec('echo "${HERMES_HOME:-$HOME/.hermes}"').strip().split("\n")[-1]
+        out = ssh.exec('echo "${SANA_HOME:-$HOME/.sana}"').strip().split("\n")[-1]
     except SshReachError as exc:
         raise _err("transient-transport-error", "Could not resolve the remote Hermes home.") from exc
-    return out or "~/.hermes"
+    return out or "~/.sana"
 
 
 def assert_remote_install_update_clear(ssh: SshConnection, hermes_home: str, hermes_path: str = "") -> None:
@@ -216,7 +216,7 @@ def locate_hermes(ssh: SshConnection, remote_hermes_path: str) -> str:
     except SshReachError:
         pass
     # The installer's command locations (scripts/install.sh): per-user, root/FHS, legacy venv.
-    candidates += ["~/.local/bin/hermes", "/usr/local/bin/hermes", "~/.hermes/hermes-agent/venv/bin/hermes"]
+    candidates += ["~/.local/bin/sana", "/usr/local/bin/sana", "~/.sana/hermes-agent/venv/bin/sana"]
     for candidate in candidates:
         if candidate and _is_executable(ssh, candidate):
             return candidate
@@ -550,7 +550,7 @@ def build_spawn_command(plan: SpawnPlan) -> str:
     lock, so the child is reaped (exit 75). The reservation is an atomic mkdir reclaimed only when
     its owning remote shell is dead. Plain sh (dash): no ``${var//pat/rep}``."""
     hermes, log_path, detached_spawn = _spawn_payload_prefix(plan)
-    marker = expand_remote_path(f"{remote_install_root(plan.hermes_home or '~/.hermes')}/.hermes-update-in-progress")
+    marker = expand_remote_path(f"{remote_install_root(plan.hermes_home or '~/.sana')}/.hermes-update-in-progress")
     marker_absent = f"[ ! -e {marker} ]"
     reap = 'kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true;'
     reservation = expand_remote_path(connect_reservation_path(plan.ownership_id))

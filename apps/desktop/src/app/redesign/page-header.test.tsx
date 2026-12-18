@@ -119,7 +119,7 @@ it('names the page by its H1 alone, with an eyebrow above it and a badge beside 
   )
 
   expect(screen.getByRole('heading', { level: 1, name: 'research' })).toBeTruthy()
-  expect(screen.getByText('~/.hermes')).toBeTruthy()
+  expect(screen.getByText('~/.sana')).toBeTruthy()
   expect(screen.getByText('Hermes machine')).toBeTruthy()
 })
 

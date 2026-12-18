@@ -80,7 +80,7 @@ def _connection(authority, *, operator, native=True):
 
 @pytest.fixture
 def owned_store(monkeypatch, tmp_path):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     handle = open_persistence(profile_scope(home=tmp_path))
     epoch = handle.runtime.begin_epoch(instance_id='owner')
     retired = []

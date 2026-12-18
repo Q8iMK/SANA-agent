@@ -16,7 +16,7 @@ import pytest
 def _session_model(home):
     from speech.voice import live
 
-    with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
+    with patch.dict(os.environ, {"SANA_HOME": str(home)}):
         return live.build_session_config()["model"]
 
 
@@ -28,7 +28,7 @@ def _migrate(home, model):
         "_config_version": 58,
         "voice": {"voice_chat_mode": "gpt-live", "gpt_live": {"auth": "auto", "model": model, "voice": "cedar"}},
     }), encoding="utf-8")
-    with patch.dict(os.environ, {"HERMES_HOME": str(home)}, clear=False):
+    with patch.dict(os.environ, {"SANA_HOME": str(home)}, clear=False):
         run_migrations(58, {"env_added": [], "config_added": [], "warnings": []}, quiet=True)
     return yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8"))["voice"]["gpt_live"]
 

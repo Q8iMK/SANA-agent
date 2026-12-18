@@ -8,7 +8,7 @@ from hermes_cli.runtime_state import recover_publication, runtime_lock
 
 
 def test_invalid_journal_cannot_write_outside_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     repo = tmp_path / "repo"
     outside = tmp_path / "outside" / "config.yaml"
     outside.parent.mkdir()
@@ -33,7 +33,7 @@ def test_recovery_skips_rewriting_untouched_config_and_metadata(tmp_path, monkey
     home = tmp_path / "home"
     profile = home / "profiles" / "immutable"
     profile.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     repo = tmp_path / "repo"
     repo.mkdir()
     state = install_state_dir(repo)

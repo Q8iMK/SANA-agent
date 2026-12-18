@@ -26,7 +26,7 @@ async def test_only_the_viewers_own_turn_skips_the_whole_script_gate(tmp_path, m
     from approval import gate as A
     from approval import context as approval_context
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_EXEC_ASK", "1")  # start_gateway() sets it process-wide
     for name in ("HERMES_INTERACTIVE", "HERMES_GATEWAY_SESSION", "HERMES_CRON_SESSION"):
         monkeypatch.delenv(name, raising=False)

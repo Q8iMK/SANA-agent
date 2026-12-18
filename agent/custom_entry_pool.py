@@ -248,7 +248,7 @@ def _key_env_name(block: dict[str, Any]) -> str:
 def _entry_holds_credential(entry: dict[str, Any], literal: str, key_env: str) -> bool:
     """Whether ``entry``'s credential is the model block's, each taken the way the runtime takes it
     (inline key first, then ``key_env``): equal keys, or, when neither has an inline key, the same
-    ``key_env`` (``hermes model`` writes ``model.api_key: ${VAR}`` beside ``key_env: VAR``). A
+    ``key_env`` (``sana model`` writes ``model.api_key: ${VAR}`` beside ``key_env: VAR``). A
     ``key_cmd`` mints its own token, so it is another account's."""
     from agent.credential_pool import get_env_prefer_dotenv
     from hermes_cli.auth import has_usable_secret

@@ -16,11 +16,11 @@ STAGES = (".newbot.staging-4242", ".imported.staging-k3j9x_q1")  # create's (pid
 @pytest.fixture()
 def root(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "profiles" / "live").mkdir(parents=True)
     (home / "config.yaml").write_text("model: {}\n")
     (home / "profiles" / "live" / "config.yaml").write_text("model: {}\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 

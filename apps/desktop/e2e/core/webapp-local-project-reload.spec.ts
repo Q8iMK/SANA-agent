@@ -34,7 +34,7 @@ from hermes_constants import reset_hermes_home_override, set_hermes_home_overrid
 from hermes_cli import projects_db as pdb
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 repo = os.environ["SEED_REPO"]
 owner_subject = host_owner_subject()
 now = time.time()

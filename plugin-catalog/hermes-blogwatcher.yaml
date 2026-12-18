@@ -3,7 +3,7 @@ title: Blogwatcher
 repo: https://github.com/irfansofyana/hermes-blogwatcher
 sha: 1b6f32afc1a509437a9bc57a078bea99b3d69dab
 description: >-
-  A Blogwatcher inbox for Hermes Desktop and web, with themes, read controls
+  A Blogwatcher inbox for SANA Desktop and web, with themes, read controls
   and on-demand AI summaries. Disclosure: runs the original Blogwatcher CLI
   against its database; scans contact subscribed sites; requested summaries
   fetch public pages and send text to the configured Hermes model after

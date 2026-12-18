@@ -249,7 +249,7 @@ print(json.dumps({"host_send": host_send, "cron": cron,
 '''
     env = dict(os.environ)
     env.update({
-        "HERMES_HOME": str(home),
+        "SANA_HOME": str(home),
         "HERMES_KANBAN_TASK": "fixture",
         "PYTHONPATH": os.getcwd(),
     })

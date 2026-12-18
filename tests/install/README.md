@@ -50,11 +50,11 @@ On Windows, the HEAD leg also takes every `git.exe` directory off PATH and insta
 Each leg with the script drivers has these phases:
 
 1. Stage: make the bare clone, park `main` at the old release.
-2. Install: run the old release's own installer script. Make sure that the checkout is at the old commit and that `hermes --version` works.
+2. Install: run the old release's own installer script. Make sure that the checkout is at the old commit and that `sana --version` works.
 3. Update: move `main` to HEAD. Apply one update method. An app update must produce a new successful receipt or handoff result; a changed checkout alone is not completion.
-4. Verify the installed command and products before running `hermes --version`. Select the command under the installation's `.hermes/bin`; use the old venv only for a source tree without PM. Check PM currency and compiler receipts where supported. Preserve the no-desktop scenario for a plain install. Do not rebuild, remove dependencies, or force-stop an updater during verification. Historical installs without these receipts get artifact-presence checks, not a freshness claim.
+4. Verify the installed command and products before running `sana --version`. Select the command under the installation's `.sana/bin`; use the old venv only for a source tree without PM. Check PM currency and compiler receipts where supported. Preserve the no-desktop scenario for a plain install. Do not rebuild, remove dependencies, or force-stop an updater during verification. Historical installs without these receipts get artifact-presence checks, not a freshness claim.
 
-Every source leg (linux, macOS script and dmg, Windows) runs its phases through `e2e-assets/leg_retry.py`, one workflow step per leg. The helper retries a leg only when a network or service fault failed it: the failing phase's last 600 lines of console output must match a pattern in `scripts/build/transient-failures.json` (an expired release-CDN redirect, a 5xx, a reset connection), the same definition the desktop build's download retries use. Any other failure fails the leg at once, and the log says it was not retried. When a phase fails on such a fault, the helper stops every process the failed pass's phases started (each phase runs in its own process group on Linux/macOS and its own Job Object on Windows; a daemon that leaves that tree on purpose, like an app opened through `open`, survives), stops the gateway the desktop detached (by the identity its `HERMES_HOME/gateway.pid` records; one whose start time does not match is never killed, and the leg is then not retried), moves the first pass's workroot to `<workroot>-attempt-1` and its evidence to `attempt-1/` (the screen recording and its `.state`/`.ctl` stay where the recorder left them), deletes the Windows shortcuts and restores the user `Path` the first pass changed, and then runs every phase again from stage. The leg passes only when a whole pass does, and a pass on the retry is printed as a `FLAKY` warning in the job log and the step summary. A network fault that persists fails both passes. A known failure (`KNOWN_FAILURES.md`) exits 0, so it is never retried. Both passes' evidence ships in the leg's artifact. The packaged-bundle arms do not retry.
+Every source leg (linux, macOS script and dmg, Windows) runs its phases through `e2e-assets/leg_retry.py`, one workflow step per leg. The helper retries a leg only when a network or service fault failed it: the failing phase's last 600 lines of console output must match a pattern in `scripts/build/transient-failures.json` (an expired release-CDN redirect, a 5xx, a reset connection), the same definition the desktop build's download retries use. Any other failure fails the leg at once, and the log says it was not retried. When a phase fails on such a fault, the helper stops every process the failed pass's phases started (each phase runs in its own process group on Linux/macOS and its own Job Object on Windows; a daemon that leaves that tree on purpose, like an app opened through `open`, survives), stops the gateway the desktop detached (by the identity its `SANA_HOME/gateway.pid` records; one whose start time does not match is never killed, and the leg is then not retried), moves the first pass's workroot to `<workroot>-attempt-1` and its evidence to `attempt-1/` (the screen recording and its `.state`/`.ctl` stay where the recorder left them), deletes the Windows shortcuts and restores the user `Path` the first pass changed, and then runs every phase again from stage. The leg passes only when a whole pass does, and a pass on the retry is printed as a `FLAKY` warning in the job log and the step summary. A network fault that persists fails both passes. A known failure (`KNOWN_FAILURES.md`) exits 0, so it is never retried. Both passes' evidence ships in the leg's artifact. The packaged-bundle arms do not retry.
 
 The cheap fixture checks are `tests/scripts/test_source_driver.py` and `tests-js/source-update-observer.test.mjs`. They do not run installers or prove native GUI relaunch. The native packaged-update drivers own automatic-relaunch acceptance. A later driver-owned launch checks chat only after the original update/relaunch assertions pass; it cannot repair a failed handoff. The observer does not change source files, products, dependency selections, or facts.
 
@@ -232,7 +232,7 @@ contract and not exercised.
 ## Manual update rehearsals
 
 There is no `manual/` directory in this repo. The rehearsal scripts — `pre`
-(back up the whole `HERMES_HOME`, the desktop app's Electron userData, the
+(back up the whole `SANA_HOME`, the desktop app's Electron userData, the
 `hermes` shims on PATH and the global git config, then point the install's
 update source at a custom repo + ref) and `post` (undo all of it and report how
 exact the restore was) — are a hand-off kit for someone with a *real* install,
@@ -260,8 +260,8 @@ re-syncs it), but it may not delete or modify the user's own durable state —
   purpose: the state it defends must be produced by the product through the
   ordinary user path, never hand-written by the harness.
 - `e2e-assets/user-state-actions.sh` produces that state with real commands —
-  `hermes chat -q` (a real turn → `sessions/` + `state.db` rows),
-  `hermes auth add` (→ `auth.json`), `hermes profile create`
+  `sana chat -q` (a real turn → `sessions/` + `state.db` rows),
+  `hermes auth add` (→ `auth.json`), `sana profile create`
   (→ `profiles/<name>/`) — after probing `--help` for each flag, per the
   harness's "probe, do not assume" rule. Each action asserts it actually landed,
   so a leg can never "pass" while testing nothing.

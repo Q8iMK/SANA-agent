@@ -23,7 +23,7 @@ from tests.chronos_fixtures import (
 
 @pytest.fixture
 def temp_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     yield tmp_path
 
 
@@ -89,7 +89,7 @@ def test_a_refused_root_read_is_logged_once_before_falling_back_to_the_ticker(tm
     profile = tmp_path / "profiles" / "work"
     profile.mkdir(parents=True)
     repo = Path(__file__).resolve().parents[2]
-    env = {**os.environ, "PYTHONPATH": str(repo), "HERMES_HOME": str(profile)}
+    env = {**os.environ, "PYTHONPATH": str(repo), "SANA_HOME": str(profile)}
     out = subprocess.run(
         [sys.executable, "-c", _WORKER_PROBE], cwd=repo, env=env, capture_output=True, text=True,
         encoding="utf-8", timeout=60, check=True, stdin=subprocess.DEVNULL,
@@ -158,7 +158,7 @@ def test_root_config_refs_expand_from_the_root_secrets_inside_a_profile_scope(tm
     write_chronos_config(root, {**ROOT_CHRONOS, "callback_url": "${CHRONOS_CALLBACK_URL}"})
     (root / ".env").write_text(f"CHRONOS_CALLBACK_URL={ROOT_CHRONOS['callback_url']}\n", encoding="utf-8")
     (profile / ".env").write_text(f"CHRONOS_CALLBACK_URL={STALE_CHRONOS['callback_url']}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))  # the multiplexed gateway's launch home
+    monkeypatch.setenv("SANA_HOME", str(root))  # the multiplexed gateway's launch home
 
     home_token = set_hermes_home_override(str(profile))
     secret_token = set_secret_scope(build_profile_secret_scope(profile), profile_home=str(profile))

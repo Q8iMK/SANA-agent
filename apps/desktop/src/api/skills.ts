@@ -96,7 +96,7 @@ export function editLearningNode(
 }
 
 // ---------------------------------------------------------------------------
-// Skills hub — search / preview / scan / install (parity with `hermes skills`
+// Skills hub — search / preview / scan / install (parity with `sana skills`
 // and the dashboard's Browse-hub tab). Installs spawn background actions whose
 // logs are tailed via getActionStatus().
 // ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ export interface SkillHubUpdate {
   source: string
 }
 
-/** Hub skills with a newer upstream version (`hermes skills check`). Slow: fetches every source. */
+/** Hub skills with a newer upstream version (`sana skills check`). Slow: fetches every source. */
 export function getSkillHubUpdates(profile?: ProfileScope): Promise<{ updates: SkillHubUpdate[] }> {
   return window.hermesDesktop.api<{ updates: SkillHubUpdate[] }>({
     ...capabilityScoped(profile),

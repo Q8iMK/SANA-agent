@@ -39,7 +39,7 @@ class _Adapter(BasePlatformAdapter):
 def workspace(request, monkeypatch, tmp_path):
     """A readable file in the container's /workspace (Hermes' own sandbox dir, or a host directory
     the operator mounted there), plus a same-named file outside it."""
-    sandbox = tmp_path / ".hermes" / "sandboxes" / "docker" / "default"
+    sandbox = tmp_path / ".sana" / "sandboxes" / "docker" / "default"
     (sandbox / "home").mkdir(parents=True)
     host = sandbox / "workspace" if request.param == "sandbox" else tmp_path / "project"
     (host / "out").mkdir(parents=True)
@@ -49,7 +49,7 @@ def workspace(request, monkeypatch, tmp_path):
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     (elsewhere / "report.txt").write_text("not-for-delivery")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setenv("TERMINAL_ENV", "docker")
 
     def no_docker(cmd, **_kw):  # a readable file never needs the Docker CLI

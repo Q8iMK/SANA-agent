@@ -11,9 +11,9 @@ OPENROUTER = "https://openrouter.ai/api/v1"
 
 
 def _resolve(tmp_path, monkeypatch, model_key, providers):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for var in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "CUSTOM_BASE_URL", "OPENROUTER_BASE_URL"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("MY_OR_KEY", "own-env-key")

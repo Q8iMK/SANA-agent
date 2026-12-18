@@ -3,7 +3,7 @@
 On a headless VPS running ``hermes serve``, Node/pnpm and ``dist-webapp`` may not exist. Migrating
 a ``serve`` backend must neither call ``host.build_bundle()`` nor fail verification on
 ``host.webapp_page_problem()``, while still verifying API readiness (``/api/status``, gateway PID
-ownership, and auth-provider parity). ``hermes dashboard`` migrations keep building and verifying
+ownership, and auth-provider parity). ``sana dashboard`` migrations keep building and verifying
 the Webapp bundle unchanged.
 """
 from __future__ import annotations

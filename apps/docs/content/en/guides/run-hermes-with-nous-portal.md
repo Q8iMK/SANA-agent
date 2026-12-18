@@ -1,16 +1,16 @@
 ---
 sidebar_position: 1
-title: "Run Hermes Agent with Nous Portal"
+title: "Run SANA Agent with Nous Portal"
 description: "Start-to-finish walkthrough: subscribe, set up, switch models, enable gateway tools, and verify routing"
 ---
 
-# Run Hermes Agent with Nous Portal
+# Run SANA Agent with Nous Portal
 
-This guide walks you through running Hermes Agent on a [Nous Portal](https://portal.nousresearch.com) subscription end to end — from signing up to verifying that every tool routes correctly. If you just want the overview of what the Portal is and what's in the subscription, see the [Nous Portal integration page](../integrations/nous-portal.md). This page is the task script.
+This guide walks you through running SANA Agent on a [Nous Portal](https://portal.nousresearch.com) subscription end to end — from signing up to verifying that every tool routes correctly. If you just want the overview of what the Portal is and what's in the subscription, see the [Nous Portal integration page](../integrations/nous-portal.md). This page is the task script.
 
 ## Prerequisites
 
-- Hermes Agent installed ([Quickstart](../getting-started/quickstart.mdx))
+- SANA Agent installed ([Quickstart](../getting-started/quickstart.mdx))
 - A web browser on the machine you're setting up (or SSH port forwarding — see [OAuth over SSH](./oauth-over-ssh.md))
 - About 5 minutes
 
@@ -25,14 +25,14 @@ Already subscribed? Skip to step 2.
 ## 2. Run the one-shot setup
 
 ```bash
-hermes setup --portal
+sana setup --portal
 ```
 
 This single command does five things:
 
 1. Opens your browser to portal.nousresearch.com for OAuth login
-2. Stores the refresh token at `~/.hermes/auth.json`
-3. Sets `model.provider: nous` in `~/.hermes/config.yaml`
+2. Stores the refresh token at `~/.sana/auth.json`
+3. Sets `model.provider: nous` in `~/.sana/config.yaml`
 4. Picks a default agentic model (`anthropic/claude-sonnet-5.5` or similar)
 5. Turns on the Tool Gateway for web search, image generation, TTS, and browser automation
 
@@ -45,11 +45,11 @@ OAuth needs a browser, but the loopback callback runs on the machine where Herme
 ```bash
 # Option A: SSH port forwarding (preferred)
 ssh -N -L 8642:127.0.0.1:8642 user@remote-host    # in a local terminal
-hermes setup --portal                              # on the remote, open the printed URL in your local browser
+sana setup --portal                              # on the remote, open the printed URL in your local browser
 
 # Option B: device-code login (works from Cloud Shell, Codespaces, EC2 Instance Connect)
 hermes auth add nous --type oauth
-# Then re-run `hermes setup --portal` to wire the provider + gateway
+# Then re-run `sana setup --portal` to wire the provider + gateway
 ```
 
 See [OAuth over SSH / Remote Hosts](./oauth-over-ssh.md) for the full walkthrough including ProxyJump chains, mosh/tmux, and ControlMaster gotchas.
@@ -82,20 +82,20 @@ If any line shows something other than "via Nous Portal" or the auth line says "
 ## 4. Run your first conversation
 
 ```bash
-hermes chat
+sana chat
 ```
 
 Try something that exercises both the model and the Tool Gateway:
 
 ```
-Hey, search the web for "Hermes Agent release notes" and summarize the top 3 hits.
+Hey, search the web for "SANA Agent release notes" and summarize the top 3 hits.
 ```
 
 You should see Hermes call `web_search` (through the gateway) and respond with a summary. If the search runs and the response makes sense, you're done — the Portal is wired up end to end.
 
 ## 5. Pick the model you actually want
 
-`hermes setup --portal` lets you pick a model during setup, but the whole point of the subscription is access to the full catalog — switch any time with `/model` mid-session:
+`sana setup --portal` lets you pick a model during setup, but the whole point of the subscription is access to the full catalog — switch any time with `/model` mid-session:
 
 ```bash
 /model anthropic/claude-sonnet-5.5     # best general-purpose agentic
@@ -115,12 +115,12 @@ Pick a different default permanently:
 
 ```bash
 # in your terminal, outside any session
-hermes config set model.default anthropic/claude-sonnet-5.5
+sana config set model.default anthropic/claude-sonnet-5.5
 ```
 
 ### Don't pick Hermes-4 for agent work
 
-Hermes-4-70B and Hermes-4-405B are available on the Portal at deep discounts, but they're **chat/reasoning models**, not tool-call-tuned. They will struggle with multi-step agent loops. Use them for conversation/research work through the [subscription proxy](../user-guide/features/subscription-proxy.md) from non-agent tools. For Hermes Agent itself, stick to the frontier agentic models above.
+Hermes-4-70B and Hermes-4-405B are available on the Portal at deep discounts, but they're **chat/reasoning models**, not tool-call-tuned. They will struggle with multi-step agent loops. Use them for conversation/research work through the [subscription proxy](../user-guide/features/subscription-proxy.md) from non-agent tools. For SANA Agent itself, stick to the frontier agentic models above.
 
 The Portal's own [info page](https://portal.nousresearch.com/info) carries this warning too — it's the official Nous guidance, not just a Hermes-side opinion.
 
@@ -151,7 +151,7 @@ You'll see per-tool routing — `via Nous Portal` for the ones routed through th
 Because the Tool Gateway includes OpenAI TTS, [voice mode](../user-guide/features/voice-mode.md) works without a separate OpenAI key:
 
 ```bash
-hermes setup tts
+sana setup tts
 # → pick "Nous Subscription" for TTS
 # → pick a speech-to-text backend (local faster-whisper is free, no setup)
 ```
@@ -172,13 +172,13 @@ The cron job runs unattended, calls the model + web search + summarization all t
 
 ## Agents and multi-user setups [#profiles-and-multi-user-setups]
 
-If you use [Hermes agents](../user-guide/profiles.md) (e.g. a separate config per project), each agent is an independent credential island: an agent that has never signed in to the Portal fails closed instead of adopting another agent's session. Sign in once per agent with `hermes -p <name> portal` — when a shared Portal session already exists on the machine it offers to import it without a browser round-trip, and from then on the shared token store keeps that agent's token current. See [Agent setup](../integrations/nous-portal.md#profile-setup).
+If you use [Hermes agents](../user-guide/profiles.md) (e.g. a separate config per project), each agent is an independent credential island: an agent that has never signed in to the Portal fails closed instead of adopting another agent's session. Sign in once per agent with `sana -p <name> portal` — when a shared Portal session already exists on the machine it offers to import it without a browser round-trip, and from then on the shared token store keeps that agent's token current. See [Agent setup](../integrations/nous-portal.md#profile-setup).
 
-For team setups where multiple humans share a machine, each human has their own Portal account → each home directory holds its own `~/.hermes/auth.json` → no token sharing across users. This is the right boundary.
+For team setups where multiple humans share a machine, each human has their own Portal account → each home directory holds its own `~/.sana/auth.json` → no token sharing across users. This is the right boundary.
 
 ## Troubleshooting
 
-### `hermes portal info` shows "not logged in" after `hermes setup --portal`
+### `hermes portal info` shows "not logged in" after `sana setup --portal`
 
 The OAuth flow didn't complete. Re-run it:
 
@@ -193,13 +193,13 @@ If your browser doesn't open or the callback fails, you're likely on a remote/he
 Your local config drifted. The OAuth worked but `model.provider` is still pointing at a different provider. Fix:
 
 ```bash
-hermes config set model.provider nous
+sana config set model.provider nous
 ```
 
 Or interactively:
 
 ```bash
-hermes model
+sana model
 # pick Nous Portal
 ```
 
@@ -235,7 +235,7 @@ The Portal catalog draws on OpenRouter's model list (300+) plus models served th
 /model openai/o1-2025-12-17
 ```
 
-If a model is genuinely unavailable, [open an issue](https://github.com/NousResearch/hermes-agent/issues) — most gaps are routing config we can update.
+If a model is genuinely unavailable, [open an issue](https://github.com/Q8iMK/SANA-agent/issues) — most gaps are routing config we can update.
 
 ### Billing not appearing on my Portal account
 
@@ -243,7 +243,7 @@ If a model is genuinely unavailable, [open an issue](https://github.com/NousRese
 
 - `model.provider` set to `openrouter`/`anthropic`/etc. instead of `nous`
 - An OAuth refresh failure that fell back to a different configured provider
-- Multiple Hermes agents where you're using the wrong one (check `hermes profile list`)
+- Multiple Hermes agents where you're using the wrong one (check `sana profile list`)
 
 ### Want to revoke and start clean
 

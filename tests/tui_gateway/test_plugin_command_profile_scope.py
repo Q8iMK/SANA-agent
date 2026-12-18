@@ -39,7 +39,7 @@ def _plugin_pkg(home, slug: str, command: str) -> None:
 @pytest.fixture
 def plugin_homes(tmp_path, monkeypatch):
     """Launch home with a launch-only plugin; secondary profile with its own plugin + secret."""
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     launch.mkdir()
     (launch / "config.yaml").write_text(
         "plugins:\n  enabled:\n    - probe-launch\n", encoding="utf-8"
@@ -55,7 +55,7 @@ def plugin_homes(tmp_path, monkeypatch):
     (secondary / ".env").write_text("PROBE_KEY=infra-key\n", encoding="utf-8")
     _plugin_pkg(secondary, "probe-infra", "infraonly")
 
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("PROBE_KEY", "launch-key")
 
     from hermes_cli import plugins as plugins_mod

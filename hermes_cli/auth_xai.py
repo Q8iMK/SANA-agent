@@ -27,7 +27,7 @@ if TYPE_CHECKING:  # annotation-only; the runtime import would be a cycle
     from hermes_cli.auth import ProviderConfig
 logger = logging.getLogger("hermes_cli.auth")
 
-_RELOGIN = "Re-authenticate with `hermes model`."
+_RELOGIN = "Re-authenticate with `sana model`."
 
 
 def _clean(value: Any) -> str:
@@ -85,7 +85,7 @@ def _read_xai_oauth_tokens(*, _lock: bool = True) -> dict[str, Any]:
             state = global_state
     if not state:
         raise _xai_err(
-            "No xAI OAuth credentials stored. Select xAI Grok OAuth (SuperGrok / Premium+) in `hermes model`.",
+            "No xAI OAuth credentials stored. Select xAI Grok OAuth (SuperGrok / Premium+) in `sana model`.",
             "xai_auth_missing", relogin=True,
         )
     tokens = state.get("tokens")
@@ -114,11 +114,11 @@ def _write_through_xai_oauth_to_global_root(state: dict[str, Any]) -> None:
     global_path = _global_auth_file_path()
     if global_path is None:  # classic mode (profile == root); the profile save already hit root
         return
-    # Seat belt: under pytest never write the real ~/.hermes/auth.json (mirrors the read-side guard
+    # Seat belt: under pytest never write the real ~/.sana/auth.json (mirrors the read-side guard
     # in _load_global_auth_store). Uses raw HOME, not Path.home(), which fixtures may monkeypatch.
     real_home_env = os.environ.get("HOME", "") if os.environ.get("PYTEST_CURRENT_TEST") else ""
     if real_home_env:
-        real_root = Path(real_home_env) / ".hermes" / "auth.json"
+        real_root = Path(real_home_env) / ".sana" / "auth.json"
         try:
             if global_path.resolve(strict=False) == real_root.resolve(strict=False):
                 return
@@ -247,7 +247,7 @@ def _xai_validate_oauth_endpoint(url: str, *, field: str) -> str:
     message = {
         "authority": (
             f"xAI OIDC discovery {field} has userinfo or a backslash in its authority, so it is "
-            f"not on the xAI origin; re-authenticate with `hermes model` to re-fetch."
+            f"not on the xAI origin; re-authenticate with `sana model` to re-fetch."
         ),
         "malformed": f"xAI OIDC discovery {field} is not a valid URL.",
         "scheme": f"xAI OIDC discovery returned a non-HTTPS {field}.",
@@ -256,7 +256,7 @@ def _xai_validate_oauth_endpoint(url: str, *, field: str) -> str:
             f"xAI OIDC discovery {field} host {host!r} is not on the xAI origin "
             f"(expected x.ai or a *.x.ai subdomain). Refusing to use a cached "
             f"endpoint that may have been substituted by a MITM during initial "
-            f"discovery; re-authenticate with `hermes model` to re-fetch."
+            f"discovery; re-authenticate with `sana model` to re-fetch."
         ),
     }[problem]
     raise _xai_err(message, "xai_discovery_invalid")
@@ -439,7 +439,7 @@ def refresh_xai_oauth_pure(
         # 403 is almost always a tier/entitlement gate; re-login won't fix it, so use a separate
         # code and format_auth_error skips the re-authenticate hint.
         # ``403`` from xAI's token endpoint is almost always a tier / entitlement gate (the OAuth grant
-        # exists but the account isn't on the allowlist for API access). Re-running ``hermes model`` won't
+        # exists but the account isn't on the allowlist for API access). Re-running ``sana model`` won't
         # fix that — surface a separate error code so ``format_auth_error`` doesn't append a misleading
         # re-authenticate hint, and point users at the ``XAI_API_KEY`` fallback. See #26847.
         if response.status_code == 403:
@@ -761,7 +761,7 @@ def resolve_xai_http_credentials(
     """Resolve bearer credentials for direct xAI HTTP endpoints.
 
     Default order: Hermes-managed xAI OAuth, then ``XAI_API_KEY`` (via ``get_env_value`` so
-    ``~/.hermes/.env`` keys count). ``prefer_api_key=True`` inverts that for API-metered
+    ``~/.sana/.env`` keys count). ``prefer_api_key=True`` inverts that for API-metered
     endpoints where the subscription OAuth bearer authorizes but misbehaves (x_search answers
     without citations, TTS 403s). Both branches honor ``HERMES_XAI_BASE_URL``/``XAI_BASE_URL``
     behind the same origin-pinning validation. ``force_refresh=True`` forces an OAuth refresh;
@@ -769,7 +769,7 @@ def resolve_xai_http_credentials(
     entry, not whichever its strategy selects first.
 
     Prefers Hermes-managed xAI OAuth credentials when available, then falls back to ``XAI_API_KEY`` resolved
-    via ``hermes_cli.config.get_env_value`` so keys stored in ``~/.hermes/.env`` (the standard Hermes
+    via ``hermes_cli.config.get_env_value`` so keys stored in ``~/.sana/.env`` (the standard Hermes
     location) are honored — not just ones already exported into ``os.environ``. This keeps direct xAI
     endpoints (images, TTS, STT, etc.) aligned with the main runtime auth model and preserves the regression
     contract from PR #17140 / #17163.

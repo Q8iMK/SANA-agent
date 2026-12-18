@@ -5,7 +5,7 @@ gateway host and this module via ``placement()``; callers keep using ``runtime.s
 
 Layout inside the sandbox, under ``<sandbox tmp>/hermes-bot-desktop/<profile>/``: ``launcher.sh`` (copied in
 at start), ``env`` (published DISPLAY/XAUTHORITY/DBUS), ``rfb.sock`` (Xvnc's unix socket), ``launcher.pid``.
-Host-side state under ``<HERMES_HOME>/bot-desktop/``: ``sandbox.json`` = ``{"env_key": ..., "display": ...}``
+Host-side state under ``<SANA_HOME>/bot-desktop/``: ``sandbox.json`` = ``{"env_key": ..., "display": ...}``
 so status() knows which terminal environment owns the screen without re-deriving it.
 
 The Desktop pane never sees a socket path: ``open_rfb_stream()`` returns a Popen whose stdin/stdout ARE the
@@ -134,7 +134,7 @@ def desktop_home(env: Any) -> str:
 def browser_profile_dir(env: Any) -> str:
     """The ONE ``--user-data-dir`` the agent's browser and the dock's Browser icon share inside the
     sandbox (same rule as the host: two profiles would mean the human logs into a jar the bot never sees)."""
-    return f"{desktop_home(env).rstrip('/')}/.hermes/bot-desktop/browser-profile"
+    return f"{desktop_home(env).rstrip('/')}/.sana/bot-desktop/browser-profile"
 
 
 # Playwright's Chromium folder is per arch: chrome-linux64 (x64), chrome-linux-arm64 (arm64), chrome-linux
@@ -263,7 +263,7 @@ def start(env: Any, profile: str, *, geometry: str, wait_seconds: float = 20.0,
     rdir = _remote_dir(env, profile)
     live = _published(env, rdir)
     if live.get("DISPLAY"):
-        # Adopting a screen the sandbox kept while this host's state was lost (fresh HERMES_HOME, a stop()
+        # Adopting a screen the sandbox kept while this host's state was lost (fresh SANA_HOME, a stop()
         # whose kill missed): without the marker, status/thumbnail/stop would not know it is ours.
         return _record(env, rdir, profile, live)
     stop(env, profile)  # a dead launcher may have left Xvnc holding :20; the relaunch needs it gone

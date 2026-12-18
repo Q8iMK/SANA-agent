@@ -1,4 +1,4 @@
-"""Regression tests for the SQLite profile identity repository's ``rekey_profile`` on `hermes profile rename`.
+"""Regression tests for the SQLite profile identity repository's ``rekey_profile`` on `sana profile rename`.
 
 When a profile is renamed, the directory move carries the row data, but the profile name is also
 baked into session keys (``agent:<name>:*``), ``sessions.profile_name``, ``gateway_heartbeats.profile``,
@@ -332,7 +332,7 @@ class TestRekeyProfileState:
         from persistence_assembly import profile_scope
 
         root = tmp_path / "hermes"
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         new_name = "newname"
         new_home = root / "profiles" / new_name
         new_home.mkdir(parents=True)

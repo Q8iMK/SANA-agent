@@ -89,7 +89,7 @@ def test_doctor_checks_lazy_plugin_requirements_from_pyproject(tmp_path: Path) -
     assert requirements[0] in errors
     assert requirements[1] in errors
     assert "hermes-doctor-other-platform" not in errors
-    assert "hermes pm repair" in errors
+    assert "sana pm repair" in errors
     with pytest.raises(SystemExit) as failure:
         cmd_plugin_doctor(str(tmp_path), ci=True)
     assert failure.value.code == 1
@@ -186,10 +186,10 @@ def test_doctor_blocks_live_network(tmp_path: Path) -> None:
 def test_doctor_default_target_does_not_copy_cwd(
     tmp_path: Path, monkeypatch
 ) -> None:
-    """``hermes plugins doctor`` with no argument defaults to ``.``.
+    """``sana plugins doctor`` with no argument defaults to ``.``.
 
     Before the manifest guard, that copied the whole working directory into
-    a temporary HERMES_HOME — running it from ``$HOME`` copied the home
+    a temporary SANA_HOME — running it from ``$HOME`` copied the home
     directory, cloud-storage placeholders included.
     """
     import os
@@ -223,7 +223,7 @@ def test_doctor_does_not_copy_home_with_a_plugin_checkout(
     """A home with one plugin checkout next to other directories is not a category.
 
     ``_holds_plugin`` used to accept any immediate child manifest, so
-    ``hermes plugins doctor`` from ``$HOME`` resolved to the home and
+    ``sana plugins doctor`` from ``$HOME`` resolved to the home and
     ``copytree`` copied it. A category directory's children are plugins.
     """
     import os
@@ -231,7 +231,7 @@ def test_doctor_does_not_copy_home_with_a_plugin_checkout(
     from hermes_cli import plugin_dev
 
     home = tmp_path / "fake-home"
-    (home / ".hermes" / "cache" / "scratch").mkdir(parents=True)
+    (home / ".sana" / "cache" / "scratch").mkdir(parents=True)
     plugin = home / "plugin-checkout"
     plugin.mkdir()
     (plugin / "plugin.yaml").write_text("name: checkout\n", encoding="utf-8")

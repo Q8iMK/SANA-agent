@@ -9,7 +9,7 @@ maintainer: NousResearch
 tier: community
 category: desktop
 description: >-
-  Iggy perches above the message box in Hermes Desktop. Click him to play a one-button
+  Iggy perches above the message box in SANA Desktop. Click him to play a one-button
   flying game over the conversation, or drag him into the air and watch him land.
   An experimental, unsupported Hermes Labs plugin. It observes input and pointer activity
   and measures rendered chat text locally for the crash animation. It saves the high score,

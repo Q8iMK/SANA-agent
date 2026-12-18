@@ -27,8 +27,8 @@ _BOOT = "6f1c0d6e-2a7b-4c1e-9d3f-1b2a3c4d5e6f"
 # Kernel formats: /proc/vmstat is "key value" per line, memory.events likewise.
 _VMSTAT = "nr_free_pages 123456\npgfault 99\noom_kill {n}\nunevictable_pgs_culled 0\n"
 _EVENTS = "low 0\nhigh 0\nmax 12\noom 3\noom_kill {n}\noom_group_kill 0\n"
-_CGROUP_V2 = "0::/system.slice/hermes-gateway.service\n"
-_CGROUP_V1 = "12:memory:/system.slice/hermes-gateway.service\n11:cpu,cpuacct:/system.slice\n"
+_CGROUP_V2 = "0::/system.slice/sana-gateway.service\n"
+_CGROUP_V1 = "12:memory:/system.slice/sana-gateway.service\n11:cpu,cpuacct:/system.slice\n"
 
 
 class _Kernel:
@@ -39,7 +39,7 @@ class _Kernel:
         self.vmstat = root / "proc" / "vmstat"
         self.self_cgroup = root / "proc" / "self" / "cgroup"
         self.cgroup_root = root / "sys" / "fs" / "cgroup"
-        self.events = self.cgroup_root / "system.slice" / "hermes-gateway.service" / "memory.events"
+        self.events = self.cgroup_root / "system.slice" / "sana-gateway.service" / "memory.events"
         self.self_cgroup.parent.mkdir(parents=True)
         self.events.parent.mkdir(parents=True)
         self.boot_id: str | None = _BOOT

@@ -115,7 +115,7 @@ test('browser Webapp exports a profile as a scrubbed tar.gz download and falls b
       await expect(exportItem).toBeVisible()
       await exportItem.click()
 
-      await expect(notifications.filter({ hasText: 'hermes profile export analyst' })).toBeVisible({
+      await expect(notifications.filter({ hasText: 'sana profile export analyst' })).toBeVisible({
         timeout: 15_000
       })
       expect(unexpectedDownloads).toBe(0)

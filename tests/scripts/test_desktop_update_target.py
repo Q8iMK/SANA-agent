@@ -30,7 +30,7 @@ def main():
     receipt = Path(os.environ['HANDOFF_CAPTURE'])
     previous = receipt.read_text(encoding='utf-8') if receipt.exists() else ''
     with receipt.open('a', encoding='utf-8') as stream:
-        stream.write(json.dumps({'argv': sys.argv[1:], 'home': os.environ.get('HERMES_HOME'),
+        stream.write(json.dumps({'argv': sys.argv[1:], 'home': os.environ.get('SANA_HOME'),
                                  'install_root': os.environ.get('HERMES_INSTALL_ROOT'),
                                  'cwd': os.getcwd()}) + '\\n')
     print('Desktop build failed') if os.environ.get('HANDOFF_EXIT') else None
@@ -76,9 +76,9 @@ def _run_handoff(tmp_path, target, *, windows=False, inherited_home=True, modern
     }
     env.pop("PYTHONPATH", None)
     env.pop("PYTHONHOME", None)
-    env.pop("HERMES_HOME", None)
+    env.pop("SANA_HOME", None)
     if inherited_home:
-        env["HERMES_HOME"] = str(home)
+        env["SANA_HOME"] = str(home)
     if modern:
         env["HANDOFF_EXIT"] = str(code)
         if foreign:
@@ -269,5 +269,5 @@ def test_earlier_pm_userbin_publication_requires_exact_source_identity(tmp_path,
     result, calls, _home, install = _run_handoff(tmp_path, [], modern=True, userbin_only=True, foreign=foreign)
     assert result.returncode == (3 if foreign else 0), result.stdout + result.stderr
     assert len(calls) == (0 if foreign else 1)
-    assert not (install / '.hermes/bin/hermes').exists()
+    assert not (install / '.sana/bin/sana').exists()
     assert not (install / 'venv').exists()

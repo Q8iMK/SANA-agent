@@ -4,7 +4,7 @@ sha: 7b574f1b5c8dc8eafe3ea9f87ae6b0111853f0ba
 title: Fine Print
 description: 'Shows where Hermes silently shrinks, cuts, swaps or hides what the model sees. When a turn ends in which
   a limit bit and no follow-up by the model was seen, the user gets one card with before/after numbers and
-  the fix (a `hermes config set` command, a workaround, or "hardcoded in v0.23.0"): a web page cut to head
+  the fix (a `sana config set` command, a workaround, or "hardcoded in v0.23.0"): a web page cut to head
   and tail, an image downscaled 4x or more, a search page that stopped at 50 with no "more" flag, a failed
   search backend swapped for the keyless tier, a file read whose lines were all cut at 2,000 chars,
   terminal output of which under half was kept, a tool result replaced by a 1,500-char preview, a context

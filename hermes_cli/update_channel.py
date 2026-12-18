@@ -5,11 +5,11 @@ Channel storage — per install, never home-global::
     update:
       installs:
         a4f3b2c1d0e9f8a7:                      # install id (sha16 of the
-          path: /home/u/.hermes/hermes-agent   #   canonical install root)
+          path: /home/u/.sana/hermes-agent   #   canonical install root)
           channel: canary
 
 One config.yaml serves many installs (host + docker gateway + desktop all
-bind-mount one ``~/.hermes``), so a home-global ``update.channel`` key is
+bind-mount one ``~/.sana``), so a home-global ``update.channel`` key is
 UNSAFE and does not exist: setting canary for a dev checkout must not
 flip the desktop app's feed. The id is sha16 of the canonical
 install-root PATH — the same key that names the ``installs/<sha16>/``
@@ -18,9 +18,9 @@ inlined below until that module lands). Path-derived on purpose: an
 electron-updater update replaces the artifact (new stamp bytes) at the
 same path, and the channel opt-in must survive that.
 
-* Written by ``hermes update --set-channel <x>`` from inside an install
+* Written by ``sana update --set-channel <x>`` from inside an install
   (it knows its own id — the user never types a sha).
-* Shown by ``hermes update --install-id`` and the desktop About page.
+* Shown by ``sana update --install-id`` and the desktop About page.
 * Source installs select an R2 channel name, or use an explicit branch override.
   Unconfigured official checkouts track ``stable``; forks and mirrors keep ``main``.
   Bundles derive their channel from their baked identity, never these records.
@@ -56,7 +56,7 @@ _DESKTOP_PACKAGE_MECHANISMS = ("electron-updater", "app-installer", "microsoft-s
 _STEWARD_DESKTOP = "desktop-app"
 # Native identity fields that collide with regular Stable (apps/desktop/product-identity.cjs).
 _STABLE_DESKTOP_IDENTITY_MARKERS = (
-    ("appId", "com.nousresearch.hermes-bundled"),
+    ("appId", "com.q8imk.sana-bundled"),
     ("msixAppIdWithOrg", "NousResearch.HermesBundled"),
     ("cliName", "hermes"),
 )
@@ -331,21 +331,21 @@ def _packaged_channel_refusal_hint(stamp: dict) -> str | None:
             return (
                 "Microsoft Store manages updates for this Stable build. "
                 "Canary (nightly preview builds) is a separate app "
-                "(Hermes Agent Canary / hermes-canary) you can install side by side.\n"
+                "(SANA Agent Canary / hermes-canary) you can install side by side.\n"
                 "Learn more:\n"
                 f"  {_DESKTOP_STORE_CANARY_DOCS_URL}"
             )
         return (
             "Packaged channels are separate side-by-side apps "
-            "(Hermes Agent vs Hermes Agent Canary / hermes-canary).\n"
+            "(SANA Agent vs SANA Agent Canary / hermes-canary).\n"
             "To try Canary (nightly preview builds), install it side by side from:\n"
             f"  {_DESKTOP_CANARY_DOWNLOADS_URL}"
         )
     if packaged_channel == CHANNEL_CANARY:
         return (
             "This package follows Canary (nightly preview builds) as a separate side-by-side app "
-            "(Hermes Agent Canary / hermes-canary).\n"
-            "To also use Stable releases, install Hermes Agent side by side on macOS/Windows "
+            "(SANA Agent Canary / hermes-canary).\n"
+            "To also use Stable releases, install SANA Agent side by side on macOS/Windows "
             "(or see Linux install options; Stable Linux AppImages are not always published):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
@@ -353,21 +353,21 @@ def _packaged_channel_refusal_hint(stamp: dict) -> str | None:
     if branding == "separate":
         return (
             f"This package is built for the {packaged_channel} channel as a separate side-by-side app.\n"
-            "To also use Stable releases, install Hermes Agent side by side on macOS/Windows "
+            "To also use Stable releases, install SANA Agent side by side on macOS/Windows "
             "(or see Linux install options; Stable Linux AppImages are not always published):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
     if branding == "stable":
         return (
             f"This package is built for the {packaged_channel} channel and shares the Stable "
-            "Hermes Agent app identity.\n"
-            "To switch to regular Stable releases, install Hermes Agent on macOS/Windows "
+            "SANA Agent app identity.\n"
+            "To switch to regular Stable releases, install SANA Agent on macOS/Windows "
             "(or see Linux install options):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
     return (
         f"This package is built for the {packaged_channel} channel.\n"
-        "To use regular Stable releases, install Hermes Agent on macOS/Windows "
+        "To use regular Stable releases, install SANA Agent on macOS/Windows "
         "(or see Linux install options):\n"
         f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
     )
@@ -550,7 +550,7 @@ def _write_channel_record_locked(sha16: str, path: str, channel: str,
 
     Persists through the shared comment-preserving atomic writer
     (:func:`utils.atomic_roundtrip_yaml_update` — the same ruamel round-trip
-    path ``hermes config set`` uses), fail-closed via
+    path ``sana config set`` uses), fail-closed via
     :func:`hermes_cli.config.require_readable_config_before_write`. Malformed
     ``update`` / ``update.installs`` values are refused, never replaced —
     the dotted writer would otherwise turn a scalar into a mapping and

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "Memory in Plain English"
-description: "What Hermes Agent remembers, where each profile keeps its memory files, when a saved entry reaches the system prompt, how write approval works, and when to add an external memory provider."
+description: "What SANA Agent remembers, where each profile keeps its memory files, when a saved entry reaches the system prompt, how write approval works, and when to add an external memory provider."
 ---
 
 # Memory in Plain English
@@ -21,12 +21,12 @@ Start with built-in memory. A preference you use every day belongs in your profi
 
 `memory.memory_enabled` controls `MEMORY.md`, and `memory.user_profile_enabled` controls `USER.md`. Both default to true. Setting one to false stops that file from being written and from reaching the prompt.
 
-The limits are defaults, not fixed values. Change one with `hermes config set memory.memory_char_limit <number>` (or `memory.user_char_limit`). If you lower a limit below what the file already holds, new additions are blocked until the file is back under the limit.
+The limits are defaults, not fixed values. Change one with `sana config set memory.memory_char_limit <number>` (or `memory.user_char_limit`). If you lower a limit below what the file already holds, new additions are blocked until the file is back under the limit.
 
 ## Where the files live, by profile
 
-- **Default profile:** `~/.hermes/memories/`.
-- **A named profile:** its own memories folder under the Hermes home, `~/.hermes/profiles/<name>/memories/` on a standard install.
+- **Default profile:** `~/.sana/memories/`.
+- **A named profile:** its own memories folder under the Hermes home, `~/.sana/profiles/<name>/memories/` on a standard install.
 
 When checking a save, open the file for the profile that handled the conversation.
 
@@ -66,7 +66,7 @@ Inside a running session, the reply to a successful save confirms the write. It 
 By default, `memory.write_approval` is `false`, and a save from the agent is written at once. To review saves first, set it to `true`:
 
 ```bash
-hermes config set memory.write_approval true
+sana config set memory.write_approval true
 ```
 
 With approval on, you may see either of these:
@@ -90,8 +90,8 @@ Read the entry before approving it. Replace `<id>` with the ID shown next to tha
 Open the file for the active profile. For example, on a standard default profile in a Unix shell:
 
 ```bash
-cat ~/.hermes/memories/MEMORY.md
-cat ~/.hermes/memories/USER.md
+cat ~/.sana/memories/MEMORY.md
+cat ~/.sana/memories/USER.md
 ```
 
 A missing entry does not, by itself, prove that the model skipped the memory tool. Check these in order:

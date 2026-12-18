@@ -1,7 +1,7 @@
 """The Webapp's live socket ticket is minted by the server that serves the page.
 
 ``POST /api/webapp/socket-ticket?socket=gateway&profile=<name>`` hands the browser a one-use ticket for
-``/api/ws`` on the same origin (offered as the ``hermes-gateway-ticket.`` subprotocol). It names the
+``/api/ws`` on the same origin (offered as the ``sana-gateway-ticket.`` subprotocol). It names the
 caller's login (and the profile it names, ``test_webapp_ticket_profile.py``), and the upgrade gate
 redeems it exactly once.
 """
@@ -21,7 +21,7 @@ _TOKEN = "a" * 43
 def webapp(monkeypatch, tmp_path):
     from hermes_cli import web_server as server
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(server.app.state, "ui_surface", "webapp", raising=False)
     monkeypatch.setattr(server.app.state, "auth_required", False, raising=False)
     monkeypatch.setattr(server.app.state, "bound_host", "127.0.0.1", raising=False)

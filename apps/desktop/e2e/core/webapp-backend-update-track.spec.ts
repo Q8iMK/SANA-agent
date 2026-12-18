@@ -34,7 +34,7 @@ const BASE_CHECK: MockBackendCheck = {
   behind: 0,
   update_available: false,
   can_apply: true,
-  update_command: 'hermes update',
+  update_command: 'sana update',
   message: "You're on the latest version."
 }
 

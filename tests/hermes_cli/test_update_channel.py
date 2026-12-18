@@ -46,7 +46,7 @@ def test_dynamic_channel_parser_and_per_install_round_trip(tmp_path, monkeypatch
     import hermes_yaml as yaml
     from hermes_cli.subcommands.update import build_update_parser
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     parser = argparse.ArgumentParser()
     build_update_parser(parser.add_subparsers(), cmd_update=lambda args: None)
     root = tmp_path / "source"
@@ -149,9 +149,9 @@ class TestResolve:
 
 class TestSetChannel:
     def _home(self, tmp_path, monkeypatch):
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".sana"
         home.mkdir(exist_ok=True)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         return home
 
     @pytest.mark.parametrize("channel", ["stable", "canary", "main"])
@@ -251,9 +251,9 @@ class TestSetChannelCLI:
         monkeypatch.setenv("HERMES_INSTALL_ROOT", str(tmp_path))
 
     def _home(self, tmp_path, monkeypatch):
-        home = tmp_path / ".hermes"
+        home = tmp_path / ".sana"
         home.mkdir(exist_ok=True)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         return home
 
     def test_malformed_update_section_refused_not_normalized(self, tmp_path, monkeypatch):
@@ -376,8 +376,8 @@ class TestSetChannelCLI:
                                              ('unclaimed', 'unclaimed'), ('healthy', None)])
 def test_doctor_channel_records_are_read_only(tmp_path, monkeypatch, kind, expected):
     from copy import deepcopy
-    home, root = tmp_path / '.hermes', tmp_path / 'install'
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    home, root = tmp_path / '.sana', tmp_path / 'install'
+    monkeypatch.setenv('SANA_HOME', str(home))
     if kind != 'missing':
         root.mkdir()
     key = '0' * 16 if kind == 'replaced' else install_id(root)
@@ -400,8 +400,8 @@ def test_facts_json_is_the_live_install_marker(tmp_path, monkeypatch):
     ``install.json`` there. A record claimed by a legacy ``install.json``
     alone must still be reported unclaimed; ``facts.json`` must clear it.
     """
-    home, root = tmp_path / '.hermes', tmp_path / 'install'
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    home, root = tmp_path / '.sana', tmp_path / 'install'
+    monkeypatch.setenv('SANA_HOME', str(home))
     root.mkdir()
     key = install_id(root)
     config = {'update': {'installs': {key: {'path': str(root), 'channel': 'main'}}}}

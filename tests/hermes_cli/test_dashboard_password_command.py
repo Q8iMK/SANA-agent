@@ -1,4 +1,4 @@
-"""``hermes dashboard password``: set the dashboard sign-in without the TTY prompt ``hermes dashboard`` offers.
+"""``sana dashboard password``: set the dashboard sign-in without the TTY prompt ``sana dashboard`` offers.
 
 The command writes what that prompt writes (``dashboard.basic_auth``: username, an scrypt hash, a signing
 secret when ``config.yaml`` has none; see ``test_dashboard_auth_prompt.py``), reads the password from
@@ -85,7 +85,7 @@ def test_the_password_is_stored_as_a_hash_with_a_signing_secret_and_never_shown(
     assert _files_holding(home, PASSWORD) == []
     assert stat.S_IMODE((home / "config.yaml").stat().st_mode) == 0o600
     assert "The gateway is running" not in result.stdout  # no gateway in this home
-    assert "A gateway or hermes dashboard / hermes serve started from now on uses it." in result.stdout
+    assert "A gateway or sana dashboard / hermes serve started from now on uses it." in result.stdout
 
 
 def test_with_the_secret_in_the_environment_a_secret_is_still_written_like_the_prompt_does(tmp_path):
@@ -225,19 +225,19 @@ def test_a_username_template_on_an_override_it_removes_is_refused_before_any_wri
 
 def test_a_named_profile_gets_its_own_sign_in(tmp_path):
     _, env = _home(tmp_path)
-    default_root = tmp_path / "user" / ".hermes"
+    default_root = tmp_path / "user" / ".sana"
     profile = default_root / "profiles" / "work"
     profile.mkdir(parents=True)
     write_config(default_root)
     write_config(profile)
-    env.pop("HERMES_HOME")
+    env.pop("SANA_HOME")
     result = run_cli(env, "-p", "work", "dashboard", "password", "--username", USER, "--password-stdin",
                      stdin=PASSWORD + "\n")
     assert result.returncode == 0, result.stdout
     assert _verify_password(PASSWORD, _basic_auth(profile)["password_hash"])
     assert _basic_auth(default_root) == {}
     assert "This is profile 'work''s own sign-in" in result.stdout
-    assert "set those with hermes -p default dashboard password." in result.stdout  # the shared listeners'
+    assert "set those with sana -p default dashboard password." in result.stdout  # the shared listeners'
 
 
 def _wait_ready(proc) -> list[str]:
@@ -434,7 +434,7 @@ def test_a_profile_password_never_claims_the_shared_gateway_that_serves_the_prof
 
 
 def test_with_a_sticky_profile_every_printed_command_names_its_home(tmp_path):
-    """After ``hermes profile use work`` a bare ``hermes ...`` runs as ``work``: the commands printed for
+    """After ``sana profile use work`` a bare ``hermes ...`` runs as ``work``: the commands printed for
     the default home's shared gateway must say ``-p default``, or following them rotates ``work`` again."""
     def prepare(home, _env):
         config = json.loads((home / "config.yaml").read_text())
@@ -448,9 +448,9 @@ def test_with_a_sticky_profile_every_printed_command_names_its_home(tmp_path):
         result = gateway.cli("dashboard", "password", "--username", USER, "--password-stdin", stdin=PASSWORD + "\n")
         assert result.returncode == 0, result.stdout
         assert _verify_password(PASSWORD, _basic_auth(gateway.home / "profiles" / "work")["password_hash"])
-        assert "change them with hermes -p default dashboard password." in result.stdout
-        assert "set those with hermes -p default dashboard password." in result.stdout
-        bare = [line for line in result.stdout.splitlines() if " hermes dashboard password" in line]
+        assert "change them with sana -p default dashboard password." in result.stdout
+        assert "set those with sana -p default dashboard password." in result.stdout
+        bare = [line for line in result.stdout.splitlines() if " sana dashboard password" in line]
         assert bare == [], bare
 
 
@@ -464,4 +464,4 @@ def test_the_new_password_signs_in_on_the_gateways_webapp(tmp_path):
         assert _sign_in(base, "wrong-password")[0] == 401
         again = gateway.cli("dashboard", "password", "--username", USER, "--password-stdin", stdin=PASSWORD + "\n")
         assert again.returncode == 0, again.stdout
-        assert "The gateway is running: restart it to use the new sign-in (hermes -p default gateway restart)." in again.stdout
+        assert "The gateway is running: restart it to use the new sign-in (sana -p default gateway restart)." in again.stdout

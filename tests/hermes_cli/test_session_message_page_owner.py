@@ -12,11 +12,11 @@ def test_message_pages_identify_the_serving_profile(tmp_path, monkeypatch, servi
     from tests.fixtures.storage_seed import seed_session
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     work_home = default_home / "profiles" / "work" if serving_profile else default_home / "custom-home"
     default_home.mkdir(parents=True)
     work_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(work_home))
+    monkeypatch.setenv("SANA_HOME", str(work_home))
 
     for home, count in ((default_home, 1), (work_home, 199)):
         with open_persistence(profile_scope(home=home)) as store:
@@ -54,10 +54,10 @@ def test_message_pages_type_untyped_failed_turn_rows(tmp_path, monkeypatch):
     from persistence_assembly import open_persistence, profile_scope
     from tests.fixtures.storage_seed import seed_session
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     with open_persistence(profile_scope(home=home)) as store:
         seed_session(store, "s", "desktop")
         store.messages.append_batch("s", [NewMessage.from_live(message) for message in (

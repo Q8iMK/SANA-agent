@@ -70,14 +70,14 @@ def preload_stop_path_modules() -> None:
                            "read it from disk", name, exc_info=True)
 
 async def _start_gateway_replace_existing_instance(existing_pid: int, replace: bool) -> bool:
-    """Handle a live gateway PID under this HERMES_HOME: replace it (``--replace``) or refuse.
+    """Handle a live gateway PID under this SANA_HOME: replace it (``--replace``) or refuse.
     Returns False when startup must abort (refused, permission denied, target still alive)."""
     from gateway.run import (_clear_takeover_marker_quiet, _replace_target_belongs_to_other_profile, _wait_for_pid_exit, get_hermes_home, suppress)
     from gateway.status import get_process_start_time, remove_pid_file, terminate_pid
     if not replace:
         hermes_home = str(get_hermes_home())
         logger.error(
-            "Another gateway instance is already running (PID %d, HERMES_HOME=%s) and did not "
+            "Another gateway instance is already running (PID %d, SANA_HOME=%s) and did not "
             "publish a host record this process could attach to.",
             existing_pid, hermes_home)
         print(
@@ -85,8 +85,8 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
             f"   One gateway per host serves every profile, so there is nothing to start here.\n"
             f"   Attach is impossible: PID {existing_pid} published no usable host record\n"
             f"   (an older build, or an unwritable lock directory).\n"
-            f"   Take the host over:  hermes gateway run --replace\n"
-            f"   Or stop it first:    hermes gateway stop\n")
+            f"   Take the host over:  sana gateway run --replace\n"
+            f"   Or stop it first:    sana gateway stop\n")
         return False
 
     # Never signal a process not provably ours (a poisoned PID record → cross-profile restart loop).
@@ -94,7 +94,7 @@ async def _start_gateway_replace_existing_instance(existing_pid: int, replace: b
         from gateway.status import _get_process_hermes_home, write_runtime_status
         logger.error(
             "Refusing --replace: PID %d cannot be proven to belong "
-            "to this profile's gateway (HERMES_HOME %s). Remove the "
+            "to this profile's gateway (SANA_HOME %s). Remove the "
             "stale PID record or stop the owning profile explicitly.",
             existing_pid, _get_process_hermes_home())
         # The stamp must be ON DISK before this process exits: every CLI exit path funnels
@@ -237,7 +237,7 @@ def _start_gateway_make_shutdown_signal_handler(runner, _signal_initiated_shutdo
         planned_takeover = bool(_best_effort(_takeover, "Takeover marker check failed: %s"))
         planned_stop = received_signal == signal.SIGINT or (
             not planned_takeover and bool(_best_effort(_planned_stop, "Planned stop marker check failed: %s")))
-        # `hermes gateway stop` writes the marker, THEN signals: the planned-stop watcher can consume
+        # `sana gateway stop` writes the marker, THEN signals: the planned-stop watcher can consume
         # the marker in between, and the CLI's own SIGTERM must not then read as an external kill.
         if planned_stop:
             planned_stop_seen[0] = True
@@ -322,7 +322,7 @@ async def _start_gateway_start_control_socket(runner):
     _control_server = None
     try:
         # Started immediately after the PID-file claim: winning that O_EXCL race is the moment this process
-        # becomes the authoritative gateway for its HERMES_HOME, so from here on "does a socket answer?" is
+        # becomes the authoritative gateway for its SANA_HOME, so from here on "does a socket answer?" is
         # a truthful liveness/identity query for updater and fleet consumers. Returns None on failure and
         # start_gateway aborts startup: the listener mints every local client's attach ticket, so a
         # gateway without it can serve no local session. See #92091.
@@ -364,7 +364,7 @@ async def _start_gateway_start_control_socket(runner):
         _main_loop = asyncio.get_running_loop()
 
         def _pause_for_update_handler(params: dict) -> dict:
-            # ``{"force": true}`` (hermes update --force): stop live work now instead of waiting for idle.
+            # ``{"force": true}`` (sana update --force): stop live work now instead of waiting for idle.
             force = params.get("force") is True
             only_if_draining = params.get("only_if_draining") is True
             try:
@@ -426,7 +426,7 @@ async def _start_gateway_start_control_socket(runner):
             }
 
         def _rescan_profiles_handler() -> dict:
-            """``hermes profile create/delete`` asks the multiplexer to reconcile ``profiles/`` now
+            """``sana profile create/delete`` asks the multiplexer to reconcile ``profiles/`` now
             (the watcher also rescans periodically). Runs on the socket executor: marshal onto the loop
             and wait briefly so the caller learns whether the profile is served. A gateway standalone
             only because the host had one profile starts multiplexing in place on this rescan."""
@@ -449,7 +449,7 @@ async def _start_gateway_start_control_socket(runner):
                            "unserve-profile": unserve_profile_verb(runner),
                            "serve-profile": serve_profile_verb(runner),
                            "purge-profile-identity": purge_profile_identity_verb(runner),
-                           # `hermes gateway stop/restart` refuse while this names live work.
+                           # `sana gateway stop/restart` refuse while this names live work.
                            "active-work": active_work_verb(runner, _main_loop),
                            # A plugin installed/enabled by another process loads now and re-wires the
                            # live adapters' handlers (#87770); tools/prompt still wait for the next session.
@@ -682,7 +682,7 @@ def _launch_home_may_multiplex(config=None) -> bool:
         decision = MultiplexDecision(
             False, "guard",
             f"profile {name!r} launched the gateway, and only the default profile runs the multiplexer "
-            "(start it with `hermes gateway run` from the default profile to serve every profile)")
+            "(start it with `sana gateway run` from the default profile to serve every profile)")
         config.multiplex_profiles = False
         # The first load armed fail-closed secret reads for a multiplexer; boot work before the
         # runner (the left-core install) reads this profile's own env, unscoped.
@@ -695,7 +695,7 @@ def _launch_home_may_multiplex(config=None) -> bool:
     logger.error(
         "gateway.multiplex_profiles is set on profile %r, but only the default profile can run the "
         "multiplexer. Unset the flag in this profile's config.yaml, or start the gateway from the "
-        "default profile (`hermes gateway run`), which serves this profile too.", name)
+        "default profile (`sana gateway run`), which serves this profile too.", name)
     _write_runtime_status_quiet(gateway_state="startup_failed", exit_reason="multiplex_requires_default_profile")
     raise SystemExit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
 
@@ -794,7 +794,7 @@ def _start_gateway_reserve_profiles(profile_homes) -> bool:
             from gateway.run import _write_runtime_status_quiet
             logger.error(
                 "The default gateway is running as a profile multiplexer and already serves this profile. "
-                "Manage it with `hermes gateway restart` from the default profile instead of starting a "
+                "Manage it with `sana gateway restart` from the default profile instead of starting a "
                 "second gateway for the profile.")
             _write_runtime_status_quiet(gateway_state="startup_failed", exit_reason=str(exc))
             raise SystemExit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
@@ -1043,7 +1043,7 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
     if _host_decision is not None:
         return _host_decision
 
-    # Duplicate-instance guard scoped to HERMES_HOME (the host record is absent or unusable here).
+    # Duplicate-instance guard scoped to SANA_HOME (the host record is absent or unusable here).
     from gateway.status import get_running_pid
     existing_pid = get_running_pid()
     if (existing_pid is not None and existing_pid != os.getpid()
@@ -1117,9 +1117,9 @@ async def _start_gateway_runtime(config: Optional[GatewayConfig] = None, replace
 
         _start_gateway_install_signal_handlers(loop, shutdown_signal_handler, restart_signal_handler)
 
-        # Windows has no add_signal_handler, so `hermes gateway stop`'s SIGTERM would never drain; poll the
+        # Windows has no add_signal_handler, so `sana gateway stop`'s SIGTERM would never drain; poll the
         # planned-stop marker (written BEFORE the kill) instead. Runs everywhere so masked-SIGTERM drains.
-        # Windows fallback: asyncio.add_signal_handler raises NotImplementedError on Windows, so `hermes gateway
+        # Windows fallback: asyncio.add_signal_handler raises NotImplementedError on Windows, so `sana gateway
         # stop`'s SIGTERM (which Python maps to TerminateProcess on Windows) never invokes
         # shutdown_signal_handler. That means the drain loop never runs, mark_resume_pending never fires, and
         # sessions are silently lost across restarts (issue #33778). The fix is a marker-polling thread: `hermes

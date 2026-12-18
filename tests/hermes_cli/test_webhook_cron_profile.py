@@ -11,7 +11,7 @@ from hermes_constants import get_hermes_home
 
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(webhook, "_is_webhook_enabled", lambda: True)
     monkeypatch.setattr(webhook, "_get_webhook_base_url", lambda: "http://localhost:8644")
     coder = tmp_path / "profiles" / "coder"
@@ -90,7 +90,7 @@ def test_bare_route_preserves_custom_caller_home(homes, monkeypatch):
     (custom / "cron" / "jobs.json").write_text(json.dumps({"jobs": [
         {"id": "custom-job", "name": "daily"}
     ]}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(custom))
+    monkeypatch.setenv("SANA_HOME", str(custom))
     subscribe()
     assert webhook._load_subscriptions()["route"]["cron_job"] == "custom-job"
     assert not (root / "webhook_subscriptions.json").exists()

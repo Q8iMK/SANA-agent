@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: "ACP 宿主集成"
-description: "在兼容 ACP 的编辑器和协作平台中使用 Hermes Agent"
+description: "在兼容 ACP 的编辑器和协作平台中使用 SANA Agent"
 ---
 
 # ACP 宿主集成
@@ -9,7 +9,7 @@ description: "在兼容 ACP 的编辑器和协作平台中使用 Hermes Agent"
 本页的 Python 依赖命令使用 [PM 准备的源码环境](../../reference/package-management.md#developer-workflow)。
 依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
-Hermes Agent 可作为 ACP 服务器运行，让兼容 ACP 的编辑器通过 stdio 与 Hermes 通信并渲染：
+SANA Agent 可作为 ACP 服务器运行，让兼容 ACP 的编辑器通过 stdio 与 Hermes 通信并渲染：
 
 - 聊天消息
 - 工具活动
@@ -39,7 +39,7 @@ Hermes 使用专为编辑器工作流设计的精选 `hermes-acp` 工具集运�
 正常安装 Hermes 后，从安装检出目录添加 ACP 扩展：
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 这将安装 `agent-client-protocol` 依赖并启用：
@@ -99,7 +99,7 @@ hermes acp --setup-browser --yes     # 非交互式接受下载
 其 `buzz-acp` harness 通过 stdio 将 Buzz 频道连接到任意 ACP agent：
 
 ```text
-Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> Hermes Agent
+Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> SANA Agent
 ```
 
 这是一种传输层集成，不是第二个 Hermes 安装。由 `buzz-acp` 启动的子进程使用该主机上
@@ -165,7 +165,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 连接步骤：
 
 1. 从活动栏打开 ACP Client 面板。
-2. 从内置 agent 列表中选择 **Hermes Agent**。
+2. 从内置 agent 列表中选择 **SANA Agent**。
 3. 连接并开始聊天。
 
 如需手动定义 Hermes，通过 VS Code 设置在 `acp.agents` 下添加：
@@ -173,7 +173,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 ```json
 {
   "acp.agents": {
-    "Hermes Agent": {
+    "SANA Agent": {
       "command": "hermes",
       "args": ["acp"]
     }
@@ -204,7 +204,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 
 前提条件：
 
-- 先通过 `hermes model` 配置 Hermes provider 凭据，或在 `~/.hermes/.env` / `~/.hermes/config.yaml` 中设置。
+- 先通过 `sana model` 配置 Hermes provider 凭据，或在 `~/.sana/.env` / `~/.sana/config.yaml` 中设置。
 
 ### JetBrains
 
@@ -212,7 +212,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 
 ### Buzz Desktop
 
-[Buzz](https://github.com/block/buzz) 将 Hermes Agent 作为预设运行时提供。
+[Buzz](https://github.com/block/buzz) 将 SANA Agent 作为预设运行时提供。
 按常规方式安装 Hermes 后，Buzz 会自动发现它 —— 打开 **Settings → Runtimes**，
 Hermes 就会出现在你的运行时列表中。
 
@@ -223,7 +223,7 @@ command -v hermes-acp || command -v hermes
 ```
 
 较新的安装会将 `hermes` 和 `hermes-acp` 两个启动器写入 `~/.local/bin`；
-运行 `hermes update` 会为较旧的安装补上 `hermes-acp` 启动器。作为手动兜底方案，
+运行 `sana update` 会为较旧的安装补上 `hermes-acp` 启动器。作为手动兜底方案，
 可以将 Buzz 的 agent 命令配置为 `hermes`，参数为 `["acp"]`。
 
 #### 将 Buzz agent 保持为 owner-only
@@ -251,10 +251,10 @@ Buzz 在你选择该选项时不会给出任何警告。
 
 ACP 模式使用与 CLI 相同的 Hermes 配置：
 
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/skills/`
-- `~/.hermes/state.db`
+- `~/.sana/.env`
+- `~/.sana/config.yaml`
+- `~/.sana/skills/`
+- `~/.sana/state.db`
 
 Provider 解析使用 Hermes 的正常运行时解析器，因此 ACP 继承当前配置的 provider 和凭据。Hermes 还为首次运行的 ACP 客户端提供终端认证方法（`--setup`）；这将打开 Hermes 的交互式模型/provider 设置。
 
@@ -313,7 +313,7 @@ ACP 桥接将这些选项映射到 Hermes 的内部审批语义——`allow_alwa
 
 - 对于手动/本地开发，验证自定义 `agent_servers` 命令是否指向 `hermes acp`。
 - Hermes 已安装且在 PATH 中。
-- ACP 扩展已安装（`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
+- ACP 扩展已安装（`cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
 
 ### ACP 启动后立即报错
 
@@ -322,8 +322,8 @@ ACP 桥接将这些选项映射到 Hermes 的内部审批语义——`allow_alwa
 ```bash
 hermes acp --version
 hermes acp --check
-hermes doctor
-hermes status
+sana doctor
+sana status
 ```
 
 ### 缺少凭据
@@ -331,10 +331,10 @@ hermes status
 ACP 模式使用 Hermes 现有的 provider 设置。通过以下方式配置凭据：
 
 ```bash
-hermes model
+sana model
 ```
 
-或编辑 `~/.hermes/.env`。终端认证流程（`hermes acp --setup`）也可以触发交互式 provider/模型设置。
+或编辑 `~/.sana/.env`。终端认证流程（`hermes acp --setup`）也可以触发交互式 provider/模型设置。
 
 ## 另请参阅
 

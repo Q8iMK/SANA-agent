@@ -32,14 +32,14 @@ DST_CONFIG = ("# Provisioned by Hermes Cloud\nmodel:\n  provider: nous  # host r
 
 def _backup(monkeypatch, home: Path, out: Path) -> Path:
     from hermes_cli.backup import run_backup
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     run_backup(Namespace(output=str(out)))
     return out
 
 
 def _run(monkeypatch, home: Path, archive: Path, **flags):
     from hermes_cli.backup import run_import
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return run_import(Namespace(zipfile=str(archive), force=True, **flags))
 
 
@@ -61,7 +61,7 @@ def _tree(root: Path) -> dict[str, str]:
     out = {}
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
-        # profiles/.deleted/ holds `hermes profile delete`'s tombstones (an undo removes a profile that way).
+        # profiles/.deleted/ holds `sana profile delete`'s tombstones (an undo removes a profile that way).
         if (path.is_file() and rel.parts[0] not in {"backups", "logs"} and not path.name.endswith(".lock")
                 and rel.parts[:2] != ("profiles", ".deleted")):
             out[rel.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -93,7 +93,7 @@ from gateway.config import Platform, load_gateway_config
 bot = load_gateway_config().platforms.get(Platform.TELEGRAM)
 print(json.dumps([bot.enabled, bot.token or ""] if bot else [False, ""]))
 """
-    env = {**os.environ, "HOME": str(tmp), "HERMES_HOME": str(home)}
+    env = {**os.environ, "HOME": str(tmp), "SANA_HOME": str(home)}
     for key in ("BOT_ENABLED", "HERMES_BOT_ENABLED", "TELEGRAM_BOT_TOKEN", "BOT_TOKEN", "OTHER"):
         env.pop(key, None)
     output = subprocess.check_output([sys.executable, "-B", "-c", script], env=env, encoding="utf-8")

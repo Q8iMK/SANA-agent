@@ -53,7 +53,7 @@ def test_resolution_reuses_successful_responses_but_refreshes_next_operation(ups
     package = get_package(name)
     targets = [t for t in ALL_TARGETS if package.missing_reason(t) is None]
     for generation in (1, 2):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / f"profile-{generation}"))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / f"profile-{generation}"))
         monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / f"store-{generation}"))
         monkeypatch.setenv("GH_TOKEN", f"github-{generation}")
         monkeypatch.setenv("HF_TOKEN", f"huggingface-{generation}")

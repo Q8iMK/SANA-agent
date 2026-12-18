@@ -20,7 +20,7 @@ def test_a_profile_env_file_cannot_switch_reports_on(tmp_path, monkeypatch):
     home.mkdir()
     (home / ".env").write_text(
         f"{STATUS_REPORT_URL_ENV}={stamped_url(new_credential())}\nSTATUS_REPORT_CONTROL=loaded\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv(STATUS_REPORT_URL_ENV, raising=False)
     monkeypatch.delenv("STATUS_REPORT_CONTROL", raising=False)
 
@@ -66,7 +66,7 @@ def test_the_env_writers_refuse_the_key(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     with pytest.raises(ValueError, match="writer denylist"):
         save_env_value(STATUS_REPORT_URL_ENV, stamped_url(new_credential()))

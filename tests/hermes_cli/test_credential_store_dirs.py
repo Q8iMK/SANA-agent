@@ -17,7 +17,7 @@ import pytest
 def home(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_WRITE_SAFE_ROOT", raising=False)
     return home
 
@@ -59,7 +59,7 @@ def _assert_refused_everywhere(home, monkeypatch, paths):
 
     monkeypatch.setattr(fs, "_hermes_home_path", lambda: home)
     monkeypatch.setattr(fs, "_hermes_root_path", lambda: home)
-    monkeypatch.setattr(base, "_HERMES_HOME", home)
+    monkeypatch.setattr(base, "_SANA_HOME", home)
     monkeypatch.setattr(base, "_HERMES_ROOT", home)
     leaks = []
     for path in paths:
@@ -103,4 +103,4 @@ def test_ordinary_files_with_similar_names_stay_usable(home):
 def test_terminal_write_to_op_env_needs_approval():
     from approval.detection.patterns import detect_dangerous_command
 
-    assert detect_dangerous_command("echo X > ~/.hermes/.op.env")[0] is True
+    assert detect_dangerous_command("echo X > ~/.sana/.op.env")[0] is True

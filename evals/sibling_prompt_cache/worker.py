@@ -1,7 +1,7 @@
 """Do sibling subagents read each other's prompt cache? Real delegate_task children, one tree.
 
   SC_TREE=<tree> SC_URL=... SC_KEY=... SC_PROVIDER=... SC_API_MODE=... SC_MODEL=... python worker.py <arm> <out.jsonl>
-A real parent AIAgent in a temp HERMES_HOME calls the real ``delegate_task`` three times, one after
+A real parent AIAgent in a temp SANA_HOME calls the real ``delegate_task`` three times, one after
 another: child A, child B with different context, child C with A's context. Each child does a small
 real task with real tools and must follow an instruction that is given only in its context. Per-call
 prompt and cache-read tokens come from the agent's own usage accounting.
@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(TREE, "evals", "core_tool_deferral"))
 from sandbox import isolate_host
 
 root = tempfile.mkdtemp(prefix=f"sc-{ARM}-")
-home, ws = os.path.join(root, ".hermes"), os.path.join(root, "ws")
+home, ws = os.path.join(root, ".sana"), os.path.join(root, "ws")
 os.makedirs(home); os.makedirs(ws)
 isolate_host(root, home)
 NONCE = uuid.uuid4().hex[:10]
@@ -34,7 +34,7 @@ with open(os.path.join(ws, "AGENTS.md"), "w", encoding="utf-8") as f:
 for name, n in (("alpha", 4127), ("beta", 9310), ("gamma", 5586)):
     with open(os.path.join(ws, f"{name}.txt"), "w", encoding="utf-8") as f:
         f.write(f"The {name} number is {n}.\n")
-os.environ["HERMES_HOME"] = home
+os.environ["SANA_HOME"] = home
 os.environ["TERMINAL_CWD"] = ws
 os.chdir(ws)
 sys.path.insert(0, TREE)

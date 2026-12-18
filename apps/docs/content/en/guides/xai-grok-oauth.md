@@ -1,12 +1,12 @@
 ---
 sidebar_position: 16
 title: "xAI Grok OAuth (SuperGrok / X Premium+)"
-description: "Sign in with your SuperGrok or X Premium+ subscription to use Grok models in Hermes Agent — no API key required"
+description: "Sign in with your SuperGrok or X Premium+ subscription to use Grok models in SANA Agent — no API key required"
 ---
 
 # xAI Grok OAuth (SuperGrok / X Premium+)
 
-Hermes Agent supports xAI Grok through a browser-based OAuth device-code login flow against [accounts.x.ai](https://accounts.x.ai), using either a **SuperGrok subscription** ([grok.com](https://x.ai/grok)) or an **X Premium+ subscription** (linked X account). No `XAI_API_KEY` is required — log in once and Hermes automatically refreshes your session in the background. Comparing the two products? [Hermes Agent vs Grok Bot](https://hermesagent.com/compare/grok-bot) covers model choice, platforms and pricing with sources.
+SANA Agent supports xAI Grok through a browser-based OAuth device-code login flow against [accounts.x.ai](https://accounts.x.ai), using either a **SuperGrok subscription** ([grok.com](https://x.ai/grok)) or an **X Premium+ subscription** (linked X account). No `XAI_API_KEY` is required — log in once and Hermes automatically refreshes your session in the background. Comparing the two products? [SANA Agent vs Grok Bot](https://hermesagent.com/compare/grok-bot) covers model choice, platforms and pricing with sources.
 
 When you sign in with an X account that has Premium+, xAI automatically links the subscription status to your xAI session, so the OAuth flow works the same as it does for direct SuperGrok subscribers.
 
@@ -31,19 +31,19 @@ The same OAuth bearer token is also reused by every direct-to-xAI surface in Her
 ## Prerequisites
 
 - Python 3.9+
-- Hermes Agent installed
+- SANA Agent installed
 - An active **SuperGrok** subscription on your xAI account, **or** an **X Premium+** subscription on the X account you sign in with (xAI links the subscription automatically)
 - A browser available anywhere you can open the printed verification URL
 
 :::warning[xAI may restrict OAuth API access by tier]
-xAI's backend enforces its own allowlist on the OAuth API surface and has been seen to reject standard SuperGrok subscribers with `HTTP 403` (see issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)) even though the in-app subscription is active. If OAuth login succeeds in the browser but inference returns 403, set `XAI_API_KEY` and switch to the API-key path (`provider: xai`) — that surface is not subject to the same gating today.
+xAI's backend enforces its own allowlist on the OAuth API surface and has been seen to reject standard SuperGrok subscribers with `HTTP 403` (see issue [#26847](https://github.com/Q8iMK/SANA-agent/issues/26847)) even though the in-app subscription is active. If OAuth login succeeds in the browser but inference returns 403, set `XAI_API_KEY` and switch to the API-key path (`provider: xai`) — that surface is not subject to the same gating today.
 :::
 
 ## Quick Start
 
 ```bash
 # Launch the provider and model picker
-hermes model
+sana model
 # → Select "xAI Grok OAuth (SuperGrok / X Premium+)" from the provider list
 # → Hermes opens or prints an accounts.x.ai verification URL
 # → Enter the displayed code if prompted, then approve access in the browser
@@ -53,7 +53,7 @@ hermes model
 hermes
 ```
 
-After the first login, credentials are stored under `~/.hermes/auth.json` and refreshed automatically before they expire.
+After the first login, credentials are stored under `~/.sana/auth.json` and refreshed automatically before they expire.
 
 ## Logging In Manually
 
@@ -78,13 +78,13 @@ The same device-code flow applies when you sign in from the web dashboard or the
 
 1. Hermes requests a device code from `auth.x.ai`.
 2. You open the verification URL, sign in, enter the displayed code if prompted, and approve access.
-3. Hermes polls xAI until approval, then saves tokens to `~/.hermes/auth.json`.
+3. Hermes polls xAI until approval, then saves tokens to `~/.sana/auth.json`.
 4. From then on, Hermes refreshes the access token in the background — you stay signed in until you `hermes auth logout xai-oauth` or revoke access from your xAI account settings.
 
 ## Checking Login Status
 
 ```bash
-hermes doctor
+sana doctor
 ```
 
 The `◆ Auth Providers` section will show the current state of every provider, including `xai-oauth`.
@@ -92,7 +92,7 @@ The `◆ Auth Providers` section will show the current state of every provider, 
 ## Switching Models
 
 ```bash
-hermes model
+sana model
 # → Select "xAI Grok OAuth (SuperGrok / X Premium+)"
 # → Pick from the model list (grok-4.6 is pinned to the top)
 ```
@@ -100,13 +100,13 @@ hermes model
 Or set the model directly:
 
 ```bash
-hermes config set model.default grok-4.6
-hermes config set model.provider xai-oauth
+sana config set model.default grok-4.6
+sana config set model.provider xai-oauth
 ```
 
 ## Configuration Reference
 
-After login, `~/.hermes/config.yaml` will contain:
+After login, `~/.sana/config.yaml` will contain:
 
 ```yaml
 model:
@@ -120,10 +120,10 @@ model:
 All of the following resolve to `xai-oauth`:
 
 ```bash
-hermes chat --provider xai-oauth        # canonical
-hermes chat --provider grok-oauth       # alias
-hermes chat --provider x-ai-oauth       # alias
-hermes chat --provider xai-grok-oauth   # alias
+sana chat --provider xai-oauth        # canonical
+sana chat --provider grok-oauth       # alias
+sana chat --provider x-ai-oauth       # alias
+sana chat --provider xai-grok-oauth   # alias
 ```
 
 ## Direct-to-xAI Tools (TTS / Image / Video / Transcription / X Search)
@@ -179,7 +179,7 @@ The chat catalog is derived live from the on-disk `models.dev` cache; new xAI re
 |----------|--------|
 | `XAI_BASE_URL` | Override the default `https://api.x.ai/v1` endpoint (rarely needed). |
 
-To select xAI as the active provider, set `model.provider: xai-oauth` in `config.yaml` (use `hermes setup` for the guided flow) or pass `--provider xai-oauth` for a single invocation.
+To select xAI as the active provider, set `model.provider: xai-oauth` in `config.yaml` (use `sana setup` for the guided flow) or pass `--provider xai-oauth` for a single invocation.
 
 ## Troubleshooting
 
@@ -195,7 +195,7 @@ When the refresh failure is terminal (HTTP 4xx, `invalid_grant`, revoked grant, 
 
 Device-code approval has a finite expiry window (xAI sets `expires_in` on the device-code response, typically on the order of tens of minutes). If you do not approve the login in time, Hermes raises a timeout error.
 
-**Fix:** re-run `hermes auth add xai-oauth` (or `hermes model`). The flow starts fresh.
+**Fix:** re-run `hermes auth add xai-oauth` (or `sana model`). The flow starts fresh.
 
 ### Logging in from a remote server
 
@@ -211,13 +211,13 @@ For loopback-redirect providers (Spotify, MCP servers), see [OAuth over SSH / Re
 
 OAuth completed in the browser, tokens are saved, but inference or token refresh returns `HTTP 403` with a message similar to *"The caller does not have permission to execute the specified operation"*.
 
-This is **not** a stale-token problem — re-running `hermes model` won't change it. xAI's backend has been seen to restrict OAuth API access to specific SuperGrok tiers despite the in-app subscription being active (issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)).
+This is **not** a stale-token problem — re-running `sana model` won't change it. xAI's backend has been seen to restrict OAuth API access to specific SuperGrok tiers despite the in-app subscription being active (issue [#26847](https://github.com/Q8iMK/SANA-agent/issues/26847)).
 
 **Fix:** set `XAI_API_KEY` and switch to the API-key path:
 
 ```bash
 export XAI_API_KEY=xai-...
-hermes config set model.provider xai
+sana config set model.provider xai
 ```
 
 Or upgrade your subscription at [x.ai/grok](https://x.ai/grok) if the OAuth route is required.
@@ -226,7 +226,7 @@ Or upgrade your subscription at [x.ai/grok](https://x.ai/grok) if the OAuth rout
 
 The auth store has no `xai-oauth` entry and no `XAI_API_KEY` is set. You haven't logged in yet, or the credential file was deleted.
 
-**Fix:** run `hermes model` and pick the xAI Grok OAuth provider, or run `hermes auth add xai-oauth`.
+**Fix:** run `sana model` and pick the xAI Grok OAuth provider, or run `hermes auth add xai-oauth`.
 
 ## Logging Out
 

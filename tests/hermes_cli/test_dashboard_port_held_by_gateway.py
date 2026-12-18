@@ -1,4 +1,4 @@
-"""``hermes dashboard`` / ``hermes serve`` on the port this home's gateway serves the Webapp on.
+"""``sana dashboard`` / ``hermes serve`` on the port this home's gateway serves the Webapp on.
 
 A host moved to the gateway keeps the Webapp on the old backend's address; a launcher left behind used to
 print the generic port-in-use hint and exit 75 (EX_TEMPFAIL: try again), although no retry can succeed.
@@ -30,7 +30,7 @@ def _first_line(out: str) -> str:
     return next(line for line in out.splitlines() if line.strip())
 
 
-@pytest.mark.parametrize("command, name", [(["dashboard", "--no-open"], "hermes dashboard"),
+@pytest.mark.parametrize("command, name", [(["dashboard", "--no-open"], "sana dashboard"),
                                            (["serve"], "hermes serve")])
 def test_the_old_command_on_the_gateways_port_names_the_gateway_and_stops_retrying(gateway, command, name):
     result = gateway.cli(*command, "--port", str(gateway.port))
@@ -83,7 +83,7 @@ def test_another_address_on_the_gateways_port_held_by_something_else_keeps_the_o
     assert result.returncode == 75, out
     assert out.splitlines() == [
         f"BACKEND_PORT_IN_USE port={gateway.port}",
-        f"  Port {gateway.port} on {host} is already in use — likely another 'hermes serve' / 'hermes dashboard' "
+        f"  Port {gateway.port} on {host} is already in use — likely another 'hermes serve' / 'sana dashboard' "
         "backend or the Hermes gateway. Stop the other process, or pass --port <other> "
         "(--port 0 picks a free ephemeral port).",
     ], out

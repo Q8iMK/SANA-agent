@@ -46,12 +46,12 @@ def test_worker_interpreter_does_not_import_from_its_workspace_cwd(tmp_path):
 
 def _spawn_in_workspace(tmp_path, monkeypatch, files):
     """Run ``_default_spawn`` for real from ``tmp_path/dispatcher``; return (workspace, log, child env)."""
-    (tmp_path / ".hermes" / "profiles" / "coder").mkdir(parents=True)
+    (tmp_path / ".sana" / "profiles" / "coder").mkdir(parents=True)
     (tmp_path / "dispatcher").mkdir()
     monkeypatch.chdir(tmp_path / "dispatcher")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.delenv("INVOCATION_ID", raising=False)  # standalone dispatcher: no systemd scope
     workspace = tmp_path / "ws"
     for rel in files:

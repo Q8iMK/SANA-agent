@@ -13,7 +13,7 @@ docs_url: https://github.com/Rainyy99/aegis-hermes#readme
 readme: true
 platforms: []
 known_issues:
-  - "WARN verdicts escalate to Hermes's human-approval gate; on unattended one-shot surfaces (hermes -z, cron_mode: approve, --yolo) Hermes auto-approves approval-gate escalations by its own contract, so WARN is advisory there. BLOCK vetoes never enter the approval gate and are absolute on every surface."
+  - "WARN verdicts escalate to Hermes's human-approval gate; on unattended one-shot surfaces (sana -z, cron_mode: approve, --yolo) Hermes auto-approves approval-gate escalations by its own contract, so WARN is advisory there. BLOCK vetoes never enter the approval gate and are absolute on every surface."
 capabilities:
   provides_tools: []
   provides_hooks: [pre_tool_call]

@@ -5,8 +5,8 @@ identity, each accepting only its own randomly minted key. ``check_routing`` is 
 invariant every scenario shares: a request on a host the scenario did not select, or a
 selected host receiving any bearer other than its own, is a credential leak.
 
-Hermes itself runs for real in child processes (``hermes chat -q`` / ``hermes -z`` /
-``python -m tui_gateway.entry``) with HOME and HERMES_HOME inside the test's tmp dir,
+Hermes itself runs for real in child processes (``sana chat -q`` / ``sana -z`` /
+``python -m tui_gateway.entry``) with HOME and SANA_HOME inside the test's tmp dir,
 every credential/endpoint env var stripped, and only these fake hosts configured.
 """
 
@@ -56,16 +56,16 @@ def hermetic_env(home: Path, hermes_home: Path | None = None, proxy: str | None 
     fake = home.resolve()
     # The state-db guard is bypassed below, so prove first that this child can never reach the
     # real install: its HOME (and therefore every profile root) lives outside the real home.
-    assert fake != real_home and real_home / ".hermes" not in (fake, *fake.parents), fake
+    assert fake != real_home and real_home / ".sana" not in (fake, *fake.parents), fake
     env = {k: v for k, v in os.environ.items()
            if not (k.endswith(_STRIP_SUFFIXES) or k.startswith(_STRIP_PREFIXES))}
     env.update(
         HOME=str(home),
-        HERMES_HOME=str(hermes_home or home / ".hermes"),
+        SANA_HOME=str(hermes_home or home / ".sana"),
         PYTHONPATH=str(REPO_ROOT),
         NO_COLOR="1",
         TERM="dumb",
-        # A pytest-descendant child treats $HOME/.hermes/state.db as production; that HOME is ours.
+        # A pytest-descendant child treats $HOME/.sana/state.db as production; that HOME is ours.
         HERMES_STATE_DB_GUARD_BYPASS="1",
     )
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "all_proxy", "no_proxy"):
@@ -253,7 +253,7 @@ def inference_hosts() -> frozenset[str]:
     return frozenset(h for h in (urlparse(u).hostname for u in urls) if h and h not in {"127.0.0.1", "localhost"})
 
 
-# HERMES_HOME writing ------------------------------------------------------------
+# SANA_HOME writing ------------------------------------------------------------
 
 
 def write_home(hermes_home: Path, config: dict[str, Any], env: dict[str, str],

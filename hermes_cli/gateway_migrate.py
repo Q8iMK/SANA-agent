@@ -1,7 +1,7 @@
-"""``hermes gateway migrate --multiplex``: converge a per-profile-gateway install onto the ONE
+"""``sana gateway migrate --multiplex``: converge a per-profile-gateway install onto the ONE
 host gateway, with a table-driven preflight.
 
-Multiplex-only (Teknium ruling): exactly one ``hermes gateway run`` per host, serving every
+Multiplex-only (Teknium ruling): exactly one ``sana gateway run`` per host, serving every
 profile. This command is the supported convergence path, and it is defined by TOPOLOGY, not by a
 config flag — a host is converged when no secondary profile owns a gateway process or a supervisor
 unit any more. That makes it re-runnable: a half-migrated host (flag flipped, a unit left behind, a
@@ -16,7 +16,7 @@ compensates an already-destructive state instead of initiating one.
 
 The preflight reuses the gateway's own conflict logic (``GatewayRunner._adapter_credential_fingerprint``,
 ``platform_binds_port``, the adapters' ``serves_profile_prefix`` declaration) so its verdict matches
-what the multiplexer would do at startup. ``hermes update`` calls :func:`maybe_auto_migrate_after_update`.
+what the multiplexer would do at startup. ``sana update`` calls :func:`maybe_auto_migrate_after_update`.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from hermes_cli.gateway_systemd_unit_text import account_ids, unit_service_user,
 logger = logging.getLogger(__name__)
 
 MANIFEST_NAME = "gateway_migration.json"
-MIGRATE_COMMAND = "hermes gateway migrate --multiplex"
+MIGRATE_COMMAND = "sana gateway migrate --multiplex"
 _SERVED_WAIT_SECONDS = 90.0
 
 
@@ -58,7 +58,7 @@ class ProfileGateway:
     services: list[tuple[str, bool]] = field(default_factory=list)
     run_as_user: Optional[str] = None  # User= recorded by a system-scope systemd unit
     uid: Optional[int] = None  # owner of the gateway process/unit; None = unknown (never "different")
-    runtime_home: Optional[Path] = None  # HERMES_HOME the installed unit pins, when it differs from ``home``
+    runtime_home: Optional[Path] = None  # SANA_HOME the installed unit pins, when it differs from ``home``
 
     @property
     def is_default(self) -> bool:
@@ -100,7 +100,7 @@ def _service_label(service: tuple[str, bool]) -> str:
 
 
 def _remove_verb(service: tuple[str, bool]) -> str:
-    """An s6 slot is parked down (it stays registered as the `hermes -p X gateway start` target), every
+    """An s6 slot is parked down (it stays registered as the `sana -p X gateway start` target), every
     other unit is uninstalled."""
     return "park" if service[0] == "s6" else "uninstall"
 
@@ -194,7 +194,7 @@ class MigrationPlan:
 
     def eligible_for_migration(self) -> bool:
         """>= 2 profiles, at least one secondary with its own gateway, multiplex off, no blockers.
-        This is the AUTO-migration (``hermes update``) bar; the explicit command also proceeds with
+        This is the AUTO-migration (``sana update``) bar; the explicit command also proceeds with
         zero standalone secondaries (see :func:`cmd_migrate`)."""
         return (
             len(self.profiles) >= 2 and bool(self.standalone_secondaries)
@@ -207,7 +207,7 @@ class MigrationPlan:
 
 @contextlib.contextmanager
 def _home_env(home: Path) -> Iterator[None]:
-    """Run service-manager helpers as if ``home`` were the active HERMES_HOME. Both the contextvar
+    """Run service-manager helpers as if ``home`` were the active SANA_HOME. Both the contextvar
     override (``get_hermes_home``) and ``os.environ`` (``gateway.status`` identity files, unit
     generation) are switched, then restored.
 
@@ -221,12 +221,12 @@ def _home_env(home: Path) -> Iterator[None]:
         reset_hermes_home_override, set_hermes_home_override,
     )
     import hermes_constants
-    previous = os.environ.get("HERMES_HOME")
+    previous = os.environ.get("SANA_HOME")
     pinned_here = not process_hermes_home_is_pinned()
     if pinned_here:
         pin_process_hermes_home(get_routing_process_hermes_home())
     token = set_hermes_home_override(str(home))
-    os.environ["HERMES_HOME"] = str(home)
+    os.environ["SANA_HOME"] = str(home)
     hermes_constants._default_hermes_root_memo = None
     try:
         yield
@@ -235,9 +235,9 @@ def _home_env(home: Path) -> Iterator[None]:
             pin_process_hermes_home(None)
         reset_hermes_home_override(token)
         if previous is None:
-            os.environ.pop("HERMES_HOME", None)
+            os.environ.pop("SANA_HOME", None)
         else:
-            os.environ["HERMES_HOME"] = previous
+            os.environ["SANA_HOME"] = previous
         hermes_constants._default_hermes_root_memo = None
 
 
@@ -280,7 +280,7 @@ def _own_gateway_pid(home: Path, owner) -> Optional[int]:
     Ownership is what this command may stop, and the host multiplexer is not owned by the profiles
     it serves: it is one process, launched from one home. Deriving ownership from
     :func:`_live_gateway_pid` made every secondary on a CONVERGED host report the host gateway's
-    PID, so the plan called the host half-migrated and each `hermes update` SIGTERMed the only
+    PID, so the plan called the host half-migrated and each `sana update` SIGTERMed the only
     gateway it had. The host process counts only for the home it was actually launched from; every
     other profile it serves owns nothing.
     """
@@ -326,10 +326,10 @@ def _installed_services(home: Path) -> list[tuple[str, bool]]:
 
 
 def _windows_task_installed() -> bool:
-    """Is a per-profile Windows gateway installed for the ACTIVE ``HERMES_HOME``?
+    """Is a per-profile Windows gateway installed for the ACTIVE ``SANA_HOME``?
 
     ``get_task_name()`` is home-suffixed, so this answers per profile exactly the way the systemd
-    unit path does. Either half counts: ``hermes gateway install`` falls back to a Startup-folder
+    unit path does. Either half counts: ``sana gateway install`` falls back to a Startup-folder
     entry when it cannot register a scheduled task, and a migration that removed only the task
     would leave the fallback launching a second gateway at the next logon.
     """
@@ -394,7 +394,7 @@ def _stop_gateway_process(home: Path) -> None:
 
 def _s6_slot_op(verb: str, home: Path) -> None:
     """The s6 leg of :func:`_service_op`. A named profile's slot is never uninstalled: it stays
-    registered DOWN (``down`` file) as the target of a later ``hermes -p X gateway start``, exactly
+    registered DOWN (``down`` file) as the target of a later ``sana -p X gateway start``, exactly
     the shape the container's boot produces. The root slot is (re)started so it re-reads its config."""
     from hermes_cli.gateway_multiplex_s6 import bring_root_slot_up, park_named_slot
     from hermes_constants import profile_name_for_home
@@ -423,7 +423,7 @@ def _read_multiplex_flag(default_home: Path) -> bool:
 
 def set_multiplex_flag(cfg_path: Path, value: bool, write: Callable[[Path, dict], None]) -> None:
     """Set ``gateway.multiplex_profiles`` in *cfg_path* through the config API (same read-guard +
-    nested-set ``hermes config set`` uses; no raw YAML edits), published by *write*. The only writer of
+    nested-set ``sana config set`` uses; no raw YAML edits), published by *write*. The only writer of
     the key's bytes: the gateway's write and the backend move's replay of it (on a private copy, with a
     writer that touches no Hermes home) must stay byte-identical."""
     user_config = require_readable_config_before_write(cfg_path)
@@ -530,7 +530,7 @@ class _ExclusiveClaims:
 
 def duplicate_credential_lines(configs: list[tuple[str, object]], homes: Optional[dict[str, Path]] = None) -> list[str]:
     """One finding per platform credential two profiles both hold, with the remedy. The SINGLE
-    source for the migrate preflight, ``hermes doctor`` and ``hermes gateway status``, so all three
+    source for the migrate preflight, ``sana doctor`` and ``sana gateway status``, so all three
     name the same duplicates the same way: profile names + key names only, never a value or hash."""
     holders: dict[tuple, list[str]] = {}
     exclusive = _ExclusiveClaims(homes or {})
@@ -731,7 +731,7 @@ def build_migration_plan() -> MigrationPlan:
     from hermes_cli.gateway_migrate_guards import auto_migration_blockers
     # Notices, not blockers: the explicit command is the operator's decision; only the update hook
     # refuses to cross these boundaries on its own.
-    plan.notices.extend(f"Not migrated automatically by `hermes update`: {b}" for b in auto_migration_blockers(plan))
+    plan.notices.extend(f"Not migrated automatically by `sana update`: {b}" for b in auto_migration_blockers(plan))
     plan.notices.append(
         "Profiles created after the migration are served by the running multiplexer as soon as "
         "they exist (it rescans profiles/ on create/delete and every 30s)."
@@ -886,7 +886,7 @@ def format_update_warning(plan: MigrationPlan, auto_blockers: list[str]) -> list
         "  setup, but this install cannot be migrated automatically yet:",
         *[f"    • {b}" for b in (*plan.blockers, *auto_blockers)],
         f"  After fixing the above, run:  {MIGRATE_COMMAND}",
-        "  (`hermes update` will migrate automatically once nothing blocks it.)",
+        "  (`sana update` will migrate automatically once nothing blocks it.)",
     ]
 
 
@@ -1029,7 +1029,7 @@ def _remove_secondary_gateways(plan: MigrationPlan) -> None:
 
 _UNKNOWN_TARGET_ACCOUNT = ("a system unit's User= cannot be read here, so the account the default's new system "
                            "unit would run as is unknown; fix that unit, or install the default with "
-                           "`hermes gateway install --system --run-as-user <account>`")
+                           "`sana gateway install --system --run-as-user <account>`")
 
 
 def _preflight_apply(plan: MigrationPlan, target: Optional[tuple[str, bool]], run_as_user: Optional[str]) -> Optional[str]:
@@ -1168,7 +1168,7 @@ def apply_migration(plan: MigrationPlan, *, served_wait: float = _SERVED_WAIT_SE
         return True
     missing = sorted(expected - set(served or []))
     _print(["", f"⚠ Migration applied, but the default gateway has not confirmed serving: {', '.join(missing)}",
-            "  Check `hermes gateway status` and the gateway log; the flag and manifest are in place.",
+            "  Check `sana gateway status` and the gateway log; the flag and manifest are in place.",
             f"  Re-run {MIGRATE_COMMAND} once it is healthy — it resumes from the manifest."])
     return False
 
@@ -1202,7 +1202,7 @@ def rollback_migration(default_home: Optional[Path] = None) -> bool:
     or the retired ``false``; both resolve to multiplex at boot once nothing blocks it).
 
     Returns True only when a gateway is VERIFIABLY live again; the manifest is kept otherwise so
-    the next ``hermes gateway migrate --multiplex`` resumes.
+    the next ``sana gateway migrate --multiplex`` resumes.
     """
     default_home = default_home or _default_home()
     manifest = _read_manifest(default_home)
@@ -1266,7 +1266,7 @@ def rollback_migration(default_home: Optional[Path] = None) -> bool:
     live = _wait_for_live_gateway(default_home, _COMPENSATOR_WAIT_SECONDS)
     if live is None:
         print(f"  ✗ default: no gateway confirmed serving this host within {_COMPENSATOR_WAIT_SECONDS:.0f}s "
-              f"(check `hermes gateway status` and the gateway log)")
+              f"(check `sana gateway status` and the gateway log)")
         print(incomplete)
         return False
     _manifest_path(default_home).unlink(missing_ok=True)
@@ -1308,7 +1308,7 @@ _BACKEND_FLAGS = ("apply", "restore", "status", "force_interrupt", "detach",
 
 
 def cmd_migrate(args) -> None:
-    """``hermes gateway migrate [--multiplex] [--dry-run] [--yes]``; ``--backends`` is a report that changes no service."""
+    """``sana gateway migrate [--multiplex] [--dry-run] [--yes]``; ``--backends`` is a report that changes no service."""
     if getattr(args, "backends", False):
         if any(getattr(args, flag, None) for flag in _BACKEND_FLAGS):
             from hermes_cli.gateway_migrate_backends_apply import cmd_backends
@@ -1351,10 +1351,10 @@ def cmd_migrate(args) -> None:
 
 
 def maybe_auto_migrate_after_update(*, restart_pending: bool = False) -> str | None:
-    """``hermes update`` hook: with >= 2 profiles, per-profile gateways present and multiplex off,
+    """``sana update`` hook: with >= 2 profiles, per-profile gateways present and multiplex off,
     migrate automatically when unblocked (deterministic, never prompts) or print and return the blocker warning.
     ``gateway.auto_multiplex_migration: false`` on the default profile opts out; a secondary behind a
-    service-domain / UNIX-user / HERMES_HOME boundary blocks this path only (the explicit command decides).
+    service-domain / UNIX-user / SANA_HOME boundary blocks this path only (the explicit command decides).
     *restart_pending* (a gateway still waiting for idle) defers a migration that would otherwise run,
     because folding the fleet stops the secondaries' live work."""
     from hermes_cli.gateway_migrate_guards import auto_migration_blockers, auto_migration_opted_out

@@ -33,20 +33,20 @@ def _real_platform_state_root() -> Optional[Path]:
             base = os.environ.get("LOCALAPPDATA", "").strip()
             root = Path(base) / "hermes" if base else home / "AppData" / "Local" / "hermes"
         else:
-            root = home / ".hermes"
+            root = home / ".sana"
         return root.resolve()
     except Exception:
         return None
 
 
-#: Exported by the hermetic conftest alongside the HERMES_HOME redirect. Unlike
+#: Exported by the hermetic conftest alongside the SANA_HOME redirect. Unlike
 #: PYTEST_* it is OURS and inherits by default, so a child carrying it that
 #: resolves a production DB is by definition an isolation escape.
-# : Env marker exported by the hermetic test conftest at the same moment it : redirects ``HERMES_HOME`` to
+# : Env marker exported by the hermetic test conftest at the same moment it : redirects ``SANA_HOME`` to
 # the per-session tmp isolation root. Unlike ``PYTEST_*`` (owned by pytest, and : routinely scrubbed by
 # tests that rebuild a child environment), this marker : is OURS: it declares "this process tree is running
 # under Hermes test : isolation", and it inherits into subprocess children by default — so a : child that
-# received the patched ``HERMES_HOME`` also received the marker, : and a child that resolves a production DB
+# received the patched ``SANA_HOME`` also received the marker, : and a child that resolves a production DB
 # while carrying it is, by : definition, an isolation escape (#82770).
 _TEST_ISOLATION_MARKER_ENV = "HERMES_TEST_ISOLATION"
 
@@ -66,7 +66,7 @@ _PYTEST_LAUNCHER_NAMES = frozenset({"pytest", "py.test", "pytest.exe", "py.test.
 #: The repo's test runner: under its fork server (HERMES_TEST_FORKSERVER) a test
 #: process has no ``python -m pytest`` ancestor, only ``python .../run_tests_parallel.py``.
 #: It counts only as the script a Python interpreter runs: a prompt or an editor
-#: naming the file (``hermes chat -q "fix scripts/run_tests_parallel.py"``) is no test.
+#: naming the file (``sana chat -q "fix scripts/run_tests_parallel.py"``) is no test.
 _TEST_RUNNER_SCRIPT = "run_tests_parallel.py"
 
 #: Memoised ancestry answer: the tree above us doesn't change; keep the hot path free.
@@ -97,11 +97,11 @@ def _process_looks_like_pytest(proc: Any) -> bool:
 
 def _has_pytest_ancestor() -> bool:
     """True when an ancestor process is a pytest run: a child spawned with a
-    rebuilt env loses PYTEST_* and the HERMES_HOME redirect together, ancestry
+    rebuilt env loses PYTEST_* and the SANA_HOME redirect together, ancestry
     survives that. Fails open without psutil / on walk errors.
 
     ``_running_under_pytest`` reads ``PYTEST_*`` env vars, which a child spawned with a rebuilt environment
-    loses at the same moment it loses the ``HERMES_HOME`` redirect: that child aims at the production DB
+    loses at the same moment it loses the ``SANA_HOME`` redirect: that child aims at the production DB
     *and* disarms the guard in one step (#82770). Ancestry is the one test-context signal that survives an
     env rebuild, so it backs the env check up.
     """

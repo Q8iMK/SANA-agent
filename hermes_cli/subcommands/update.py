@@ -1,4 +1,4 @@
-"""``hermes update`` subcommand parser."""
+"""``sana update`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ def build_update_parser(subparsers, *, cmd_update: Callable) -> None:
     """Attach the ``update`` subcommand to ``subparsers``."""
     from hermes_cli.release_channels import validate_name
     update_parser = subparsers.add_parser(
-        "update", help="Update Hermes Agent to the latest version",
+        "update", help="Update SANA Agent to the latest version",
         description="Pull the latest changes from git and reinstall dependencies")
     update_parser.add_argument(
         "--gateway", action="store_true", default=False,
@@ -36,11 +36,11 @@ def build_update_parser(subparsers, *, cmd_update: Callable) -> None:
     )
     update_parser.add_argument(
         "--backup", action="store_true", default=False,
-        help="Force a FULL pre-update backup (quick state snapshot + HERMES_HOME zip) for this run, regardless of updates.pre_update_backup",
+        help="Force a FULL pre-update backup (quick state snapshot + SANA_HOME zip) for this run, regardless of updates.pre_update_backup",
     )
     update_parser.add_argument(
         "--yes", "-y", action="store_true", default=False,
-        help="Run without blocking on prompts: accepts the config-migration and stash-restore prompts, skips the fork-upstream prompt without adding a remote. API-key entry is skipped; run 'hermes config migrate' separately for those.",
+        help="Run without blocking on prompts: accepts the config-migration and stash-restore prompts, skips the fork-upstream prompt without adding a remote. API-key entry is skipped; run 'sana config migrate' separately for those.",
     )
     update_parser.add_argument(
         "--keep-stash", action="store_true", default=False,
@@ -71,7 +71,7 @@ def build_update_parser(subparsers, *, cmd_update: Callable) -> None:
             "to finish: running turns are interrupted, background subagents and tool/background processes "
             "are stopped (anything still alive after ~12s is killed), then the update runs and the gateways "
             "restart on the new code. Choose it when starting the update; it cannot interrupt another update "
-            "that is already waiting. Windows: proceed when another hermes.exe is detected (the Windows "
+            "that is already waiting. Windows: proceed when another sana.exe is detected (the Windows "
             "pause keeps its drain). Does NOT bypass the Windows venv-process guard (see --force-venv).",
     )
     update_parser.add_argument(

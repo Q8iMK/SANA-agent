@@ -80,7 +80,7 @@ test('bridge.js serves /auth-proof openly and puts every other route behind the 
     child = spawn(process.execPath, ['--no-warnings', '--experimental-loader', pathToFileURL(loader).href,
       fileURLToPath(bridge), '--session', path.join(dir, 'session'), '--port', String(port)], {
       windowsHide: true,
-      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: dir, TMP: dir, HERMES_HOME: dir,
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, TEMP: dir, TMP: dir, SANA_HOME: dir,
         HERMES_WHATSAPP_BRIDGE_TOKEN: token },
     });
     let output = '';

@@ -350,10 +350,10 @@ describe('reportBackendContract', () => {
     expect(dismissSpy).toHaveBeenCalledWith('backend-contract-skew')
     expect(notifySpy).not.toHaveBeenCalled()
 
-    reportBackendContract(undefined, 'hermes-gateway-v0')
+    reportBackendContract(undefined, 'sana-gateway-v0')
     expect(notifySpy).toHaveBeenCalledTimes(1)
 
-    reportBackendContract(Number.MAX_SAFE_INTEGER, 'hermes-gateway-v0')
+    reportBackendContract(Number.MAX_SAFE_INTEGER, 'sana-gateway-v0')
     expect(notifySpy).toHaveBeenCalledTimes(2)
   })
 
@@ -451,7 +451,7 @@ describe('checkBackendUpdates', () => {
       behind: 2,
       update_available: true,
       can_apply: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: null,
       commits: [{ sha: 'abc1234', summary: 'feat: x', author: 'a', at: 1 }]
     })
@@ -632,13 +632,13 @@ describe('requestActiveUpdate', () => {
     expect($backendUpdateApply.get().message).toContain('managed outside this dashboard')
   })
 
-  it('falls back to `hermes update` only when an older backend omits update_command', async () => {
+  it('falls back to `sana update` only when an older backend omits update_command', async () => {
     setRemote(true)
     updateHermesSpy.mockResolvedValue({ ok: false, name: 'hermes-update', message: 'Run it yourself.' })
 
     await applyBackendUpdate()
 
-    expect($backendUpdateApply.get().command).toBe('hermes update')
+    expect($backendUpdateApply.get().command).toBe('sana update')
   })
 })
 
@@ -1094,12 +1094,12 @@ describe('applyUpdates terminal state', () => {
   })
 
   it('keeps the manual command state for CLI installs with no staged updater', async () => {
-    applyMock.mockResolvedValue({ ok: true, manual: true, command: 'hermes update' })
+    applyMock.mockResolvedValue({ ok: true, manual: true, command: 'sana update' })
 
     await applyUpdates()
 
     expect($updateApply.get().stage).toBe('manual')
-    expect($updateApply.get().command).toBe('hermes update')
+    expect($updateApply.get().command).toBe('sana update')
     expect($updateOverlayOpen.get()).toBe(true)
     expect(notifySpy).not.toHaveBeenCalled()
   })
@@ -1377,7 +1377,7 @@ describe('applyBackendUpdate recovery', () => {
         install_method: 'git',
         message: 'offline',
         update_available: false,
-        update_command: 'hermes update'
+        update_command: 'sana update'
       })
       .mockResolvedValueOnce({
         behind: 1,
@@ -1387,7 +1387,7 @@ describe('applyBackendUpdate recovery', () => {
         install_method: 'git',
         message: null,
         update_available: true,
-        update_command: 'hermes update'
+        update_command: 'sana update'
       })
 
     const promise = applyBackendUpdate()
@@ -1422,7 +1422,7 @@ describe('applyBackendUpdate recovery', () => {
       install_method: 'pip',
       message: null,
       update_available: true,
-      update_command: 'hermes update'
+      update_command: 'sana update'
     })
 
     const promise = applyBackendUpdate()
@@ -1575,7 +1575,7 @@ describe('applyBackendUpdate recovery', () => {
   })
 
   it("names a partial update's owed user action verbatim, only from this action's own receipt", async () => {
-    const instruction = 'Your local changes are parked in stash@{0}; run `git stash pop` in ~/.hermes/hermes-agent.'
+    const instruction = 'Your local changes are parked in stash@{0}; run `git stash pop` in ~/.sana/hermes-agent.'
 
     const status = (actionId: string) => ({
       exit_code: 1,
@@ -1597,10 +1597,10 @@ describe('applyBackendUpdate recovery', () => {
     await vi.advanceTimersByTimeAsync(1500)
     const result = await own
 
-    // exit 1 stays a failed apply, but the committed run's debt is named, never as "re-run hermes update".
+    // exit 1 stays a failed apply, but the committed run's debt is named, never as "re-run sana update".
     expect(result).toMatchObject({ ok: false, error: 'apply-failed' })
     expect(result.message).toContain(`local_changes: ${instruction}`)
-    expect(result.message).not.toMatch(/Re-run `hermes update`/)
+    expect(result.message).not.toMatch(/Re-run `sana update`/)
     expect($backendUpdateApply.get()).toMatchObject({ stage: 'error', message: result.message })
 
     // The status route attaches the latest receipt when this action has none: another run's debt is not ours.
@@ -1733,7 +1733,7 @@ describe('startUpdatePoller', () => {
       behind: 1,
       update_available: true,
       can_apply: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: null
     })
 
@@ -1779,7 +1779,7 @@ describe('startUpdatePoller', () => {
       behind: 1,
       update_available: true,
       can_apply: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: null
     })
 
@@ -1826,7 +1826,7 @@ describe('startUpdatePoller', () => {
       behind: 4,
       update_available: true,
       can_apply: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: null
     })
 
@@ -1863,7 +1863,7 @@ describe('startUpdatePoller', () => {
       behind: 1,
       update_available: true,
       can_apply: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: null
     })
     await vi.advanceTimersByTimeAsync(0)

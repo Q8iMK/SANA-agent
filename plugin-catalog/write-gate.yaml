@@ -3,7 +3,7 @@ title: Write Gate
 repo: https://github.com/2vic1/hermes-write-gate
 sha: dedc9220d9bce5fb395fe61a8ab0c0cdcf85f6b6
 description: >-
-  Deterministic pre-write content gate for Hermes Agent. A pre_tool_call hook
+  Deterministic pre-write content gate for SANA Agent. A pre_tool_call hook
   parses the exact bytes about to be written as JSON, TOML or Python (stdlib
   parsers), rejects NUL bytes, oversized content and user-declared regex
   contracts, and short-circuits invalid writes with a precise line/column error

@@ -171,7 +171,7 @@ _REPLY_TO_MODES = frozenset({"off", "first", "all"})
 
 def _reply_to_mode_choice(value: Any) -> str:
     """``reply_to_mode`` as one of off/first/all. YAML 1.1 reads a bare ``off`` as ``False`` (and
-    ``hermes config set ... off`` writes it that way), so ``False`` means ``off``; an unknown value
+    ``sana config set ... off`` writes it that way), so ``False`` means ``off``; an unknown value
     warns and keeps the ``first`` default rather than passing a non-mode to the adapters."""
     if value is None:
         return "first"
@@ -550,7 +550,7 @@ class PlatformConfig:
         data = _coerce_dict(data)
         home = data.get("home_channel")
         # Adapters read their settings from ``extra`` (``config.extra.get("port")``), but users
-        # write them where the docs and ``hermes config set platforms.webhook.port`` put them:
+        # write them where the docs and ``sana config set platforms.webhook.port`` put them:
         # directly under the platform block. Promote every non-typed top-level key so neither
         # spelling is silently dropped (#10206); an explicit ``extra:`` value wins on a clash.
         extra = {**{k: v for k, v in data.items() if k not in cls._TYPED_KEYS}, **_coerce_dict(data.get("extra", {}))}
@@ -931,7 +931,7 @@ class GatewayConfig:
 
 
 def load_gateway_config(*, strict: bool = False) -> GatewayConfig:
-    """Load gateway configuration. Priority: env > ~/.hermes/config.yaml > legacy gateway.json > defaults.
+    """Load gateway configuration. Priority: env > ~/.sana/config.yaml > legacy gateway.json > defaults.
 
     ``strict=True`` raises a config.yaml failure instead of falling back to env + gateway.json: a live
     allowlist refresh keeps its last good lists rather than apply an env-only config."""

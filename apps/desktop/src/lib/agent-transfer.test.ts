@@ -157,7 +157,7 @@ function fakeBackends(archive: Uint8Array, options: FakeOptions = {}) {
   }
 
   const routes: Record<string, Handler> = {
-    '/api/ops/backup': () => ({ archive: '/home/u/.hermes/backups/b.zip', name: 'backup' }),
+    '/api/ops/backup': () => ({ archive: '/home/u/.sana/backups/b.zip', name: 'backup' }),
     '/api/ops/backup/chunk': sourceChunk,
     '/api/ops/import': () => ({ name: 'import', ok: true }),
     '/api/ops/transfer/chunk': targetChunk,
@@ -664,7 +664,7 @@ describe('transferAgent', () => {
 
     const reads = calls.filter(c => c.req.path.startsWith('/api/ops/backup/chunk'))
     expect(reads.every(c => c.owner === SOURCE)).toBe(true)
-    expect(reads[0].req.path).toContain(`archive=${encodeURIComponent('/home/u/.hermes/backups/b.zip')}`)
+    expect(reads[0].req.path).toContain(`archive=${encodeURIComponent('/home/u/.sana/backups/b.zip')}`)
     expect(reads[0].req.path).toContain(`length=${CHUNK_BYTES}`)
 
     // Each source chunk goes to the target as the same base64 string, interleaved read → write.
@@ -840,7 +840,7 @@ describe('failureText', () => {
       '',
       '  Warnings (1 files skipped):',
       '  memories/MEMORY.md: [Errno 13] Permission denied',
-      'Running in Docker: start the gateway with hermes gateway run',
+      'Running in Docker: start the gateway with sana gateway run',
       'Import incomplete: 1 file(s) were not restored (see Warnings above). Fix the cause and re-run the import.'
     ]
 
@@ -854,9 +854,9 @@ describe('failureText', () => {
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
       'Note: The hermes-agent codebase was not included in the backup.',
-      '  If this is a fresh install, run: hermes update',
+      '  If this is a fresh install, run: sana update',
       "Import incomplete: 1 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  sana -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Run the same import again; it may restore them.'
     ]
 
@@ -877,7 +877,7 @@ describe('failureText', () => {
     ]
 
     expect(failureText(lines)).toBe('Warnings (1 files skipped):\nmemories/MEMORY.md: [Errno 13] Permission denied')
-    expect(failureText(['  hermes -p default import --force -- /b.zip', 'Run the same import again; it may restore them.', '']).split('\n').at(-1)).toBe(
+    expect(failureText(['  sana -p default import --force -- /b.zip', 'Run the same import again; it may restore them.', '']).split('\n').at(-1)).toBe(
       'Try again: this run installed memory provider plugins, and the next run may restore these files.'
     )
   })
@@ -889,7 +889,7 @@ describe('failureText', () => {
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
       "Import incomplete: 2 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  sana -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Fix the cause for the other 1, then run the same import again; it may restore the 1 left out for now.'
     ]
 
@@ -936,7 +936,7 @@ describe('undoTransfer', () => {
       "  _external/host-state/marker.txt: left out because no memory provider installed when this import started declares this path; this import installed memory provider plugin 'hostprov', so running the same import again may restore this file",
       '',
       "Import incomplete: 1 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'hostprov'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/undo.zip',
+      '  sana -p default import --force --keep-host -- /cloud/backups/undo.zip',
       'Run the same import again; it may restore them.'
     ]
 

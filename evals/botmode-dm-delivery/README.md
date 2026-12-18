@@ -1,6 +1,6 @@
 # Native Bot Mode delivery probe
 
-Real Electron, production Python backend and tool execution, disposable HOME/HERMES_HOME,
+Real Electron, production Python backend and tool execution, disposable HOME/SANA_HOME,
 loopback scripted inference (no paid model). Linux seat fixture; run from repository root:
 
 ```sh
@@ -61,7 +61,7 @@ Prior `/tmp/botmode-dm-recovery*` evidence remains untouched.
 
 ## Per-record delivery exception isolation
 
-Retired with the deferred `hermes chat` pending lane (`cron/bot_chat_delivery.py`): cron
+Retired with the deferred `sana chat` pending lane (`cron/bot_chat_delivery.py`): cron
 output now reaches Bot Chat through the gateway authority door (`gateway/session_bot.py`),
 which records a per-target receipt on the job and creates the Bot Chat when missing, so a
 per-record file-scan exception has no counterpart. The regression case lives in
@@ -78,7 +78,7 @@ custom Hermes root, and holds the real quiet CLI child at loopback inference.
 The child shim PID must match Alpha's real CLI lease; default's lease is unchanged.
 After release, Alpha has exactly one input and Desktop renders the output.
 The same case removes unused Beta and verifies delivery neither recreates Beta nor
-creates a second `.hermes` root under HOME.
+creates a second `.sana` root under HOME.
 
 Both `origin/main`'s scheduler and pre-follow-up `c827ae179d67c` fail with
 `Profile 'alpha' does not exist` before any recipient turn. Fixed native run:

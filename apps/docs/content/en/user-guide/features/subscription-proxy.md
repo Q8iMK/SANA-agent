@@ -33,7 +33,7 @@ hermes portal
 ```
 
 This opens your browser for the Nous Portal OAuth flow. Hermes stores
-the refresh token in `~/.hermes/auth.json` — the same place all Hermes
+the refresh token in `~/.sana/auth.json` — the same place all Hermes
 provider logins live.
 
 ### 2. Start the proxy
@@ -47,10 +47,10 @@ Hermes proxy for Nous Portal
   Listening on:  http://127.0.0.1:8645/v1
   Forwarding to: (resolved per-request from your subscription)
   API key:       9f3k...
-                 (minted; also in ~/.hermes/proxy_token, reused until that file is deleted)
+                 (minted; also in ~/.sana/proxy_token, reused until that file is deleted)
 ```
 
-A later start in the same profile prints `(reused from ~/.hermes/proxy_token; delete that file to rotate it)`
+A later start in the same profile prints `(reused from ~/.sana/proxy_token; delete that file to rotate it)`
 instead, so every proxy you run in one profile accepts the same key.
 
 Leave this running in the foreground. Use `tmux`, `nohup`, or a systemd
@@ -64,7 +64,7 @@ Any OpenAI-compatible app config takes the same triple:
 
 ```
 Base URL:   http://127.0.0.1:8645/v1
-API key:    the token in ~/.hermes/proxy_token (hermes proxy start also shows it on a terminal)
+API key:    the token in ~/.sana/proxy_token (hermes proxy start also shows it on a terminal)
 Model:      Hermes-4-70B    # or Hermes-4.3-36B, Hermes-4-405B
 ```
 
@@ -72,7 +72,7 @@ Every other local OS account can reach a loopback port, so the proxy
 answers only callers that send its token as a Bearer token in the `Authorization` header.
 The first start mints a token and, once the port is bound, writes it
 owner-only (0600 on POSIX; on Windows the file inherits its directory's permissions)
-to `proxy_token` in the active profile's home (`~/.hermes/proxy_token`
+to `proxy_token` in the active profile's home (`~/.sana/proxy_token`
 for the default profile). Later starts in that profile, including a second
 proxy on another port or provider, reuse it, so the token persists across
 restarts until you delete the file. A file that is a link, readable by other
@@ -147,7 +147,7 @@ Edit `~/.openviking/ov.conf`:
 ```
 
 Set `api_key` to the token `hermes proxy start` prints (also in
-`~/.hermes/proxy_token`). It stays the same across restarts until that file is
+`~/.sana/proxy_token`). It stays the same across restarts until that file is
 deleted or you pin another value with `HERMES_PROXY_TOKEN`.
 
 Then start your proxy in a terminal alongside `openviking-server`:

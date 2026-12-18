@@ -216,7 +216,7 @@ test('an adopted row loses the gateway machine pass on account detach', async ()
   assert.equal(cache.load(hand.url)?.accessToken, pass.accessToken)
   assert.equal(cache.load(other('legacy').url)?.accessToken, pass.accessToken)
 
-  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const env = { SANA_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
   await promisify(execFile)(python, [
     '-c', 'from hermes_cli.cloud_agents.sync import detach_account; detach_account("u:o")'
   ], { env })
@@ -719,7 +719,7 @@ test('the Python writer and this module share one file, one lock and each otherâ
   const seen = store.read()
   store.write({ ...seen, connections: [...seen.connections, { id: 'desk', kind: 'ssh', label: 'Desk', host: 'd' }] })
 
-  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const env = { SANA_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
 
   const script = [
     'from hermes_cli import gateway_connections as g',
@@ -808,7 +808,7 @@ test('concurrent Electron remove preserves disconnectedCloudMachines alongside a
   )
   assert.deepEqual(merged.disconnectedCloudMachines, [{ accountId: 'u1:o1', machineId: 'm1' }])
 
-  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const env = { SANA_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
   const script = [
     'import json',
     'from hermes_cli import gateway_connections as g',

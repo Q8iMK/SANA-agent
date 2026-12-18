@@ -25,7 +25,7 @@ def test_clone_retries_and_publishes_only_materialized_tree(tmp_path, materializ
     git("commit", "-m", "fixture")
     dest = tmp_path / "install"
     attempts = tmp_path / "attempts"
-    env = dict(os.environ, HOME=tmp_path.as_posix(), HERMES_HOME=(tmp_path / "home").as_posix(),
+    env = dict(os.environ, HOME=tmp_path.as_posix(), SANA_HOME=(tmp_path / "home").as_posix(),
                HERMES_INSTALL_DIR=dest.as_posix(), HERMES_REPO_URL=origin.as_posix())
     # Inject throttling at the network boundary; the fallback and checkout use real Git.
     script = f'''source {shlex.quote((ROOT / 'scripts/install.sh').as_posix())} --manifest
@@ -57,7 +57,7 @@ POWERSHELL = next((c for c in ("pwsh", "powershell") if shutil.which(c)), None)
 
 
 def _run_repository_stage(installer: str, tmp_path: Path, install: Path, origin_url: str) -> subprocess.CompletedProcess:
-    env = dict(os.environ, HOME=tmp_path.as_posix(), HERMES_HOME=(tmp_path / "home").as_posix(),
+    env = dict(os.environ, HOME=tmp_path.as_posix(), SANA_HOME=(tmp_path / "home").as_posix(),
                HERMES_INSTALL_DIR=install.as_posix(), HERMES_REPO_URL=origin_url)
     if installer == "sh":
         script = f"source {shlex.quote((ROOT / 'scripts/install.sh').as_posix())} --manifest\nsleep() {{ :; }}\nstage_repository\n"

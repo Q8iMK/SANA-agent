@@ -127,8 +127,8 @@ cronjob_manage(
 任务属于创建它的智能体。先用全局选项 `-p` 选择已有的智能体，再创建任务：
 
 ```bash
-hermes -p night-ops cron create "0 3 * * *" "Tail the security log and flag anomalies"
-hermes -p night-ops cron list
+sana -p night-ops cron create "0 3 * * *" "Tail the security log and flag anomalies"
+sana -p night-ops cron list
 ```
 
 这会将任务保存在 `night-ops` 自己的任务列表中，而不是给其他智能体的任务添加 `profile` 字段。聊天中的 `cronjob_manage` 工具没有 `profile` 参数；请切换到目标智能体后再创建任务。
@@ -222,9 +222,9 @@ hermes cron notepad JOB_ID delete cursor
 **Cron 执行由 gateway 守护进程处理。** Gateway 每 60 秒 tick 一次调度器，在隔离的 agent 会话中运行到期的任务。
 
 ```bash
-hermes gateway install     # 安装为用户服务
-sudo hermes gateway install --system   # Linux：服务器开机启动的系统服务
-hermes gateway             # 或在前台运行
+sana gateway install     # 安装为用户服务
+sudo sana gateway install --system   # Linux：服务器开机启动的系统服务
+sana gateway             # 或在前台运行
 
 hermes cron list
 hermes cron status
@@ -234,7 +234,7 @@ hermes cron status
 
 每次 tick 时，Hermes：
 
-1. 从 `~/.hermes/cron/jobs.json` 加载任务
+1. 从 `~/.sana/cron/jobs.json` 加载任务
 2. 对照当前时间检查 `next_run_at`
 3. 为每个到期任务启动全新的 `AIAgent` 会话
 4. 可选地将一个或多个已附加的 skill 注入该新会话
@@ -242,11 +242,11 @@ hermes cron status
 6. 投递最终响应
 7. 更新运行元数据和下次调度时间
 
-`~/.hermes/cron/.tick.lock` 文件锁可防止重叠的调度器 tick 重复运行同一批任务。
+`~/.sana/cron/.tick.lock` 文件锁可防止重叠的调度器 tick 重复运行同一批任务。
 
 ### 执行历史
 
-Hermes 会在执行器或调度提供程序分派之前，将每次已领取的 cron 尝试记录到当前智能体的 `~/.hermes/cron/executions.db`。尝试会依次进入 `claimed`、`running`，然后进入不可变的终态：`completed`、`failed` 或 `unknown`。重启后，只有原 PID 与进程启动时间指纹能够证明所有者已经消失时，Hermes 才会将遗留尝试标记为 `unknown`。未知尝试仅用于审计，绝不会自动重跑。
+Hermes 会在执行器或调度提供程序分派之前，将每次已领取的 cron 尝试记录到当前智能体的 `~/.sana/cron/executions.db`。尝试会依次进入 `claimed`、`running`，然后进入不可变的终态：`completed`、`failed` 或 `unknown`。重启后，只有原 PID 与进程启动时间指纹能够证明所有者已经消失时，Hermes 才会将遗留尝试标记为 `unknown`。未知尝试仅用于审计，绝不会自动重跑。
 
 使用 `hermes cron runs [job-id] --limit 20`（别名：`history`）查看最近的尝试。终态历史有界，活动尝试不会被清理；快速备份也包含该账本。
 
@@ -257,7 +257,7 @@ Hermes 会在执行器或调度提供程序分派之前，将每次已领取的 
 | 选项 | 说明 | 示例 |
 |--------|-------------|---------|
 | `"origin"` | 回传到任务创建的来源 | 消息平台上的默认值 |
-| `"local"` | 仅保存到本地文件（`~/.hermes/cron/output/`） | CLI 上的默认值 |
+| `"local"` | 仅保存到本地文件（`~/.sana/cron/output/`） | CLI 上的默认值 |
 | `"telegram"` | Telegram 主频道 | 使用 `TELEGRAM_HOME_CHANNEL` |
 | `"telegram:123456"` | 按 ID 指定的 Telegram 会话 | 直接投递 |
 | `"telegram:-100123:17585"` | 指定 Telegram 话题 | `chat_id:thread_id` 格式 |
@@ -318,7 +318,7 @@ Note: The agent cannot see this message, and therefore cannot respond to it.
 若要投递不带包装的原始 agent 输出，将 `cron.wrap_response` 设为 `false`：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   wrap_response: false
 ```
@@ -334,7 +334,7 @@ cron:
 `attach_to_session` 按任务启用（会覆盖该任务的全局设置）：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   mirror_delivery: false   # 设为 true 使 cron 投递可继续
 ```
@@ -354,7 +354,7 @@ cron:
 时间线**中——不新建话题——将 Slack 的**继续投递方式**设为 `in_channel`：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 slack:
   cron_continuable_surface: in_channel   # 默认："thread"
   reply_in_thread: false                 # 必需搭配（见下）
@@ -397,7 +397,7 @@ in_channel 任务——都会加入同一段滚动对话。这是「平铺在频
 
 ### 静默抑制
 
-成功运行时，建议仅回复 `[SILENT]`。标记位于回复开头或单独占据最后一行也可静默；句子中间提到该标记不会阻止投递。输出仍会保存到本地以供审计（位于 `~/.hermes/cron/output/`），但不会向投递目标发送任何消息。
+成功运行时，建议仅回复 `[SILENT]`。标记位于回复开头或单独占据最后一行也可静默；句子中间提到该标记不会阻止投递。输出仍会保存到本地以供审计（位于 `~/.sana/cron/output/`），但不会向投递目标发送任何消息。
 
 这对于只在出现问题时才需要上报的监控任务很有用：
 
@@ -413,7 +413,7 @@ Otherwise, report the issue.
 预运行脚本（通过 `script` 参数附加）的默认超时为 120 秒。如果你的脚本需要更长时间——例如，包含随机延迟以避免类机器人的时序模式——可以增加此值：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 cron:
   script_timeout_seconds: 300   # 5 分钟
 ```
@@ -440,7 +440,7 @@ hermes cron create "every 5m" \
 - 最后一行输出 `{"wakeAgent": false}` → 静默 tick（与 LLM 任务使用相同的门控）。
 - 无 token、无模型、无 provider 回退——任务永远不会触及推理层。
 
-`.sh`/`.bash` 文件优先使用 `PATH` 中的 `bash`，不可用时回退到 `/bin/bash`（这对 Windows Git Bash 尤其重要）；其他文件默认使用当前 Python 解释器（`sys.executable`）。脚本路径必须解析到 `$HERMES_HOME/scripts/` 内部——只要解析后的目标仍位于该目录，相对路径、绝对路径和以 `~` 开头的路径都可以；逃逸该目录的路径会被拒绝。Python `script` 或 `monitor_script` 也可以通过在创建/编辑时传入 `--interpreter ~/venvs/.../bin/python` 来指定一个用户自管的 venv（用于 Hermes 运行时不携带的包）——参见[使用你自己的 Python 环境](../../guides/cron-script-only.md#使用你自己的-python-环境)。Hermes 管理的 venv 仍归 Hermes 所有；系统不会自动安装或恢复任何包。子进程环境会被净化，因此 cron 脚本**不会**继承 provider API 凭据和其他由 Hermes 管理的秘密。
+`.sh`/`.bash` 文件优先使用 `PATH` 中的 `bash`，不可用时回退到 `/bin/bash`（这对 Windows Git Bash 尤其重要）；其他文件默认使用当前 Python 解释器（`sys.executable`）。脚本路径必须解析到 `$SANA_HOME/scripts/` 内部——只要解析后的目标仍位于该目录，相对路径、绝对路径和以 `~` 开头的路径都可以；逃逸该目录的路径会被拒绝。Python `script` 或 `monitor_script` 也可以通过在创建/编辑时传入 `--interpreter ~/venvs/.../bin/python` 来指定一个用户自管的 venv（用于 Hermes 运行时不携带的包）——参见[使用你自己的 Python 环境](../../guides/cron-script-only.md#使用你自己的-python-环境)。Hermes 管理的 venv 仍归 Hermes 所有；系统不会自动安装或恢复任何包。子进程环境会被净化，因此 cron 脚本**不会**继承 provider API 凭据和其他由 Hermes 管理的秘密。
 
 ### Agent 为你设置这些
 
@@ -450,7 +450,7 @@ hermes cron create "every 5m" \
 Ping me on Telegram if RAM is over 85%, every 5 minutes.
 ```
 
-Hermes 会通过 `write_file` 将检查脚本写入 `~/.hermes/scripts/`，然后调用：
+Hermes 会通过 `write_file` 将检查脚本写入 `~/.sana/scripts/`，然后调用：
 
 ```python
 cronjob_manage(action="create", schedule="every 5m",
@@ -470,7 +470,7 @@ Cron 任务在隔离的会话中运行，不保留之前运行的记忆。但有
 # 任务 1：收集原始数据
 cronjob_manage(
     action="create",
-    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.",
+    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.sana/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
     name="AI News Collector",
 )
@@ -479,7 +479,7 @@ cronjob_manage(
 # 从 cronjob_manage(action="list") 获取任务 1 的 ID
 cronjob_manage(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.",
+    prompt="Read ~/.sana/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.sana/data/briefs/ranked.md.",
     schedule="30 7 * * *",
     context_from="<job1_id>",
     name="AI News Triage",
@@ -488,7 +488,7 @@ cronjob_manage(
 # 任务 3：发布——接收任务 2 的输出作为上下文
 cronjob_manage(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
+    prompt="Read ~/.sana/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
     context_from="<job2_id>",
     name="AI News Brief",
@@ -497,7 +497,7 @@ cronjob_manage(
 
 **工作原理：**
 
-- 任务 2 触发时，Hermes 从 `~/.hermes/cron/output/{job1_id}/*.md` 读取任务 1 的最新输出
+- 任务 2 触发时，Hermes 从 `~/.sana/cron/output/{job1_id}/*.md` 读取任务 1 的最新输出
 - 该输出自动前置到任务 2 的 prompt
 - 任务 2 无需硬编码"读取此文件"——它以上下文形式接收内容
 - 链可以是任意长度：任务 1 → 任务 2 → 任务 3 → …
@@ -651,9 +651,9 @@ print(json.dumps({"wakeAgent": True, "context": {"new_issues": latest - prev}}))
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/feed-changed.sh
+# ~/.sana/scripts/feed-changed.sh
 FEED="$HOME/data/feed.json"
-STATE="$HOME/.hermes/scripts/.feed-changed.last"
+STATE="$HOME/.sana/scripts/.feed-changed.last"
 test -f "$FEED" || { echo '{"wakeAgent": false}'; exit 0; }
 mtime=$(stat -c %Y "$FEED")
 last=$(cat "$STATE" 2>/dev/null || echo 0)
@@ -676,7 +676,7 @@ cronjob_manage(action="create", name="process-feed",
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/flag-ready.sh
+# ~/.sana/scripts/flag-ready.sh
 if test -f /tmp/new-data-ready; then
   rm -f /tmp/new-data-ready
   echo '{"wakeAgent": true}'
@@ -696,7 +696,7 @@ cronjob_manage(action="create", name="nightly-analysis",
 
 ```python
 #!/usr/bin/env python
-# ~/.hermes/scripts/new-rows.py
+# ~/.sana/scripts/new-rows.py
 import json, sqlite3
 conn = sqlite3.connect("/home/me/data/app.db")
 n = conn.execute(
@@ -718,10 +718,10 @@ cronjob_manage(action="create", name="summarize-new-msgs",
 同样的模式适用于任何可以从脚本查询的数据源——Postgres、HTTP API、你自己的状态存储——无需将 SQL 求值器内置到 cron 子系统中。
 
 :::tip
-Hermes 自身的 `~/.hermes/state.db` 是内部 schema，会在版本间变更。不要从预运行门控中查询它——指向你自己的数据库或 feed。
+Hermes 自身的 `~/.sana/state.db` 是内部 schema，会在版本间变更。不要从预运行门控中查询它——指向你自己的数据库或 feed。
 :::
 
-致谢：此方案集由 @iankar8 在 [#2654](https://github.com/NousResearch/hermes-agent/pull/2654) 中的探索所启发，该 PR 提议将 sql/file/command 触发器作为并行机制添加。`script` + `wakeAgent` 门控已以零成本覆盖了所有三种情况，因此该工作以文档形式落地。
+致谢：此方案集由 @iankar8 在 [#2654](https://github.com/Q8iMK/SANA-agent/pull/2654) 中的探索所启发，该 PR 提议将 sql/file/command 触发器作为并行机制添加。`script` + `wakeAgent` 门控已以零成本覆盖了所有三种情况，因此该工作以文档形式落地。
 
 ### 串联任务：`context_from`
 
@@ -738,7 +738,7 @@ cronjob_manage(action="create", name="daily-digest",
 
 ## 任务存储
 
-任务存储在 `~/.hermes/cron/jobs.json`。任务运行的输出保存到 `~/.hermes/cron/output/{job_id}/{timestamp}.md`。
+任务存储在 `~/.sana/cron/jobs.json`。任务运行的输出保存到 `~/.sana/cron/output/{job_id}/{timestamp}.md`。
 
 如果手动编辑使 `jobs.json` 格式出错，调度器会在下次加载时修复它，而不是停止运行：`jobs` 列表中不是 JSON 对象的条目会被丢弃，不是非负整数的 `repeat.completed` 会被规范化为非负整数（无法解析时为 0）。每次修复都会记录一条警告（只记录值的类型，不记录内容）。
 

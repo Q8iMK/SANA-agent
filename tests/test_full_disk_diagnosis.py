@@ -37,7 +37,7 @@ def full_home(request, tmp_path, monkeypatch):
                 with pytest.raises(OSError):
                     while True:
                         handle.write(os.urandom(chunk))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         yield home, filler
     finally:
         subprocess.run(["hdiutil", "detach", str(home), "-force"], capture_output=True, check=False)

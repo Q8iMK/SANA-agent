@@ -10,7 +10,7 @@ import hermes_cli.web_server_gateway as _web_server_gateway
 class TestUpdateStatusRootLog:
     @pytest.fixture(autouse=True)
     def _setup_test_client(self, monkeypatch, _isolate_hermes_home):
-            """Create a TestClient and isolate the state DB under the test HERMES_HOME."""
+            """Create a TestClient and isolate the state DB under the test SANA_HOME."""
             try:
                 from starlette.testclient import TestClient
             except ImportError:
@@ -23,11 +23,11 @@ class TestUpdateStatusRootLog:
             self.client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
 
     def test_update_status_recovers_completed_result_after_dashboard_restart(self, monkeypatch, tmp_path):
-        # The dashboard runs under a profile home; ``hermes update`` mirrors to the ROOT home's
+        # The dashboard runs under a profile home; ``sana update`` mirrors to the ROOT home's
         # update.log (main_dashboard), so the durable completion marker is read there.
         root = tmp_path / "root"
         (root / "logs").mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "coder"))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "coder"))
         action_id = "c" * 32
         (tmp_path / "hermes-update.log").write_text(
             f"=== hermes-update started 2026-08-17 11:19:34 {action_id} ===\n"
@@ -35,7 +35,7 @@ class TestUpdateStatusRootLog:
             encoding="utf-8",
         )
         (root / "logs" / "update.log").write_text(
-            "=== hermes update started 2026-08-17T11:19:35 ===\n"
+            "=== sana update started 2026-08-17T11:19:35 ===\n"
             "✓ Update complete!\n"
             f"=== hermes-update completed {action_id} ===\n",
             encoding="utf-8",
@@ -57,11 +57,11 @@ class TestUpdateStatusRootLog:
 
 
     def test_update_status_ignores_another_profiles_completion_in_the_shared_root_log(self, monkeypatch, tmp_path):
-        # Every profile's ``hermes update`` mirrors into the ROOT update.log; profile A's success
+        # Every profile's ``sana update`` mirrors into the ROOT update.log; profile A's success
         # there must not certify the action profile B's dashboard started (and lost on restart).
         root = tmp_path / "root"
         (root / "logs").mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "b"))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "b"))
         b_logs = tmp_path / "b-logs"
         monkeypatch.setattr(_web_server_gateway, "_ACTION_LOG_DIR", b_logs)
         for registry in ("_ACTION_PROCS", "_ACTION_RESULTS", "_ACTION_COMMANDS", "_ACTION_IDS"):
@@ -73,7 +73,7 @@ class TestUpdateStatusRootLog:
 
         def status_after_root_completion(action_id):
             (root / "logs" / "update.log").write_text(
-                "=== hermes update started 2026-08-17T11:19:35 ===\n"
+                "=== sana update started 2026-08-17T11:19:35 ===\n"
                 f"=== hermes-update completed {action_id} ===\n", encoding="utf-8")
             return self.client.get("/api/actions/hermes-update/status?lines=2000").json()
 
@@ -100,16 +100,16 @@ class TestUpdateStatusRootLog:
         for registry in ("_ACTION_PROCS", "_ACTION_RESULTS", "_ACTION_COMMANDS", "_ACTION_IDS"):
             monkeypatch.setattr(_web_server_gateway, registry, {})
         monkeypatch.setattr(_web_server_gateway.subprocess, "Popen", lambda *a, **kw: types.SimpleNamespace(pid=7, wait=lambda *_: 0))
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "b"))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "b"))
         _web_server_gateway._spawn_hermes_action(["update"], "hermes-update", env_overrides={"HERMES_ACTION_ID": b_id})
         for profile, action_id, outcome in (("b", b_id, b_outcome), ("a", a_id, "success")):
             if outcome:
-                monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / profile))
+                monkeypatch.setenv("SANA_HOME", str(root / "profiles" / profile))
                 monkeypatch.setenv("HERMES_ACTION_ID", action_id)
                 update_receipt.begin_update_receipt()
                 update_receipt.finalize_update_receipt(outcome)
         monkeypatch.delenv("HERMES_ACTION_ID")
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "b"))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "b"))
         log = b_logs / "hermes-update.log"
         if log_shape == "long":
             with log.open("a", encoding="utf-8") as handle:
@@ -139,12 +139,12 @@ class TestUpdateStatusRootLog:
         b_id, a_id = "b" * 32, "a" * 32
         for profile, action_id, outcome in (("b", b_id, b_outcome), ("a", a_id, "success")):
             if outcome:
-                monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / profile))
+                monkeypatch.setenv("SANA_HOME", str(root / "profiles" / profile))
                 monkeypatch.setenv("HERMES_ACTION_ID", action_id)
                 update_receipt.begin_update_receipt()
                 update_receipt.finalize_update_receipt(outcome)
         monkeypatch.delenv("HERMES_ACTION_ID")
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "b"))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "b"))
         assert update_receipt.read_latest_receipt()["action_id"] == a_id
         (tmp_path / "hermes-update.log").write_text(
             f"=== hermes-update started 2026-08-17 11:19:34 {b_id} ===\n", encoding="utf-8")
@@ -168,7 +168,7 @@ class TestUpdateStatusRootLog:
         from hermes_cli import update_receipt
 
         root, action_id = tmp_path / "root", "c" * 32
-        monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "coder"))
+        monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "coder"))
         monkeypatch.setenv("HERMES_ACTION_ID", action_id)
         update_receipt.begin_update_receipt()
         if debt == "followups":

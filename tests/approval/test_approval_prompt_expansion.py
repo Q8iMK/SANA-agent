@@ -128,7 +128,7 @@ def test_yolo_and_off_refuse_a_prompt_expansion(bypass, command, gate, monkeypat
     pytest.param("PS4='\\140touch marker\\140'; set -x; :", id="ps4-xtrace")])
 def test_cron_approve_mode_refuses_a_prompt_expansion(command, gate, monkeypatch, tmp_path):
     (tmp_path / "config.yaml").write_text("approvals:\n  cron_mode: approve\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_CRON_SESSION", "1")
     result = check_all_command_guards(command, "local")
     assert result["approved"] is False and "no human is present" in result["message"]

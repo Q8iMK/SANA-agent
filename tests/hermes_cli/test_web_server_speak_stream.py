@@ -45,7 +45,7 @@ def _managed_openai_stream(monkeypatch, config: str = ""):
     from speech.synthesis import openai_compatible
 
     monkeypatch.delenv("VOICE_TOOLS_OPENAI_KEY", raising=False)
-    Path(os.environ["HERMES_HOME"], "config.yaml").write_text(
+    Path(os.environ["SANA_HOME"], "config.yaml").write_text(
         "tts:\n  provider: nous\n" + config, encoding="utf-8"
     )
     route = ("managed", "https://audio.example/v1", True)

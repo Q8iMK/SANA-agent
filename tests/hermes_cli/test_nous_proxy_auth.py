@@ -13,10 +13,10 @@ from hermes_cli.proxy.adapters.nous_portal import NousPortalAdapter
 def test_nous_proxy_uses_global_auth_when_profile_has_no_nous_state(tmp_path, monkeypatch):
     """Regression for #98098: proxy readiness follows profile/global auth fallback."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    global_home = tmp_path / ".hermes"
+    global_home = tmp_path / ".sana"
     profile_home = global_home / "profiles" / "proxy-worker"
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     (profile_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
     (global_home / "auth.json").write_text(json.dumps({
         "version": 1,
@@ -31,10 +31,10 @@ def test_nous_proxy_uses_global_auth_when_profile_has_no_nous_state(tmp_path, mo
 def test_nous_proxy_prefers_profile_auth_over_global_fallback(tmp_path, monkeypatch):
     """A profile's Nous state continues to shadow the global fallback."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    global_home = tmp_path / ".hermes"
+    global_home = tmp_path / ".sana"
     profile_home = global_home / "profiles" / "proxy-worker"
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     (profile_home / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {
@@ -97,10 +97,10 @@ def test_root_login_after_a_proxy_refresh_failure_survives(tmp_path, monkeypatch
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    global_home = tmp_path / ".hermes"
+    global_home = tmp_path / ".sana"
     profile_home = global_home / "profiles" / "proxy-worker"
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     (profile_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
     (global_home / "auth.json").write_text(json.dumps({
         "version": 1,
@@ -119,7 +119,7 @@ def test_root_login_after_a_proxy_refresh_failure_survives(tmp_path, monkeypatch
             quarantined_in_transaction.append(root.get("refresh_token"))
             subprocess.run(
                 [sys.executable, "-c", _ROOT_LOGIN, json.dumps(new_login)], check=True,
-                env={**os.environ, "HERMES_HOME": str(global_home)}, cwd=str(Path(__file__).parents[2]))
+                env={**os.environ, "SANA_HOME": str(global_home)}, cwd=str(Path(__file__).parents[2]))
 
     monkeypatch.setattr(nous_portal, "resolve_nous_runtime_credentials", _resolve_then_root_login)
     try:

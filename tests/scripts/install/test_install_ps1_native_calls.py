@@ -40,7 +40,7 @@ def test_native_stderr_under_stop_leaves_the_exit_code_to_the_caller():
 def test_repository_url_reaches_git_but_not_stage_messages(tmp_path, monkeypatch):
     url = "https://example.invalid/private-source.git"
     monkeypatch.setenv("HERMES_REPO_URL", url)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     result = _dot_sourced(r'''
         function Ensure-Git { $true }
         function Test-QuietOutput { $false }
@@ -67,7 +67,7 @@ def test_repository_url_reaches_git_but_not_stage_messages(tmp_path, monkeypatch
 @pytest.mark.parametrize("existing", [False, True])
 def test_relative_quiet_log_follows_powershell_location(tmp_path, monkeypatch, existing):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", "relative-home")
+    monkeypatch.setenv("SANA_HOME", "relative-home")
     relative = Path("relative-home/logs/install.log")
     other = tmp_path / relative
     other.parent.mkdir(parents=True)
@@ -90,7 +90,7 @@ def test_relative_quiet_log_follows_powershell_location(tmp_path, monkeypatch, e
 
 
 def test_quiet_log_fallback_streams_and_preserves_failure(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "logs" / "install.log").mkdir(parents=True)
     result = _dot_sourced(r'''
         function Test-QuietOutput { $true }
@@ -103,7 +103,7 @@ def test_quiet_log_fallback_streams_and_preserves_failure(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize("existing", [False, True])
 def test_quiet_log_is_private_before_child_output(tmp_path, monkeypatch, existing):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     log = tmp_path / "logs" / "install.log"
     if existing:
         log.parent.mkdir()
@@ -147,7 +147,7 @@ def _ready_git(pinned_git_store, monkeypatch):
 
 
 def _stage(origin: Path, home: Path, *extra: str, **env_extra: str) -> tuple[subprocess.CompletedProcess, dict]:
-    env = dict(os.environ, HERMES_REPO_URL=str(origin), HERMES_HOME=str(home), **env_extra)
+    env = dict(os.environ, HERMES_REPO_URL=str(origin), SANA_HOME=str(home), **env_extra)
     result = subprocess.run([_powershell(), "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(INSTALLER),
                              "-Stage", "repository", "-Json", *extra],
                             env=env, capture_output=True, text=True, timeout=180, check=False)

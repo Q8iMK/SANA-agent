@@ -22,14 +22,14 @@ _KEY = "gsk_voice_relay_test"
 def voice_config(tmp_path, monkeypatch):
     """GET /api/audio/voice-config on ``web_server.app`` serving *surface*, for a profile whose STT
     resolves client-direct (Groq, with its key)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(
         yaml.safe_dump({"stt": {"provider": "groq"}}), encoding="utf-8")
     monkeypatch.setenv("GROQ_API_KEY", _KEY)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("hermes_cli.config", "speech.transcription.transcriber", "tools.tts_tool",
                  "speech.voice.client_config"):
         if name in sys.modules:

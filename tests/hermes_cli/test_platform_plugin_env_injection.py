@@ -1,6 +1,6 @@
 """User-installed platform plugins feed OPTIONAL_ENV_VARS like bundled ones (#46600, redo of #46964).
 
-The Desktop Gateway form and ``hermes config`` render env fields from ``OPTIONAL_ENV_VARS``; before
+The Desktop Gateway form and ``sana config`` render env fields from ``OPTIONAL_ENV_VARS``; before
 this, only ``plugins/platforms/*`` in the repo was scanned, so a third-party platform's
 ``requires_env`` prompts/descriptions/password flags never reached the UI.
 """
@@ -59,7 +59,7 @@ def test_reload_drops_a_removed_line_for_a_platform_plugin_loaded_after_import(t
     (plugin / "__init__.py").write_text("def register(ctx):\n    pass\n")
     (home / "config.yaml").write_text("plugins:\n  enabled: [lateplat]\n")
     (home / ".env").write_text("LATEPLAT_TOKEN=t\nLATEPLAT_SANDBOX=true\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     PluginManager().discover_and_load()
     for key in ("LATEPLAT_TOKEN", "LATEPLAT_SANDBOX"):
         monkeypatch.delenv(key, raising=False)
@@ -81,7 +81,7 @@ def test_a_platform_manifest_with_an_empty_requires_env_key_still_loads_with_the
         (plugin / "plugin.yaml").write_text(f"name: {name}\nkind: platform\n{env}", encoding="utf-8")
         (plugin / "__init__.py").write_text("def register(ctx):\n    pass\n", encoding="utf-8")
     (home / "config.yaml").write_text("plugins:\n  enabled: [emptyenv, otherplat]\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     manager = PluginManager()
     manager.discover_and_load()
     assert {"emptyenv", "otherplat"} <= {key for key, plugin in manager._plugins.items() if not plugin.error}
@@ -100,7 +100,7 @@ def test_a_platform_manifest_with_non_list_env_fields_still_loads_with_the_other
         (plugin / "plugin.yaml").write_text(f"name: {name}\nkind: platform\n{env}", encoding="utf-8")
         (plugin / "__init__.py").write_text("def register(ctx):\n    pass\n", encoding="utf-8")
     (home / "config.yaml").write_text("plugins:\n  enabled: [numenv, boolenv, otherplat]\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     manager = PluginManager()
     manager.discover_and_load()
     assert {"numenv", "boolenv", "otherplat"} <= {key for key, plugin in manager._plugins.items() if not plugin.error}
@@ -126,9 +126,9 @@ def test_reload_drops_only_the_reloading_profiles_plugin_env_names(tmp_path, mon
     home_a.mkdir()
     _late_platform(home_b, ["LATEPLAT_ISO_SANDBOX"])
     (home_a / ".env").write_text("")
-    monkeypatch.setenv("HERMES_HOME", str(home_b))
+    monkeypatch.setenv("SANA_HOME", str(home_b))
     PluginManager().discover_and_load()
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     monkeypatch.setenv("LATEPLAT_ISO_SANDBOX", "from-launcher")
     config.reload_env()
     assert os.environ.get("LATEPLAT_ISO_SANDBOX") == "from-launcher"
@@ -141,7 +141,7 @@ def test_reload_never_drops_a_launch_only_name_a_plugin_declares(tmp_path, monke
     from hermes_cli.plugins import PluginManager
     home = tmp_path / "home"
     _late_platform(home, ["HERMES_INSTALL_STATE_DIR"])
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     PluginManager().discover_and_load()
     monkeypatch.setenv("HERMES_INSTALL_STATE_DIR", str(tmp_path / "state"))
     config.reload_env()
@@ -159,9 +159,9 @@ def test_reload_finds_plugin_env_names_through_a_symlinked_home(tmp_path, monkey
     _late_platform(real, ["LATEPLAT_LINK_SANDBOX"])
     link = tmp_path / "link"
     link.symlink_to(real, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(real))
+    monkeypatch.setenv("SANA_HOME", str(real))
     PluginManager().discover_and_load()
-    monkeypatch.setenv("HERMES_HOME", str(link))
+    monkeypatch.setenv("SANA_HOME", str(link))
     monkeypatch.setenv("LATEPLAT_LINK_SANDBOX", "stale")
     config.reload_env()
     assert "LATEPLAT_LINK_SANDBOX" not in os.environ

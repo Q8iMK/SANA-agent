@@ -1,6 +1,6 @@
 """Model discovery / ``/model`` validation at an Azure Foundry ``model.base_url`` must send the
 Foundry key, never the Claude Code OAuth token (#154242). Real pool and config in the test
-HERMES_HOME; only the HTTP read is recorded."""
+SANA_HOME; only the HTTP read is recorded."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ OAUTH_TOKEN = "sk-ant-" + "oat01-" + "c" * 24  # concatenated: push protection r
 
 @pytest.fixture
 def fx(tmp_path, monkeypatch):
-    """HERMES_HOME with a Claude Code login; returns it and the list of (url, headers) the fetcher sends."""
+    """SANA_HOME with a Claude Code login; returns it and the list of (url, headers) the fetcher sends."""
     from hermes_constants import get_hermes_home
     for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AZURE_ANTHROPIC_KEY", "ANTHROPIC_BASE_URL"):
         monkeypatch.delenv(name, raising=False)

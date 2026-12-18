@@ -20,15 +20,15 @@ from hermes_cli.gateway_migrate_backends_host import SystemHost
 def _systemd_host(tmp_path, monkeypatch):
     home = tmp_path / "hermes-home"
     home.mkdir()
-    unit = tmp_path / "units" / "hermes-gateway.service"
+    unit = tmp_path / "units" / "sana-gateway.service"
     unit.parent.mkdir()
     unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={home}\nExecStart=/usr/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={home}\nExecStart=/usr/bin/sana gateway run\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
-    monkeypatch.setattr(gw, "get_service_name", lambda: "hermes-gateway")
+    monkeypatch.setattr(gw, "get_service_name", lambda: "sana-gateway")
     planned_stops: list[bool] = []
     monkeypatch.setattr(gw, "_mark_planned_stop", lambda: planned_stops.append(True))
 
@@ -55,7 +55,7 @@ def test_gateway_verb_restart_timeout_covers_handoff_and_verify_budget(tmp_path,
     assert len(calls) == 1
     scope, args, timeout = calls[0]
     assert scope == "user"
-    assert args == ["restart", "hermes-gateway"]
+    assert args == ["restart", "sana-gateway"]
     assert timeout >= timeouts.RESTART_HANDOFF_SECONDS + timeouts.VERIFY_SECONDS
 
 
@@ -65,7 +65,7 @@ def test_gateway_verb_start_timeout_covers_verify_budget(tmp_path, monkeypatch):
     host.gateway_verb("start")
 
     [(scope, args, timeout)] = calls
-    assert (scope, args) == ("user", ["start", "hermes-gateway"]) and timeout >= timeouts.VERIFY_SECONDS
+    assert (scope, args) == ("user", ["start", "sana-gateway"]) and timeout >= timeouts.VERIFY_SECONDS
 
 
 def test_gateway_verb_stop_marks_planned_stop_and_covers_handoff_budget(tmp_path, monkeypatch):
@@ -75,7 +75,7 @@ def test_gateway_verb_stop_marks_planned_stop_and_covers_handoff_budget(tmp_path
 
     assert planned_stops == [True]
     [(scope, args, timeout)] = calls
-    assert (scope, args) == ("user", ["stop", "hermes-gateway"]) and timeout >= timeouts.RESTART_HANDOFF_SECONDS
+    assert (scope, args) == ("user", ["stop", "sana-gateway"]) and timeout >= timeouts.RESTART_HANDOFF_SECONDS
 
 
 @pytest.mark.parametrize("verb", ["enable", "disable"])
@@ -84,7 +84,7 @@ def test_gateway_verb_non_lifecycle_verbs_keep_90s_timeout(tmp_path, monkeypatch
 
     host.gateway_verb(verb)
 
-    assert calls == [("user", [verb, "hermes-gateway"], 90)]
+    assert calls == [("user", [verb, "sana-gateway"], 90)]
 
 
 def test_gateway_verb_timeout_derives_from_shared_budget_constants_with_90s_floor(tmp_path, monkeypatch):

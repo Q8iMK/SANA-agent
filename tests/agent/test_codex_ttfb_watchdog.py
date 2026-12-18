@@ -36,7 +36,7 @@ def _make_codex_agent(
     provider="openai-codex",
     base_url="https://chatgpt.com/backend-api/codex",
 ):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / ".env").write_text("", encoding="utf-8")
     (tmp_path / "config.yaml").write_text("{}\n", encoding="utf-8")
     # Every test here reasons about the built-in TTFB defaults; a developer shell override

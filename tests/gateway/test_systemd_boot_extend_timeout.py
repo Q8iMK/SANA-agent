@@ -28,14 +28,14 @@ def _drain(receiver: socket.socket) -> list[str]:
                          [(30, True, None), (30, False, None), (0, True, None), (30, True, "inf")])
 async def test_secondary_boot_extends_systemd_start_timeout(tmp_path, monkeypatch, watchdog_seconds, notify_socket,
                                                            connect_timeout):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     for name, var in (("alpha", "DISCORD_BOT_TOKEN"), ("beta", "SLACK_BOT_TOKEN")):
         profile = home / "profiles" / name
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("model: {default: test}\n", encoding="utf-8")
         extra = "SLACK_APP_TOKEN=xapp-test\n" if name == "beta" else ""
         (profile / ".env").write_text(f"{var}={name}-token\n{extra}", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr("hermes_cli.profiles.get_active_profile_name", lambda: "default")
     if connect_timeout is None:

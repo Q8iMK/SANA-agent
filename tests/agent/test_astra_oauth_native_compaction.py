@@ -80,7 +80,7 @@ def test_codex_capability_and_request_gate_agree(model, provider, base_url, elig
 def _native_codex_agent(model, tmp_path, monkeypatch, *, mode=None):
     from run_agent import AIAgent
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     setting = "" if mode is None else f"  codex_responses_native: {mode}\n"
     (tmp_path / "config.yaml").write_text(
         f"compression:\n{setting}  codex_responses_compact_threshold: 2048\n", encoding="utf-8",
@@ -196,7 +196,7 @@ def test_old_false_is_preserved_and_offered_auto_once_per_profile(tmp_path, monk
     agent.platform = platform
     deliver_kept_startup_notices(agent)
     deliver_kept_startup_notices(agent)
-    offers = [text for text in messages if "hermes config set compression.codex_responses_native auto" in text]
+    offers = [text for text in messages if "sana config set compression.codex_responses_native auto" in text]
     assert len(offers) == 1
     assert ("gateway host" in offers[0]) is (platform != "cli")
     assert config.read_user_config_raw()["compression"]["codex_responses_native"] is False
@@ -206,7 +206,7 @@ def test_old_false_is_preserved_and_offered_auto_once_per_profile(tmp_path, monk
 def test_installer_and_cli_preserve_the_three_native_modes(tmp_path, monkeypatch):
     from hermes_cli import config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     assert config.seed_config_file(config.get_config_path())
     key = "codex_responses_native"
     assert config.load_config()["compression"][key] == "auto"

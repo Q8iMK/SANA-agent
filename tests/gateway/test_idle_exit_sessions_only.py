@@ -1,9 +1,9 @@
 """``gateway run --sessions-only``: the dashboard relay's on-demand gateway wakes no bot and no cron.
 
-A user who only runs a standalone ``hermes dashboard``/``hermes serve`` (no gateway service) has the
+A user who only runs a standalone ``sana dashboard``/``hermes serve`` (no gateway service) has the
 relay start ``gateway run --idle-exit`` for its chats. That daemon must still own sessions (control
 socket, local API, manual Run now) but must not connect messaging platforms or start the cron ticker.
-A full gateway the user starts later (Desktop, ``hermes webapp``, ``hermes gateway run``) replaces it.
+A full gateway the user starts later (Desktop, ``hermes webapp``, ``sana gateway run``) replaces it.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ class _Ticker:
 def _start_cron(monkeypatch, tmp_path, *, sessions_only: bool):
     from cron import scheduler_thread
     from gateway import run as gateway_run
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _Ticker.built = []
     housekeeping = []
     monkeypatch.setattr(scheduler_thread, "SupervisedTickerThread", _Ticker)
@@ -184,7 +184,7 @@ def test_endpoint_reads_sessions_only_and_defaults_it_off(tmp_path):
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    home = (tmp_path / ".hermes").resolve()
+    home = (tmp_path / ".sana").resolve()
     home.mkdir()
     monkeypatch.setattr(runtime, "_update_fenced", lambda homes: False)
     monkeypatch.setattr(runtime, "run_elsewhere_verdict", lambda h: None)
@@ -535,7 +535,7 @@ def test_start_all_proceeds_to_the_installed_service_over_a_sessions_only_host(m
 def test_start_all_leaves_a_sessions_only_host_running_when_no_service_is_installed(monkeypatch, capsys):
     assert _start_all(monkeypatch, sessions_only=True, service=None) is False
     out = capsys.readouterr().out
-    assert "no gateway service is installed" in out and "hermes gateway install" in out
+    assert "no gateway service is installed" in out and "sana gateway install" in out
 
 
 def test_start_all_leaves_a_running_full_host_gateway(monkeypatch, capsys):

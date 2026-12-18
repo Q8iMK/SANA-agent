@@ -89,12 +89,12 @@ class TestCollectProfileGatewayTopology:
     def test_running_standalone_profile_is_in_topology(self, tmp_path, monkeypatch):
         from hermes_cli import profiles
 
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".sana"
         solo = root / "profiles" / "solo"
         solo.mkdir(parents=True)
         (solo / "config.yaml").write_text("gateway:\n  standalone: true\n")
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.setenv("HERMES_HOME", str(root))
+        monkeypatch.setenv("SANA_HOME", str(root))
         monkeypatch.setattr(profiles, "_check_gateway_running", lambda home: home == solo)
         topo = _collect_profile_gateway_topology()
         assert "solo" in topo["profiles"]
@@ -392,7 +392,7 @@ class TestStatusEndpointTopology:
 
     def test_profile_scoped_status_folds_default_flat_adapters_on_default_root(self, monkeypatch, tmp_path):
         # ?profile=default resolves the DEFAULT ROOT directory itself — the shipped root is
-        # ``~/.hermes``, so the directory's basename (".hermes") is not the profile id. The
+        # ``~/.sana``, so the directory's basename (".sana") is not the profile id. The
         # re-key used to fold on that basename: the multiplexer rung's flat keys never matched
         # (the ``gateway_platforms: {}`` symptom of #123088, one call site over from the fix
         # bare /api/status got), and the basename read as a NAMED profile, so the mirror arm
@@ -403,11 +403,11 @@ class TestStatusEndpointTopology:
         import hermes_cli.web_routers.status as status_router
         from hermes_cli import web_server_profiles
 
-        home = tmp_path / ".hermes"  # the shipped default root: basename != profile id
+        home = tmp_path / ".sana"  # the shipped default root: basename != profile id
         home.mkdir()
         # The resolver names a default root by IDENTITY, not basename: only the root the
-        # process resolves (HERMES_HOME here) folds as "default".
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        # process resolves (SANA_HOME here) folds as "default".
+        monkeypatch.setenv("SANA_HOME", str(home))
         record = {
             "gateway_state": "running",
             "served_profiles": ["default", "coder"],
@@ -532,7 +532,7 @@ class TestStatusEndpointTopology:
         assert data["gateway_shared_with"] is None
 
     def test_unscoped_status_on_a_served_profiles_own_backend_uses_multiplexer_record(self, monkeypatch, tmp_path):
-        # `hermes -p coder serve` answers plain /api/status (no ?profile=) for its own home. That
+        # `sana -p coder serve` answers plain /api/status (no ?profile=) for its own home. That
         # home's gateway.lock is the multiplexer's too, so the same live record applies.
         import hermes_cli.web_routers.status as status_router
 

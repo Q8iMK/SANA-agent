@@ -15,7 +15,7 @@ BARE_400 = {"detail": "Bad Request"}
 
 @pytest.fixture(autouse=True)
 def profile_home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
     return tmp_path
 

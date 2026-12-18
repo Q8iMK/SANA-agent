@@ -10,7 +10,7 @@ from plugins.memory import load_memory_provider
 
 def _install(home, monkeypatch, *, label="first", enabled=True):
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(home / "empty"))
     monkeypatch.delenv("HERMES_ENABLE_PROJECT_PLUGINS", raising=False)
     monkeypatch.chdir(home)
@@ -80,7 +80,7 @@ def test_same_name_different_sources_are_not_suppressed(tmp_path, monkeypatch):
     home = tmp_path / "home"
     manager = _install(home, monkeypatch)
     project = tmp_path / "project"
-    source = project / ".hermes" / "plugins" / "dual"
+    source = project / ".sana" / "plugins" / "dual"
     shutil.copytree(home / "plugins" / "dual", source)
     (source / "values.py").write_text('LABEL = "project"\n')
     monkeypatch.chdir(project)

@@ -46,10 +46,10 @@ def test_a_flag_spelled_after_the_argument_terminator_still_migrates(tmp_path, m
 
 
 def _outdated_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     outdated = f"_config_version: {int(DEFAULT_CONFIG['_config_version']) - 1}\n"
     (home / "config.yaml").write_text(outdated, encoding="utf-8")
     install = tmp_path / "payload"

@@ -26,7 +26,7 @@ export const frRedesign: RedesignOverlay = {
     },
     guide: {
       upgradeRequired:
-        'Hermes sur cette machine doit être mis à jour pour la configuration sans discussion. Sur cette machine, exécutez hermes update, redémarrez Hermes, puis réessayez. Vos discussions restent inchangées.'
+        'Hermes sur cette machine doit être mis à jour pour la configuration sans discussion. Sur cette machine, exécutez sana update, redémarrez Hermes, puis réessayez. Vos discussions restent inchangées.'
     }
   },
   connectors: {
@@ -116,14 +116,14 @@ export const frRedesign: RedesignOverlay = {
     },
     desktopCommands: {
       configFooter:
-        'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `hermes config edit` sur la machine qui exécute Hermes.',
+        'Modifiez les réglages dans Réglages, ou éditez config.yaml avec `sana config edit` sur la machine qui exécute Hermes.',
       saveLegacyRefused:
         'Non enregistré : Hermes sur cette machine ne peut pas exporter de copie expurgée, nommée ou autre que JSON. Mettez à jour Hermes, ou lancez /save sans option pour écrire le JSON brut sur cette machine.',
       savedOnHost: (path: string) => `Enregistré sur la machine qui exécute Hermes : ${path}`,
       exportRemote:
-        '/export empaquette un agent depuis la machine qui exécute Hermes, qui n’est pas cet appareil. Lancez `hermes profile export` sur cette machine.',
+        '/export empaquette un agent depuis la machine qui exécute Hermes, qui n’est pas cet appareil. Lancez `sana profile export` sur cette machine.',
       importRemote:
-        '/import installe un agent sur la machine qui exécute Hermes, qui n’est pas cet appareil. Lancez `hermes profile import <archive>` sur cette machine.',
+        '/import installe un agent sur la machine qui exécute Hermes, qui n’est pas cet appareil. Lancez `sana profile import <archive>` sur cette machine.',
       checkpointsDisabled:
         'Les points de restauration ne sont pas activés pour cette discussion (définissez checkpoints.enabled dans config.yaml).',
       backupUsage: 'utilisation : /backup export [agent] | /backup import — /backup snapshot s’exécute dans le terminal'
@@ -291,7 +291,7 @@ export const frRedesign: RedesignOverlay = {
       unavailableTitle: 'Paramètres de la machine indisponibles',
       unavailableDesc: "Le pont IPC du desktop n'expose pas les paramètres de l’ordinateur.",
       webappHostDesc:
-        'La Webapp s’exécute toujours sur la machine qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app Hermes Desktop ; les autres machines sont accessibles via celle-ci.',
+        'La Webapp s’exécute toujours sur la machine qui la sert. Les connexions enregistrées ci-dessous sont la liste de cette machine, partagée avec l’app SANA Desktop ; les autres machines sont accessibles via celle-ci.',
       webappOauthPaste: {
         description:
           'Si l’onglet de connexion s’est arrêté sur une adresse qui ne charge pas (ce navigateur n’est pas sur la machine qui exécute Hermes), collez cette adresse ici.'
@@ -579,7 +579,7 @@ export const frRedesign: RedesignOverlay = {
     failedImport: 'Échec de l’importation de l’agent',
     failedExport: 'Échec de l’exportation de l’agent',
     exportNeedsHost: name =>
-      `Le navigateur ne peut pas enregistrer une archive d’agent. Sur la machine qui exécute Hermes, exécutez : hermes profile export ${name}`,
+      `Le navigateur ne peut pas enregistrer une archive d’agent. Sur la machine qui exécute Hermes, exécutez : sana profile export ${name}`,
     allProfiles: 'Tous les agents',
     showAllProfiles: 'Afficher tous les agents',
     manageProfiles: 'Gérer les agents…',
@@ -807,7 +807,7 @@ export const frRedesign: RedesignOverlay = {
     setupChoiceDesc:
       'Connectez cette application à une machine sur laquelle Hermes fonctionne déjà, ou installez Hermes localement sur cet ordinateur.',
     remoteSetupDesc:
-      'Entrez l’URL de votre machine. Hermes Desktop détectera s’il a besoin d’un jeton ou d’une connexion par navigateur.',
+      'Entrez l’URL de votre machine. SANA Desktop détectera s’il a besoin d’un jeton ou d’une connexion par navigateur.',
     remoteUrlTitle: 'URL de la machine',
     remoteUrlDesc: 'Utilisez l’URL de base de Hermes sur la machine, y compris https:// pour les connexions distantes.',
     probing: 'Détection de l’authentification de la machine...',
@@ -927,7 +927,7 @@ export const frRedesign: RedesignOverlay = {
       timedOutSystemLine:
         'Le délai d’approbation a expiré — la commande n’a pas été exécutée. Demandez à l’agent de réessayer ou augmentez la limite dans Paramètres → Sécurité → Délai d’approbation.',
       alwaysDescription: pattern =>
-        `Cela ajoute le motif « ${pattern} » à votre liste d’autorisation permanente (~/.hermes/config.yaml). L’agent ne redemandera plus pour ce type de commande — que ce soit dans cette discussion ou dans une discussion future.`,
+        `Cela ajoute le motif « ${pattern} » à votre liste d’autorisation permanente (~/.sana/config.yaml). L’agent ne redemandera plus pour ce type de commande — que ce soit dans cette discussion ou dans une discussion future.`,
       allowSession: 'Autoriser pour cette discussion'
     },
     clarify: {

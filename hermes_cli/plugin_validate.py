@@ -1,11 +1,11 @@
-"""``hermes plugins validate`` — admission checks for a plugin directory.
+"""``sana plugins validate`` — admission checks for a plugin directory.
 
 This is the command the plugin-catalog admission CI (and the
 ``.github/actions/plugin-validate`` composite action) runs against a
 candidate plugin. It performs static manifest checks plus a
 subprocess-isolated capability probe: the plugin is imported and its
 ``register(ctx)`` called against a minimal recording stub context in a
-scratch child process (with a throwaway ``HERMES_HOME``), so a crashing or
+scratch child process (with a throwaway ``SANA_HOME``), so a crashing or
 malicious plugin cannot take down the CLI, and the *actually registered*
 tools/hooks/middleware are compared against the manifest's declared
 ``provides_*`` lists.
@@ -320,11 +320,11 @@ class RecordingContext:
 
 class _ProbeState:
     # Same shape as PluginState (real Path values, get() returns the default) over an empty store
-    # in the probe's scratch HERMES_HOME, which the parent deletes after the run.
+    # in the probe's scratch SANA_HOME, which the parent deletes after the run.
     def __init__(self):
         import os
         from pathlib import Path
-        self.data_dir = Path(os.environ["HERMES_HOME"]) / "plugin-data" / "probe"
+        self.data_dir = Path(os.environ["SANA_HOME"]) / "plugin-data" / "probe"
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.path = self.data_dir / "state.json"
         self.quota_bytes = 1024 * 1024
@@ -456,7 +456,7 @@ def _run_capability_probe(
     """
     with tempfile.TemporaryDirectory(prefix="hermes-validate-") as scratch:
         env = dict(probe[1] if probe else os.environ)
-        env["HERMES_HOME"] = scratch
+        env["SANA_HOME"] = scratch
         # The probe imports this tree's ``providers``; name the tree instead of relying on the cwd.
         repo_root = project_root_str()
         env["PYTHONPATH"] = os.pathsep.join(p for p in (repo_root, env.get("PYTHONPATH", "")) if p)

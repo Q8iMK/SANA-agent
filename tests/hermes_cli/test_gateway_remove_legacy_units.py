@@ -157,7 +157,7 @@ def test_systemd_install_and_setup_abort_when_legacy_removal_fails(
     import hermes_constants
 
     unit_path = _seed_legacy_unit(tmp_path, monkeypatch)
-    new_unit = tmp_path / "hermes-gateway.service"
+    new_unit = tmp_path / "sana-gateway.service"
     started: list[str] = []
 
     def fake_systemctl(args, **kw):
@@ -203,7 +203,7 @@ def test_systemd_install_aborts_on_an_eligible_failure_beside_another_scope(tmp_
     for unit_dir in dirs.values():
         unit_dir.mkdir()
         (unit_dir / "hermes.service").write_bytes(_LEGACY_UNIT.encode("utf-8"))
-    new_unit = tmp_path / "hermes-gateway.service"
+    new_unit = tmp_path / "sana-gateway.service"
     failing_system = euid == 0  # root also removes system scope; fail the scope it is answerable for
 
     def fake_systemctl(args, system=False, **kw):
@@ -229,7 +229,7 @@ def test_systemd_install_continues_when_non_root_system_legacy_unit_is_skipped(t
     system_dir.mkdir()
     sys_unit = system_dir / "hermes.service"
     sys_unit.write_bytes(_LEGACY_UNIT.encode("utf-8"))
-    new_unit = tmp_path / "hermes-gateway.service"
+    new_unit = tmp_path / "sana-gateway.service"
 
     monkeypatch.setattr(gw, "_legacy_unit_search_paths", lambda: [(True, system_dir)])
     monkeypatch.setattr(gw.os, "geteuid", lambda: 1000)

@@ -1,6 +1,6 @@
 """``security.redact_phone_numbers: false`` keeps only E.164 numbers in chat replies (#68911).
 
-The opt-in is read from a real config.yaml in a temp ``HERMES_HOME`` and judged through the gateway's
+The opt-in is read from a real config.yaml in a temp ``SANA_HOME`` and judged through the gateway's
 production chat boundaries: the non-streamed final reply (``_sanitize_gateway_final_response``) and the
 streamed reply (``GatewayStreamConsumer._clean_for_display``). Every value is synthetic.
 """
@@ -33,7 +33,7 @@ _BODY = {
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_REDACT_SECRETS", raising=False)
 
     def write(security):

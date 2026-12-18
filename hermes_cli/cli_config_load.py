@@ -150,7 +150,7 @@ def _mirror_config_to_env(config, user, file_has_terminal_config):
 
     # Classic CLI local launch-dir rule: local backend runs in os.getcwd() (beating stale .env)
     # unless THIS process imported gateway.run (whose _HERMES_GATEWAY marker is inherited by child
-    # shells, so `hermes chat` launched from a gateway terminal must still use its own cwd).
+    # shells, so `sana chat` launched from a gateway terminal must still use its own cwd).
     if not _is_gateway:
         if resolved_backend == "local":
             terminal["cwd"] = os.environ["TERMINAL_CWD"] = os.getcwd()
@@ -194,7 +194,7 @@ def _apply_cli_defaults(config: dict[str, Any], user: dict[str, Any]) -> None:
 
 
 def load_cli_config() -> dict[str, Any]:
-    """``load_config()`` (defaults, ~/.hermes/config.yaml, managed scope; ``--ignore-user-config``
+    """``load_config()`` (defaults, ~/.sana/config.yaml, managed scope; ``--ignore-user-config``
     skips the file) with the CLI's own defaults, mirrored into env vars.
     """
     from collections.abc import Mapping

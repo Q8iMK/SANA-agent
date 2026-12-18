@@ -120,7 +120,7 @@ def test_configured_through_the_profiles_config_yaml(monkeypatch, tmp_path):
     """The key is registered with its default and reaches the views from a real config.yaml."""
     from hermes_cli.config import load_config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     assert load_config()["approvals"]["discord_prompt_timeout"] == _DISCORD_PROMPT_TIMEOUT_DEFAULT
     (tmp_path / "config.yaml").write_text("approvals:\n  discord_prompt_timeout: 1800\n")
     assert _read_discord_prompt_timeout() == 1800

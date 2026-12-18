@@ -266,12 +266,12 @@ def test_profile_routed_child_continues_inside_its_profile_scope(tmp_path, monke
     from agent.subagents.spawn import delegate_task
     from agent.subagents.routes import _route_to_task_route
 
-    launch = tmp_path / "os-home" / ".hermes"
+    launch = tmp_path / "os-home" / ".sana"
     coder = launch / "profiles" / "coder"
     _write_profile(launch, host="launch.invalid", model="launch-model", key="launch-key")
     _write_profile(coder, host="coder.invalid", model="coder-model", key="coder-key")
     monkeypatch.setenv("HOME", str(tmp_path / "os-home"))
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("PROFILE_KEY", "launch-key")
 
     model = _ScriptedModel()

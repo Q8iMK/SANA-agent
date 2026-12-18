@@ -1,11 +1,11 @@
 """Global emergency stop (ESTOP) — a resumable pause for NEW work only.
 
-``hermes pause`` writes a sentinel at ``$HERMES_HOME/ESTOP``; ``hermes resume``
+``hermes pause`` writes a sentinel at ``$SANA_HOME/ESTOP``; ``hermes resume``
 removes it. While it exists the cron scheduler, kanban dispatcher and new gateway
 turns skip work; in-flight work is never killed. The check is one or two uncached
 ``os.stat`` calls (process home + fleet root when they differ). The body is optional
 JSON ``{"reason", "engaged_at"}``; a corrupt/empty file still counts as engaged
-(fail safe, e.g. ``touch ~/.hermes/ESTOP``). Ported from gastownhall/gastown estop.go (MIT).
+(fail safe, e.g. ``touch ~/.sana/ESTOP``). Ported from gastownhall/gastown estop.go (MIT).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Optional
 
-# Same profile-aware / fleet-root resolvers the file-safety guards use (fail-open to ~/.hermes).
+# Same profile-aware / fleet-root resolvers the file-safety guards use (fail-open to ~/.sana).
 from agent.file_safety import _hermes_home_path as _hermes_home, _hermes_root_path as _canonical_root
 from agent.i18n import t
 
@@ -36,7 +36,7 @@ def sentinel_path() -> Path:
 
 def _candidate_sentinel_paths() -> list:
     """Profile home first, then the fleet root if it is a different directory: a profile
-    gateway (HERMES_HOME=~/.hermes/profiles/<n>) must still honor an operator's ~/.hermes/ESTOP."""
+    gateway (SANA_HOME=~/.sana/profiles/<n>) must still honor an operator's ~/.sana/ESTOP."""
     primary = sentinel_path()
     try:
         root = _canonical_root() / SENTINEL_NAME

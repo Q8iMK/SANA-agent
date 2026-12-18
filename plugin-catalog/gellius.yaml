@@ -35,8 +35,8 @@ capabilities:
   provides_middleware: []
   requires_env: []
 known_issues:
-  - Needs the Gellius app (free beta; Apple silicon Mac with macOS 14+, or Windows) from https://github.com/KadenDevAi/gellius-releases; select it with `hermes config set memory.provider gellius`, then turn on "Let AI apps read my library" in Gellius's Settings › AI Apps.
-  - Renamed from cortive. Hermes finds a memory provider by its plugin's name, so anyone who installed cortive runs `hermes plugins remove cortive`, installs gellius and sets `memory.provider gellius`; the library carries over.
+  - Needs the Gellius app (free beta; Apple silicon Mac with macOS 14+, or Windows) from https://github.com/KadenDevAi/gellius-releases; select it with `sana config set memory.provider gellius`, then turn on "Let AI apps read my library" in Gellius's Settings › AI Apps.
+  - Renamed from cortive. Hermes finds a memory provider by its plugin's name, so anyone who installed cortive runs `sana plugins remove cortive`, installs gellius and sets `memory.provider gellius`; the library carries over.
   - Meaning search needs the Gellius app running; otherwise search and recall match words only, and automatic recall waits for messages that refer to saved material.
   - Voice recordings have no transcript, so the agent can find them but not read what was said.
 requires_hermes: ">=0.21.5"

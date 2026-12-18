@@ -1,11 +1,11 @@
-# Hermes Agent CLI Configuration
-# Copy settings from this example into ~/.hermes/config.yaml, or use
-# `hermes config set <section.key> <value>` to update the active profile.
+# SANA Agent CLI Configuration
+# Copy settings from this example into ~/.sana/config.yaml, or use
+# `sana config set <section.key> <value>` to update the active profile.
 # This file configures CLI behavior; only documented secret environment
 # variables in .env take precedence over their corresponding settings.
 
 # Schema version of this file. The installers copy it to seed config.yaml, and
-# `hermes update` uses it to know which one-time migrations the file already
+# `sana update` uses it to know which one-time migrations the file already
 # has. Hermes manages it: do not copy it into another config.
 _config_version: 59
 
@@ -61,7 +61,7 @@ runtime:
 # config.yaml, so each agent's attachments stay with its workspace.
 #   hermes-home  (default) <profile home>/attachments — the directory container
 #                 backends bind-mount, so @file: refs resolve inside the sandbox.
-#   workspace    <session workspace>/.hermes/attachments — staging lands inside
+#   workspace    <session workspace>/.sana/attachments — staging lands inside
 #                 the allowed reference root, so the profile's agent can always
 #                 read its own attachments back. A remote (ssh) workspace keeps
 #                 the profile home directory either way.
@@ -77,8 +77,8 @@ plugins:
   # Raise this for large repositories or slow connections. Maximum: 3600.
   clone_timeout_seconds: 300
   # Plugin updates the gateway finds (every auto_update_check_hours, default 24) are applied
-  # unattended through the same scan and consent checks as `hermes plugins update`; updates that
-  # need your consent are skipped and reported. To turn this off (`hermes plugins auto-update off`):
+  # unattended through the same scan and consent checks as `sana plugins update`; updates that
+  # need your consent are skipped and reported. To turn this off (`sana plugins auto-update off`):
   # auto_apply: false
 
 # =============================================================================
@@ -408,7 +408,7 @@ model:
 # worktree_sync: true   # Default — branch from the fetched remote tip
 # worktree_sync: false  # Branch from local HEAD (offline / pinned base)
 
-# Stale worktree sweep (startup of `hermes -w` + every 6h from the cron ticker, over
+# Stale worktree sweep (startup of `sana -w` + every 6h from the cron ticker, over
 # every repo Hermes created a worktree in). Idle dirty/unpushed trees are archived to
 # refs/hermes/archive/<tree> and removed; `hermes worktree restore <name>` brings one back.
 # worktrees:
@@ -450,16 +450,16 @@ terminal:
   # font_family: "MesloLGS NF"  # Also accepts a CSS stack; blank uses bundled JetBrains Mono.
   timeout: 180
   # HOME policy for tool subprocesses:
-  #   auto    - default: host uses your real HOME; containers use HERMES_HOME/home
+  #   auto    - default: host uses your real HOME; containers use SANA_HOME/home
   #   real    - force your real OS-user HOME
-  #   profile - force HERMES_HOME/home for strict per-profile CLI config isolation
+  #   profile - force SANA_HOME/home for strict per-profile CLI config isolation
   home_mode: "auto"
   docker_mount_cwd_to_workspace: false  # SECURITY: off by default. Opt in to mount the launch cwd into Docker /workspace.
   lifetime_seconds: 300
   # Two process_manage wait/poll calls in a row with no new output on a running background process
   # turn on notify_on_complete for it and tell the agent to stop checking; false = poll as before.
   process_wait_auto_notify: true
-  # A `hermes` / `hermes --tui` session's local tools (terminal, background processes, execute_code)
+  # A `hermes` / `sana --tui` session's local tools (terminal, background processes, execute_code)
   # start with the launching shell's toolchain: PATH, an activated venv and CONDA_* / NODE_* / NVM_* /
   # PYENV_* (plus GOPATH, GOROOT, CARGO_HOME, RUSTUP_HOME, JAVA_HOME), for that session only, when
   # the client runs on the gateway's host (a remote client's session keeps the gateway's toolchain).
@@ -470,7 +470,7 @@ terminal:
   # …KEY, …SECRET, …PASSWORD, …AUTH, …DSN, …WEBHOOK, …CREDS, …BEARER, …COOKIE) and HERMES_* names
   # are never sent: pass secrets with `env_passthrough` instead.
   client_env_passthrough: []  # e.g. ["GEM_HOME", "POETRY_HOME"]
-  # Sudo password belongs in ~/.hermes/.env (SUDO_PASSWORD=...), not config.yaml.
+  # Sudo password belongs in ~/.sana/.env (SUDO_PASSWORD=...), not config.yaml.
   # Interactive CLI/TUI sessions prompt out-of-band when sudo needs a password.
   # Legacy `sudo_password:` here still works as a fallback when SUDO_PASSWORD is unset,
   # including `sudo_password: ""` to suppress interactive prompts, but is deprecated.
@@ -508,7 +508,7 @@ terminal:
 #   # chosen docker_image expects to start as root.
 #   docker_run_as_host_user: true
 #   # Optional: explicitly forward selected env vars into Docker.
-#   # These values come from your current shell first, then ~/.hermes/.env.
+#   # These values come from your current shell first, then ~/.sana/.env.
 #   # Warning: anything forwarded here is visible to commands run in the container.
 #   docker_forward_env:
 #     - "GITHUB_TOKEN"
@@ -524,7 +524,7 @@ terminal:
 # OPTION 4: Singularity/Apptainer container (the official `singularity` plugin)
 # Commands run in a Singularity container (common in HPC environments)
 # Great for: HPC clusters, shared compute environments
-# Install it first: hermes plugins install singularity
+# Install it first: sana plugins install singularity
 # -----------------------------------------------------------------------------
 # terminal:
 #   backend: "singularity"
@@ -574,7 +574,7 @@ terminal:
 # Preferred setup:
 # - Interactive CLI / TUI: leave unset; Hermes probes `sudo -n true` first and
 #   prompts out-of-band (45s timeout, cached for the session only, never in chat).
-# - Headless / Gateway / Messaging: set `SUDO_PASSWORD=...` in `~/.hermes/.env`
+# - Headless / Gateway / Messaging: set `SUDO_PASSWORD=...` in `~/.sana/.env`
 #   (isolated per profile via secret_scope). Use a password valid only in the
 #   target backend (or passwordless sudo in the container/remote), never this
 #   machine's password for a remote/container backend.
@@ -588,7 +588,7 @@ terminal:
 #
 # DEPRECATED: setting `terminal.sudo_password` directly in config.yaml still
 # works as a fallback when `SUDO_PASSWORD` is unset in `.env`, but logs a
-# deprecation warning for plaintext passwords. Move it to `~/.hermes/.env`.
+# deprecation warning for plaintext passwords. Move it to `~/.sana/.env`.
 
 # =============================================================================
 # Security
@@ -617,7 +617,7 @@ terminal:
 #   # Language servers only load code a project ships (its .venv interpreter,
 #   # node_modules TypeScript, svelte.config.js, cargo/Gradle/mix build files)
 #   # in the git worktree of the directory you launched Hermes in or opened
-#   # the session in (hermes -w, a Desktop project, terminal.cwd), or under a
+#   # the session in (sana -w, a Desktop project, terminal.cwd), or under a
 #   # directory listed here. In other checkouts, such as a repository the agent
 #   # cloned, only servers that run no project code start (pinned to
 #   # Hermes-side tools) and the npx tsc / rustfmt lint fallbacks are skipped.
@@ -633,7 +633,7 @@ browser:
   inactivity_timeout: 120
 
   # Local Chromium for browser_exec. Empty executable_path = pm's chromium
-  # (`hermes pm install chromium`), the Docker image's build, or a system
+  # (`sana pm install chromium`), the Docker image's build, or a system
   # chromium where pm builds none (Termux). user_data_dir keeps one persistent
   # profile for every local session (empty = a throwaway profile per session).
   # executable_path: ""
@@ -865,7 +865,7 @@ compression:
 # Tool-result budget (optional)
 # =============================================================================
 # Controls when a large tool result is spilled to disk (full output saved to
-# $HERMES_HOME/cache/spillover, preview + path kept in context). MCP tool
+# $SANA_HOME/cache/spillover, preview + path kept in context). MCP tool
 # results (tools named mcp_*) spill at a tighter 50,000-char threshold than
 # the generic 100K default: MCP servers routinely return un-paginated 20-50K
 # payloads that bloat context and slow every subsequent turn. Nothing is
@@ -913,7 +913,7 @@ compression:
 #   "nous"       - Force Nous Portal (requires: hermes auth add nous)
 #   "gemini"      - Force Google AI Studio direct (requires: GOOGLE_API_KEY or GEMINI_API_KEY)
 #   "ollama-cloud" - Ollama Cloud (requires: OLLAMA_API_KEY)
-#   "codex"       - Force Codex OAuth (requires: hermes model → Codex).
+#   "codex"       - Force Codex OAuth (requires: sana model → Codex).
 #                  Uses gpt-5.3-codex which supports vision.
 #   "main"       - Use your custom endpoint (OPENAI_BASE_URL + OPENAI_API_KEY).
 #                  Works with OpenAI API, local models, or any OpenAI-compatible
@@ -1094,7 +1094,7 @@ hosted_rooms:
 # =============================================================================
 # Session Storage Retention (state.db)
 # =============================================================================
-# ~/.hermes/state.db keeps every session, message, and tool call, plus the
+# ~/.sana/state.db keeps every session, message, and tool call, plus the
 # FTS5 search indexes. Auto-pruning is OFF by default; when enabled, at
 # CLI/gateway/cron startup (at most once per min_interval_hours) Hermes deletes
 # ENDED sessions whose last activity is older than retention_days. While
@@ -1221,9 +1221,9 @@ skills:
   creation_nudge_interval: 15
 
   # External skill directories — share skills across tools/agents without
-  # copying them into ~/.hermes/skills/.  Each path is expanded (~ and ${VAR})
+  # copying them into ~/.sana/skills/.  Each path is expanded (~ and ${VAR})
   # and resolved to an absolute path.  External dirs are read-only: skill
-  # creation always writes to ~/.hermes/skills/.  Local skills take precedence
+  # creation always writes to ~/.sana/skills/.  Local skills take precedence
   # when names collide.
   # external_dirs:
   #   - ~/.agents/skills
@@ -1264,7 +1264,7 @@ agent:
   # sanitiser silently repairs empty non-final turns on the wire copy; after
   # this many heal passes within a 10-minute session window Hermes logs one
   # ERROR (with session id + heal pattern) and sends a ONE-TIME out-of-band
-  # notice to the user suggesting /debug share or `hermes doctor`. The notice
+  # notice to the user suggesting /debug share or `sana doctor`. The notice
   # goes through the status channel only — conversation context and prompt
   # caching are untouched. Set 0 to disable escalation (per-window WARNINGs
   # still fire). Default 3.
@@ -1383,7 +1383,7 @@ agent:
   #      provider prefix optional). First match wins.
   # Value: reasoning effort level (same options as reasoning_effort, dict form included)
   # Override the global reasoning_effort for that specific model.
-  # NOTE: no `hermes config set` support for this key -- edit YAML directly.
+  # NOTE: no `sana config set` support for this key -- edit YAML directly.
   # reasoning_overrides:
   #   "openrouter/anthropic/claude-opus-4.5": "xhigh"
   #   "openai/gpt-5": "low"
@@ -1585,8 +1585,8 @@ platform_toolsets:
 # ─────────────────────────────────────────────────────────────────────────────
 # Available toolsets (use these names in platform_toolsets or the toolsets list)
 #
-# Run `hermes chat --list-toolsets` to see all toolsets and their tools.
-# Run `hermes chat --list-tools` to see every individual tool with descriptions.
+# Run `sana chat --list-toolsets` to see all toolsets and their tools.
+# Run `sana chat --list-tools` to see every individual tool with descriptions.
 # ─────────────────────────────────────────────────────────────────────────────
 #
 # INDIVIDUAL TOOLSETS (compose your own):
@@ -1639,7 +1639,7 @@ platform_toolsets:
 # Tool configuration is managed per-platform via platform_toolsets above.
 # Use `hermes tools` to configure interactively, or edit platform_toolsets directly.
 #
-# CLI override: hermes chat --toolsets terminal,web,file
+# CLI override: sana chat --toolsets terminal,web,file
 
 # =============================================================================
 # MCP (Model Context Protocol) Servers
@@ -1721,7 +1721,7 @@ platform_toolsets:
 #   auto_tts: false
 #   auto_tts_mode: "all"  # "all" (default) | "voice_only"
 #
-# TTS defaults to Edge TTS unless changed in ~/.hermes/config.yaml.
+# TTS defaults to Edge TTS unless changed in ~/.sana/config.yaml.
 # Gemini TTS supports persona/director prompt files, and Gemini 3.1 Flash TTS
 # can use a hidden auxiliary rewrite pass to insert expressive square-bracket
 # audio tags into the TTS script without showing tags in chat.
@@ -1740,7 +1740,7 @@ platform_toolsets:
 #     model: "gemini-3.1-flash-tts-preview"
 #     voice: "Kore"
 #     audio_tags: false
-#     persona_prompt_file: ""  # e.g. ~/.hermes/tts/radio-host.md
+#     persona_prompt_file: ""  # e.g. ~/.sana/tts/radio-host.md
 #   xai:
 #     voice_id: "eve"       # built-in or custom voice ID from xAI Console
 #     language: "en"        # BCP-47 code ("en", "pt-BR") or "auto"
@@ -1953,7 +1953,7 @@ delegation:
                                               # else the parent's route. model_map / profile_routes come from the
                                               # advanced-delegation plugin; a backend that is missing, disabled or
                                               # unavailable fails closed (tool error naming it; /delegation default or
-                                              # `hermes config set delegation.backend default` restores the default).
+                                              # `sana config set delegation.backend default` restores the default).
   # backends:                                 # Each plugin backend's own settings, keyed by its backend name.
   #   model_map:                              # backend: model_map (advanced-delegation)
   #     options:
@@ -2013,7 +2013,7 @@ display:
   #   new:     Show a tool indicator only when the tool changes (skip repeats)
   #   all:     Show every tool call with a short preview (default)
   #   verbose: Full args, results, and debug logs (same as /verbose)
-  #   log:     Silent in chat; append every tool call to ~/.hermes/logs/tool_calls.log (gateway only)
+  #   log:     Silent in chat; append every tool call to ~/.sana/logs/tool_calls.log (gateway only)
   # Toggle at runtime with /verbose in the CLI
   # Independent of show_reasoning: hiding reasoning never hides tool rows.
   # Answer-only (just the final response) is show_reasoning: false plus
@@ -2166,7 +2166,7 @@ display:
   #   sisyphus       — Earthy stone-and-moss theme
   #   charizard      — Fiery orange dragon theme
   #
-  # Custom skins: drop a YAML file in ~/.hermes/skins/<name>.yaml
+  # Custom skins: drop a YAML file in ~/.sana/skins/<name>.yaml
   # Schema (all fields optional, missing values inherit from default):
   #
   #   name: my-theme
@@ -2253,7 +2253,7 @@ display:
 #   on_session_finalize, on_session_reset, subagent_stop
 #
 # First-use consent: each (event, command) pair prompts once on a TTY, then
-# is persisted to ~/.hermes/shell-hooks-allowlist.json.  Non-interactive
+# is persisted to ~/.sana/shell-hooks-allowlist.json.  Non-interactive
 # runs (gateway, cron) need --accept-hooks, HERMES_ACCEPT_HOOKS=1, or the
 # hooks_auto_accept key below.
 #
@@ -2263,15 +2263,15 @@ display:
 # hooks:
 #   pre_tool_call:
 #     - matcher: "terminal"
-#       command: "~/.hermes/agent-hooks/block-rm-rf.sh"
+#       command: "~/.sana/agent-hooks/block-rm-rf.sh"
 #       timeout: 10
 #   post_tool_call:
 #     - matcher: "write_file|patch"
-#       command: "~/.hermes/agent-hooks/auto-format.sh"
+#       command: "~/.sana/agent-hooks/auto-format.sh"
 #   pre_llm_call:
-#     - command: "~/.hermes/agent-hooks/inject-cwd-context.sh"
+#     - command: "~/.sana/agent-hooks/inject-cwd-context.sh"
 #   subagent_stop:
-#     - command: "~/.hermes/agent-hooks/log-orchestration.sh"
+#     - command: "~/.sana/agent-hooks/log-orchestration.sh"
 #
 # hooks_auto_accept: false
 
@@ -2281,7 +2281,7 @@ display:
 # =============================================================================
 # Shared metrics are disabled by default. When enabled, Hermes writes only
 # allowlisted aggregate counters and immutable JSON
-# packages under $HERMES_HOME/telemetry/shared_metrics.
+# packages under $SANA_HOME/telemetry/shared_metrics.
 # Packages include a random profile-scoped ID that stays stable until this
 # directory is deleted. It is not derived from hardware, account, or host data.
 # Successfully exported local history is retained for 30 days; pending deltas
@@ -2305,7 +2305,7 @@ display:
 # Left commented on purpose: this file becomes a new install's config.yaml, and
 # any value written here reads as an answer to the "Help improve Hermes?"
 # question. Hermes writes your answer here when you give it (change it any time
-# with `hermes setup telemetry`).
+# with `sana setup telemetry`).
 # telemetry:
 #   shared_metrics:
 #     enabled: false
@@ -2321,7 +2321,7 @@ auth:
   # no usable login of its own. Their refresh tokens are single-use, so two programs on one login
   # can log each other out; set false to make Hermes use only its own logins.
   adopt_external_logins: true
-  # How `hermes auth add openai-codex` / `hermes model` sign in to OpenAI Codex.
+  # How `hermes auth add openai-codex` / `sana model` sign in to OpenAI Codex.
   #   device_code (default) — open a URL and enter a code.
   #   browser — authorization-code + PKCE on http://localhost:1455/auth/callback (the redirect
   #             OpenAI registered for the Codex client) for organizations that disable the
@@ -2334,13 +2334,13 @@ auth:
 # Update Behavior
 # =============================================================================
 updates:
-  # Disable passive CLI/banner update checks with `hermes config set updates.check false`.
-  # Explicit `hermes update --check` and `hermes update` remain available.
+  # Disable passive CLI/banner update checks with `sana config set updates.check false`.
+  # Explicit `sana update --check` and `sana update` remain available.
   check: true
-  # Backup taken before every `hermes update`:
+  # Backup taken before every `sana update`:
   #   quick - snapshot of small critical state (pairing, cron jobs, config.yaml,
   #           .env, auth.json, profile databases) in state-snapshots/ (default)
-  #   full  - quick plus a zip of HERMES_HOME in backups/; slow on large homes
+  #   full  - quick plus a zip of SANA_HOME in backups/; slow on large homes
   #   off   - no backup
   # pre_update_backup: quick
 
@@ -2359,7 +2359,7 @@ updates:
 # =============================================================================
 # Web Dashboard
 # =============================================================================
-# OAuth gate configuration for `hermes dashboard --host <non-loopback>`.
+# OAuth gate configuration for `sana dashboard --host <non-loopback>`.
 # The bundled Nous Portal plugin reads these on startup; settings here are
 # the canonical surface. Each can be overridden by an environment variable:
 #
@@ -2373,7 +2373,7 @@ updates:
 # so a provisioned-but-not-populated secret can't shadow a valid entry here.
 #
 # Local dev / on-prem deploys should typically set these via config.yaml
-# (the ~/.hermes/.env file is reserved for API keys and secrets).
+# (the ~/.sana/.env file is reserved for API keys and secrets).
 #
 # dashboard:
 #   oauth:
@@ -2435,14 +2435,14 @@ updates:
 #       # (PKCE-only) client — the common case.
 #       #
 #       # This is a CREDENTIAL: prefer setting HERMES_DASHBOARD_OIDC_CLIENT_SECRET
-#       # in ~/.hermes/.env over putting it here in config.yaml.
+#       # in ~/.sana/.env over putting it here in config.yaml.
 #       #   client_secret: ""
 
 # =============================================================================
 # External secret sources
 # =============================================================================
 # Pull provider credentials from external secret managers at process startup
-# instead of storing them in ~/.hermes/.env. Only the manager's bootstrap
+# instead of storing them in ~/.sana/.env. Only the manager's bootstrap
 # credential (e.g. BWS_ACCESS_TOKEN / OP_SERVICE_ACCOUNT_TOKEN) lives in .env
 # (or your shell / desktop session); everything else rotates centrally.
 # Failures never block startup — Hermes warns once and continues with
@@ -2472,7 +2472,7 @@ updates:
 #       enabled: false
 #       max_stale_seconds: 0               # 0 disables stale fallback
 #     override_existing: true              # BSM values win over existing env
-#     auto_install: true                   # lazy-download bws into ~/.hermes/bin
+#     auto_install: true                   # lazy-download bws into ~/.sana/bin
 #
 #   # ---- 1Password (op CLI) -------------------------------------------------
 #   onepassword:

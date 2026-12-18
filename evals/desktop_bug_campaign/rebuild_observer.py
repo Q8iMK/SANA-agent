@@ -13,7 +13,7 @@ from persistence_assembly import live_stores, store_location
 
 
 original_target = server._config_model_target
-marker = Path(os.environ["HERMES_HOME"]) / "fail-rebuild"
+marker = Path(os.environ["SANA_HOME"]) / "fail-rebuild"
 
 
 def config_target():

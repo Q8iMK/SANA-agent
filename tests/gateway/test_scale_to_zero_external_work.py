@@ -15,7 +15,7 @@ import pytest
 
 def _dashboard_backend(home, mode, outcome, channel):
     """Run the real dashboard turn and delegation lifecycles without model/network calls."""
-    os.environ["HERMES_HOME"] = home
+    os.environ["SANA_HOME"] = home
     os.environ["HERMES_TEST_ISOLATION"] = "1"
 
     def no_network(event, _args):
@@ -153,7 +153,7 @@ def _idle_runner():
 def test_detached_backend_work_blocks_idle_until_finished(
     tmp_path, monkeypatch, mode, outcome
 ):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     context = multiprocessing.get_context("spawn")
     channel, worker_channel = context.Pipe()
     backend = context.Process(

@@ -49,7 +49,7 @@ def test_install_panel_names_upstream_repo_and_drops_nous_wording(monkeypatch, u
 def test_unprompted_install_still_discloses_upstream_repo(monkeypatch, tmp_path, force, skip_confirm):
     from hermes_cli import skills_hub as hub_cli
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     bundle = _upstream_bundle(monkeypatch, SAFE_SKILL_MD)
     monkeypatch.setattr("tools.skills_sync_bundled_ops.bundled_skill_for_install", lambda _ident: None)
     monkeypatch.setattr(hub_cli, "_pinned_sources", lambda *_a: [])
@@ -97,7 +97,7 @@ def test_index_fallback_bundle_keeps_upstream_identity(monkeypatch):
         {"name": "brag", "source": "official", "identifier": "official/creative/brag",
          "repo": "example-owner/brag", "path": "skills/brag"},
         {"name": "arxiv", "source": "official", "identifier": "official/research/arxiv",
-         "repo": "NousResearch/hermes-agent", "path": "optional-skills/research/arxiv"},
+         "repo": "Q8iMK/SANA-agent", "path": "optional-skills/research/arxiv"},
     ]}, True
     monkeypatch.setattr(src, "_get_github", lambda: SimpleNamespace(fetch=lambda _ident: SkillBundle(
         **{**fetched.__dict__, "metadata": {}})))
@@ -112,7 +112,7 @@ def test_headless_catalog_install_reports_upstream_repo(monkeypatch, tmp_path):
     from tools.connectors.catalog import HostInstaller, _installed_row
     from tools.skills_hub import HubLockFile
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
 
     def do_install(identifier, **_):
         HubLockFile().record_install(

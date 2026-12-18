@@ -23,7 +23,7 @@ attested_binaries:
   - host/bundled/macos-arm64/reliquary-hermes-host
 known_issues:
   - Linux supports x86-64 and ARM64 with glibc 2.35 or newer. macOS supports Intel and Apple Silicon on macOS 15 or newer.
-  - To approve the new hook when upgrading, run hermes plugins update reliquary in a terminal.
+  - To approve the new hook when upgrading, run sana plugins update reliquary in a terminal.
   - Reinstall after moving a pruned plugin checkout to a different OS or CPU. Hermes may report the pruned executable paths as local edits on update.
   - On Windows, install the matching attested host or build it with scripts/build-native.ps1 before running Hermes memory setup.
   - Semantic processing and recall require a protected Switchboard configuration selected for the profile. Restart the native host after changing the embedding route or credentials.

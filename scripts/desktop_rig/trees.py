@@ -102,7 +102,7 @@ def own_env_python() -> str:
 
 def activate(tree: Path, env: dict) -> str:
     """Run the tree's own activation (it syncs the tree's PM env and stages
-    ``<tree>/.hermes/bin/hermes``, the launcher Desktop's About reads the version from) and
+    ``<tree>/.sana/bin/sana``, the launcher Desktop's About reads the version from) and
     return that env's venv python."""
     done = subprocess.run([str(tree / "scripts" / "hermes-python"), "-c", _VENV_PROBE], cwd=tree,
                           env=env, check=True, capture_output=True, text=True, encoding="utf-8", timeout=1800)

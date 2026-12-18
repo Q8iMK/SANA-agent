@@ -23,7 +23,7 @@ from persistence.sqlite.gateway._routes import ROUTE_FENCE_PREFIX, ROUTE_RETIRED
 
 NOW = 1_800_000_000.0
 OLD = 1_700_000_000.0
-SCOPE, OTHER = "/home/u/.hermes/sessions", ""
+SCOPE, OTHER = "/home/u/.sana/sessions", ""
 
 
 @pytest.fixture(autouse=True)

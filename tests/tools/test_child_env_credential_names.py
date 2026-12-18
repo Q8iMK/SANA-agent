@@ -125,7 +125,7 @@ def test_hermes_own_vault_children_keep_1password_access(sentinels):
 @pytest.mark.parametrize(("profile", "kept"), [("work", True), ("other", False)])
 def test_dashboard_gateway_action_keeps_1password_access_for_its_own_profile_only(
         sentinels, monkeypatch, profile, kept):
-    """A ``hermes -p work dashboard`` restarting its own gateway hands the replacement the
+    """A ``sana -p work dashboard`` restarting its own gateway hands the replacement the
     1Password session/Connect credentials, as a direct restart of that gateway does; an action
     for another profile's gateway never gets them."""
     import hermes_constants
@@ -135,11 +135,11 @@ def test_dashboard_gateway_action_keeps_1password_access_for_its_own_profile_onl
     for name in ("work", "other"):
         (root / "profiles" / name).mkdir(parents=True)
         (root / "profiles" / name / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "work"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "work"))
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
     names = [*OP_VAULT_AUTH, *LOOKALIKES]
     env = _profile_action_environment(["-p", profile, "gateway", "restart"])
-    assert env["HERMES_HOME"] == str(root / "profiles" / profile)
+    assert env["SANA_HOME"] == str(root / "profiles" / profile)
     vault = {k: _sentinel(k) for k in OP_VAULT_AUTH} if kept else dict.fromkeys(OP_VAULT_AUTH)
     assert observe_child(env, names) == {**vault, **_ordinary(LOOKALIKES)}
 
@@ -175,7 +175,7 @@ def test_vault_token_under_its_configured_name_stays_withheld_while_config_canno
     configure(work, vault("NEXT_VAULT_SESSION"))
     assert passed() == [["VAULT_SESSION", "VAULT_SESSIONX"]] * 3
     configure(other, "secrets: [\n")
-    monkeypatch.setenv("HERMES_HOME", str(other))
+    monkeypatch.setenv("SANA_HOME", str(other))
     assert passed() == [sorted(names)] * 3
 
 

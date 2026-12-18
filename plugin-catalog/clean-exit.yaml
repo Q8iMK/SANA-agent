@@ -19,7 +19,7 @@ platforms: [windows]
 screenshots:
   - https://raw.githubusercontent.com/ladyFaye1998/hermes-clean-exit/1df8501113e5a195fef3794e660ac3839900987f/docs/restore.png
 known_issues:
-  - Requires Hermes Desktop with a local Windows profile.
+  - Requires SANA Desktop with a local Windows profile.
   - Tracks new files written through native write_file with absolute paths. Shell-created files are outside this scope.
   - Archives selected files individually. Review the resulting file list if a batch is interrupted.
 capabilities:

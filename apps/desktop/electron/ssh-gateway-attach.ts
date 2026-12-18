@@ -6,7 +6,7 @@ export { sshGatewayAttachErrorKind, withSshGatewayAttachKind } from '../../share
 import { GATEWAY_TICKET_PURPOSES, type GatewayEndpoint, type GatewayTicketPurpose } from './local-gateway'
 /**
  * Desktop's SSH connection to the remote host's own Hermes gateway: the host commands
- * `hermes gateway tickets --probe|--serve --json` and `hermes gateway attach [--start] --json`
+ * `sana gateway tickets --probe|--serve --json` and `sana gateway attach [--start] --json`
  * (hermes_cli/gateway_runtime_tickets.py, hermes_cli/gateway_runtime_cli.py).
  *
  * - The probe runs once per connect. Only a definite answer that the host lacks it (the command
@@ -190,7 +190,7 @@ export function probeCommand(hermes: RemoteHermesCommand, timeoutMs = PROBE_TIME
 }
 
 /**
- * `hermes gateway tickets --probe --json`: the probe for a usable host, null for a host whose
+ * `sana gateway tickets --probe --json`: the probe for a usable host, null for a host whose
  * Hermes definitely lacks it. A run that ends without an answer (timeout, dropped transport,
  * killed CLI) is retried; if every attempt is indeterminate this throws
  * `gateway-probe-indeterminate`, so a slow host never gets a private serve beside its gateway.
@@ -317,7 +317,7 @@ function attachable(payload: any): boolean {
 }
 
 /**
- * `hermes gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
+ * `sana gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
  * gateway's own message. `kind`: `gateway-not-running` (service session, nothing running),
  * `gateway-attach-retry` (still starting, going away, command could not finish: try again as a lost
  * connection), `gateway-attach-refused` (any other refusal: shown as is).
@@ -333,14 +333,14 @@ export async function attachSshGateway(
   try {
     stdout = await ssh.exec(command, { timeoutMs })
   } catch (cause: any) {
-    throw attachError(`Could not run hermes gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
+    throw attachError(`Could not run sana gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
   }
 
   const code = Number(/__HERMES_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
   const payload = lastJsonLine(stdout.replace(/__HERMES_DESKTOP_EXIT=\d+/, ''))
 
   if (!payload) {
-    throw attachError(`hermes gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
+    throw attachError(`sana gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
   }
 
   if (code === 0 && attachable(payload) && payload.endpoint) {
@@ -477,7 +477,7 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
     deps.probe === undefined ? await probeSshGateway(deps.ssh, deps.hermes, { assertCurrent: deps.assertCurrent, deadlineAt, now }) : deps.probe
 
   if (!probe) {
-    log('host has no usable hermes gateway tickets; keeping the private serve path')
+    log('host has no usable sana gateway tickets; keeping the private serve path')
 
     return null
   }

@@ -1447,11 +1447,11 @@ def _sdk_unavailable_error(server_name: str) -> ImportError:
         return ImportError(
             f"MCP server '{server_name}' requires the 'mcp' Python SDK, but importing it "
             f"failed ({_MCP_SDK_IMPORT_ERROR}). It is retried on the next connect; if this persists, "
-            "run `hermes pm repair`."
+            "run `sana pm repair`."
         )
     return ImportError(
         f"MCP server '{server_name}' requires the 'mcp' Python SDK, but it is not "
-        "installed. Run `hermes setup` to install MCP support, then retry."
+        "installed. Run `sana setup` to install MCP support, then retry."
     )
 
 

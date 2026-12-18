@@ -82,7 +82,7 @@ def test_estimator_empty_inputs():
 
 def test_explicit_user_config_overrides_default(monkeypatch, tmp_path):
     """If the user explicitly sets a stale_timeout, the new defaults don't apply."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / ".env").write_text("", encoding="utf-8")
     _write_config(tmp_path, """\
 providers:

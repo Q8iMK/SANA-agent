@@ -14,10 +14,10 @@ description: "设置并使用 1Password CLI (op)"
 
 | | |
 |---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/security/1password` 安装 |
+| 来源 | 可选 — 通过 `sana skills install official/security/1password` 安装 |
 | 路径 | `optional-skills/security/1password` |
 | 版本 | `1.2.0` |
-| 作者 | arceus77-7，由 Hermes Agent 增强 |
+| 作者 | arceus77-7，由 SANA Agent 增强 |
 | 许可证 | MIT |
 | 平台 | linux, macos, windows |
 | 标签 | `security`, `secrets`, `1password`, `op`, `cli` |
@@ -63,7 +63,7 @@ description: "设置并使用 1Password CLI (op)"
 
 ### 服务账户（Hermes 自身的密钥解析，或你自己的 shell）
 
-`${HERMES_HOME:-~/.hermes}/.env` 中的服务账户令牌让 Hermes 在启动时为其提供商密钥解析 `op://` 引用
+`${SANA_HOME:-~/.sana}/.env` 中的服务账户令牌让 Hermes 在启动时为其提供商密钥解析 `op://` 引用
 （`hermes secrets onepassword setup`）。它会从 agent 启动的进程中移除，因此通过 Hermes 终端运行的 `op`
 看不到它。如需直接用该令牌运行 `op`，请在 Hermes 之外你自己的 shell 中执行：
 

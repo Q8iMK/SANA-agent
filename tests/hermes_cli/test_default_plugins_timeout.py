@@ -39,7 +39,7 @@ def home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-timeout-1")
     monkeypatch.setattr(default_plugins, "default_entries", lambda: [entry_from_mapping(_entry_dict("langfuse"), "langfuse")])
     monkeypatch.setattr(pc, "fetch_live_catalog", lambda **kwargs: {"entries": [_entry_dict("langfuse")]})
@@ -203,7 +203,7 @@ def test_slow_catalog_discovery_is_bounded_by_timeout_and_returns_3(tmp_path, mo
     home.mkdir()
     release_file = tmp_path / "release-discovery"
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-uncached-1")
     monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home])
     monkeypatch.setattr(pc, "fetch_live_catalog", lambda **_k: pytest.fail("parent must not fetch catalog synchronously"))
@@ -302,10 +302,10 @@ def test_profile_create_timeout_hands_off_to_one_child_for_that_home(tmp_path, m
     from hermes_cli import profiles
     from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr(default_plugins, "PROFILE_CREATE_ENSURE_TIMEOUT", 0.3)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     (root / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n", encoding="utf-8")

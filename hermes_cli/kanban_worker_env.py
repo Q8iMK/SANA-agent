@@ -36,8 +36,8 @@ _HOST_NAMES = frozenset({
     # host-wide gateway lock directory (else a cold-started gateway takes a different "host" lock),
     # the no-install policy, the state folder a launcher named, and the shared board root and its
     # lock's busy timeout.
-    "HERMES_HOME", "HERMES_REAL_HOME", "HERMES_SCRATCH_DIR", "HERMES_RUNTIME_DIR", "HERMES_INSTALL_ROOT",
-    "HERMES_PYTHON_SRC_ROOT", "HERMES_DATA_DIR_SUFFIX", "HERMES_HOME_MODE", "HERMES_MANAGED",
+    "SANA_HOME", "HERMES_REAL_HOME", "HERMES_SCRATCH_DIR", "HERMES_RUNTIME_DIR", "HERMES_INSTALL_ROOT",
+    "HERMES_PYTHON_SRC_ROOT", "SANA_DATA_DIR_SUFFIX", "SANA_HOME_MODE", "HERMES_MANAGED",
     "HERMES_CONTAINER", "HERMES_SKIP_CHMOD", "HERMES_GATEWAY_LOCK_DIR", "HERMES_DISABLE_LAZY_INSTALLS",
     "HERMES_INSTALL_STATE_DIR", "HERMES_KANBAN_HOME", "HERMES_KANBAN_BUSY_TIMEOUT_MS",
     # The administrator-managed scope directory (an IT bootstrap override, never in any profile's

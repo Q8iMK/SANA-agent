@@ -26,7 +26,7 @@ from hermes_cli.left_core_migration.provider_use import (
 )
 
 
-# ``terminal.*`` keys a left-core plugin still reads -> the ``.env`` copy core's ``hermes config set`` also
+# ``terminal.*`` keys a left-core plugin still reads -> the ``.env`` copy core's ``sana config set`` also
 # wrote. Not in DEFAULT_CONFIG (a seeded default would hide the plugin's env fallback), so ``config
 # set/get`` recognise them here, and ``config unset`` removes that copy too: the plugin falls back to it,
 # and the old value would return instead of the default.
@@ -56,7 +56,7 @@ class LeftCoreFeature:
     toolsets: tuple[str, ...] = ()
     # Platforms whose core default composite (``hermes-<platform>``) never carried those toolsets.
     off_platforms: tuple[str, ...] = ()
-    # Core carried the toolsets in *platform*'s own ``hermes-<platform>`` bundle only (and ``hermes-gateway``):
+    # Core carried the toolsets in *platform*'s own ``hermes-<platform>`` bundle only (and ``sana-gateway``):
     # *off_platforms* is derived, every other platform core knows plus every platform a LEFT_CORE row moved
     # out (:func:`_derive_off_platforms`), so the order two platform moves land in cannot leave one stale.
     own_platform_only: bool = False
@@ -67,7 +67,7 @@ class LeftCoreFeature:
     # ``agent.disabled_toolsets`` takes them for platforms on a default composite.
     replaces_toolsets: tuple[str, ...] = ()
     # Core-era toolset names that resolved to the plugin's tools (core's ``hermes-yuanbao`` bundle: the
-    # core tools plus the yb_* tools; ``hermes-gateway``, which included it). ``agent.disabled_toolsets``
+    # core tools plus the yb_* tools; ``sana-gateway``, which included it). ``agent.disabled_toolsets``
     # naming one disabled those tools; neither name reaches them now, so the one-time scope conversion disables
     # the plugin's toolsets there too. Unlike *replaces_toolsets*, nothing else is turned off.
     legacy_toolsets: tuple[str, ...] = ()
@@ -95,7 +95,7 @@ class LeftCoreFeature:
     old_cli: tuple[str, ...] = ()
     # Key of the bundled plugin core shipped (``observability/langfuse``). It stays an alias of the
     # catalog plugin in ``plugins.enabled`` / ``plugins.disabled`` (the loader's gate, an
-    # administrator's pinned list) and for every `hermes plugins <verb>` (:func:`legacy_plugin_alias`).
+    # administrator's pinned list) and for every `sana plugins <verb>` (:func:`legacy_plugin_alias`).
     plugin_key: str = ""
     # Other names that bundled plugin was listed under (its manifest ``name:``, ``yuanbao-platform``): the
     # same alias as *plugin_key*, so core's old disable keeps holding for the catalog plugin.
@@ -248,7 +248,7 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
                      "YUANBAO_ALLOWED_USERS", "YUANBAO_ALLOW_ALL_USERS", "YUANBAO_HOME_CHANNEL",
                      "YUANBAO_HOME_CHANNEL_NAME"),
         toolsets=("yuanbao",), own_platform_only=True,
-        legacy_toolsets=("hermes-yuanbao", "hermes-gateway"),
+        legacy_toolsets=("hermes-yuanbao", "sana-gateway"),
         platform="yuanbao", enable_env=("YUANBAO_APP_ID", "YUANBAO_APP_SECRET"), notice=_yuanbao_notice,
     ),
     LeftCoreFeature(
@@ -287,7 +287,7 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
         plugin="weixin", label="Weixin", in_use=weixin_in_use, plugin_key="platforms/weixin",
         plugin_names=("weixin-platform",),
         unchanged="WEIXIN_* settings, platforms.weixin, WEIXIN_HOME_CHANNEL, the QR-login account files and "
-                  "`hermes gateway setup` are unchanged",
+                  "`sana gateway setup` are unchanged",
         secret_env=("WEIXIN_TOKEN",),
         private_env=("WEIXIN_ACCOUNT_ID", "WEIXIN_ALLOWED_USERS", "WEIXIN_ALLOW_ALL_USERS", "WEIXIN_BASE_URL",
                      "WEIXIN_CDN_BASE_URL", "WEIXIN_DM_POLICY", "WEIXIN_GROUP_ALLOWED_USERS", "WEIXIN_GROUP_POLICY",
@@ -315,7 +315,7 @@ LEFT_CORE: tuple[LeftCoreFeature, ...] = (
         secret_env=("FEISHU_APP_SECRET", "FEISHU_ENCRYPT_KEY", "FEISHU_VERIFICATION_TOKEN"),
         private_env=FEISHU_PRIVATE_ENV,
         toolsets=("feishu_doc", "feishu_drive"), own_platform_only=True,
-        legacy_toolsets=("hermes-feishu", "hermes-gateway"), native_on_own_platform=True,
+        legacy_toolsets=("hermes-feishu", "sana-gateway"), native_on_own_platform=True,
         platform="feishu", enable_env=("FEISHU_APP_ID", "FEISHU_APP_SECRET"), notice=_feishu_notice,
         converted_notice=_feishu_override_notice,
     ),

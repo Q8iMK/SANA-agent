@@ -16,7 +16,7 @@ from pm.package import Runner
 from pm.registry import get_package
 from pm.store import current_target, tree_digest
 
-_REAL_HERMES_HOME = Path.home() / ".hermes"  # Captured before per-test HOME isolation.
+_REAL_SANA_HOME = Path.home() / ".sana"  # Captured before per-test HOME isolation.
 
 
 def _register_installed_tool(name, executable, companions=()):
@@ -47,13 +47,13 @@ def node_store(tmp_path, monkeypatch):
         pytest.skip("requires an already-installed Node executable")
     # The fixture hashes its input. Never read the developer's live PM store to
     # fabricate a temporary one; CI's external Node still exercises this path.
-    if Path(node).absolute().is_relative_to(_REAL_HERMES_HOME):
+    if Path(node).absolute().is_relative_to(_REAL_SANA_HOME):
         pytest.skip("requires a Node binary outside the real Hermes home")
     monkeypatch.setenv("PATH", str(Path(node).parent))
     home = tmp_path / "home"
     home.mkdir()
     store = home / "tools"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
     lock_path = tmp_path / "lock.json"
@@ -96,7 +96,7 @@ def test_passive_discovery_never_installs_or_repairs_a_legacy_tree(tmp_path, mon
     legacy.parent.mkdir(parents=True)
     legacy.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
     legacy.chmod(0o755)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(home / "tools"))
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
     monkeypatch.setenv("PATH", "")
@@ -302,7 +302,7 @@ def test_adapter_availability_never_provisions_missing_node(tmp_path, monkeypatc
     from plugins.platforms.photon import adapter as photon
     from plugins.platforms.whatsapp import adapter as whatsapp
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "missing-tools"))
     monkeypatch.setenv("PATH", "")
     monkeypatch.delenv("PHOTON_NODE_BIN", raising=False)

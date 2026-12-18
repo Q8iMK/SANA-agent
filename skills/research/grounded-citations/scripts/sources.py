@@ -42,7 +42,7 @@ Ledger path resolution (first wins):
   --ledger PATH
   --report DIR [--worker NAME]
   $HERMES_CITATION_LEDGER
-  $HERMES_HOME/cache/citations/ledger.json
+  $SANA_HOME/cache/citations/ledger.json
 """
 
 from __future__ import annotations

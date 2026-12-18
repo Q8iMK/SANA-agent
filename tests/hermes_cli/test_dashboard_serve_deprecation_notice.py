@@ -1,4 +1,4 @@
-"""``hermes dashboard`` / ``hermes serve`` say they are deprecated: one line on a terminal's stderr once the server is
+"""``sana dashboard`` / ``hermes serve`` say they are deprecated: one line on a terminal's stderr once the server is
 ready, and an epilog in ``--help``. Print-only: the first line a program reads (the ready or port-in-use sentinel)
 stays first, piped or on one terminal with stderr; a refusal prints what it always did; a backend an app starts for
 itself (``--isolated``, ``HERMES_DESKTOP``) gets no line."""
@@ -17,7 +17,7 @@ from hermes_cli.subcommands import dashboard as dashboard_cmd
 from hermes_cli.subcommands.dashboard import DASHBOARD_DEPRECATION, SERVE_DEPRECATION, build_serve_parser
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-_DRY_RUN = "`hermes gateway migrate --backends`"
+_DRY_RUN = "`sana gateway migrate --backends`"
 
 
 class _Tty(io.StringIO):
@@ -71,7 +71,7 @@ def test_no_docs_copy_of_the_dashboard_wording_promises_a_move():
     copies = ["apps/docs/content/en/reference/cli-commands.md", "apps/docs/content/en/user-guide/features/web-dashboard.md"]
     for rel in copies:
         text = (REPO_ROOT / rel).read_text(encoding="utf-8")
-        assert "`hermes update` moves" not in text, rel
+        assert "`sana update` moves" not in text, rel
         assert _DRY_RUN in text, rel
 
 
@@ -98,7 +98,7 @@ def _env(tmp_path: Path, **extra) -> dict:
     home.mkdir(exist_ok=True)
     env = {k: v for k, v in os.environ.items()
            if k not in ("HERMES_DESKTOP", "HERMES_DASHBOARD_SESSION_TOKEN", "HERMES_DESKTOP_READY_FILE")}
-    env.update(HERMES_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=str(REPO_ROOT), PYTHONUNBUFFERED="1", **extra)
+    env.update(SANA_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=str(REPO_ROOT), PYTHONUNBUFFERED="1", **extra)
     return env
 
 

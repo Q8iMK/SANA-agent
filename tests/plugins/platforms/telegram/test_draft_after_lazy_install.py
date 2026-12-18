@@ -24,7 +24,7 @@ _FIRST_RUN_PROBE = r"""
 import asyncio, importlib.abc, json, os, sys
 from unittest.mock import AsyncMock, MagicMock
 home = sys.argv[1]
-os.environ["HERMES_HOME"] = home
+os.environ["SANA_HOME"] = home
 with open(os.path.join(home, "config.yaml"), "w", encoding="utf-8") as fh:
     fh.write("platforms:\n  telegram:\n    enabled: true\n    token: '123456:offline'\n")
 class Block(importlib.abc.MetaPathFinder):

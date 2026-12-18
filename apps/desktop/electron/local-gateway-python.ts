@@ -15,7 +15,7 @@ interface TicketEndpoint {
 
 // Reuse the runtime's bounded control client: POSIX home/ACL/socket checks and
 // Windows pipe server PID/SID validation have one canonical implementation.
-// Profile-blind: `home` comes from each request's endpoint, never HERMES_HOME, so one
+// Profile-blind: `home` comes from each request's endpoint, never SANA_HOME, so one
 // helper process can serve every local profile.
 const TICKET_SCRIPT = `
 import json, os, sys
@@ -302,7 +302,7 @@ export function mintGatewayTicketWithPython(
   purpose: GatewayTicketPurpose
 ): Promise<string> {
   // Identity travels in each request, never in this env: TICKET_SCRIPT resolves `home` from
-  // request['endpoint'] and _session_ticket mints from that home, so neither reads HERMES_HOME.
+  // request['endpoint'] and _session_ticket mints from that home, so neither reads SANA_HOME.
   // Adding the profile here keyed one helper per profile — a cold Windows CreateProcessW on the
   // UI thread for every profile, every five-minute refresh (#163475).
   const env = { ...process.env, ...backend.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }

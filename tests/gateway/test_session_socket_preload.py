@@ -79,8 +79,8 @@ async def test_a_preload_never_awaited_logs_no_unretrieved_exception(monkeypatch
 def _attach_scope(ticket):
     return {'type': 'websocket', 'path': '/api/ws', 'scheme': 'ws', 'query_string': b'',
             'client': ('127.0.0.1', 1234), 'server': ('127.0.0.1', 9999),
-            'headers': [(b'sec-websocket-protocol', ('hermes-gateway-v1, hermes-gateway-ticket.' + ticket).encode())],
-            'subprotocols': ['hermes-gateway-v1', 'hermes-gateway-ticket.' + ticket]}
+            'headers': [(b'sec-websocket-protocol', ('sana-gateway-v1, sana-gateway-ticket.' + ticket).encode())],
+            'subprotocols': ['sana-gateway-v1', 'sana-gateway-ticket.' + ticket]}
 
 
 async def _attach_while_loading(tmp_path, monkeypatch, *, during_load, purpose='interactive'):

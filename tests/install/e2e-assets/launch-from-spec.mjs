@@ -12,7 +12,7 @@
  *
  * Usage (current CI checkout with locked driver dependencies):
  *   node launch-from-spec.mjs --spec /path/launch-spec.json \
- *     [--result $HERMES_HOME/.hermes-update-result.json] \
+ *     [--result $SANA_HOME/.hermes-update-result.json] \
  *     [--expect-sha <sha> --repo-dir <install dir>] [--no-update]
  *
  * --no-update: require a real desktop chat, then close gracefully.
@@ -228,7 +228,7 @@ async function main() {
   phase('about-update');
   const updateNow = await waitForUpdate(window, ui);
   const observe = observeSourceUpdate({
-    home: spec.env.HERMES_HOME,
+    home: spec.env.SANA_HOME,
     resultPath: values.result,
     expectSha: values['expect-sha'],
   });

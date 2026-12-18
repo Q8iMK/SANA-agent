@@ -26,7 +26,7 @@ def test_a_restart_mid_boot_keeps_the_legacy_run_intent(
 
     home, scandir = tmp_path / "data", tmp_path / "svc"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     # What HERMES_GATEWAY_BOOTSTRAP_STATE seeds on a fresh volume: no desired_state.
     (home / "gateway_state.json").write_text(json.dumps({"gateway_state": seeded}) + "\n", encoding="utf-8")
 

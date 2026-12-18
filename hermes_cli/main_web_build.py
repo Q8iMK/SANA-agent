@@ -15,7 +15,7 @@ from pathlib import Path
 logger = logging.getLogger("hermes_cli.main")
 
 # Checkout fingerprint the bytecode cache was last validated against. Lives next
-# to the checkout (NOT in HERMES_HOME): __pycache__ is per-checkout state shared
+# to the checkout (NOT in SANA_HOME): __pycache__ is per-checkout state shared
 # by every profile.
 _BYTECODE_FINGERPRINT_FILE = ".bytecode-fingerprint"
 
@@ -92,13 +92,13 @@ def _prune_dropped_directories(root: Path, recorded_fingerprint: str) -> int:
 def _sweep_stale_bytecode_if_checkout_changed() -> None:
     """Clear ``__pycache__`` at launch when the checkout fingerprint changed since the last sweep.
 
-    Update-time clears can't close the stale-bytecode class: ``hermes update`` runs
+    Update-time clears can't close the stale-bytecode class: ``sana update`` runs
     the PRE-pull updater code and manual pulls never run it. Cheap file reads, no
     git subprocess. Never raises.
 
     The stale-bytecode bug class (issues #6207, #60242; Dhruv's WhatsApp ``cannot import name
     'parse_model_flags_detailed'`` report) has one shared shape: the checkout's ``.py`` files change (git
-    pull inside ``hermes update``, a manual ``git pull``, a ZIP update, a file-sync restore) while
+    pull inside ``sana update``, a manual ``git pull``, a ZIP update, a file-sync restore) while
     ``__pycache__`` retains bytecode from the previous revision, and a later process trusts the stale
     ``.pyc`` instead of the fresh source.
     """

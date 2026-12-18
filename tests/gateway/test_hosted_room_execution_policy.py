@@ -261,7 +261,7 @@ def test_policy_drift_requires_reauthorization_without_retry():
 
 def _two_profile_homes(tmp_path, monkeypatch) -> None:
     """alpha is the launch/active home (``HERMES_PROFILE=alpha``); beta is a served sibling."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     for name, turns in (("alpha", 12), ("beta", 7)):
         home = root / "profiles" / name
         home.mkdir(parents=True)
@@ -274,7 +274,7 @@ def _two_profile_homes(tmp_path, monkeypatch) -> None:
     alpha = root / "profiles" / "alpha"
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: root)
     monkeypatch.setattr(gateway_run, "_hermes_home", alpha)
-    monkeypatch.setenv("HERMES_HOME", str(alpha))
+    monkeypatch.setenv("SANA_HOME", str(alpha))
     monkeypatch.setenv("HERMES_PROFILE", "alpha")
     monkeypatch.delenv("HERMES_YOLO_MODE", raising=False)
 

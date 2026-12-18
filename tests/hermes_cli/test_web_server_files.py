@@ -63,7 +63,7 @@ def local_files_client(monkeypatch, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.delenv("HERMES_DASHBOARD_FILES_ROOT", raising=False)
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SANA_HOME", raising=False)
     monkeypatch.setenv("HOME", str(home))
 
     client, prev_auth_required, prev_bound_host = _client_with_app_state()
@@ -247,7 +247,7 @@ def test_download_resolves_paths_in_the_originating_profile_session(
     client, home = local_files_client
     monkeypatch.setattr(Path, "home", lambda: home)
     hermes_home = home / "isolated-hermes"
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     session_cwd = home / "project"
     session_cwd.mkdir()
     gateway_cwd = home / "gateway"
@@ -524,7 +524,7 @@ def test_a_locked_root_still_reads_back_the_images_the_browser_just_uploaded(
     monkeypatch.setattr(web_server.app.state, "ui_surface", "webapp", raising=False)
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "uploads").mkdir()
     (home / "uploads" / "notes.txt").write_text("not a staged upload", encoding="utf-8")
     (home / "memories.md").write_text("profile file", encoding="utf-8")
@@ -854,7 +854,7 @@ def test_other_credential_store_basenames_blocked(forced_files_client):
     """Regression: the managed-files guard must cover the same credential
     basenames as gateway.platforms.base._ROOT_CREDENTIAL_FILES and
     agent.file_safety.get_read_block_error, not just .env — an operator can
-    point the managed root at HERMES_HOME itself (#57505), which contains
+    point the managed root at SANA_HOME itself (#57505), which contains
     all of these live secret stores."""
     client, root = forced_files_client
     root.mkdir(parents=True, exist_ok=True)
@@ -948,7 +948,7 @@ def test_the_migration_backups_and_record_are_refused_like_env(forced_files_clie
     listed, read, streamed, downloaded or written. Matched without regard to case."""
     client, root = forced_files_client
     home = root / "hermes-home"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     profile = home / "profiles" / "work"
     (home / ".env").parent.mkdir(parents=True)
     (home / ".env").write_text("OPENAI_API_KEY=fixture-only\n", encoding="utf-8")
@@ -978,7 +978,7 @@ def test_an_unrelated_projects_backend_migration_names_are_ordinary_files(forced
     """Outside a Hermes home the two names are a project's own: listed, read, downloaded and written as any file
     (nothing changes for a user who never migrated)."""
     client, root = forced_files_client
-    monkeypatch.setenv("HERMES_HOME", str(root / "hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(root / "hermes-home"))
     project = root / "work" / "some-project"
     (project / "backend_migration").mkdir(parents=True)
     readme = project / "backend_migration" / "README.md"
@@ -1159,7 +1159,7 @@ def _refused_writes(client, target):
 def test_managed_writes_refuse_sensitive_paths(forced_files_client):
     """#85387: upload, upload-stream, mkdir and delete refuse the same credential
     files the read side hides, so an operator who points the managed root at
-    HERMES_HOME cannot have .env / config.yaml overwritten or removed through it."""
+    SANA_HOME cannot have .env / config.yaml overwritten or removed through it."""
     client, root = forced_files_client
     root.mkdir(parents=True, exist_ok=True)
     env_file = root / ".env"
@@ -1346,7 +1346,7 @@ def test_files_router_loads_and_guards_migration_stores_against_n1_file_safety(t
     import agent
     import agent.file_safety as real_file_safety
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "backend_migration").mkdir(parents=True)
     backup = home / "backend_migration" / "config.yaml"
     backup.write_text("backup\n", encoding="utf-8")
@@ -1359,7 +1359,7 @@ def test_files_router_loads_and_guards_migration_stores_against_n1_file_safety(t
     readme.write_text("# docs\n", encoding="utf-8")
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     legacy_safety = ModuleType("agent.file_safety")
     for attr, val in vars(real_file_safety).items():

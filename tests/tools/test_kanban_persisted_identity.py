@@ -1,7 +1,7 @@
 """Board identity follows the profile a kanban call runs FOR, never the generic ``"worker"``.
 
 ``kanban_comment`` / ``kanban_create`` used to read ``os.environ["HERMES_PROFILE"]`` and fall back to
-``"worker"``. A multiplexed per-profile cron tick binds the profile as a ``HERMES_HOME`` override and
+``"worker"``. A multiplexed per-profile cron tick binds the profile as a ``SANA_HOME`` override and
 never mirrors it into ``os.environ``, so every card comment a served profile's turn wrote was
 authored ``"worker"`` (#119859). ``hermes_cli.profiles.current_profile_name`` is the one resolver:
 the bound override first, the dispatcher's ``HERMES_PROFILE`` pin only outside an override, the
@@ -22,7 +22,7 @@ def board_env(tmp_path, monkeypatch):
     root = tmp_path / "hroot"
     for name in ("alpha", "beta"):
         (root / "profiles" / name).mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     for var in ("HERMES_PROFILE", "HERMES_PROFILE_NAME", "HERMES_SESSION_ID", "HERMES_KANBAN_DB",
                 "HERMES_KANBAN_HOME", "HERMES_KANBAN_BOARD", "HERMES_KANBAN_WORKSPACES_ROOT"):
         monkeypatch.delenv(var, raising=False)

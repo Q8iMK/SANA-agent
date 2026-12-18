@@ -30,7 +30,7 @@ def _has_serve_headless(env: dict[str, str]) -> bool:
 @pytest.mark.usefixtures("child_env")
 def test_child_and_gateway_env_builders_drop_serve_headless(tmp_path, monkeypatch):
     """All subprocess and gateway child-env builders strip HERMES_SERVE_HEADLESS (any casing)."""
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SANA_HOME"])
     named = root / "profiles" / "work"
     named.mkdir(parents=True)
     monkeypatch.setenv("HERMES_SERVE_HEADLESS", "1")

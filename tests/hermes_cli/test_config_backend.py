@@ -66,7 +66,7 @@ class TestBootstrapSelector:
     @pytest.fixture(autouse=True)
     def fresh_bootstrap(self, home, monkeypatch):
         from plugins.config_backends import remote
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.delenv("HERMES_CONFIG_INSTANCE_ID", raising=False)
         monkeypatch.setattr(cb, "_BOOTSTRAPPED", False)
         remote._reset_for_tests()
@@ -186,13 +186,13 @@ class _RecordingBackend(cb.FileBackend):
 
 @pytest.fixture
 def recording(monkeypatch, tmp_path):
-    """A fresh HERMES_HOME with a config.yaml and every config read/write recorded."""
+    """A fresh SANA_HOME with a config.yaml and every config read/write recorded."""
     from hermes_cli import config as config_mod
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(
         "# hand-tuned\nmodel:\n  default: my-model\nsecrets:\n  sources: []\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for cache in (config_mod._LOAD_CONFIG_CACHE, config_mod._RAW_CONFIG_CACHE):
         cache.clear()
     backend = _RecordingBackend()

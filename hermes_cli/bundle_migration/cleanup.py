@@ -1,7 +1,7 @@
 """Scoped bundle-safe cleanup for migrating an existing source install to a bundled Desktop app.
 
 Never calls ``hermes_cli.uninstall._perform_uninstall`` wholesale:
-- preserves all user data under ``HERMES_HOME`` and Electron ``userData``;
+- preserves all user data under ``SANA_HOME`` and Electron ``userData``;
 - preserves ``~/.local/bin`` on shell ``PATH`` so bundled CLI symlinks keep working;
 - never touches the running bundled app or bundled ``agent-payload`` symlinks;
 - refuses to delete dirty, unpushed, forked, or custom-path checkouts;
@@ -87,7 +87,7 @@ def _source_path_matcher(source_root: Path, hermes_home: Path, deleting: bool) -
         raw_targets.add(str((hermes_home / "node").resolve()).rstrip("/"))
     else:
         # Retaining the tree also retains its tools and the separately installed Node runtime.
-        raw_targets = {f"{root}/{env}/bin" for root in raw_targets for env in (".hermes", "venv", ".venv")}
+        raw_targets = {f"{root}/{env}/bin" for root in raw_targets for env in (".sana", "venv", ".venv")}
     home_str = str(Path.home().resolve()).rstrip("/")
     expanded: set[str] = set()
     for target in raw_targets:
@@ -360,7 +360,7 @@ def _generated_source_entry(entry: Path, source_root: Path) -> bool:
     render = (
         menu._render_legacy_alias_entry if entry.name == menu.LEGACY_DESKTOP_ENTRY_NAME else menu.render_desktop_entry
     )
-    commands = (source_root / folder / "bin" / "hermes" for folder in (".hermes", "venv", ".venv"))
+    commands = (source_root / folder / "bin" / "hermes" for folder in (".sana", "venv", ".venv"))
     return any(
         text == render(f"{menu._quote_exec_arg(str(command))} {tail}", icon)
         for command in commands

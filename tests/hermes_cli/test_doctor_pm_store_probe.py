@@ -30,7 +30,7 @@ def tool_store(tmp_path, monkeypatch):
     primary = tmp_path / "payload" / "tools"
     primary.mkdir(parents=True)
     (primary.parent / "manifest.json").write_text("{}", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(primary))
     monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)

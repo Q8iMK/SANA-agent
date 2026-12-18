@@ -1,6 +1,6 @@
 """``hermes pause`` / ``hermes resume`` — the global emergency stop.
 
-``pause`` writes the ESTOP sentinel at ``$HERMES_HOME/ESTOP``; cron, kanban and new gateway
+``pause`` writes the ESTOP sentinel at ``$SANA_HOME/ESTOP``; cron, kanban and new gateway
 turns halt on their next check (in-flight work is never killed). Every local turn is a gateway
 turn, so interactive CLI, TUI and Desktop turns are held too, with ``agent.estop.paused_reply``'s
 notice. ``resume`` removes it and operation resumes on the next tick — no restart. Ported from gastownhall/gastown estop.go (MIT).

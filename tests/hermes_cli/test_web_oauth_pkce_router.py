@@ -43,13 +43,13 @@ def _home() -> Path:
 @pytest.fixture
 def pkce_app(monkeypatch, tmp_path, request):
     """Register a loopback PKCE provider; return (client, provider, hooks) where ``hooks`` carries the
-    token-exchange gate and records each exchange/save with the HERMES_HOME it ran in."""
+    token-exchange gate and records each exchange/save with the SANA_HOME it ran in."""
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
 
     from hermes_cli.web_routers import oauth as oauth_router
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
     provider_name = f"test-pkce-router-{request.node.name[:24].replace('_', '-')}"
     hooks: dict[str, Any] = {

@@ -94,7 +94,7 @@ def test_every_billing_command_reads_one_lookup_verdict(case, command, tmp_path,
     portal = _Portal(token_answer, endpoint_answer)
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", portal.origin)
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     monkeypatch.delenv("HERMES_DEV_SUBSCRIPTION_FIXTURE", raising=False)

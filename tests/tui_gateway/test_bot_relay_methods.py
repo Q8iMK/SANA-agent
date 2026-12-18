@@ -23,10 +23,10 @@ from bots import relay as bot_relay
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    h = tmp_path / ".hermes"
+    h = tmp_path / ".sana"
     (h / "profiles" / "ops").mkdir(parents=True)
     (h / "profiles" / "ops" / "config.yaml").write_text("{}\n")  # identity marker: a bare dir is no target
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     return h
 
 
@@ -285,7 +285,7 @@ def test_gateway_relays_through_the_mailbox_message_agent_uses(tmp_path, monkeyp
     """A real ``message_agent`` call reads the relay roster, queues its envelope and starts its reply
     waiter in the sender's own folder: the agent's ``persistence.scope.profile_dir``, the ambient
     ``profile_scope()`` an agent opens its store with. The stdio doors must use that same folder for a
-    named ``profiles/<name>`` home, a subdir of ``~/.hermes`` and the default home: a split is a remote
+    named ``profiles/<name>`` home, a subdir of ``~/.sana`` and the default home: a split is a remote
     teammate the bot never sees and a DM nobody drains."""
     from types import SimpleNamespace
 
@@ -295,12 +295,12 @@ def test_gateway_relays_through_the_mailbox_message_agent_uses(tmp_path, monkeyp
     from tools.message_agent_tool import message_agent_tool
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes" / subdir
+    home = tmp_path / ".sana" / subdir
     home.mkdir(parents=True, exist_ok=True)
     managed = _hermes_root(home) / "profiles" / "researcher"  # a Bot-Mode-managed teammate gates message_agent
     managed.mkdir(parents=True)
     (managed / "profile.yaml").write_text("ui_meta:\n  hermes-bots:\n    shape: cloud\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     waiters = []
     monkeypatch.setattr("bots.dm_delivery._spawn_delivery",
                         lambda command, *a, **k: waiters.append(command) or json.dumps({"status": "queued"}))
@@ -325,18 +325,18 @@ def test_gateway_relays_through_the_mailbox_message_agent_uses(tmp_path, monkeyp
 
 @pytest.mark.parametrize("spelling", ["profiles/x/../w", "profiles/w/sub/.."])
 def test_a_dotdot_home_delivers_to_and_lists_every_teammate(tmp_path, monkeypatch, spelling):
-    """A ``..`` HERMES_HOME keeps its own mailbox folder, but its teammates are the whole install's,
+    """A ``..`` SANA_HOME keeps its own mailbox folder, but its teammates are the whole install's,
     as ``message_agent`` sees them: ``deliver`` and ``bot_delivery.list`` resolve a sibling profile."""
     from bots import live_delivery as live
     from tui_gateway import methods_bot_relay
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     for name in ("w", "a", "x"):
         (root / "profiles" / name).mkdir(parents=True)
         (root / "profiles" / name / "config.yaml").write_text("{}\n")
     (root / "profiles" / "w" / "sub").mkdir()  # the OS opens <root>/profiles/w/sub/.. only when sub exists
     home = f"{root}/{spelling}"
-    monkeypatch.setenv("HERMES_HOME", home)
+    monkeypatch.setenv("SANA_HOME", home)
     forwarded = []
 
     def _fake_authority(target_home, params):

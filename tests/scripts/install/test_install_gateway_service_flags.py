@@ -24,7 +24,7 @@ STATUS = "gateway service-status --json"
 def _run_stage(tmp_path: Path, stage: str, *flags: str, hermes_exit: int = 0,
                enabled: bool = True) -> tuple[subprocess.CompletedProcess, list]:
     install = tmp_path / "install"
-    bin_dir = install / ".hermes" / "bin"
+    bin_dir = install / ".sana" / "bin"
     bin_dir.mkdir(parents=True)
     log = tmp_path / "argv.log"
     fake = bin_dir / "hermes"
@@ -35,7 +35,7 @@ def _run_stage(tmp_path: Path, stage: str, *flags: str, hermes_exit: int = 0,
     fake.chmod(0o700)
     args = " ".join(shlex.quote(f) for f in (*flags, "--json", "--manifest"))
     script = f"source {shlex.quote(INSTALL_SH.as_posix())} {args} >/dev/null\nrun_stage {stage}\n"
-    env = dict(os.environ, HOME=tmp_path.as_posix(), HERMES_HOME=(tmp_path / "home").as_posix(),
+    env = dict(os.environ, HOME=tmp_path.as_posix(), SANA_HOME=(tmp_path / "home").as_posix(),
                HERMES_INSTALL_DIR=install.as_posix())
     result = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True,
                             timeout=60, check=False, stdin=subprocess.DEVNULL)
@@ -72,7 +72,7 @@ def test_opt_in_that_leaves_login_start_off_says_so_without_failing(tmp_path, he
                                hermes_exit=hermes_exit, enabled=enabled)
     assert result.returncode == 0, result.stderr
     assert calls == ([INSTALL] if hermes_exit else [INSTALL, STATUS])
-    assert "hermes gateway install" in result.stdout
+    assert "sana gateway install" in result.stdout
     assert _frame(result) == {"ok": True, "stage": "gateway", "skipped": False,
                               "reason": "gateway service not enabled"}
 
@@ -88,7 +88,7 @@ def test_opt_out_records_decline(tmp_path, flag):
 @pytest.mark.platforms("posix")
 def test_opt_out_is_saved_before_interactive_setup_runs(tmp_path):
     """Setup asks the service question unless a choice is saved, so the opt-out must be saved by
-    the setup stage, before ``hermes setup`` (here skipped: the test has no terminal)."""
+    the setup stage, before ``sana setup`` (here skipped: the test has no terminal)."""
     result, calls = _run_stage(tmp_path, "setup", "--no-gateway-service")
     assert result.returncode == 0, result.stderr
     assert calls == ["gateway install --decline"]
@@ -105,7 +105,7 @@ def test_install_ps1_gateway_stage_runs_the_service_choice(tmp_path, pinned_git_
     powershell = shutil.which("powershell")
     assert powershell
     install = tmp_path / "install"
-    (install / ".hermes" / "bin").mkdir(parents=True)
+    (install / ".sana" / "bin").mkdir(parents=True)
     helpers = install / "scripts" / "desktop-update"
     helpers.mkdir(parents=True)
     shutil.copy(REPO_ROOT / "scripts" / "desktop-update" / "runtime.ps1", helpers / "runtime.ps1")
@@ -118,7 +118,7 @@ def test_install_ps1_gateway_stage_runs_the_service_choice(tmp_path, pinned_git_
         f"if args[:2] == ['gateway', 'service-status']: print(json.dumps({{'enabled': {enabled!r}}}))\n",
         encoding="utf-8")
     # The launcher's only job here: answer the runtime-command probe with the fake.
-    (install / ".hermes" / "bin" / "hermes.cmd").write_text(
+    (install / ".sana" / "bin" / "sana.cmd").write_text(
         "@echo off\r\necho " + json.dumps([sys.executable, str(fake)]) + "\r\n", encoding="utf-8")
     result = subprocess.run(
         [powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",

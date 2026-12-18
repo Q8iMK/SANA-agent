@@ -5,7 +5,7 @@ Hermes advertises (``/api/auth/providers``, ``/api/status``, the login page), wh
 round trip dispatches on (the PKCE cookie's ``provider``), and the identity it records (the session
 cookie's provider hint, the native bearer payload, a refreshed session) all use that key, never a
 later read of ``provider.name``, which a provider can change after admission. Plugins load through
-the real discovery path from a temp ``HERMES_HOME``; the sign-in flows run against the real app.
+the real discovery path from a temp ``SANA_HOME``; the sign-in flows run against the real app.
 """
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def _user_plugin(home: Path, key: str, provider_name: str, source: str = _PLUGIN
 def home(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for var in ("HERMES_DASHBOARD_OAUTH_CLIENT_ID", "HERMES_DASHBOARD_SESSION_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     clear_providers()

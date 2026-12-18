@@ -65,7 +65,7 @@ def test_pm_handoff_reports_update_and_gateway_results(
         command.append('-NoGateway')
     result = subprocess.run(
         command,
-        cwd=tmp_path, env={**os.environ, 'HERMES_HOME': str(home),
+        cwd=tmp_path, env={**os.environ, 'SANA_HOME': str(home),
                           'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
                           'HANDOFF_CALLS': str(calls), 'HANDOFF_EXIT': str(code),
                           'GATEWAY_EXIT': str(gateway_code)},
@@ -87,7 +87,7 @@ def test_pm_handoff_reports_update_and_gateway_results(
 @pytest.mark.platforms('windows')
 @pytest.mark.parametrize(('output', 'code'), [
     ('✓ Update complete! (v1.0.0)', 0),
-    ('✓ Update complete! (v1.0.0)|  ✗ hermes-gateway failed to come back after restart.', 124),
+    ('✓ Update complete! (v1.0.0)|  ✗ sana-gateway failed to come back after restart.', 124),
     ('✓ Update complete! (v1.0.0)|Update incomplete — some units were not restarted', 124),
     ('Cloning into the checkout...', 124),
 ])
@@ -104,7 +104,7 @@ def test_update_killed_by_idle_watchdog_after_completing_is_a_success(
     result = subprocess.run(
         ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
          str(ROOT / 'scripts/desktop-update/windows.ps1'), '-InstallRoot', str(install), '-NoUi'],
-        cwd=tmp_path, env={**os.environ, 'HERMES_HOME': str(home),
+        cwd=tmp_path, env={**os.environ, 'SANA_HOME': str(home),
                           'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
                           'HANDOFF_CALLS': str(calls), 'HANDOFF_EXIT': '0', 'HANDOFF_HANG': output,
                           'HERMES_UPDATE_STEP_IDLE_SECONDS': '3', 'PYTHONIOENCODING': 'utf-8'},
@@ -134,7 +134,7 @@ def test_earlier_pm_userbin_launcher_is_identity_checked(tmp_path: Path) -> None
     for target, expected_code in [(root, 0), (wrong, 1)]:
         script = f". '{helper}'; try {{ @(Get-HermesRuntimeCommand -InstallRoot '{target}') | ConvertTo-Json -Compress }} catch {{ exit 1 }}"
         result = subprocess.run(['powershell', '-NoProfile', '-Command', script],
-                                env={**os.environ, 'HERMES_HOME': str(home)},
+                                env={**os.environ, 'SANA_HOME': str(home)},
                                 capture_output=True, text=True, timeout=45, check=False)
         assert result.returncode == expected_code, result.stdout + result.stderr
         if expected_code == 0:
@@ -146,7 +146,7 @@ def test_command_file_launcher_probe_runs_through_cmd_exe_explicitly(tmp_path: P
     """A .cmd launcher probe goes through `cmd.exe /d /s /c` exactly like the update step,
     never through CreateProcess's implicit batch handling; unquotable arguments are refused."""
     bin_dir = tmp_path / 'launcher dir'; bin_dir.mkdir()
-    launcher = bin_dir / 'hermes.cmd'
+    launcher = bin_dir / 'sana.cmd'
     launcher.write_text('@echo off\r\necho CMDLINE=%CMDCMDLINE%\r\necho ARGS=%*\r\n', encoding='ascii')
     helper = str(ROOT / 'scripts/desktop-update/runtime.ps1').replace("'", "''")
     target = str(launcher).replace("'", "''")

@@ -85,7 +85,7 @@ def test_webapp_status_names_the_multi_account_sign_in_behind_the_gate(providers
     from gateway.webapp_listener import register_control_verbs
 
     providers(*_single_account_providers(), _self_hosted())
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     state = SimpleNamespace(auth_required=True)
     runner = SimpleNamespace(
         session_control_server=GatewayControlServer(home),

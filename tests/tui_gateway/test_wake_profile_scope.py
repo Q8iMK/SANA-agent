@@ -17,7 +17,7 @@ def served(tmp_path, monkeypatch):
     launch.mkdir()
     worker.mkdir(parents=True)
     monkeypatch.setattr(server, "_hermes_home", launch)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setattr(server, "_profile_home", lambda name: worker if name == "b" else None)
     return launch, worker
 

@@ -6,8 +6,8 @@
   Two steps:
 
     pre   take a `hermes backup` of your data, snapshot the disk that holds
-          HERMES_HOME and the desktop app's Electron userData (Volume Shadow Copy),
-          then point the install's update source at a fork so `hermes update`
+          SANA_HOME and the desktop app's Electron userData (Volume Shadow Copy),
+          then point the install's update source at a fork so `sana update`
           pulls that fork's main. Prints what to do next.
     post  put both trees back exactly as they were at the snapshot.
 
@@ -16,7 +16,7 @@
 
   The snapshot is copy-on-write, so pre copies nothing and takes seconds. post
   mirrors the snapshot back over both trees: only files the update changed are
-  copied, and files it added are deleted. HERMES_HOME\cache is left as it is.
+  copied, and files it added are deleted. SANA_HOME\cache is left as it is.
 
   If Windows drops the snapshot (it can when the disk's shadow storage fills),
   your files are untouched but post cannot roll back; the `hermes backup` zip
@@ -41,11 +41,11 @@
 
 .EXAMPLE
   ./hermes-update-rehearsal.ps1 pre -Source <git-url>
-  # ... run `hermes update`, use Hermes, test ...
+  # ... run `sana update`, use Hermes, test ...
   ./hermes-update-rehearsal.ps1 post
 
 .NOTES
-  `pre` and `hermes update` need network access to -Source, and a usable git on PATH.
+  `pre` and `sana update` need network access to -Source, and a usable git on PATH.
 #>
 [CmdletBinding()]
 param(
@@ -61,8 +61,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 
-$OfficialHttps = 'https://github.com/NousResearch/hermes-agent.git'
-$OfficialSsh = 'git@github.com:NousResearch/hermes-agent.git'
+$OfficialHttps = 'https://github.com/Q8iMK/SANA-agent.git'
+$OfficialSsh = 'git@github.com:Q8iMK/SANA-agent.git'
 # Diff-area cap pre sets while the snapshot is alive (post restores the original).
 $ShadowStorageMax = [UInt64]128GB
 
@@ -86,10 +86,10 @@ function Assert-Elevated {
 # paths
 # ---------------------------------------------------------------------------
 function Get-ResolvedPaths {
-  $suffix = if ($env:HERMES_DATA_DIR_SUFFIX) { $env:HERMES_DATA_DIR_SUFFIX } else { '' }
+  $suffix = if ($env:SANA_DATA_DIR_SUFFIX) { $env:SANA_DATA_DIR_SUFFIX } else { '' }
   $userProfile = $env:USERPROFILE
-  if ($env:HERMES_HOME) {
-    $home_ = $env:HERMES_HOME
+  if ($env:SANA_HOME) {
+    $home_ = $env:SANA_HOME
     try { $home_ = (Resolve-Path -LiteralPath $home_ -ErrorAction Stop).Path }
     catch { $home_ = [IO.Path]::GetFullPath($home_) }
   }
@@ -133,7 +133,7 @@ function Load-Snapshot {
   $P = Get-ResolvedPaths
   $recorded = ((Get-Content -LiteralPath $recordedPath -Raw) -replace "`r", '').Trim()
   if ($recorded -ne $P.Home) {
-    Fail "that backup belongs to HERMES_HOME=$recorded, not $($P.Home); pass -BackupRoot to pick the right one"
+    Fail "that backup belongs to SANA_HOME=$recorded, not $($P.Home); pass -BackupRoot to pick the right one"
   }
 }
 
@@ -283,9 +283,9 @@ function Invoke-Mirror {
 function Resolve-HermesExe {
   param($P)
   foreach ($c in @(
-      (Join-Path $P.Install 'venv\Scripts\hermes.exe'),
-      (Join-Path $P.Home 'bin\hermes.exe'),
-      (Join-Path $P.Home 'bin\hermes.cmd'))) {
+      (Join-Path $P.Install 'venv\Scripts\sana.exe'),
+      (Join-Path $P.Home 'bin\sana.exe'),
+      (Join-Path $P.Home 'bin\sana.cmd'))) {
     if (Test-Path -LiteralPath $c) { return $c }
   }
   return $null
@@ -294,11 +294,11 @@ function Resolve-HermesExe {
 function Invoke-Pre {
   $P = Get-ResolvedPaths
   Step 'your install'
-  Say "HERMES_HOME   $($P.Home)"
+  Say "SANA_HOME   $($P.Home)"
   Say "install       $($P.Install)"
   Say "desktop data  $($P.UserData) ($($P.UserDataOrigin))"
   Say "backup to     $BackupRoot"
-  if (-not (Test-Path -LiteralPath $P.Home)) { Fail "no HERMES_HOME at $($P.Home)" }
+  if (-not (Test-Path -LiteralPath $P.Home)) { Fail "no SANA_HOME at $($P.Home)" }
   if (-not (Test-Path -LiteralPath (Join-Path $P.Install '.git'))) { Fail "no git checkout at $($P.Install) -- this tool covers source installs" }
   Assert-Elevated
   $hermesExe = Resolve-HermesExe $P
@@ -313,7 +313,7 @@ function Invoke-Pre {
   $procs = @(Get-Process -Name 'Hermes', 'hermes' -ErrorAction SilentlyContinue)
   if ($procs.Count) {
     Warn 'Hermes looks like it is running -- close the desktop app and the gateway'
-    Warn "before you run 'hermes update', or the dependency sync may fail:"
+    Warn "before you run 'sana update', or the dependency sync may fail:"
     $procs | ForEach-Object { Write-Host "    $($_.ProcessName) (pid $($_.Id))" }
   }
   else { Ok 'no Hermes processes running' }
@@ -338,12 +338,12 @@ function Invoke-Pre {
   # models are left out -- those are what a reinstall brings back.
   $zip = Join-Path $script:Snap 'hermes-backup.zip'
   $started = Get-Date
-  $prevHome = $env:HERMES_HOME
-  $env:HERMES_HOME = $P.Home
+  $prevHome = $env:SANA_HOME
+  $env:SANA_HOME = $P.Home
   $prev = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
   try { $out = & $hermesExe backup -o $zip 2>&1; $code = $LASTEXITCODE }
-  finally { $ErrorActionPreference = $prev; $env:HERMES_HOME = $prevHome }
+  finally { $ErrorActionPreference = $prev; $env:SANA_HOME = $prevHome }
   $elapsed = [int]((Get-Date) - $started).TotalSeconds
   if ($code -eq 1 -and (Test-Path -LiteralPath $zip)) {
     $out | ForEach-Object { Write-Host "    $_" }
@@ -403,7 +403,7 @@ function Invoke-Pre {
 
   Step "pointing your install at $Source"
   # insteadOf is a TRANSPORT rewrite. Your checkout's origin keeps the official
-  # URL, which matters: `hermes update` resolves its channel from the archive and
+  # URL, which matters: `sana update` resolves its channel from the archive and
   # validates it against `git config --get remote.origin.url`. Repointing origin
   # at a fork would make the update fail before any git work.
   # Straight at the fork: the updater follows main, so the fork's main is what
@@ -434,7 +434,7 @@ function Invoke-Pre {
 function Invoke-Status {
   $P = Get-ResolvedPaths
   Step 'your install'
-  Say "HERMES_HOME   $($P.Home)"
+  Say "SANA_HOME   $($P.Home)"
   Say "install       $($P.Install)"
   Say "desktop data  $($P.UserData) ($($P.UserDataOrigin))"
   Say "backup root   $BackupRoot"
@@ -523,7 +523,7 @@ function Invoke-Post {
   $mounts = @{}
   try {
     foreach ($s in $shadows) { $mounts[$s.Volume] = Mount-Shadow $s }
-    $trees = @([pscustomobject]@{ Label = 'HERMES_HOME'; Live = $P.Home; IsHome = $true })
+    $trees = @([pscustomobject]@{ Label = 'SANA_HOME'; Live = $P.Home; IsHome = $true })
     $trees += [pscustomobject]@{ Label = "the desktop app's data"; Live = $P.UserData; IsHome = $false }
     foreach ($t in $trees) {
       Step "restoring $($t.Label)"
@@ -554,8 +554,8 @@ function Invoke-Post {
   Restore-ShadowStorage
 
   Step 'done'
-  Say "Your HERMES_HOME and the desktop app's data are back exactly as they were."
-  Say "Open the desktop app once and run 'hermes doctor' to confirm."
+  Say "Your SANA_HOME and the desktop app's data are back exactly as they were."
+  Say "Open the desktop app once and run 'sana doctor' to confirm."
   Say "Nothing was judged or changed by this script; the backup at $($script:Snap)"
   Say 'is yours to keep or delete.'
 }

@@ -30,7 +30,7 @@ def node_tool_dirs() -> tuple[str, ...]:
 
 
 def hermes_vendored_dirs() -> tuple[str, ...]:
-    return ("~/.hermes/bin",) if _POSIX else ("%USERPROFILE%/.hermes/bin",)
+    return ("~/.sana/bin",) if _POSIX else ("%USERPROFILE%/.sana/bin",)
 
 
 def machine_marker_files() -> tuple[str, ...]:
@@ -49,23 +49,23 @@ def hermes_home_globs() -> tuple[str, ...]:
     """Every place a Hermes data root can sit by default: suffixed channel roots, the legacy Windows
     root, and the per-package roots of MSIX builds that ran with filesystem virtualisation."""
     if _WIN:
-        return ("%LOCALAPPDATA%/hermes*", "%USERPROFILE%/.hermes",
+        return ("%LOCALAPPDATA%/hermes*", "%USERPROFILE%/.sana",
                 "%LOCALAPPDATA%/Packages/NousResearch*_*/LocalCache/Local/hermes*")
-    return ("~/.hermes*",)
+    return ("~/.sana*",)
 
 
 def gateway_service_definition_globs() -> tuple[str, ...]:
-    """This OS user's gateway service definitions, each naming the HERMES_HOME it serves."""
+    """This OS user's gateway service definitions, each naming the SANA_HOME it serves."""
     if _WIN:
         return ("%APPDATA%/Microsoft/Windows/Start Menu/Programs/Startup/Hermes_Gateway*",)
     if sys.platform == "darwin":
-        return ("~/Library/LaunchAgents/ai.hermes.gateway*.plist",)
-    return ("$XDG_CONFIG_HOME/systemd/user/hermes-gateway*.service", "~/.config/systemd/user/hermes-gateway*.service")
+        return ("~/Library/LaunchAgents/ai.sana.gateway*.plist",)
+    return ("$XDG_CONFIG_HOME/systemd/user/sana-gateway*.service", "~/.config/systemd/user/sana-gateway*.service")
 
 
 def system_gateway_service_definition_globs() -> tuple[str, ...]:
     """Machine-wide gateway services. Each runs as the account its ``User=`` names (root when none)."""
-    return ("/etc/systemd/system/hermes-gateway*.service",) if _POSIX and sys.platform != "darwin" else ()
+    return ("/etc/systemd/system/sana-gateway*.service",) if _POSIX and sys.platform != "darwin" else ()
 
 
 def mac_privacy_protected_dirs() -> tuple[str, ...]:

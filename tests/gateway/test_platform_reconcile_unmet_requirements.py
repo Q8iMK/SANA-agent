@@ -50,7 +50,7 @@ def paired_gateway(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text(
         "gateway:\n  multiplex_profiles: false\n"
         f"platforms:\n  {_NAME}:\n    enabled: true\n    extra:\n      active_seconds: 60\n", encoding="utf-8")
@@ -213,7 +213,7 @@ def test_multiplex_primary_build_print_scopes_home_and_secrets(tmp_path, monkeyp
         (d / "config.yaml").write_text(f"platforms:\n  {_NAME}:\n    enabled: true\n", encoding="utf-8")
         (d / ".env").write_text("", encoding="utf-8")
 
-    monkeypatch.setenv("HERMES_HOME", str(work))
+    monkeypatch.setenv("SANA_HOME", str(work))
     monkeypatch.setenv("HERMES_DEFAULT_HOME", str(root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr("gateway.run_platform_reconcile.load_platform_config_strict",

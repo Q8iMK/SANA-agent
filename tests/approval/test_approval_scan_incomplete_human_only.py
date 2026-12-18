@@ -124,7 +124,7 @@ def test_yolo_and_off_refuse_an_unread_command(bypass, guard, gate, monkeypatch)
 @pytest.mark.parametrize("guard", [check_all_command_guards, check_dangerous_command])
 def test_cron_approve_mode_refuses_an_unread_command(guard, gate, monkeypatch, tmp_path):
     (tmp_path / "config.yaml").write_text("approvals:\n  cron_mode: approve\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_CRON_SESSION", "1")
     result = guard(BEAR_PAD + "\nrm -rf build/", "local")
     assert result["approved"] is False and "no human is present" in result["message"]

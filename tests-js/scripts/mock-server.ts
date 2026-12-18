@@ -1437,7 +1437,7 @@ interface DevSandbox {
   cleanup: () => void
 }
 
-/** Create an isolated HERMES_HOME + Electron user-data dir in the OS temp dir. */
+/** Create an isolated SANA_HOME + Electron user-data dir in the OS temp dir. */
 function createDevSandbox(): DevSandbox {
   const root = fs.mkdtempSync(nodePath.join(os.tmpdir(), `hermes-dev-mock-${Date.now()}`))
   const hermesHome = nodePath.join(root, 'hermes-home')
@@ -1486,13 +1486,13 @@ async function runDevLaunch(): Promise<void> {
   const sandbox = createDevSandbox()
   writeMockProviderConfig(sandbox.hermesHome, mock.url)
   writeEnvFile(sandbox.hermesHome)
-  console.log(`  HERMES_HOME: ${sandbox.hermesHome}`)
+  console.log(`  SANA_HOME: ${sandbox.hermesHome}`)
 
   const electronBin = resolveElectronBinary([desktopRoot, repoRoot])
 
   const env: Record<string, string> = {
     ...process.env,
-    HERMES_HOME: sandbox.hermesHome,
+    SANA_HOME: sandbox.hermesHome,
     HERMES_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
     HERMES_DESKTOP_IGNORE_EXISTING: '1',
     HERMES_DESKTOP_HERMES_ROOT: repoRoot,

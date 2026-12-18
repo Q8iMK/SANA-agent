@@ -14,7 +14,7 @@ ROOT = Path(__file__).parents[2]
 
 def _run_hermes(home: Path, *args: str, marker: bool = False) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
-    env["HERMES_HOME"] = str(home)
+    env["SANA_HOME"] = str(home)
     env["HERMES_KANBAN_HOME"] = str(home)
     for name in (
         "HERMES_KANBAN_BOARD",

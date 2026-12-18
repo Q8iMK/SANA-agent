@@ -1,4 +1,4 @@
-"""Scratch dir contract: TMPDIR/TMP/TEMP follow HERMES_HOME/cache/scratch unless the user set them."""
+"""Scratch dir contract: TMPDIR/TMP/TEMP follow SANA_HOME/cache/scratch unless the user set them."""
 
 import contextlib
 import os
@@ -28,9 +28,9 @@ def test_boot_hook_and_prompt_hand_the_prune_to_one_child(scratch_prune_spawns, 
 
     monkeypatch.setattr(constants, "_scratch_pruned_roots", set())
     home = tmp_path / "launch"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     scratch = home / "cache" / "scratch"
-    env = {"HERMES_HOME": str(home)}
+    env = {"SANA_HOME": str(home)}
     assert apply_scratch_tmp_env(env) is True
     hints = _local_host_hints()
     assert env["TMPDIR"] == str(scratch) and scratch.is_dir()
@@ -121,7 +121,7 @@ wait_until(lambda: not child_states(), timeout=15, what="the completed prune chi
     result = subprocess.run(
         [sys.executable, "-c", launcher, str(scratch), str(doomed), str(running_service)],
         cwd=Path(__file__).resolve().parents[1],
-        env={**os.environ, "HERMES_HOME": str(tmp_path)},
+        env={**os.environ, "SANA_HOME": str(tmp_path)},
         capture_output=True, text=True, timeout=150, check=False,
     )
     assert result.returncode == 0, result.stderr
@@ -130,7 +130,7 @@ wait_until(lambda: not child_states(), timeout=15, what="the completed prune chi
 
 @pytest.mark.platforms("posix")
 def test_a_launcher_that_replaces_itself_right_after_a_boot_pass_keeps_no_zombie(tmp_path):
-    """The container case: `hermes gateway run` starts the boot-time pass and at once replaces
+    """The container case: `sana gateway run` starts the boot-time pass and at once replaces
     itself with `sleep infinity`. A thread cannot wait across that replacement and `sleep` never
     collects a child, so the pass must not be this process's child when it ends."""
     scratch = get_scratch_dir(tmp_path, prune=False)
@@ -142,7 +142,7 @@ def test_a_launcher_that_replaces_itself_right_after_a_boot_pass_keeps_no_zombie
     with open(tmp_path / "launcher.err", "wb") as err:
         proc = subprocess.Popen([sys.executable, "-c", launcher, str(scratch)],
                                 cwd=Path(__file__).resolve().parents[1],
-                                env={**os.environ, "HERMES_HOME": str(tmp_path)},
+                                env={**os.environ, "SANA_HOME": str(tmp_path)},
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err)
     try:
         replaced = psutil.Process(proc.pid)
@@ -177,7 +177,7 @@ def test_a_short_lived_process_still_completes_its_due_prune(tmp_path):
     run = "import subprocess, sys; subprocess.run(sys.argv[1:], cwd={!r}, stdin=subprocess.DEVNULL, check=True)"
     wrapper = [sys.executable, "-c", run.format(str(tmp_path)), sys.executable, "-c", launcher, str(repo), str(routed)]
     shell = [sys.executable, "-c", run.format(str(tmp_path)) + "; import time; time.sleep(120)", *wrapper]
-    env = {**os.environ, "HERMES_HOME": str(launch)}
+    env = {**os.environ, "SANA_HOME": str(launch)}
     user_shell = subprocess.Popen(shell, env=env, cwd=shell_entry / "sub", stdin=subprocess.DEVNULL)
     log_file = routed / "logs" / "scratch-prune.log"
 
@@ -220,20 +220,20 @@ def test_launcher_ancestry_stamp_is_boot_relative_even_for_a_non_utf8_name(tmp_p
 
 
 def test_scratch_env_follows_home_and_respects_user_tmpdir(tmp_path):
-    """Unset temp vars → scratch of env HERMES_HOME; a Hermes-exported value re-derives for a routed
+    """Unset temp vars → scratch of env SANA_HOME; a Hermes-exported value re-derives for a routed
     home; a user/OS-set value (macOS ``/var/folders``, ``%TEMP%``) is never touched."""
     home_a, home_b = tmp_path / "a", tmp_path / "b"
-    env = {"HERMES_HOME": str(home_a)}
+    env = {"SANA_HOME": str(home_a)}
     assert apply_scratch_tmp_env(env) is True
     scratch_a = str(home_a / "cache" / "scratch")
     assert env["TMPDIR"] == env["TMP"] == env["TEMP"] == env["HERMES_SCRATCH_DIR"] == scratch_a
     assert os.path.isdir(scratch_a)
 
-    env["HERMES_HOME"] = str(home_b)  # child served under another profile's home
+    env["SANA_HOME"] = str(home_b)  # child served under another profile's home
     assert apply_scratch_tmp_env(env) is True
     assert env["TMPDIR"] == str(home_b / "cache" / "scratch")
 
-    user_env = {"HERMES_HOME": str(home_a), "TMPDIR": "/var/folders/zz"}
+    user_env = {"SANA_HOME": str(home_a), "TMPDIR": "/var/folders/zz"}
     assert apply_scratch_tmp_env(user_env) is False
     assert user_env["TMPDIR"] == "/var/folders/zz" and "HERMES_SCRATCH_DIR" not in user_env
     assert "TMP" not in user_env  # a partially user-set triple is left exactly as found
@@ -251,7 +251,7 @@ def test_boot_hook_still_prunes_when_a_user_tmpdir_wins(scratch_prune_spawns, tm
 
     monkeypatch.setattr(hc, "_scratch_pruned_roots", set(), raising=False)
     home, user_tmp = tmp_path / "home", str(tmp_path / "user-tmp")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for key in ("TMPDIR", "TMP", "TEMP"):
         monkeypatch.setenv(key, user_tmp)
     monkeypatch.delenv("HERMES_SCRATCH_DIR", raising=False)
@@ -276,7 +276,7 @@ def test_boot_hook_starts_no_pass_on_windows(scratch_prune_spawns, tmp_path, mon
 
     monkeypatch.setattr(hc, "_scratch_pruned_roots", set(), raising=False)
     home = tmp_path / "home"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for key in ("TMPDIR", "TMP", "TEMP"):  # the OS sets TEMP and TMP for every Windows process
         monkeypatch.setenv(key, str(tmp_path / "os-temp"))
     monkeypatch.delenv("HERMES_SCRATCH_DIR", raising=False)
@@ -289,7 +289,7 @@ def test_boot_hook_starts_no_pass_on_windows(scratch_prune_spawns, tmp_path, mon
 def test_bootstrap_import_exports_scratch_to_process_and_children(tmp_path):
     """``import hermes_bootstrap`` alone makes ``tempfile`` (this process AND a child) land in scratch."""
     env = {k: v for k, v in os.environ.items() if k not in ("TMPDIR", "TMP", "TEMP", "HERMES_SCRATCH_DIR")}
-    env["HERMES_HOME"] = str(tmp_path)
+    env["SANA_HOME"] = str(tmp_path)
     code = ("import tempfile, os, subprocess, sys; import hermes_bootstrap; "
             "print(tempfile.gettempdir()); "
             "print(subprocess.run([sys.executable, '-c', 'import tempfile;print(tempfile.gettempdir())'],"
@@ -341,7 +341,7 @@ def test_prune_ignores_freshened_hardlinks_shared_with_a_live_repo(tmp_path):
 @pytest.mark.platforms("posix")  # POSIX directory modes
 class TestScratchDirPermissionPolicy:
     """get_scratch_dir must honor the home permission policy instead of a blanket 0700:
-    an explicit HERMES_HOME_MODE and a managed/shared home win (#117347)."""
+    an explicit SANA_HOME_MODE and a managed/shared home win (#117347)."""
 
     @staticmethod
     def _native_mode_after_chmod(path, requested=0o2770):
@@ -358,8 +358,8 @@ class TestScratchDirPermissionPolicy:
         # A known, marker-free effective home: each case below plants `.managed` in the home whose
         # scratch dir it exercises (`get_scratch_dir(home)` reads the marker there), and the real
         # home's own marker must not leak into callers that still resolve the effective home.
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
-        for var in ("HERMES_HOME_MODE", "HERMES_MANAGED", "HERMES_CONTAINER",
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
+        for var in ("SANA_HOME_MODE", "HERMES_MANAGED", "HERMES_CONTAINER",
                     "HERMES_SKIP_CHMOD", "HERMES_UID", "HERMES_GID"):
             monkeypatch.delenv(var, raising=False)
 
@@ -373,7 +373,7 @@ class TestScratchDirPermissionPolicy:
         probe = tmp_path / "mode-probe"
         probe.mkdir()
         expected = self._native_mode_after_chmod(probe)
-        monkeypatch.setenv("HERMES_HOME_MODE", "2770")
+        monkeypatch.setenv("SANA_HOME_MODE", "2770")
         scratch = get_scratch_dir(tmp_path, prune=False)
         assert stat.S_IMODE(os.stat(scratch).st_mode) == expected
 
@@ -424,8 +424,8 @@ class TestScratchDirPermissionPolicy:
 
     def test_effective_home_marker_does_not_govern_another_homes_scratch(self, tmp_path, monkeypatch):
         # The caller's home decides the policy. A boot caller (``export_scratch_tmp_env``) and
-        # ``hermes doctor`` have already resolved theirs, so the marker lookup must not fall back
-        # to ``get_hermes_home()``: for a sticky profile with HERMES_HOME unset that lookup warns
+        # ``sana doctor`` have already resolved theirs, so the marker lookup must not fall back
+        # to ``get_hermes_home()``: for a sticky profile with SANA_HOME unset that lookup warns
         # about the default profile on every command, and it is the wrong home to judge by anyway.
         selected = tmp_path / "home"
         selected.mkdir()
@@ -453,7 +453,7 @@ class TestScratchDirPermissionPolicy:
         probe = tmp_path / "mode-probe"
         probe.mkdir()
         expected = self._native_mode_after_chmod(probe)
-        monkeypatch.setenv("HERMES_HOME_MODE", "2770")
+        monkeypatch.setenv("SANA_HOME_MODE", "2770")
         first = get_scratch_dir(tmp_path, prune=False)
         second = get_scratch_dir(tmp_path, prune=False)
         assert first == second
@@ -469,7 +469,7 @@ class TestScratchDirPermissionPolicy:
         probe = tmp_path / "mode-probe"
         probe.mkdir()
         expected = self._native_mode_after_chmod(probe)
-        monkeypatch.setenv("HERMES_HOME_MODE", "2770")
+        monkeypatch.setenv("SANA_HOME_MODE", "2770")
         assert stat.S_IMODE(os.stat(get_scratch_dir(tmp_path, prune=False)).st_mode) == expected
 
     def test_hermes_uid_gid_applied_to_scratch(self, tmp_path, monkeypatch):
@@ -487,7 +487,7 @@ def test_secure_file_skips_chmod_on_canonical_container_signal(tmp_path, monkeyp
     get_scratch_dir already honor (one policy implementation in hermes_constants)."""
     from hermes_cli import config
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     for var in ("HERMES_MANAGED", "HERMES_CONTAINER", "HERMES_SKIP_CHMOD"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
@@ -864,7 +864,7 @@ def test_prune_keeps_entry_a_registered_hermes_process_works_in_but_reaps_orphan
     is no longer Hermes' — it is still reaped and its entry removed. Red on the cwd-only reap."""
     from terminal_backends.process_registry import ProcessRegistry
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     scratch = get_scratch_dir(tmp_path, prune=False)
     owned_dir, orphan_dir = scratch / "live-worker", scratch / "dead-lane"
     owned_dir.mkdir()
@@ -926,7 +926,7 @@ def test_prune_owner_lookup_survives_symlinked_scratch_and_drops_orphaned_mcp_he
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     elsewhere = tmp_path / "other-disk" / "scratch"
     elsewhere.mkdir(parents=True)
     (home / "cache").mkdir()
@@ -945,7 +945,7 @@ def test_prune_owner_lookup_survives_symlinked_scratch_and_drops_orphaned_mcp_he
         [sys.executable, "-c",
          f"import sys; sys.path.insert(0, {repo!r}); from hermes_cli.process_identity import register_child; "
          f"assert register_child({helper.pid}, 'mcp-helper'); import time; time.sleep(60)"],
-        stdin=subprocess.DEVNULL, env={**os.environ, "HERMES_HOME": str(home)})
+        stdin=subprocess.DEVNULL, env={**os.environ, "SANA_HOME": str(home)})
     wait_until(lambda: helper.pid in {e.get("pid") for e in process_identity.ledger_entries(all_installs=True)},
                timeout=20, what="spawner registered the mcp-helper")
     spawner.kill()

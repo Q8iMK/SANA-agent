@@ -30,7 +30,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     from tests.pm._fixtures import _wheel, stage_host_python
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     output = tmp_path / "payload"
     canonical = tmp_path / "canonical"
     lock, target = native._lockfile(), native.current_target()
@@ -610,7 +610,7 @@ def test_linked_payload_cache_seeds_an_offline_rebuild_without_the_payload(tmp_p
 
     (payload / "tools").mkdir()
     monkeypatch.setattr(paths, "store_root", lambda: payload / "tools")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     machine = packages.uv_cache_dir()
     assert machine.is_relative_to(tmp_path) and (machine / ".seeded").is_file()
     for gone in (payload, cache, project / ".venv"):
@@ -779,7 +779,7 @@ def test_native_dispatch_isolates_process_state_on_real_child_failure(tmp_path, 
     # Compiler provisioning has its own native test; this probe must stop
     # at the invalid revision without installing tools on a developer host.
     monkeypatch.setattr("pm.native_build.prepare_windows_environment", lambda **kwargs: dict(kwargs["env"]))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "user-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "user-home"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "user-tools"))
     before = dict(os.environ)
     out = tmp_path / "output"
@@ -814,7 +814,7 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "host")
     monkeypatch.setattr("pm.native_build.prepare_windows_environment", lambda **kwargs: dict(kwargs["env"]))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "user"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "user"))
     monkeypatch.delenv("UV_CACHE_DIR", raising=False)
     ambient = tmp_path / "ambient"
     if cache_source != "default":
@@ -852,7 +852,7 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
         assert {key: env[key] for key in compilers} == compilers
         assert Path(env["UV_CACHE_DIR"]) == cache
         assert Path(env["HERMES_RUNTIME_DIR"]) == out / "tools"
-        assert Path(env["HERMES_HOME"]) == homes[-1] / ".hermes"
+        assert Path(env["SANA_HOME"]) == homes[-1] / ".sana"
     assert (cache / "reused").read_text(encoding="utf-8-sig") == "xx"
     assert all(not home.exists() for home in homes)
     assert dict(os.environ) == before

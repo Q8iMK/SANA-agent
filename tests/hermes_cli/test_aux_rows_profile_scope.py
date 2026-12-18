@@ -22,7 +22,7 @@ PIN = {"provider": PROVIDER, "model": "m", "base_url": "process://scope-fixture"
 
 @pytest.fixture
 def plugin_only_in_b(tmp_path, monkeypatch):
-    home_a = tmp_path / ".hermes"
+    home_a = tmp_path / ".sana"
     home_b = home_a / "profiles" / "b"
     plugin = home_b / "plugins" / PROVIDER
     plugin.mkdir(parents=True)
@@ -36,7 +36,7 @@ def plugin_only_in_b(tmp_path, monkeypatch):
     for home in (home_a, home_b):
         (home / "config.yaml").write_text(json.dumps({"auxiliary": {"compression": PIN}}))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: tmp_path / "empty-bundled")
     monkeypatch.setattr(PluginManager, "_scan_entry_points", lambda self: [])
     plugins_mod._reset_plugin_managers_for_tests()

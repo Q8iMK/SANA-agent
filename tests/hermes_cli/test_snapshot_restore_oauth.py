@@ -22,9 +22,9 @@ def test_quick_snapshot_restore_keeps_live_oauth_and_restores_static_auth(
 ):
     from hermes_cli.backup import restore_quick_snapshot
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     live = {
         "version": 1,
@@ -95,7 +95,7 @@ def test_auth_refusal_is_not_hidden_by_another_restored_file(tmp_path, monkeypat
     home = tmp_path / "home"
     snap_dir = home / "state-snapshots" / snap_id
     snap_dir.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     live_path = home / "auth.json"
     live_path.write_text(json.dumps({"providers": {}, "sentinel": "live"}), encoding="utf-8")
     before = live_path.read_bytes()

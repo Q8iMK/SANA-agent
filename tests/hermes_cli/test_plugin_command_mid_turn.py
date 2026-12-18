@@ -1,7 +1,7 @@
 """Classic CLI: a plugin slash command registered with ``busy_policy="dispatch"`` typed while the
 agent runs is dispatched at once, off the UI thread, instead of waiting in ``_pending_input`` for
 the turn to end; a command registered without it still waits. Real plugin discovery from a temp
-``HERMES_HOME``; the CLI is off the gateway (no session store), so its own registry decides."""
+``SANA_HOME``; the CLI is off the gateway (no session store), so its own registry decides."""
 
 from __future__ import annotations
 
@@ -27,11 +27,11 @@ _BODY = (
 
 @pytest.fixture
 def sidecar(monkeypatch):
-    plugin_dir = Path(os.environ["HERMES_HOME"]) / "plugins" / "sidecar"
+    plugin_dir = Path(os.environ["SANA_HOME"]) / "plugins" / "sidecar"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text(yaml.safe_dump({"name": "sidecar"}), encoding="utf-8")
     (plugin_dir / "__init__.py").write_text(_BODY, encoding="utf-8")
-    (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(
+    (Path(os.environ["SANA_HOME"]) / "config.yaml").write_text(
         yaml.safe_dump({"plugins": {"enabled": ["sidecar"]}}), encoding="utf-8")
     monkeypatch.setattr(plugins_mod, "_plugin_manager", plugins_mod.PluginManager())
     plugins_mod.discover_plugins(force=True)

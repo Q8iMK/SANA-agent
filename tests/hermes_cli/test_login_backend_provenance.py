@@ -3,7 +3,7 @@
 Only plugins bundled with Hermes, or installed from the plugin catalog at tier ``verified`` or ``official``
 and at the catalog's reviewed pin, are accepted. Provenance comes from the installer-owned
 ``.install-metadata.json`` record, never from the plugin tree. Real git, file:// repos, the real installer,
-and the real plugin manager loading into a temp ``HERMES_HOME``.
+and the real plugin manager loading into a temp ``SANA_HOME``.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import pytest
 from hermes_cli import plugin_catalog as pc_cat
 from hermes_cli import plugins_cmd as pc
 from hermes_cli import plugins_cmd_catalog as cat
-from tests.pm._fixtures import client, isolated_python  # pytest fixtures: PM-isolated HOME/HERMES_HOME
+from tests.pm._fixtures import client, isolated_python  # pytest fixtures: PM-isolated HOME/SANA_HOME
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git not available")
 
@@ -75,7 +75,7 @@ def world(request, tmp_path, monkeypatch):
     home = tmp_path / "home"
     plugins_dir = home / "plugins"
     plugins_dir.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     token = set_hermes_home_override(home)
     monkeypatch.setattr(pc, "_scan_on_install_enabled", lambda: False)
     monkeypatch.setattr(pc, "_console", lambda: type("C", (), {"print": lambda *a, **k: None})())

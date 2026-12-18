@@ -10,8 +10,8 @@ import { listRemoteHermesProfiles, readRemoteInstallId } from './remote-lifecycl
 import { assertWindowsRemoteInstallUpdateClear, connectWindowsRemote, decodePowerShellCommand, probeWindowsFiles, probeWindowsRemote, windowsHelperOwnsRuntime } from './windows-remote-lifecycle'
 
 const runtime = {
-  os: 'Windows', arch: 'AMD64', hermesHome: 'C:\\Users\\A\\AppData\\Local\\hermes',
-  hermesPath: 'C:\\Users\\A\\AppData\\Local\\hermes\\bin\\hermes.exe',
+  os: 'Windows', arch: 'AMD64', hermesHome: 'C:\\Users\\A\\AppData\\Local\\sana',
+  hermesPath: 'C:\\Users\\A\\AppData\\Local\\sana\\bin\\sana.exe',
   python: 'C:\\Python\\python.exe'
 }
 
@@ -30,7 +30,7 @@ test('platform and marker scripts survive outer-shell parsing as one compressed 
     return calls.length === 1 ? JSON.stringify(runtime) : 'CLEAR'
   } }
 
-  await probeWindowsRemote(ssh, 'C:\\用户\\Hermes\\hermes.exe')
+  await probeWindowsRemote(ssh, 'C:\\用户\\Hermes\\sana.exe')
   await assertWindowsRemoteInstallUpdateClear(ssh, runtime.hermesHome, runtime.python)
 
   for (const { command, options } of calls) {
@@ -78,7 +78,7 @@ test('a bin launcher does not require a nonexistent sibling Python and resolves 
   const ssh = { exec: async (command: string) => {
     const script = decodePowerShellCommand(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, python: '', launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command sana -CommandType Application')) {return JSON.stringify({ ...runtime, python: '', launcherPath: runtime.hermesPath })}
 
     if (script.includes('.hermes-update-in-progress')) {return 'CLEAR'}
 
@@ -97,7 +97,7 @@ test('the complete connect path keeps atomic spawn off argv and delivers the exp
   const ssh = { exec: async (command: string, options: { stdinData?: string } = {}) => {
     const script = decodePowerShellCommand(command) || ''
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify(runtime)}
+    if (script.includes('Get-Command sana -CommandType Application')) {return JSON.stringify(runtime)}
 
     if (script.includes("'spawn'")) {
       assert.ok(command.length < 8191, "Connect's atomic spawn command must fit cmd.exe's limit")
@@ -142,9 +142,9 @@ test('Test and Connect share one verdict on a helper too old for a boot-selected
 test.runIf(process.platform === 'win32')('the real Windows probe finds a .cmd-only launcher in the Hermes home off PATH', async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-probe-home-'))
   fs.mkdirSync(path.join(home, 'bin'))
-  fs.writeFileSync(path.join(home, 'bin', 'hermes.cmd'), '@echo off\r\n')
+  fs.writeFileSync(path.join(home, 'bin', 'sana.cmd'), '@echo off\r\n')
   const system = process.env.SystemRoot || 'C:\\Windows'
-  const env = { ...process.env, HERMES_HOME: home, PATH: [path.join(system, 'System32'), system, path.join(system, 'System32', 'WindowsPowerShell', 'v1.0')].join(';') }
+  const env = { ...process.env, SANA_HOME: home, PATH: [path.join(system, 'System32'), system, path.join(system, 'System32', 'WindowsPowerShell', 'v1.0')].join(';') }
 
   const ssh = {
     exec: async (command: string, options: { stdinData?: string } = {}) => {
@@ -159,7 +159,7 @@ test.runIf(process.platform === 'win32')('the real Windows probe finds a .cmd-on
 
   try {
     const parsed = await probeWindowsFiles(ssh, '')
-    assert.equal(parsed.hermesPath.toLowerCase(), path.join(home, 'bin', 'hermes.cmd').toLowerCase())
+    assert.equal(parsed.hermesPath.toLowerCase(), path.join(home, 'bin', 'sana.cmd').toLowerCase())
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
   }

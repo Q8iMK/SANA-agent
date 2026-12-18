@@ -613,7 +613,7 @@ def test_file_attach_uses_in_workspace_file_without_copying(monkeypatch, tmp_pat
         assert resp["result"]["ref_text"] == "@file:data/exam.csv"
         # No copy: nothing staged under desktop-attachments or the home
         # attachments dir.
-        assert not (workspace / ".hermes" / "desktop-attachments").exists()
+        assert not (workspace / ".sana" / "desktop-attachments").exists()
         assert not (tmp_path / "home" / "attachments").exists()
     finally:
         server._sessions.pop("sid", None)
@@ -681,7 +681,7 @@ def test_file_attach_quotes_ref_with_spaces(monkeypatch, tmp_path):
 def test_file_attach_workspace_storage_follows_the_owning_profiles_config(monkeypatch, tmp_path):
     """``attachments.storage: workspace`` is read from the SESSION's profile config.
 
-    Opt-in profiles stage under ``<workspace>/.hermes/attachments`` (inside the
+    Opt-in profiles stage under ``<workspace>/.sana/attachments`` (inside the
     allowed ref root, #110662); a profile without the opt-in keeps the
     bind-mounted ``<profile home>/attachments`` — one serve process, two homes,
     each session follows its own profile's config.
@@ -717,13 +717,13 @@ def test_file_attach_workspace_storage_follows_the_owning_profiles_config(monkey
             },
         )
 
-        staged_a = workspace_a / ".hermes" / "attachments" / "report.txt"
+        staged_a = workspace_a / ".sana" / "attachments" / "report.txt"
         assert resp["result"]["attached"] is True
         assert resp["result"]["path"] == str(staged_a)
         assert staged_a.read_text(encoding="utf-8") == "hello"
         # Workspace staging lands inside the allowed ref root: the ref is
         # workspace-relative, not an absolute out-of-workspace path.
-        assert resp["result"]["ref_text"] == "@file:.hermes/attachments/report.txt"
+        assert resp["result"]["ref_text"] == "@file:.sana/attachments/report.txt"
         assert not (home_a / "attachments").exists()
 
         # Same serve process, second profile WITHOUT the opt-in: staging stays
@@ -745,7 +745,7 @@ def test_file_attach_workspace_storage_follows_the_owning_profiles_config(monkey
         staged_b = home_b / "attachments" / "report.txt"
         assert resp["result"]["path"] == str(staged_b)
         assert staged_b.read_text(encoding="utf-8") == "hello"
-        assert not (workspace_b / ".hermes").exists()
+        assert not (workspace_b / ".sana").exists()
     finally:
         server._sessions.pop("sid-a", None)
         server._sessions.pop("sid-b", None)
@@ -792,9 +792,9 @@ def test_file_attach_workspace_storage_falls_back_for_non_local_workspace(monkey
         server._sessions.pop("sid", None)
 
 
-@pytest.mark.parametrize("link", [".hermes", ".hermes/attachments"])
+@pytest.mark.parametrize("link", [".sana", ".sana/attachments"])
 def test_file_attach_workspace_storage_stays_inside_the_workspace(monkeypatch, tmp_path, link):
-    """A workspace whose ``.hermes`` or ``.hermes/attachments`` is a link leading out of it
+    """A workspace whose ``.sana`` or ``.sana/attachments`` is a link leading out of it
     (e.g. a checked-out repository) does not receive the store: the attachment falls back to
     ``<profile home>/attachments`` and nothing is written at the link's target. A link that
     stays inside the workspace keeps the workspace store."""
@@ -802,12 +802,12 @@ def test_file_attach_workspace_storage_stays_inside_the_workspace(monkeypatch, t
     home.mkdir()
     (home / "config.yaml").write_text("attachments:\n  storage: workspace\n", encoding="utf-8")
     workspace = tmp_path / "work"
-    (workspace / ".hermes").mkdir(parents=True)
+    (workspace / ".sana").mkdir(parents=True)
     elsewhere, inside = tmp_path / "elsewhere", workspace / "kept"
     elsewhere.mkdir()
     inside.mkdir()
-    if link == ".hermes":
-        (workspace / ".hermes").rmdir()
+    if link == ".sana":
+        (workspace / ".sana").rmdir()
     fake_cli = types.ModuleType("cli")
     fake_cli._detect_file_drop = lambda raw: None
     fake_cli._split_path_input = lambda raw: (raw, "")
@@ -831,7 +831,7 @@ def test_file_attach_workspace_storage_stays_inside_the_workspace(monkeypatch, t
         (workspace / link).unlink()
         (workspace / link).symlink_to(inside, target_is_directory=True)
         resp = attach()
-        assert resp["result"]["path"] == str(inside / ("attachments" if link == ".hermes" else "") / "report.txt")
+        assert resp["result"]["path"] == str(inside / ("attachments" if link == ".sana" else "") / "report.txt")
     finally:
         server._sessions.pop("sid", None)
 

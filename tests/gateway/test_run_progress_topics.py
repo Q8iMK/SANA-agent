@@ -341,7 +341,7 @@ class DuplicateNativeToolsAgent:
 
 class LongPreviewAgent:
     """Agent that emits a tool call with a very long preview string."""
-    LONG_CMD = "cd /home/teknium/.hermes/hermes-agent/.worktrees/hermes-d8860339 && source .venv/bin/activate && python -m pytest tests/gateway/test_run_progress_topics.py -n0 -q"
+    LONG_CMD = "cd /home/teknium/.sana/hermes-agent/.worktrees/hermes-d8860339 && source .venv/bin/activate && python -m pytest tests/gateway/test_run_progress_topics.py -n0 -q"
 
     def __init__(self, **kwargs):
         self.tool_progress_callback = kwargs.get("tool_progress_callback")
@@ -512,7 +512,7 @@ def test_tool_progress_mode_follows_profile_through_the_real_scoping_seam(monkey
     monkeypatch.setenv("HERMES_TOOL_PROGRESS_MODE", "off")
     (root / ".env").write_text("HERMES_TOOL_PROGRESS_MODE=log\n")
     (beta / ".env").write_text("HERMES_TOOL_PROGRESS_MODE=verbose\n")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
 
     prev_multiplex = secret_scope.is_multiplex_active()

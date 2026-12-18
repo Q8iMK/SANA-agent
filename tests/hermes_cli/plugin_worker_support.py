@@ -167,7 +167,7 @@ def plugin_world(tmp_path, monkeypatch, isolated_python):
     assert uv, "real uv is required for the plugin lifecycle"
     for key in ("HERMES_MANAGED_MODE", "HERMES_INSTALL_ROOT", "VIRTUAL_ENV"):
         monkeypatch.delenv(key, raising=False)
-    for key, value in {"HOME": tmp_path, "USERPROFILE": tmp_path, "HERMES_HOME": world.home,
+    for key, value in {"HOME": tmp_path, "USERPROFILE": tmp_path, "SANA_HOME": world.home,
                        "HERMES_RUNTIME_DIR": tmp_path / "store", "UV_CACHE_DIR": tmp_path / "cache",
                        "XDG_CONFIG_HOME": tmp_path / "config", "XDG_CONFIG_DIRS": tmp_path / "config",
                        "HERMES_DISABLE_LAZY_INSTALLS": "1", "UV_OFFLINE": "1"}.items():

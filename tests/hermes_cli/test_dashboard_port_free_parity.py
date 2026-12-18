@@ -1,4 +1,4 @@
-"""``hermes dashboard`` / ``hermes serve`` for a user who never moved to the gateway.
+"""``sana dashboard`` / ``hermes serve`` for a user who never moved to the gateway.
 
 Naming this home's gateway as the holder of the requested port costs a round trip on the gateway's
 control socket (bounded at 2 s against a slow gateway), so it is asked only once the port is known
@@ -24,7 +24,7 @@ from tests.hermes_cli.live_gateway import (
 
 pytestmark = pytest.mark.platforms("linux")
 
-_OLD_HINT = ("  Port {port} on 127.0.0.1 is already in use — likely another 'hermes serve' / 'hermes dashboard' "
+_OLD_HINT = ("  Port {port} on 127.0.0.1 is already in use — likely another 'hermes serve' / 'sana dashboard' "
              "backend or the Hermes gateway. Stop the other process, or pass --port <other> "
              "(--port 0 picks a free ephemeral port).")
 
@@ -124,7 +124,7 @@ def _held_port_answer(env: dict) -> tuple[int, str, int]:
 
 def test_a_port_held_by_another_process_keeps_the_old_answer_and_the_homes_files(plain_env):
     """No gateway runs: asking for one only connects, it never judges or narrows ``gateway.lock``."""
-    home = Path(plain_env["HERMES_HOME"])
+    home = Path(plain_env["SANA_HOME"])
     before = _snapshot(home)
     code, out, port = _held_port_answer(plain_env)
     assert code == 75, out
@@ -140,7 +140,7 @@ def test_a_port_held_by_another_process_beside_this_homes_gateway_keeps_the_old_
 
 def test_asking_a_home_with_no_gateway_leaves_its_lock_alone(plain_env):
     from hermes_cli.web_server_port_holder import gateway_holding_port, running_gateway
-    home = Path(plain_env["HERMES_HOME"])
+    home = Path(plain_env["SANA_HOME"])
     before = _snapshot(home)
     assert running_gateway(home) is None
     assert gateway_holding_port(9119, home, host="127.0.0.1") is None

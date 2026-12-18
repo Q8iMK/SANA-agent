@@ -146,10 +146,10 @@ credential_pool_strategies:
 
 自定义 OpenAI 兼容端点（Together.ai、RunPod、本地服务器）拥有各自的池，以 `config.yaml` 中 `custom_providers` 的端点名称作为键。
 
-通过 `hermes model` 设置自定义端点时，会自动生成类似 "Together.ai" 或 "Local (localhost:8080)" 的名称，该名称即成为池的键。
+通过 `sana model` 设置自定义端点时，会自动生成类似 "Together.ai" 或 "Local (localhost:8080)" 的名称，该名称即成为池的键。
 
 ```bash
-# After setting up a custom endpoint via hermes model:
+# After setting up a custom endpoint via sana model:
 hermes auth list
 # Shows:
 #   Together.ai (1 credential):
@@ -179,7 +179,7 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
 | 环境变量 | `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` | 是 |
 | OAuth 令牌（auth.json） | Codex device code、Nous device code | 是 |
 | Claude Code 凭证 | `~/.claude/.credentials.json` | 是（Anthropic） |
-| Hermes PKCE OAuth | `~/.hermes/auth.json` | 是（Anthropic） |
+| Hermes PKCE OAuth | `~/.sana/auth.json` | 是（Anthropic） |
 | 自定义端点配置 | `config.yaml` 中的 `model.api_key` | 是（自定义端点） |
 | 手动条目 | 通过 `hermes auth add` 添加 | 持久化至 auth.json |
 
@@ -212,7 +212,7 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
 
 ## 存储
 
-池状态存储在 `~/.hermes/auth.json` 的 `credential_pool` 键下：
+池状态存储在 `~/.sana/auth.json` 的 `credential_pool` 键下：
 
 ```json
 {

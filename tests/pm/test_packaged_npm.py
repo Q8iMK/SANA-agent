@@ -59,7 +59,7 @@ def packaged_tools(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "store_root", lambda: shipped)
     monkeypatch.setattr(paths, "writable_store_root", lambda: writable)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(pm.install, "lazy_installs_allowed", lambda: True)
     monkeypatch.setattr(
         pm, "ensure", lambda name, **kwargs: Runner(name, pm.env_for(name))

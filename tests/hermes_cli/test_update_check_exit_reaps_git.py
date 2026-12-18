@@ -1,6 +1,6 @@
 """The passive update check's remote git dies with the CLI that started it.
 
-``hermes chat`` starts ``check_for_updates`` in a daemon thread at startup; on an official
+``sana chat`` starts ``check_for_updates`` in a daemon thread at startup; on an official
 checkout it resolves the stable release and verifies the tag with ``git ls-remote --tags origin``,
 which forks ``git remote-https``. A ``/exit`` while that lookup waits on GitHub abandoned the
 thread, and the git process and its helper reparented to init and kept running (the 0.23.2
@@ -76,7 +76,7 @@ def test_exit_during_the_stable_tag_lookup_leaves_no_git_behind(tmp_path):
     fake_git.chmod(0o755)
     home = tmp_path / "hermes-home"
     home.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(home), "PYTHONPATH": str(REPO)}
+    env = {**os.environ, "SANA_HOME": str(home), "PYTHONPATH": str(REPO)}
     pids: list[int] = []
     try:
         child = subprocess.run([sys.executable, "-c", _CHILD, str(fake_git), str(tmp_path), str(marker)],

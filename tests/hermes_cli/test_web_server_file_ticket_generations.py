@@ -26,10 +26,10 @@ from hermes_constants import mark_named_profile_deleted
 
 @pytest.fixture
 def file_server(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_DASHBOARD_FILES_ROOT", str(home))
     monkeypatch.setattr(web_server, "_SESSION_TOKEN", secrets.token_urlsafe(32))
     monkeypatch.setattr(web_server.app.state, "auth_required", False, raising=False)

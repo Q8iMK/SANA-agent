@@ -1,6 +1,6 @@
 """#101789 on the real Windows hand-off script: a Desktop swap blocked by a program outside Hermes.
 
-A real ``windows.ps1`` drives a published launcher whose ``hermes update`` is a scripted stand-in
+A real ``windows.ps1`` drives a published launcher whose ``sana update`` is a scripted stand-in
 printing exactly what ``hermes_cli.desktop_release_holders`` prints when Windows refused the
 promotion rename. The result the relaunched Desktop reads must name that program (message and a
 structured ``release_holders`` list), so the Desktop can offer to close exactly it, and the retry
@@ -63,7 +63,7 @@ def test_blocked_swap_result_names_the_holder_for_the_desktop(tmp_path: Path) ->
         ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(SCRIPT),
          '-InstallRoot', str(install), '-NoUi', '-NoGateway'],
         check=False, cwd=tmp_path, capture_output=True, text=True, timeout=150,
-        env={**os.environ, 'HERMES_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
+        env={**os.environ, 'SANA_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
              'PYTHONIOENCODING': 'utf-8'},
     )
     result_path = home / '.hermes-update-result.json'
@@ -169,7 +169,7 @@ def test_close_and_retry_runs_under_its_own_run_even_from_a_relaunched_desktop(t
                  '-InstallRoot', str(install), '-NoUi', '-NoGateway', '-DesktopPid', str(desktop.pid),
                  '-HandoffRun', run, '-RelaunchExe', str(relaunch)],
                 cwd=tmp_path, stdout=sink, stderr=subprocess.STDOUT, text=True,
-                env={**os.environ, 'HERMES_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
+                env={**os.environ, 'SANA_HOME': str(home), 'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
                      'PYTHONIOENCODING': 'utf-8', 'HERMES_UPDATE_CORRELATION_ID': 'desk-1-previous-run',
                      'CORRELATION_OUT': str(corr_out)},
             )

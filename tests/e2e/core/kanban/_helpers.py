@@ -1,5 +1,5 @@
-"""Real-process Kanban board harness: a scratch HOME/HERMES_HOME, the recording fake provider, and
-the real ``hermes kanban`` CLI (dispatcher ticks spawn real ``hermes chat -q`` workers).
+"""Real-process Kanban board harness: a scratch HOME/SANA_HOME, the recording fake provider, and
+the real ``hermes kanban`` CLI (dispatcher ticks spawn real ``sana chat -q`` workers).
 
 Nothing below imports the dispatcher: every board mutation goes through a child process and every
 verdict is read back from ``kanban.db`` (tasks / task_runs / task_events rows) or the files on disk.
@@ -66,7 +66,7 @@ class Board:
 
     def __post_init__(self) -> None:
         self.home = self.root / "home"
-        self.hermes_home = self.home / ".hermes"
+        self.hermes_home = self.home / ".sana"
         self.hermes_home.mkdir(parents=True, exist_ok=True)
         (self.hermes_home / "config.yaml").write_text(
             "model:\n"
@@ -97,7 +97,7 @@ class Board:
         env = hermes_child_env(lambda k: not k.startswith("HERMES_") and not k.endswith(("_API_KEY", "_TOKEN")))
         env.pop("PYTEST_CURRENT_TEST", None)
         env.update({
-            "HOME": str(self.home), "HERMES_HOME": str(self.hermes_home),
+            "HOME": str(self.home), "SANA_HOME": str(self.hermes_home),
             "HERMES_BIN": str(self.hermes_bin), "PYTHONPATH": str(REPO),
             "NO_COLOR": "1", "TERM": "dumb",
             # Children keep pytest's PYTEST_VERSION, which arms the live-DB guard against the scratch
@@ -106,7 +106,7 @@ class Board:
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
             **FAST_ENV, **self.env_extra,
         })
-        assert env["HERMES_HOME"].startswith(str(self.root))
+        assert env["SANA_HOME"].startswith(str(self.root))
         return env
 
     def cli(self, *args: str, timeout: float = 90.0, check: bool = True) -> subprocess.CompletedProcess:

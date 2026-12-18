@@ -65,7 +65,7 @@ def _spawn(repo, home, *args):
 def test_supervised_dashboard_retires_off_a_superseded_generation_once_the_chat_closes(tmp_path, monkeypatch, open_chat):
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     environments = make_generations(repo, "first", "second")
     first = environments / "first"
     # Built two days ago: the restarted dashboard's collector keeps day-young generations.

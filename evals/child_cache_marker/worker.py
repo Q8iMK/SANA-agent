@@ -3,7 +3,7 @@
   RL_TREE=<tree> RL_URL=... RL_KEY=... python worker.py <arm> <out.jsonl> <rep>
 Each child is a subagent-shaped AIAgent (platform="subagent", no context files, no memory) whose
 ephemeral system prompt is a per-session tail that differs between A/C and B, and does
-a small real task with real tools in a temp HERMES_HOME. Per-call usage is taken from the agent's own
+a small real task with real tools in a temp SANA_HOME. Per-call usage is taken from the agent's own
 usage accounting.
 """
 import json, os, sys, tempfile, time, uuid
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(TREE, "evals", "core_tool_deferral"))
 from sandbox import isolate_host
 
 root = tempfile.mkdtemp(prefix=f"rl-{ARM}-")
-home, ws = os.path.join(root, ".hermes"), os.path.join(root, "ws")
+home, ws = os.path.join(root, ".sana"), os.path.join(root, "ws")
 os.makedirs(home); os.makedirs(ws)
 isolate_host(root, home)
 NONCE = uuid.uuid4().hex[:10]
@@ -33,7 +33,7 @@ with open(os.path.join(ws, "AGENTS.md"), "w", encoding="utf-8") as f:
 for name, n in (("alpha", 4127), ("beta", 9310), ("gamma", 5586)):
     with open(os.path.join(ws, f"{name}.txt"), "w", encoding="utf-8") as f:
         f.write(f"The {name} number is {n}.\n")
-os.environ["HERMES_HOME"] = home
+os.environ["SANA_HOME"] = home
 os.environ["TERMINAL_CWD"] = ws
 os.chdir(ws)
 sys.path.insert(0, TREE)

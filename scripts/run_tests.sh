@@ -60,14 +60,14 @@ _has_pytest() { [ -n "$1" ] && [ -x "$1" ] && "$1" -c 'import pytest' 2>/dev/nul
 # records this checkout's pins (_store_has_pins). The check runs unlocked
 # before `pm install` takes the store's install lock, so it keeps runs that
 # START on different pins apart; it does not cover the window in between, where
-# the account's own `hermes update` (or a run on other pins) can re-point
+# the account's own `sana update` (or a run on other pins) can re-point
 # facts.json and this run's `pm install` then re-stages its pins over them.
 # Only this runner's own provisioning gets HERMES_RUNTIME_DIR: the pytest
 # children below start from `env -i` without it, so tests that exercise setup,
 # install or update resolve their own stores. Their PATH still holds the
 # account store's tool dirs, so a test writing through a PATH tool
 # (`pip install`, `npm -g`) would write into the account store. An explicit
-# HERMES_RUNTIME_DIR, a custom HERMES_HOME, a home that already holds a store,
+# HERMES_RUNTIME_DIR, a custom SANA_HOME, a home that already holds a store,
 # or an account without a usable store keep today's per-home layout, unless
 # what they name is the account's store (_avoid_account_stores).
 # Prints the OS account's home when HOME is faked (it is not that home).
@@ -82,16 +82,16 @@ _account_home() {
 _account_tool_store() {
   local account py_minor
   [ -z "${HERMES_RUNTIME_DIR:-}" ] || return 1
-  case "${HERMES_HOME:-}" in "" | "$HOME/.hermes" | "$HOME/.hermes/"*) ;; *) return 1 ;; esac
-  [ ! -f "$HOME/.hermes/tools/facts.json" ] || return 1
+  case "${SANA_HOME:-}" in "" | "$HOME/.sana" | "$HOME/.sana/"*) ;; *) return 1 ;; esac
+  [ ! -f "$HOME/.sana/tools/facts.json" ] || return 1
   account="$(_account_home)" || return 1
-  [ -f "$account/.hermes/tools/facts.json" ] && [ -w "$account/.hermes/tools" ] || return 1
-  py_minor="$(_store_has_pins "$account/.hermes/tools")" || return 1
+  [ -f "$account/.sana/tools/facts.json" ] && [ -w "$account/.sana/tools" ] || return 1
+  py_minor="$(_store_has_pins "$account/.sana/tools")" || return 1
   printf '%s\n%s\n' "$account" "$py_minor"
 }
 # The pin rule covers a faked-HOME run that names the account's store itself.
 # An explicit HERMES_RUNTIME_DIR (the recipe lanes used before this runner
-# shared by itself) or an inherited HERMES_HOME (an agent's shell exports one)
+# shared by itself) or an inherited SANA_HOME (an agent's shell exports one)
 # makes pm resolve that store with no check, and `pm install` then re-stages
 # this checkout's pins over the ones the account's own Hermes runs on: its
 # tools read as not installed and a running browser loses its directory.
@@ -100,11 +100,11 @@ _account_tool_store() {
 # which store pm would pick: setup fetches its own Python and would provision
 # whatever that turns out to be.
 # Prints the account's stores: its default home's, and the one
-# HERMES_DATA_DIR_SUFFIX selects (hermes_constants._platform_default_hermes_home).
+# SANA_DATA_DIR_SUFFIX selects (hermes_constants._platform_default_hermes_home).
 _account_stores() {
   local account suffix
   account="$(_account_home)" || return 0
-  for suffix in "" ${HERMES_DATA_DIR_SUFFIX:+"$HERMES_DATA_DIR_SUFFIX"}; do
+  for suffix in "" ${SANA_DATA_DIR_SUFFIX:+"$SANA_DATA_DIR_SUFFIX"}; do
     if [ -f "$account/.hermes$suffix/tools/facts.json" ]; then
       printf '%s\n' "$account/.hermes$suffix/tools"
     fi
@@ -150,7 +150,7 @@ _resolved_path() {
   printf '%s\n' "${resolved:-/}"
 }
 # Prints the store this run's `pm install` writes: HERMES_RUNTIME_DIR as pm
-# takes it, else pm's own resolver (stamps, HERMES_HOME, profiles), run by the
+# takes it, else pm's own resolver (stamps, SANA_HOME, profiles), run by the
 # bootstrap interpreter found beside STORE; says why on stderr when it cannot.
 _pm_store() (
   if [ -n "${HERMES_RUNTIME_DIR:-}" ]; then
@@ -158,7 +158,7 @@ _pm_store() (
     echo "error: faked HOME: HERMES_RUNTIME_DIR cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
     exit 1
   fi
-  # Asked and resolved from the checkout, as setup asks: a relative HERMES_HOME
+  # Asked and resolved from the checkout, as setup asks: a relative SANA_HOME
   # names a store there, not in the caller's directory.
   cd "$REPO_ROOT" || exit 1
   if ! python="$(HERMES_RUNTIME_DIR="$1" hermes_bootstrap_python "$REPO_ROOT")"; then
@@ -185,16 +185,16 @@ _avoid_account_stores() {
     return 1
   fi
   target="${target%$'\nx'}"
-  # setup-hermes.sh stages its bootstrap uv into $HOME/.hermes/tools before pm
+  # setup-hermes.sh stages its bootstrap uv into $HOME/.sana/tools before pm
   # runs; when that is the account's store, point it at the one pm provisions.
-  if [ -z "${HERMES_RUNTIME_DIR:-}" ] && _which_store "$HOME/.hermes/tools" "$stores" >/dev/null; then
+  if [ -z "${HERMES_RUNTIME_DIR:-}" ] && _which_store "$HOME/.sana/tools" "$stores" >/dev/null; then
     export HERMES_RUNTIME_DIR="$target"
   fi
   named="$(_which_store "$target" "$stores")" || return 0
   ! _store_has_pins "$named" >/dev/null || return 0
   # The suffix is appended literally (hermes_constants), `..` included.
-  if ! fallback="$(_resolved_path "$HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}/tools" && printf x)"; then
-    echo "error: faked HOME: $HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}/tools cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
+  if ! fallback="$(_resolved_path "$HOME/.hermes${SANA_DATA_DIR_SUFFIX:-}/tools" && printf x)"; then
+    echo "error: faked HOME: $HOME/.hermes${SANA_DATA_DIR_SUFFIX:-}/tools cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
     return 1
   fi
   fallback="${fallback%$'\nx'}"
@@ -219,7 +219,7 @@ _choose_tool_store() {
   local shared account
   shared="$(_account_tool_store)" || { _avoid_account_stores; return; }
   account="${shared%%$'\n'*}"
-  export HERMES_RUNTIME_DIR="$account/.hermes/tools"
+  export HERMES_RUNTIME_DIR="$account/.sana/tools"
   # setup-hermes.sh's uv-managed bootstrap interpreter is the same kind of
   # cache, but only reused: a missing pinned minor would download into it.
   if [ -z "${UV_PYTHON_INSTALL_DIR:-}" ] && [ -w "$account/.local/share/uv/python" ] \
@@ -253,8 +253,8 @@ fi
 # ── Live-gateway plugin (computed before we drop env) ───────────────────────
 EXTRA_PYTHONPATH=""
 EXTRA_PYTEST_PLUGINS=""
-if [ -f "$HOME/.hermes/pytest_live_guard.py" ]; then
-  EXTRA_PYTHONPATH="$HOME/.hermes"
+if [ -f "$HOME/.sana/pytest_live_guard.py" ]; then
+  EXTRA_PYTHONPATH="$HOME/.sana"
   EXTRA_PYTEST_PLUGINS="pytest_live_guard"
 fi
 

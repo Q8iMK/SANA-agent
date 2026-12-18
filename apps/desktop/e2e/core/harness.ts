@@ -47,8 +47,8 @@ export interface CoreSandbox {
 }
 
 /**
- * HOME is faked too, not just HERMES_HOME: profile roots are anchored to
- * `Path.home()/.hermes`, so a sandbox HERMES_HOME under the real ~/.hermes
+ * HOME is faked too, not just SANA_HOME: profile roots are anchored to
+ * `Path.home()/.sana`, so a sandbox SANA_HOME under the real ~/.sana
  * would read and write the real install's profiles/.
  */
 export function createCoreSandbox(label: string): CoreSandbox {
@@ -56,7 +56,7 @@ export function createCoreSandbox(label: string): CoreSandbox {
   fs.mkdirSync(parent, { recursive: true })
   const root = fs.mkdtempSync(path.join(parent, `core-${label}-`))
   const home = path.join(root, 'home')
-  const hermesHome = path.join(home, '.hermes')
+  const hermesHome = path.join(home, '.sana')
   const userDataDir = path.join(root, 'user-data')
   fs.mkdirSync(hermesHome, { recursive: true })
   fs.mkdirSync(userDataDir, { recursive: true })
@@ -153,7 +153,7 @@ export function coreAppEnv(sandbox: CoreSandbox, extra: Record<string, string> =
     ...env,
     PATH: `${sandbox.bin}${path.delimiter}${env.PATH ?? ''}`,
     HOME: sandbox.home,
-    HERMES_HOME: sandbox.hermesHome,
+    SANA_HOME: sandbox.hermesHome,
     HERMES_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
     HERMES_DESKTOP_IGNORE_EXISTING: '1',
     HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
@@ -198,7 +198,7 @@ export function hermesCli(sandbox: CoreSandbox, args: string[]): { code: number 
   return { code: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
 
-/** Starts the gateway if needed and returns a one-use launch link for its Webapp (`hermes -p <profile> webapp`
+/** Starts the gateway if needed and returns a one-use launch link for its Webapp (`sana -p <profile> webapp`
  * when a profile is named). */
 export function webappLaunchLink(sandbox: CoreSandbox, profile?: string): string {
   const profileArgs = profile ? ['-p', profile] : []
@@ -296,7 +296,7 @@ export function appLogTail(app: ElectronApplication, n = 60): string {
 
 // ─── Process census ─────────────────────────────────────────────────────
 
-/** Every live process carrying this sandbox's HERMES_HOME (orphans included); see process-census.ts. */
+/** Every live process carrying this sandbox's SANA_HOME (orphans included); see process-census.ts. */
 export function sandboxProcesses(sandbox: CoreSandbox): ProcInfo[] {
   return sandboxProcessesOf(sandbox.hermesHome)
 }
@@ -313,7 +313,7 @@ export function sandboxProcesses(sandbox: CoreSandbox): ProcInfo[] {
  * dead backend is reparented away and still counted.
  */
 export function backendProcesses(sandbox: CoreSandbox): ProcInfo[] {
-  // The local backend is the gateway `hermes gateway ensure` attached to or started
+  // The local backend is the gateway `sana gateway ensure` attached to or started
   // (`hermes_cli.main [--profile X] gateway run --quiet`); `serve` covers a pool backend.
   const serve = sandboxProcesses(sandbox).filter(
     proc =>
@@ -327,7 +327,7 @@ export function backendProcesses(sandbox: CoreSandbox): ProcInfo[] {
 }
 
 /**
- * `hermes gateway stop` for the sandbox profile, run with the backend's own
+ * `sana gateway stop` for the sandbox profile, run with the backend's own
  * interpreter (argv[0] of the live `gateway run`). Attach-mode Desktop never
  * owns the gateway, so this is how a test proves teardown works when asked.
  * `interrupt` passes `--yes`: stop refuses while a turn is live unless told to

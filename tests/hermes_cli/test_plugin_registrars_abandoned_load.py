@@ -16,7 +16,7 @@ from hermes_cli.plugins_idle_tasks import registered_idle_tasks, run_plugin_idle
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     return tmp_path
 
 

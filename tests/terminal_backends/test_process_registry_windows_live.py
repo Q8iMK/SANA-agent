@@ -24,7 +24,7 @@ pytestmark = pytest.mark.platforms("windows")  # live Windows background-executo
 
 @pytest.fixture()
 def registry(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes-home"))
     import terminal_backends.process_registry as pr
 
     reg = pr.ProcessRegistry()

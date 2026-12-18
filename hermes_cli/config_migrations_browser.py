@@ -71,7 +71,7 @@ def _browser_value_from_env(key: str, value: str) -> Any:
         return None
     if key == "user_data_dir" and not os.path.isabs(os.path.expanduser(value)):
         # agent-browser inherited Hermes's cwd and resolved a relative profile there; browser.user_data_dir
-        # anchors relative paths at HERMES_HOME, so pin the directory the logins are in now.
+        # anchors relative paths at SANA_HOME, so pin the directory the logins are in now.
         return os.path.abspath(os.path.expanduser(value))
     return value
 
@@ -92,7 +92,7 @@ def _config_decided(key: str, current: Any) -> bool:
 _BACKEND_REASONS = {
     "browser-use": "browser_exec (Browser Use mode) is the only browser now",
     "agent-browser": "agent-browser left Hermes; browser_exec is the browser now",
-    "camofox": "Camofox is now the camofox plugin (`hermes plugins install camofox`)",
+    "camofox": "Camofox is now the camofox plugin (`sana plugins install camofox`)",
     "local": "browser_exec launches Hermes's packaged Chromium itself (browser.cloud_provider: local)",
     **dict.fromkeys(("browserbase", "firecrawl", "nous"),
                     "a cloud browser is chosen with browser.cloud_provider (`hermes tools` → Browser Automation)"),
@@ -194,7 +194,7 @@ def migrate_to_52(config: dict[str, Any], results: dict[str, Any], quiet: bool) 
         backend = browser.pop("backend")
         # YAML 1.1 reads an unquoted `off` as False; core treated that as off too.
         if backend is False or (isinstance(backend, str) and backend.strip().lower() == "off"):
-            # config_added is what `hermes update` re-surfaces on its quiet path, so the notice rides in it.
+            # config_added is what `sana update` re-surfaces on its quiet path, so the notice rides in it.
             note = ("removed browser.backend: off — the built-in browser tools are gone and browser_exec is the "
                     "browser now; to turn browsing off, disable the `browser` toolset in `hermes tools`")
             added.append(note)

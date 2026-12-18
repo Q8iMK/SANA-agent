@@ -70,7 +70,7 @@ def test_cross_file_teardown_resets_leaked_singletons_and_contextvars(tmp_path, 
 def test_cross_file_teardown_forgets_a_previous_files_session_gateway_and_status(monkeypatch):
     """What one file's gateway turn, stopped gateway or /api/status read leaves behind must not
     answer for the next file: cleared session vars masked its env, a draining runner made its API
-    server answer 503, a cached topology came from another HERMES_HOME."""
+    server answer 503, a cached topology came from another SANA_HOME."""
     import weakref
 
     from gateway import run as gateway_run

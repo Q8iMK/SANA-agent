@@ -31,7 +31,7 @@ const make = (platform?: NodeJS.Platform): PluginFiles =>
 beforeEach(() => {
   scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-plugin-files-spell-')))
   userData = path.join(scratch, 'userData')
-  hermesHome = path.join(scratch, 'home', '.hermes')
+  hermesHome = path.join(scratch, 'home', '.sana')
   vault = path.join(scratch, 'home', 'Vault')
   fs.mkdirSync(userData, { recursive: true })
   fs.mkdirSync(hermesHome, { recursive: true })
@@ -165,7 +165,7 @@ describe('Windows second paths to this machine', () => {
     ['\\\\wsl$\\Ubuntu\\home', true],
     ['\\\\wsl.localhost\\Ubuntu\\home\\me', true],
     ['\\\\wsl.localhost\\Ubuntu\\root', true],
-    ['\\\\wsl.localhost\\Ubuntu\\home\\me\\.hermes\\profiles', true],
+    ['\\\\wsl.localhost\\Ubuntu\\home\\me\\.sana\\profiles', true],
     ['\\\\WSL.LOCALHOST\\Debian\\HOME\\me\\.Hermes', true],
     // The distro's own process environments and its view of the Windows drives.
     ['\\\\wsl.localhost\\Ubuntu\\proc', true],

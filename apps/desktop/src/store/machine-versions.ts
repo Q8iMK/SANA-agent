@@ -74,7 +74,7 @@ export function machineVersionFrom(status: DesktopUpdateStatus, cloud: boolean):
 }
 
 /** This device is the desktop app and the agent it runs: one update brings both current (a bundled
- *  runtime ships inside the app; a checkout's hand-off runs `hermes update` on the tree the app is
+ *  runtime ships inside the app; a checkout's hand-off runs `sana update` on the tree the app is
  *  built from), and main's Update all runs the app's updater for a `local` row, never its backend's
  *  self-update. So once that updater answers, the row is the app's: its version, whether it is
  *  behind and the release an update installs. An app with no working updater (a commit build, a

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# repro.sh -- reproduce desktop-update paths against a sandboxed HERMES_HOME.
+# repro.sh -- reproduce desktop-update paths against a sandboxed SANA_HOME.
 #
-# Nothing here touches your real ~/.hermes or checkout. Each mode builds (or
+# Nothing here touches your real ~/.sana or checkout. Each mode builds (or
 # reuses) a disposable install under $TMPDIR and drives the REAL code path --
-# the actual installer, the actual orchestrator, the actual `hermes update`.
+# the actual installer, the actual orchestrator, the actual `sana update`.
 #
 #   repro.sh shim          shim UI only: success event after 6s
 #   repro.sh shim-fail     shim UI only: error event after 6s
-#   repro.sh fresh         fresh install into a sandbox HERMES_HOME
+#   repro.sh fresh         fresh install into a sandbox SANA_HOME
 #                          (scripts/install.sh, the literal user path)
 #   repro.sh behind [N]    sandbox install rewound N commits (default 25),
 #                          then the posix orchestrator drives it forward --
@@ -37,7 +37,7 @@ SANDBOX_ROOT="$SANDBOX/hermes-agent"
 say() { printf '\n\033[1m== %s ==\033[0m\n' "$1"; }
 
 ensure_sandbox_install() {
-  if [ -x "$SANDBOX_ROOT/venv/bin/hermes" ]; then
+  if [ -x "$SANDBOX_ROOT/venv/bin/sana" ]; then
     say "reusing sandbox install at $SANDBOX_ROOT"
     return
   fi
@@ -47,7 +47,7 @@ ensure_sandbox_install() {
   # The literal user path: install.sh against a clone of THIS checkout, so
   # the repro reproduces what you're about to ship, not origin/main.
   git clone --quiet "$REPO_ROOT" "$SANDBOX_ROOT"
-  HERMES_HOME="$SANDBOX" bash "$SANDBOX_ROOT/scripts/install.sh" --non-interactive --skip-setup --hermes-home "$SANDBOX"
+  SANA_HOME="$SANDBOX" bash "$SANDBOX_ROOT/scripts/install.sh" --non-interactive --skip-setup --hermes-home "$SANDBOX"
 }
 
 case "$MODE" in
@@ -62,7 +62,7 @@ case "$MODE" in
   fresh)
     rm -rf "$SANDBOX"
     ensure_sandbox_install
-    say "fresh install OK: $("$SANDBOX_ROOT/venv/bin/hermes" --version 2>/dev/null || echo '?')"
+    say "fresh install OK: $("$SANDBOX_ROOT/venv/bin/sana" --version 2>/dev/null || echo '?')"
     ;;
   behind)
     N="${2:-25}"
@@ -73,7 +73,7 @@ case "$MODE" in
     git -C "$SANDBOX_ROOT" reset --hard --quiet "HEAD~$N"
     say "sandbox now at: $(git -C "$SANDBOX_ROOT" log --oneline -1)"
     say "driving the orchestrator (watch the shim; log: $SANDBOX/logs/desktop-update-handoff.log)"
-    HERMES_HOME="$SANDBOX" bash "$SCRIPT_DIR/posix.sh" \
+    SANA_HOME="$SANDBOX" bash "$SCRIPT_DIR/posix.sh" \
       --install-root "$SANDBOX_ROOT" --branch main --desktop-pid 0 || true
     say "result file:"
     cat "$SANDBOX/.hermes-update-result.json" 2>/dev/null || echo "(none written)"
@@ -84,7 +84,7 @@ case "$MODE" in
     ensure_sandbox_install
     say "breaking the sandbox venv, then driving the orchestrator"
     mv "$SANDBOX_ROOT/venv" "$SANDBOX_ROOT/venv.hidden"
-    HERMES_HOME="$SANDBOX" bash "$SCRIPT_DIR/posix.sh" \
+    SANA_HOME="$SANDBOX" bash "$SCRIPT_DIR/posix.sh" \
       --install-root "$SANDBOX_ROOT" --branch main --desktop-pid 0 || true
     mv "$SANDBOX_ROOT/venv.hidden" "$SANDBOX_ROOT/venv"
     say "result file (expect ok:false, exit 3):"
@@ -145,10 +145,10 @@ case "$MODE" in
         printf 'FAIL %s -> %s\n' "$1" "$(cat "$L/.hermes-update-result.json" 2>/dev/null)"; fails=$((fails+1))
       fi
     }
-    stub_install() { # creates a fake install whose hermes update succeeds
+    stub_install() { # creates a fake install whose sana update succeeds
       rm -rf "$L"; mkdir -p "$L/hermes-agent/venv/bin"
-      printf '#!/bin/sh\nexit 0\n' > "$L/hermes-agent/venv/bin/hermes"
-      chmod +x "$L/hermes-agent/venv/bin/hermes"
+      printf '#!/bin/sh\nexit 0\n' > "$L/hermes-agent/venv/bin/sana"
+      chmod +x "$L/hermes-agent/venv/bin/sana"
     }
 
     # 1. linux relaunch target dies instantly -> manual downgrade in result

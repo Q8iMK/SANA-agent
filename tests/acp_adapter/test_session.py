@@ -142,7 +142,7 @@ class TestCreateSession:
         assert (seen[1]["enabled_toolsets"], seen[1]["disabled_toolsets"]) == (["hermes-acp", "mcp-acp-server"], ["browser"])
 
     @pytest.mark.parametrize("config, offered, withheld", [
-        # agent.disabled_toolsets, in the JSON-string shape `hermes config set` stores (#74582).
+        # agent.disabled_toolsets, in the JSON-string shape `sana config set` stores (#74582).
         ({"agent": {"disabled_toolsets": "['code_execution']"}}, "file", "code_execution"),
         # platform_toolsets.acp narrows the surface like every other platform (#79516).
         ({"platform_toolsets": {"acp": ["file"]}}, "file", "code_execution"),
@@ -215,7 +215,7 @@ class TestCreateSession:
 
         class BareFails:
             def __init__(self, **kwargs):
-                raise RuntimeError("No LLM provider configured. Run `hermes setup`")
+                raise RuntimeError("No LLM provider configured. Run `sana setup`")
 
         class BareWorks:
             def __init__(self, **kwargs):

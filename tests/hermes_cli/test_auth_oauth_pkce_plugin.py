@@ -40,7 +40,7 @@ def test_default_oauth_timeout_is_ten_minutes_and_disconnect_action_registered()
 
 
 def test_loopback_timeout_closes_listener_and_frees_port(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -70,7 +70,7 @@ def test_access_denied_cancels_neutrally_preserves_existing_accounts_and_never_l
 ):
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     provider_name = "test-cancel-provider"
     browser_opens: list[str] = []
     callback_html: list[str] = []
@@ -189,7 +189,7 @@ def test_parse_oauth_callback_url_handles_success_cancel_and_invalid_input():
 def test_remote_ssh_manual_callback_url_paste_completes_pkce_exchange_and_prints_both_hints(
     monkeypatch, tmp_path, capsys
 ):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setenv("SSH_TTY", "/dev/pts/1")
     monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: False)
 
@@ -245,7 +245,7 @@ def test_cli_auth_parser_wires_disconnect_sub_and_force_consent(monkeypatch, tmp
     from hermes_cli.auth_commands import auth_command
     from hermes_cli.subcommands.auth import build_auth_parser
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     seen: list[tuple[str, Any, Any, bool]] = []
 
     def fake_dispatch(action: str, args: Any, provider: str) -> bool:
@@ -278,7 +278,7 @@ def test_desktop_oauth_router_generic_pkce_start_poll_submit_active_provider_and
 
     from hermes_cli.web_routers import oauth as oauth_router
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
     provider_name = "test-desktop-pkce"
     state: dict[str, Any] = {"signed_in": False, "email": None, "disconnect_modes": []}
@@ -411,7 +411,7 @@ def test_refreshable_oauth_session_counts_as_configured_and_default_model_fallba
 
     home = tmp_path / "fresh-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for k in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN",
               "OPENAI_BASE_URL", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(k, raising=False)
@@ -489,7 +489,7 @@ def test_targeted_pkce_logout_preserves_other_accounts_and_rejects_unknown_sub(m
     and fails cleanly without deleting unrelated accounts when --sub is unknown."""
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     provider_name = "test-targeted-logout"
     cfg = pkce.OAuthPKCEConfig(
         client_id="cid",
@@ -527,7 +527,7 @@ def test_manual_pkce_submit_stays_pending_during_exchange_and_honors_cancellatio
 
     from hermes_cli.web_routers import oauth as oauth_router
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(oauth_router, "_require_token", lambda _req: None)
     provider_name = "test-submit-cancel-race"
     exchange_started = threading.Event()
@@ -618,7 +618,7 @@ def test_builtin_logout_rejects_targeted_sub_before_clearing_credentials(monkeyp
     from hermes_cli.auth_commands import auth_command
     from hermes_cli.subcommands.auth import build_auth_parser
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     cleared: list[Any] = []
     monkeypatch.setattr(hermes_cli.auth, "logout_command", lambda a: cleared.append(("logout", a)))
     monkeypatch.setattr(hermes_cli.auth, "clear_provider_auth", lambda *a, **k: cleared.append(("clear", a)))
@@ -642,7 +642,7 @@ def test_builtin_logout_rejects_targeted_sub_before_clearing_credentials(monkeyp
 
 def test_pkce_auth_handler_force_consent_adds_prompt_consent(monkeypatch, tmp_path):
     """The real pkce_auth_handler forwards --force-consent as prompt=consent on the authorize URL."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: True)
     monkeypatch.setattr(pkce, "_pool_provider", lambda args: "test-force-consent")
     opened: list[str] = []
@@ -704,7 +704,7 @@ def test_console_key_paste_accumulates_backspaces_and_skips_scan_codes():
 
 def test_paste_hint_is_not_advertised_when_stdin_is_not_a_tty(monkeypatch, tmp_path, capsys):
     """When stdin is not a terminal, _stdin_supports_poll() is False and login() does not advertise paste."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     monkeypatch.setattr(sys, "stdin", None)
     assert pkce._stdin_supports_poll() is False
     monkeypatch.setattr("hermes_cli.auth_device_flow._can_open_graphical_browser", lambda: False)

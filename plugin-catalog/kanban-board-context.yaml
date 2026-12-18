@@ -23,7 +23,7 @@ version: "0.3.0"
 docs_url: https://github.com/tsteffek/hermes-kanban-board-context#readme
 platforms: []
 known_issues:
-  - "hermes plugins validate warns on the hermes_cli.projects_db import (rule 9: undocumented core module). The call is read-only, wrapped in try/except, only adds the project line, and is skipped entirely when include_project is off; with projects_db unreachable the section still renders. A ctx.* seam for project bindings would replace it."
+  - "sana plugins validate warns on the hermes_cli.projects_db import (rule 9: undocumented core module). The call is read-only, wrapped in try/except, only adds the project line, and is skipped entirely when include_project is off; with projects_db unreachable the section still renders. A ctx.* seam for project bindings would replace it."
   - "The section is frozen at session start (the anchor's documented semantics); switching boards mid-session does not update an already-started session. Toggling the include_* settings likewise applies from the next session start."
 capabilities:
   provides_tools: []

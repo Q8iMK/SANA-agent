@@ -39,7 +39,7 @@ def _pool_entry(provider: str, cooldown: str, model: str = "some-model") -> dict
 def pooled_home(tmp_path, monkeypatch):
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     # Only the pooled credential under test may authenticate anything.
     (home / "config.yaml").write_text(

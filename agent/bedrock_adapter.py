@@ -52,7 +52,7 @@ _AWS_SCOPED_CREDENTIAL_VARS: tuple[tuple[str, str], ...] = (
 def scoped_aws_session_kwargs() -> dict[str, str]:
     """``boto3.session.Session`` kwargs from the routed profile's secret scope, ``{}`` when unscoped.
 
-    Under a HERMES_HOME override the process env holds the LAUNCH profile's ``AWS_*`` (or nothing), so
+    Under a SANA_HOME override the process env holds the LAUNCH profile's ``AWS_*`` (or nothing), so
     every Bedrock client for a served profile must be built from that profile's own ``.env`` values.
     Under multiplexing a profile that sets none of its own must NOT get ``{}`` — ``boto3.Session()``
     would then resolve the ambient default chain (process env, ~/.aws, instance metadata), i.e. the
@@ -133,7 +133,7 @@ def _require_boto3():
     if version < _MIN_BOTO3_VERSION:
         raise RuntimeError(
             f"boto3 {boto3.__version__} does not support converse_stream "
-            f"(minimum 1.34.59 required). Run: hermes pm repair"
+            f"(minimum 1.34.59 required). Run: sana pm repair"
         )
     return boto3
 
@@ -290,7 +290,7 @@ def is_bedrock_openai_base_url(base_url: str) -> bool:
 def resolve_bedrock_bearer_token(env: Optional[dict[str, str]] = None) -> str:
     """Return AWS_BEARER_TOKEN_BEDROCK when Bedrock API-key auth is configured.
 
-    Under a HERMES_HOME override the read goes through the profile secret scope so a
+    Under a SANA_HOME override the read goes through the profile secret scope so a
     served profile never inherits the launch profile's bearer from the process env."""
     if env is not None:
         return (env.get("AWS_BEARER_TOKEN_BEDROCK", "") or "").strip()
@@ -470,7 +470,7 @@ def _boto3_chain_has_credentials(*, instance_metadata: bool = True) -> bool:
 
 
 def _aws_auth_detection_env() -> dict[str, str]:
-    """Env for AWS auth detection. Under a HERMES_HOME override each chain var resolves through
+    """Env for AWS auth detection. Under a SANA_HOME override each chain var resolves through
     ``get_secret``, the lookup ``resolve_bedrock_bearer_token`` uses: the profile's secret scope
     first, then ``os.environ`` unless the task serves another profile. Under multiplexing the
     process env holds the LAUNCH profile's ``AWS_*``, which must not admit or label a served
@@ -491,7 +491,7 @@ def resolve_aws_auth_env_var(
 ) -> Optional[str]:
     """Name of the active AWS auth source: env vars first (no I/O), then ``"iam-role"`` via boto3's chain, else None.
 
-    Unscoped, the env-var read defaults to the routed profile's secret scope under a HERMES_HOME
+    Unscoped, the env-var read defaults to the routed profile's secret scope under a SANA_HOME
     override, so a served profile's own bearer/key pair answers — never the launch env's (#132685)."""
     env = env if env is not None else _aws_auth_detection_env()
     for group in _AWS_AUTH_ENV_CHAIN:

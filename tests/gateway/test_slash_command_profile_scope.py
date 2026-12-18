@@ -1,7 +1,7 @@
 """Gateway slash commands must do their blocking work inside the routed profile.
 
 The multiplexed inbound handler wraps the whole message in
-``_profile_runtime_scope``, which installs the routed profile's ``HERMES_HOME``
+``_profile_runtime_scope``, which installs the routed profile's ``SANA_HOME``
 override and its secret scope as **contextvars**. A bare
 ``loop.run_in_executor(None, ...)`` starts the worker with an EMPTY context, so
 a store opened / ``get_hermes_home()`` called inside the worker resolve the LAUNCH
@@ -23,11 +23,11 @@ import pytest
 
 @pytest.fixture
 def profile_home(tmp_path, monkeypatch):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     home = root / "profiles" / "coder"
     home.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return home
 
 

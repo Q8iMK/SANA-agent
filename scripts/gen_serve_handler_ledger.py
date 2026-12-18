@@ -115,12 +115,12 @@ def _collect() -> dict:
 
 def _facts() -> dict:
     """:func:`_collect` in a child interpreter with ``serve``'s import environment and a throwaway
-    HERMES_HOME, so the route set never depends on the caller's process state or real profile."""
+    SANA_HOME, so the route set never depends on the caller's process state or real profile."""
     with tempfile.TemporaryDirectory(prefix="serve-ledger-") as scratch:
         # The facts go to a file: importing tui_gateway.server takes over stdout for its JSON-RPC.
         home, out = Path(scratch) / "home", Path(scratch) / "facts.json"
         home.mkdir()
-        env = {**os.environ, "HERMES_HOME": str(home), "HERMES_SERVE_HEADLESS": "1"}
+        env = {**os.environ, "SANA_HOME": str(home), "HERMES_SERVE_HEADLESS": "1"}
         proc = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--collect", str(out)], cwd=ROOT,
                               env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False,
                               timeout=300)

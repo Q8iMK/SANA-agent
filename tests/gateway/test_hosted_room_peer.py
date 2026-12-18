@@ -34,10 +34,10 @@ EXECUTION_POLICY = execution_policy_mapping(target_profile="reviewer", config={"
 def test_gateway_room_grant_secret_is_private_persistent_and_not_an_api_key(
     tmp_path, monkeypatch
 ):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     profile_home = home / "profiles" / "reviewer"
     profile_home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     first = gateway_room_grant_secret()
     token = set_hermes_home_override(str(profile_home))
@@ -55,7 +55,7 @@ def test_gateway_room_grant_secret_is_private_persistent_and_not_an_api_key(
 
 @pytest.mark.platforms("posix")
 def test_gateway_room_grant_secret_has_owner_only_mode(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     gateway_room_grant_secret()
     assert stat.S_IMODE((tmp_path / ".room-link-grant-secret").stat().st_mode) == 0o600
 
@@ -63,8 +63,8 @@ def test_gateway_room_grant_secret_has_owner_only_mode(tmp_path, monkeypatch):
 def test_gateway_room_grant_secret_is_atomic_across_concurrent_workers(
     tmp_path, monkeypatch
 ):
-    home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = tmp_path / ".sana"
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         secrets = list(pool.map(lambda _index: gateway_room_grant_secret(), range(8)))
@@ -89,13 +89,13 @@ def test_room_link_protocol_fixture_matches_backend_contract():
 def test_room_link_endpoint_reads_supported_config_with_env_override(
     tmp_path, monkeypatch
 ):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text(
         "gateway:\n  room_link_url: https://configured.example.test/hermes\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_ROOM_LINK_URL", raising=False)
     assert local_room_link_endpoint() == {
         "available": True,
@@ -120,7 +120,7 @@ def test_named_profile_inherits_gateway_room_link_endpoint(tmp_path, monkeypatch
         encoding="utf-8",
     )
     (profile / "config.yaml").write_text("gateway: {}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.delenv("HERMES_ROOM_LINK_URL", raising=False)
 
     token = set_hermes_home_override(profile)
@@ -148,7 +148,7 @@ def test_named_profile_room_link_override_wins_over_gateway_root(
         "gateway:\n  room_link_url: https://profile.example.test/hermes\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.delenv("HERMES_ROOM_LINK_URL", raising=False)
 
     token = set_hermes_home_override(profile)

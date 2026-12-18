@@ -48,7 +48,7 @@ def test_setup_admits_real_provider_union_and_keeps_selection_on_failure(tmp_pat
     declare(["provider_dep==1.0", "provider_dep==2.0"])
     config = home / "config.yaml"
     config.write_text('plugins:\n  enabled: [incumbent]\n')
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))

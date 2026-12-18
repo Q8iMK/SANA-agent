@@ -300,7 +300,7 @@ def _(rid, params: dict) -> dict:
     source's bot tokens/allowlists — default strips them so two profiles never hold one bot), ``no_skills``, ``soul``,
     ``model`` + ``provider``, ``no_alias``, ``share_auth`` / ``mirror_credentials`` (both default true, the
     bot page's defaults: a bare ``create_profile()`` seeds a comment-only .env = NO provider headless).
-    ``hermes profile create`` also sends ``clone_config`` (``--clone``: copy the caller's profile),
+    ``sana profile create`` also sends ``clone_config`` (``--clone``: copy the caller's profile),
     ``sync_imports`` and ``report`` (add the receipt it prints, read here).
 
     On ``/api/ws`` it runs in the connection's profile (``ws_legacy_fallback.dispatch_legacy`` binds the

@@ -29,7 +29,7 @@ def isolated_machine_home(tmp_path, monkeypatch):
     # machine cache and platform-specific home lookup must be isolated there too.
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.delenv("HERMES_INSTALL_ROOT", raising=False)
 
 
@@ -67,7 +67,7 @@ def test_bootstrap_repairs_before_dependency_activation(tmp_path, monkeypatch, m
     )
     uv = shutil.which("uv")
     assert uv, "startup recovery requires real uv"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "tools"))
     monkeypatch.setattr(paths, "repo_root", lambda: core)
     monkeypatch.setattr("pm._uv._toolchain", lambda **kwargs: (Path(uv), Path(sys.executable)))

@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import time
 
-_HOME_ENV_KEYS = ("HERMES_HOME", "HOME", "PYTHONPYCACHEPREFIX")
+_HOME_ENV_KEYS = ("SANA_HOME", "HOME", "PYTHONPYCACHEPREFIX")
 _TRANSIENT_CLEANUP_ERRNOS = frozenset({
     errno.ENOTEMPTY,
     errno.EEXIST,
@@ -270,7 +270,7 @@ def proof_home_dir(base_dir: Path, *, cleanup_timeout: float = 10.0):
 
 def _tui_home_roots(cwd: Path, env: dict[str, str]) -> tuple[Path | str, ...]:
     homes: list[Path | str] = [cwd]
-    if hermes_home := env.get("HERMES_HOME"):
+    if hermes_home := env.get("SANA_HOME"):
         homes.append(hermes_home)
     return tuple(homes)
 
@@ -346,7 +346,7 @@ def build_validation_env(prefix: Path, root: Path, home: Path) -> dict[str, str]
     return {
         "PREFIX": str(prefix),
         "HOME": str(home),
-        "HERMES_HOME": str(home / "state"),
+        "SANA_HOME": str(home / "state"),
         "PATH": str(prefix / "bin"),
         "TERM": "xterm-256color",
         "LANG": "C.UTF-8",

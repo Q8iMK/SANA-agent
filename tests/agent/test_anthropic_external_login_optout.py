@@ -34,7 +34,7 @@ def test_opt_out_never_reads_or_refreshes_claude_code_login(tmp_path, monkeypatc
     hermes_home.mkdir()
     claude_dir.mkdir()
     (hermes_home / ".env").write_text("")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude_dir))
     monkeypatch.setattr(credential_sources, "_notice_logged", False, raising=False)
     cred_file = claude_dir / ".credentials.json"
@@ -92,7 +92,7 @@ def test_provider_serving_the_claude_code_login_keeps_builtin_anthropic_off_it(t
     hermes_home.mkdir()
     claude_dir.mkdir()
     (hermes_home / ".env").write_text("")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude_dir))
     (claude_dir / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {
         "accessToken": "sk-ant-oat01-cc", "refreshToken": "sk-ant-ort01-cc",

@@ -24,7 +24,7 @@ PREVIOUS_LOCATIONS = (
 def home(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -85,7 +85,7 @@ def test_file_tools_refuse_to_read_or_write_them(home, monkeypatch):
 def test_gateway_media_delivery_refuses_them(home, monkeypatch):
     from gateway.platforms import base
 
-    monkeypatch.setattr(base, "_HERMES_HOME", home)
+    monkeypatch.setattr(base, "_SANA_HOME", home)
     monkeypatch.setattr(base, "_HERMES_ROOT", home)
     denied = base._media_delivery_denied_paths()
     for rel in _stores(home):

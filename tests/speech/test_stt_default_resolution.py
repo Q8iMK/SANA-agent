@@ -1,7 +1,7 @@
 """Default speech-to-text resolution: an unset ``stt.provider`` never bills a paid API key.
 
 Ruling: signed in to an entitled Nous account -> Nous managed STT; otherwise local Whisper; an
-explicit pick always wins. Real resolver + real config loading against a temp HERMES_HOME; only
+explicit pick always wins. Real resolver + real config loading against a temp SANA_HOME; only
 the Nous account/token reads (network-backed) are stubbed at their seam.
 """
 
@@ -26,10 +26,10 @@ class _Account:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     (hermes_home / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     for key in _PAID_KEYS:
         monkeypatch.delenv(key, raising=False)
     # No faster-whisper in this interpreter, but the action path may install it on first use.

@@ -8,8 +8,8 @@ import { connectWindowsRemote, decodePowerShellCommand } from './windows-remote-
 const OWNERSHIP_ID = '0123456789abcdef0123456789abcdef'
 const SPAWN_NONCE = '0123456789abcdef'
 const REUSE_TOKEN = 'stored-token'
-const HERMES_PATH = 'C:\\h\\hermes.exe'
-const HERMES_HOME = 'C:\\h'
+const HERMES_PATH = 'C:\\h\\sana.exe'
+const SANA_HOME = 'C:\\h'
 
 function fingerprint(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex').slice(0, 32)
@@ -27,7 +27,7 @@ function ownedLock(devServer?: string): Record<string, unknown> {
     port: 40000,
     profile: '',
     hermesPath: HERMES_PATH,
-    hermesHome: HERMES_HOME,
+    hermesHome: SANA_HOME,
     tokenFingerprint: fingerprint(REUSE_TOKEN),
     startedAt: '2026-07-14T00:00:00.000Z',
     ...(devServer === undefined ? {} : { devServer })
@@ -56,7 +56,7 @@ function ownedWindowsSsh(lock: null | Record<string, unknown>) {
       }
 
       if (script.includes('Get-Command hermes')) {
-        return JSON.stringify({ os: 'Windows', arch: 'AMD64', hermesHome: HERMES_HOME, hermesPath: HERMES_PATH, python: 'C:\\h\\python.exe' })
+        return JSON.stringify({ os: 'Windows', arch: 'AMD64', hermesHome: SANA_HOME, hermesPath: HERMES_PATH, python: 'C:\\h\\python.exe' })
       }
 
       if (script.includes('.hermes-update-in-progress')) {
@@ -64,7 +64,7 @@ function ownedWindowsSsh(lock: null | Record<string, unknown>) {
       }
 
       if (op('inspect')) {
-        return JSON.stringify({ path: HERMES_PATH, version: 'Hermes Agent v1', runtimeBootstrapOwnership: 1, supported: true })
+        return JSON.stringify({ path: HERMES_PATH, version: 'SANA Agent v1', runtimeBootstrapOwnership: 1, supported: true })
       }
 
       if (op('read-lock')) {

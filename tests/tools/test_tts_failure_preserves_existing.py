@@ -27,7 +27,7 @@ def _edge_without_session_platform(monkeypatch):
 
 @pytest.fixture
 def audio_dir(tmp_path):
-    path = tmp_path / "audio"  # tmp_path also holds the conftest's isolated HERMES_HOME
+    path = tmp_path / "audio"  # tmp_path also holds the conftest's isolated SANA_HOME
     path.mkdir()
     return path
 

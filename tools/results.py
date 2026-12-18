@@ -19,7 +19,7 @@ read_file pagination) are different products and stay separate.
 **Storage.** Tool result persistence -- preserves large outputs instead of truncating. Layers against
 context overflow: (1) per-tool caps inside each tool; (2) ``maybe_persist_tool_result`` —
 output over the tool's threshold is persisted and replaced by a preview + path; canonical home
-is ALWAYS host-side ``$HERMES_HOME/cache/spillover/{id}.txt`` (works for sessions that never
+is ALWAYS host-side ``$SANA_HOME/cache/spillover/{id}.txt`` (works for sessions that never
 ran a terminal), remote backends get the translated in-sandbox path (probed for readability)
 else a copy in the sandbox temp dir; (3) ``enforce_turn_budget``.
 
@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 
 # Never overridden; read_file=inf prevents infinite persist->read->persist loops. skill_view=inf:
 # a skill is the rulebook the model is about to act on, so it loads whole, the same as a skill
-# preloaded with ``hermes -s``; a preview of it reads as "I have the skill" with the rules missing.
+# preloaded with ``sana -s``; a preview of it reads as "I have the skill" with the rules missing.
 PINNED_THRESHOLDS: dict[str, float] = {"read_file": float("inf"), "skill_view": float("inf")}
 
 # Single source of truth for the defaults.
@@ -270,7 +270,7 @@ _spillover_pruned_homes: set = set()  # profile home keys already swept this pro
 
 
 def get_spillover_dir():
-    """Return $HERMES_HOME/cache/spillover as a Path (not created)."""
+    """Return $SANA_HOME/cache/spillover as a Path (not created)."""
     from hermes_constants import get_hermes_home
     return get_hermes_home() / SPILLOVER_SUBDIR
 
@@ -416,7 +416,7 @@ def _is_host_side_env(env) -> bool:
 
 
 def _write_to_spillover(content: str, filename: str, subdir: str = SPILLOVER_SUBDIR, exclusive: bool = False):
-    """Write host-side to $HERMES_HOME/<subdir> (default cache/spillover); returns path str or None.
+    """Write host-side to $SANA_HOME/<subdir> (default cache/spillover); returns path str or None.
 
     The write is read back and compared byte-for-byte before the caller tells the model "Full
     output saved": a partially-flushed or corrupted file (quota, ENOSPC race) fails closed to the
@@ -536,7 +536,7 @@ def _backend_reads_host_files() -> bool:
 
 def _archive_stub_path(host_path: str) -> str:
     """Where the model's ``read_file`` finds the archive at *host_path*: the ``~/``-relative display path on
-    the local backend, else the mounted/synced path (``/root/.hermes/...`` or ``~/.hermes/...``). Always
+    the local backend, else the mounted/synced path (``/root/.sana/...`` or ``~/.sana/...``). Always
     ``/``-separated, so the reference scan finds ``cache/pruned/<name>`` in either form."""
     from pathlib import Path, PurePath
 
@@ -553,7 +553,7 @@ def _archive_stub_path(host_path: str) -> str:
 def write_pruned_original(content: str, session_id: str, tool_name: str, tool_call_id: str) -> tuple[str, str] | None:
     """Archive one tool result's full original before the proactive prune shortens it.
 
-    Writes ``$HERMES_HOME/cache/pruned/<session>_<UTC stamp>_<tool>_<short id>.<json|txt>`` (``.json``
+    Writes ``$SANA_HOME/cache/pruned/<session>_<UTC stamp>_<tool>_<short id>.<json|txt>`` (``.json``
     when the body parses as JSON), read back and compared byte-for-byte like a spill. Returns
     ``(host path, stub path)``; the stub path is the ``~/``-relative display path, always ``/``-separated so
     the reference scan finds ``cache/pruned/<name>``; on a sandboxed backend it is the path the sandbox reads
@@ -584,7 +584,7 @@ def write_pruned_original(content: str, session_id: str, tool_name: str, tool_ca
 
 # ── Archive-before-stub: compaction / proactive-prune originals under cache/pruned/ ──
 # Every tool result a prune or compaction is about to shorten is first written, byte-verified, to
-# ``$HERMES_HOME/cache/pruned/`` and its stub names that file, so ``read_file`` gets the exact output
+# ``$SANA_HOME/cache/pruned/`` and its stub names that file, so ``read_file`` gets the exact output
 # back. A result whose write fails keeps its full body; the files share the spillover sweeper above.
 
 ARCHIVE_POINTER_SEP = " — full result: "

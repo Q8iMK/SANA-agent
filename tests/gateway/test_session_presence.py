@@ -315,9 +315,9 @@ async def _profiles(tmp_path, monkeypatch):
     from tests.fixtures.storage_seed import seed_session
     monkeypatch.setattr(Path, 'home', lambda: tmp_path)
     authorities = []
-    for home in (tmp_path / '.hermes' / 'profiles' / 'beta', tmp_path / '.hermes'):
+    for home in (tmp_path / '.sana' / 'profiles' / 'beta', tmp_path / '.sana'):
         home.mkdir(parents=True, exist_ok=True)
-        monkeypatch.setenv('HERMES_HOME', str(home))
+        monkeypatch.setenv('SANA_HOME', str(home))
         store = SessionStore(home / 'sessions', GatewayConfig())
         runner = SimpleNamespace(_session_db=store.persistence, session_store=store, _draining=False,
                                  _adapter_for_source=lambda source: None)

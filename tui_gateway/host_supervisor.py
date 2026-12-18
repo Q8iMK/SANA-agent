@@ -399,7 +399,7 @@ class HostSupervisor:
         got_home = str(hello.get("hermes_home") or "")
         if got_home and got_home != self.expected_hermes_home:
             raise RuntimeError(
-                f"compute host HERMES_HOME mismatch: {got_home} != {self.expected_hermes_home}")
+                f"compute host SANA_HOME mismatch: {got_home} != {self.expected_hermes_home}")
         got_sha = str(hello.get("build_sha") or "")
         expected = self.expected_build_sha
         if expected != "unknown" and got_sha not in {"", "unknown", expected}:

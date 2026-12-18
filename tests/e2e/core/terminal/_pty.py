@@ -1,6 +1,6 @@
 """Drive a real ``hermes`` CLI / Ink TUI process under a real PTY, rendered through :mod:`._vt`.
 
-The child runs with an isolated HOME/HERMES_HOME (only the fake LLM provider configured, no
+The child runs with an isolated HOME/SANA_HOME (only the fake LLM provider configured, no
 inherited credentials) as the session leader of its own PTY, so SIGWINCH from a resize reaches the
 foreground process group exactly as in a terminal emulator, and every process it spawns can be
 found afterwards by session id (orphans keep the sid even after being reparented to init).
@@ -119,11 +119,11 @@ class PtyHermes:
 
     def __init__(self, root: Path, argv_tail: list[str], llm: FakeLLMServer | None, *, rows: int, cols: int,
                  extra_config: str = "") -> None:
-        """``llm=None``: the caller already wrote ``root/home/.hermes`` (e.g. a native-runtime home)."""
+        """``llm=None``: the caller already wrote ``root/home/.sana`` (e.g. a native-runtime home)."""
         self.root = root
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
-        operator = (_operator_home() / ".hermes").resolve()
+        self.hermes_home = self.home / ".sana"
+        operator = (_operator_home() / ".sana").resolve()
         assert operator not in (self.hermes_home.resolve(), *self.hermes_home.resolve().parents), (
             f"sandbox {self.hermes_home} sits inside the operator's Hermes home")
         if llm is not None:
@@ -140,7 +140,7 @@ class PtyHermes:
         (root / "work").mkdir(parents=True, exist_ok=True)
         env = hermes_child_env(("PATH", "LANG", "LC_ALL"))
         env.update(
-            HOME=str(self.home), HERMES_HOME=str(self.hermes_home), PYTHONPATH=str(REPO_ROOT),
+            HOME=str(self.home), SANA_HOME=str(self.hermes_home), PYTHONPATH=str(REPO_ROOT),
             TMPDIR=str(root / "tmp"), TERM="xterm-256color", COLORTERM="truecolor",
             PYTHONUNBUFFERED="1", HERMES_STATE_DB_GUARD_BYPASS="1",
         )
@@ -311,7 +311,7 @@ class PtyHermes:
     def leftover_processes(self, timeout: float = 15.0) -> list[str]:
         """Processes still alive in the child's session, or seen as its descendants, after exit.
 
-        The profile's ``gateway run`` is not a leftover: ``hermes chat`` attaches to it and it
+        The profile's ``gateway run`` is not a leftover: ``sana chat`` attaches to it and it
         keeps serving (cron, messaging, the next client) after the client exits; ``close()`` still
         tears it down with the rest of this harness's tree. Neither is that gateway's owner-death
         supervisor while the gateway lives: it belongs to the gateway, and after the gateway's last

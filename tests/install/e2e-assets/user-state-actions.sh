@@ -7,15 +7,15 @@
 # commands a user would run, against the leg's real installed CLI, with a real
 # (mocked-inference) provider configured:
 #
-#   hermes chat -q ...        a real turn  -> sessions/ transcripts + state.db rows
+#   sana chat -q ...        a real turn  -> sessions/ transcripts + state.db rows
 #   hermes auth add ...       a pooled credential -> auth.json
-#   hermes profile create ..  a second profile    -> profiles/<name>/**
+#   sana profile create ..  a second profile    -> profiles/<name>/**
 #
 # The assertions below are about OUR fixture production, not about the upgrade:
 # if an action silently produces nothing, the leg would "pass" the preservation
 # check while testing nothing, so each action proves it landed.
 #
-# Requires: hermes command, HERMES_HOME, ok/fail helpers. Sourced by the driver.
+# Requires: hermes command, SANA_HOME, ok/fail helpers. Sourced by the driver.
 
 # Probe, do not assume (the harness's rule for old refs): use a flag only if the
 # installed CLI advertises it.
@@ -27,7 +27,7 @@ _user_state_help_has() {
 _user_state_db_sessions() {
   local py out
   py="$(_user_state_python)"
-  out="$("$py" - "$HERMES_HOME/state.db" <<'PY' 2>/dev/null || true
+  out="$("$py" - "$SANA_HOME/state.db" <<'PY' 2>/dev/null || true
 import sqlite3, sys
 try:
     con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
@@ -78,7 +78,7 @@ user_state_produce() {
   # state that actually matters.
   if ! "$hermes" auth add --help >/dev/null 2>&1; then
     printf '  SKIP hermes auth add does not exist on this ref; auth.json is not covered by this leg\n' >&2
-  elif [ ! -f "$HERMES_HOME/auth.json" ]; then
+  elif [ ! -f "$SANA_HOME/auth.json" ]; then
     # The provider id and the flags are vintage surfaces, so probe them like the
     # rest of this harness does. 'openai' is not a pooled-credential provider on
     # either vintage under test (v2026.8.31 answers "Unknown provider: openai",
@@ -96,7 +96,7 @@ user_state_produce() {
         "$hermes" auth add "$provider" --type api-key \
         --api-key "e2e-preservation-not-a-real-key" "${auth_label[@]}" \
         >> "$LOG_DIR/user-state-auth.log" 2>&1 || true
-      if [ -s "$HERMES_HOME/auth.json" ]; then
+      if [ -s "$SANA_HOME/auth.json" ]; then
         added=true
         break
       fi
@@ -109,16 +109,16 @@ user_state_produce() {
 
   # --- a second profile ----------------------------------------------------
   if ! "$hermes" profile create --help >/dev/null 2>&1; then
-    printf '  SKIP hermes profile create does not exist on this ref; profiles/ is not covered by this leg\n' >&2
-  elif [ ! -d "$HERMES_HOME/profiles/e2e-second" ]; then
+    printf '  SKIP sana profile create does not exist on this ref; profiles/ is not covered by this leg\n' >&2
+  elif [ ! -d "$SANA_HOME/profiles/e2e-second" ]; then
     HERMES_DISABLE_LAZY_INSTALLS=1 \
       "$hermes" profile create e2e-second > "$LOG_DIR/user-state-profile.log" 2>&1 \
-      || fail "hermes profile create failed; see $LOG_DIR/user-state-profile.log"
-    [ -d "$HERMES_HOME/profiles/e2e-second" ] || fail "hermes profile create produced no profile dir"
+      || fail "sana profile create failed; see $LOG_DIR/user-state-profile.log"
+    [ -d "$SANA_HOME/profiles/e2e-second" ] || fail "sana profile create produced no profile dir"
     # Untouched factory templates migrate intentionally. Customize the real
     # profile before snapshotting so byte preservation protects user authorship.
     printf '\nUser preference: preserve my e2e-second profile identity across upgrades.\n' \
-      >> "$HERMES_HOME/profiles/e2e-second/SOUL.md"
+      >> "$SANA_HOME/profiles/e2e-second/SOUL.md"
     ok "a second profile exists (profiles/e2e-second)"
   else
     ok "the second profile already exists"

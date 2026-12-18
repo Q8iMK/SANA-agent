@@ -29,19 +29,19 @@ PLUGIN = "sandbox-plugin"
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root with the named profile ``ops``; this process's home is the default profile."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "ops").mkdir(parents=True)
     (root / "config.yaml").write_text("{}\n", encoding="utf-8")
     (root / "profiles" / "ops" / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return root
 
 
 @pytest.fixture
 def ops(root, monkeypatch):
     """The same root, with ``ops`` as this process's home (not marked yet)."""
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     return root / "profiles" / "ops"
 
 

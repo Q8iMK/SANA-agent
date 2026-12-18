@@ -109,7 +109,7 @@ async def test_update_prompt_answers_only_its_opener(surface, sender, tmp_path, 
     """Alice's /update recorded her as the opener; only her reply (or an admin's) answers its prompt."""
     runner = _runner(MagicMock(send=AsyncMock()))
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "checkout" / "gateway").mkdir(parents=True)
     (tmp_path / "checkout" / ".git").mkdir()
     runner._schedule_update_notification_watch = lambda: None
@@ -152,7 +152,7 @@ async def test_second_update_while_one_runs_keeps_the_first_opener(tmp_path, mon
 
     runner = _runner(MagicMock(send=AsyncMock()))
     monkeypatch.setattr(gateway_run, "_hermes_home", tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "checkout" / "gateway").mkdir(parents=True)
     (tmp_path / "checkout" / ".git").mkdir()
     runner._schedule_update_notification_watch = lambda: None

@@ -201,7 +201,7 @@ def _unknown_provider_exit(provider: str) -> SystemExit:
     hint = f" Did you mean {', '.join(close)}?" if close else ""
     return SystemExit(
         f"Unknown provider '{provider}'.{hint} Run `hermes auth` to see the provider list, or "
-        "`hermes model` to pick one interactively.")
+        "`sana model` to pick one interactively.")
 
 
 def _display_source(source: str) -> str:
@@ -404,7 +404,7 @@ def _add_nous_oauth_credential(args, provider: str) -> PooledCredential:
         return entry
 
     # Codex-style auto-import: a shared Nous credential at <hermes-root>/shared/nous_auth.json
-    # (written by any previous login) makes `hermes --profile <name> auth add nous --type oauth`
+    # (written by any previous login) makes `sana --profile <name> auth add nous --type oauth`
     # a one-tap operation for multi-profile users.
     from hermes_cli.anon_auth import is_guest_state
     from hermes_cli.auth_nous import nous_grant_expiring
@@ -442,7 +442,7 @@ def _add_nous_oauth_credential(args, provider: str) -> PooledCredential:
         raise  # auth_add_command words these
     except (SignInCopyError, OSError, httpx.HTTPError) as exc:
         # The device flow also ends in a code that ran out (DeviceCodeExpired, an OSError), one the
-        # portal refused (SignInCopyError) or an unreachable portal: the copy `hermes model` prints.
+        # portal refused (SignInCopyError) or an unreachable portal: the copy `sana model` prints.
         raise SystemExit("\n".join(sign_in_failure_lines(exc, retry_command="hermes auth add nous"))) from exc
     return _persist(creds, "Saved")
 

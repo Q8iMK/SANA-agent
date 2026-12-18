@@ -133,11 +133,11 @@ def old_gateway(home):
 
 
 def _stub_restart(monkeypatch, home):
-    """The real restart spawn with the ``hermes gateway restart`` argv swapped for a stand-in."""
+    """The real restart spawn with the ``sana gateway restart`` argv swapped for a stand-in."""
     import hermes_cli._launchers as launchers
     import hermes_cli.web_server_gateway as gw
 
-    env = {**os.environ, "HERMES_HOME": str(home)}
+    env = {**os.environ, "SANA_HOME": str(home)}
     monkeypatch.setattr(gw, "_action_targets_system_gateway", lambda _subcommand: False)
     monkeypatch.setattr(gw, "_profile_action_environment", lambda _subcommand, _overrides=None: dict(env))
     child = {"argv": ["-c", "pass"], "env": env}
@@ -188,7 +188,7 @@ def _restart_after_update(out: Path):
         client = _client()
         assert _status(client) == NEVER_STARTED
         with pytest.MonkeyPatch.context() as patch:
-            _stub_restart(patch, Path(os.environ["HERMES_HOME"]))
+            _stub_restart(patch, Path(os.environ["SANA_HOME"]))
             pid = _restart(client)
             assert _wait_for_child() == 0
             out.write_text(str(pid), encoding="utf-8")
@@ -285,7 +285,7 @@ def test_a_failed_restart_is_never_later_certified(client, home, old_gateway, re
 
 
 def test_another_profiles_restart_never_certifies_this_gateway(client, old_gateway, restart_child, tmp_path):
-    restart_child["env"]["HERMES_HOME"] = str(tmp_path / "other")
+    restart_child["env"]["SANA_HOME"] = str(tmp_path / "other")
     _restart(client)
     assert _wait_for_child() == 0
     old_gateway()

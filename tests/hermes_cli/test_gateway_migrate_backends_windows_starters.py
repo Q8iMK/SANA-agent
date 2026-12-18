@@ -1,10 +1,10 @@
 """What starts an old Windows backend at sign-in, found whatever form the running process has.
 
-``hermes update`` stops a task-started dashboard and relaunches it itself; after an interpreter change
+``sana update`` stops a task-started dashboard and relaunches it itself; after an interpreter change
 the relaunched process is ``python.exe -I -I -c <inline launcher source>`` (``venv_sync.relaunch_command``),
-not a child of the Schedule service and with no ``hermes.exe dashboard ...`` on its command line. The task
+not a child of the Schedule service and with no ``sana.exe dashboard ...`` on its command line. The task
 still starts the old dashboard at the next sign-in, so the move must find it from the task definition
-(this installation's ``hermes.exe``, the backend's subcommand and address), disable it, and put it back on
+(this installation's ``sana.exe``, the backend's subcommand and address), disable it, and put it back on
 a rollback. Task Scheduler, the process table and the Startup folder are passed in as data.
 """
 
@@ -25,13 +25,13 @@ from tests.hermes_cli.test_gateway_migrate_backends_windows import _EXE, Windows
 home = windows_tests.home  # the same Hermes home, standard root and fakes as the Windows apply tests
 _standard_root = windows_tests._standard_root
 
-_ROOT = r"C:\Users\u\AppData\Local\hermes\hermes-agent"
-_PY_NEW = r"C:\Users\u\AppData\Local\hermes\tools\python-3.14.9-win32-x64\python.exe"
+_ROOT = r"C:\Users\u\AppData\Local\sana\hermes-agent"
+_PY_NEW = r"C:\Users\u\AppData\Local\sana\tools\python-3.14.9-win32-x64\python.exe"
 _TASK_ARGS = "dashboard --no-open --host 0.0.0.0 --port 9119"
 
 
 def _inline(*args: str) -> list[str]:
-    """The relaunched backend's argv: ``venv_sync.relaunch_command`` re-entering ``hermes.exe``."""
+    """The relaunched backend's argv: ``venv_sync.relaunch_command`` re-entering ``sana.exe``."""
     argv = [_EXE, *args]
     source = (f"import sys, runpy; sys.path.insert(0, {_ROOT!r}); sys.argv = {argv!r}; "
               f"sys._hermes_relaunched = True; runpy.run_path({_EXE!r}, run_name='__main__')")
@@ -64,18 +64,18 @@ def system(tmp_path, monkeypatch):
     [_PY_NEW, "-I", _EXE, "dashboard", "--port", "9119", "--host", "0.0.0.0", "--no-open"],  # its options reordered
 ], ids=["inline-launcher", "reordered"])
 def test_a_relaunched_backend_is_tied_to_the_task_that_starts_it_at_sign_in(system, argv):
-    system["tasks"] = [_task(r"\Hermes Dashboard", _EXE, _TASK_ARGS)]
-    assert gw.supervisor(6248, list(argv)) == ("scheduled-task", "Hermes Dashboard", None)
+    system["tasks"] = [_task(r"\SANA Dashboard", _EXE, _TASK_ARGS)]
+    assert gw.supervisor(6248, list(argv)) == ("scheduled-task", "SANA Dashboard", None)
 
 
 def test_a_task_naming_no_address_starts_a_backend_on_the_default_address(system):
-    system["tasks"] = [_task(r"\Hermes Dashboard", _EXE, "dashboard --no-open")]
-    assert gw.supervisor(6248, _inline("dashboard")) == ("scheduled-task", "Hermes Dashboard", None)
+    system["tasks"] = [_task(r"\SANA Dashboard", _EXE, "dashboard --no-open")]
+    assert gw.supervisor(6248, _inline("dashboard")) == ("scheduled-task", "SANA Dashboard", None)
 
 
 @pytest.mark.parametrize("task", [
     _task(r"\Other port", _EXE, "dashboard --no-open --host 0.0.0.0 --port 9200"),  # another address
-    _task(r"\Other install", r"C:\B\hermes.exe", _TASK_ARGS),  # another installation's hermes.exe
+    _task(r"\Other install", r"C:\B\sana.exe", _TASK_ARGS),  # another installation's sana.exe
     _task(r"\Serve", _EXE, "serve --host 0.0.0.0 --port 9119"),  # another subcommand
     _task(r"\Other profile", _EXE, "-p work " + _TASK_ARGS),  # another home's profile
     _task(r"\Disabled", _EXE, _TASK_ARGS, enabled=False),  # starts nothing at sign-in
@@ -137,7 +137,7 @@ def test_a_startup_entry_beside_an_unread_task_list_is_named_in_the_steps_and_le
     assert (sup, unit, path) == ("unknown", None, str(entry))  # not startup-folder: a task may start it too
     item = BackendItem(supervisor=sup, running=True, pid=6248, argv=list(_RELAUNCHED), unit=unit, unit_path=path)
     assert gw.drive_kind(item, _writable(WindowsHost)(system["startup"])) == ("windows", None)
-    steps = gw.manual_steps("0.0.0.0", 9119, item, home=r"C:\Users\u\AppData\Local\hermes")
+    steps = gw.manual_steps("0.0.0.0", 9119, item, home=r"C:\Users\u\AppData\Local\sana")
     assert "taskkill /PID 6248 /T /F" in steps and "# and remove whatever starts it at sign-in" in steps
     assert any(s.startswith(f'move "{entry}" ') for s in steps)
 
@@ -147,8 +147,8 @@ def test_a_startup_entry_beside_an_unread_task_list_is_named_in_the_steps_and_le
     ([_task(r"\Other port", _EXE, "dashboard --no-open --host 0.0.0.0 --port 9200"), _BROKEN],
      [(5128, "python.exe")], ("unknown", None, None)),
     # one task is known to start it, but the unread one may start it too: which to disable is not proven
-    ([_task(r"\Hermes Dashboard", _EXE, _TASK_ARGS), _BROKEN], [(5128, "python.exe")], ("unknown", None, None)),
-    ([_task(r"\Hermes Dashboard", _EXE, _TASK_ARGS), _BROKEN], [(700, "svchost.exe")],
+    ([_task(r"\SANA Dashboard", _EXE, _TASK_ARGS), _BROKEN], [(5128, "python.exe")], ("unknown", None, None)),
+    ([_task(r"\SANA Dashboard", _EXE, _TASK_ARGS), _BROKEN], [(700, "svchost.exe")],
      ("scheduled-task", None, None)),
 ], ids=["only-unread", "unread-beside-another", "unread-beside-its-task", "started-by-task-scheduler"])
 def test_a_task_whose_definition_cannot_be_read_may_be_the_one_that_starts_the_backend(system, monkeypatch, tasks,
@@ -160,23 +160,23 @@ def test_a_task_whose_definition_cannot_be_read_may_be_the_one_that_starts_the_b
 
 def test_a_task_list_cut_short_does_not_pass_for_a_backend_started_by_hand(system, monkeypatch):
     dump = _dump(_task(r"\Other port", _EXE, "dashboard --no-open --host 0.0.0.0 --port 9200"),
-                 _task(r"\Hermes Dashboard", _EXE, _TASK_ARGS))
+                 _task(r"\SANA Dashboard", _EXE, _TASK_ARGS))
     _answers(monkeypatch, (0, dump[:dump.rindex("<Command>")], ""))
     assert gw.supervisor(6248, list(_RELAUNCHED)) == ("unknown", None, None)
 
 
 _OTHER = _task(r"\\Other", "notepad.exe", "")
-_ITS_TASK = _task(r"\\Hermes Dashboard", _EXE, _TASK_ARGS)
+_ITS_TASK = _task(r"\\SANA Dashboard", _EXE, _TASK_ARGS)
 _WHOLE = _dump(_OTHER, _ITS_TASK)
 
 
 @pytest.mark.parametrize("dump", [
     _WHOLE[:_WHOLE.index(_ITS_TASK)],  # every task it shows is complete, but </Tasks> never came
     _WHOLE[:_WHOLE.index(_ITS_TASK) + 12],  # cut inside the next task's name
-    _dump(_OTHER, "\r\n<!-- \\Hermes Dashboard -->\r\n"),  # a name with no definition after it
+    _dump(_OTHER, "\r\n<!-- \\SANA Dashboard -->\r\n"),  # a name with no definition after it
     _dump(_OTHER) + "<!-- \\Hermes",  # text after the closing </Tasks>
     _OTHER + "\r\n<!-- \\Hermes",  # no wrapper: the next task's name is cut
-    _OTHER + "\r\n<!-- \\Hermes Dashboard -->\r\n",
+    _OTHER + "\r\n<!-- \\SANA Dashboard -->\r\n",
     _OTHER + _ITS_TASK[:_ITS_TASK.index("<Settings>")],
 ], ids=["between-tasks", "in-the-next-name", "name-without-a-task", "after-the-end", "bare-in-the-next-name",
         "bare-name-without-a-task", "bare-unclosed-task"])
@@ -194,10 +194,10 @@ def test_a_task_list_cut_after_a_whole_task_does_not_pass_for_a_backend_started_
     ("\r\n<Tasks>\r\n</Tasks>\r\n", []),
     ("<Tasks/>", []),
     ("", []),
-    (_WHOLE, [("Hermes Dashboard", True)]),
-    ("\ufeff" + _WHOLE, [("Hermes Dashboard", True)]),
-    (_OTHER + _ITS_TASK, [("Hermes Dashboard", True)]),  # named documents one after another, no wrapper
-    ("\ufeff" + _OTHER + _ITS_TASK, [("Hermes Dashboard", True)]),
+    (_WHOLE, [("SANA Dashboard", True)]),
+    ("\ufeff" + _WHOLE, [("SANA Dashboard", True)]),
+    (_OTHER + _ITS_TASK, [("SANA Dashboard", True)]),  # named documents one after another, no wrapper
+    ("\ufeff" + _OTHER + _ITS_TASK, [("SANA Dashboard", True)]),
 ], ids=["no-tasks", "no-tasks-spaced", "no-tasks-self-closed", "empty", "wrapped", "wrapped-bom", "bare", "bare-bom"])
 def test_a_whole_task_list_is_read_with_nothing_left_unread(dump, tasks):
     unread: list[str] = []
@@ -214,7 +214,7 @@ def _writable(cls):
 def test_the_relaunched_backends_task_is_disabled_by_the_move_and_put_back_by_restore(home, system, capsys):
     """The 1b run end to end: the task is disabled with the move (not left to start the old dashboard beside
     the gateway at sign-in), recorded, re-enabled and run again by --restore."""
-    system["tasks"] = [_task(r"\Hermes Dashboard", _EXE, _TASK_ARGS)]
+    system["tasks"] = [_task(r"\SANA Dashboard", _EXE, _TASK_ARGS)]
     sup, unit, path = gw.supervisor(6248, list(_RELAUNCHED))
     host = _writable(WindowsHost)(home)
     host.backends = lambda: [BackendItem(supervisor=sup, running=True, pid=4242, argv=list(_RELAUNCHED), unit=unit,
@@ -225,8 +225,8 @@ def test_the_relaunched_backends_task_is_disabled_by_the_move_and_put_back_by_re
     assert code == engine.EXIT_OK, out
     assert host.calls[2:] == ["install_gateway", "old_stop", "old_disable", "gateway_start"]
     rec = json.loads((home / "backend_migration.json").read_text())["old_backend"]
-    assert (rec["supervisor"], rec["unit"], rec["unit_file_state"]) == ("scheduled-task", "Hermes Dashboard", "enabled")
-    assert "its task Hermes Dashboard disabled" in out
+    assert (rec["supervisor"], rec["unit"], rec["unit_file_state"]) == ("scheduled-task", "SANA Dashboard", "enabled")
+    assert "its task SANA Dashboard disabled" in out
 
     assert engine.cmd_restore(host, _args(apply=False, restore=True)) == engine.EXIT_OK
     assert host.calls[-2:] == ["old_enable", "old_start"]
@@ -258,8 +258,8 @@ def test_a_serve_task_that_exits_without_serving_does_not_start_a_hand_started_s
 
 def test_the_task_that_serves_is_the_starter_beside_one_that_only_reports(system):
     system["tasks"] = [_task(r"\Hermes status", _EXE, "dashboard --status"),
-                       _task(r"\Hermes Dashboard", _EXE, "dashboard --no-open --port 9119")]
-    assert gw.supervisor(6248, list(_BY_HAND)) == ("scheduled-task", "Hermes Dashboard", None)
+                       _task(r"\SANA Dashboard", _EXE, "dashboard --no-open --port 9119")]
+    assert gw.supervisor(6248, list(_BY_HAND)) == ("scheduled-task", "SANA Dashboard", None)
 
 
 def test_a_startup_entry_that_exits_without_serving_does_not_start_a_hand_started_backend(system):
@@ -293,16 +293,16 @@ def test_a_hand_started_backend_beside_a_status_task_is_moved_and_the_task_left_
 
 
 @pytest.mark.parametrize(("name", "line"), [
-    ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open & rem check with hermes dashboard --status'),
-    ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open&rem hermes dashboard --stop'),
-    ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open && echo see hermes dashboard --help'),
+    ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open & rem check with sana dashboard --status'),
+    ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open&rem sana dashboard --stop'),
+    ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open && echo see sana dashboard --help'),
     ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open || "{_EXE}" dashboard --status'),
     ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open | findstr /v --status'),
     ("Dashboard.cmd", f'"{_EXE}" dashboard --no-open >> dashboard.log 2>&1 --status'),
-    ("Dashboard.ps1", f'{_EXE} dashboard --no-open # check with hermes dashboard --status'),
+    ("Dashboard.ps1", f'{_EXE} dashboard --no-open # check with sana dashboard --status'),
     ("Dashboard.ps1", f'{_EXE} dashboard --no-open; {_EXE} dashboard --status'),
     ("Dashboard.cmd", f'"{_EXE}" dashboard --stop & "{_EXE}" dashboard --no-open'),  # stops the old one, then serves
-], ids=lambda v: v.split("hermes.exe", 1)[-1].strip('" ').replace(" ", "_") if "hermes.exe" in v else v)
+], ids=lambda v: v.split("sana.exe", 1)[-1].strip('" ').replace(" ", "_") if "sana.exe" in v else v)
 def test_only_the_hermes_commands_own_arguments_decide_whether_a_startup_entry_serves(system, name, line):
     """Words after a shell operator, a redirection or a comment belong to no ``hermes`` argument: the entry
     still starts the backend at sign-in, so the move must park it."""
@@ -316,7 +316,7 @@ def test_only_the_hermes_commands_own_arguments_decide_whether_a_startup_entry_s
     f'"{_EXE}" dashboard --stop 2>nul',
     f'"{_EXE}" dashboard --status&rem "{_EXE}" dashboard --no-open',  # the serving command is only a comment
     f'"{_EXE}" dashboard --status & "{_EXE}" gateway run',  # the second command is no dashboard
-], ids=lambda v: v.split("hermes.exe", 1)[-1].strip('" ').replace(" ", "_"))
+], ids=lambda v: v.split("sana.exe", 1)[-1].strip('" ').replace(" ", "_"))
 def test_a_startup_entry_whose_hermes_command_only_reports_is_no_starter_whatever_follows_it(system, line):
     (system["startup"] / "Dashboard.cmd").write_text(line + "\r\n")
     assert gw.supervisor(6248, list(_BY_HAND)) == ("manual", None, None)
@@ -337,8 +337,8 @@ def test_a_script_with_a_line_that_serves_and_a_line_that_reports_is_the_starter
     "serve --open-profile register",
 ], ids=lambda a: a.replace(" ", "_"))
 def test_an_options_value_is_not_read_as_an_option_or_a_sub_action(system, arguments):
-    system["tasks"] = [_task(r"\Hermes Dashboard", _EXE, arguments)]
-    assert gw.supervisor(6248, [_EXE, *arguments.split()]) == ("scheduled-task", "Hermes Dashboard", None)
+    system["tasks"] = [_task(r"\SANA Dashboard", _EXE, arguments)]
+    assert gw.supervisor(6248, [_EXE, *arguments.split()]) == ("scheduled-task", "SANA Dashboard", None)
     assert not gw._exits_without_serving(arguments.split())
 
 
@@ -368,7 +368,7 @@ _SERVING_OPTIONS = {"--port", "--host", "--insecure", "--skip-build", "--isolate
 
 
 def test_every_dashboard_and_serve_option_is_known_to_serve_or_to_exit():
-    """A new option or sub-action of ``hermes dashboard`` / ``hermes serve`` fails here until it is filed:
+    """A new option or sub-action of ``sana dashboard`` / ``hermes serve`` fails here until it is filed:
     under ``gw._EXITS_WITHOUT_SERVING`` / ``gw._ACTIONS_WITHOUT_SERVING`` when the command prints or acts and
     exits (as ``--status`` and ``--stop`` do), else under ``_SERVING_OPTIONS`` above."""
     import argparse
@@ -495,7 +495,7 @@ _ENCODINGS = {
 }
 
 
-def _starter_drive(argv, *, supervisor="manual", unit=None, unit_path=None, home=r"C:\Users\u\.hermes"):
+def _starter_drive(argv, *, supervisor="manual", unit=None, unit_path=None, home=r"C:\Users\u\.sana"):
     item = BackendItem(supervisor=supervisor, running=True, pid=6248, unit=unit, unit_path=unit_path)
     item.argv = list(argv)
     host = SimpleNamespace(home=home, windows_store_autostart=lambda: None,
@@ -516,18 +516,18 @@ def test_a_startup_script_in_any_launcher_encoding_is_the_backends_starter(syste
 
 @pytest.mark.parametrize("encoding", ["utf-16-le-bom", "utf-16-be-bom"])
 def test_a_utf16_startup_script_beside_the_task_keeps_the_printed_steps(system, encoding):
-    system["tasks"] = [_task(r"\Hermes Dashboard", _EXE, _TASK_ARGS)]
+    system["tasks"] = [_task(r"\SANA Dashboard", _EXE, _TASK_ARGS)]
     entry = system["startup"] / "dash.vbs"
     entry.write_bytes(_ENCODINGS[encoding](_VBS))
     sup, unit, path = gw.supervisor(6248, list(_RELAUNCHED))
-    assert (sup, unit, path) == ("scheduled-task", "Hermes Dashboard", str(entry))
+    assert (sup, unit, path) == ("scheduled-task", "SANA Dashboard", str(entry))
     assert _starter_drive(_RELAUNCHED, supervisor=sup, unit=unit, unit_path=path)[0] == "windows"
 
 
 def test_a_utf16_startup_script_for_this_home_is_left_for_the_operator(system):
-    """A bare ``hermes`` whose install is not provable, setting HERMES_HOME to this home: never parked, listed."""
-    home = r"C:\Users\u\.hermes"
-    text = (f'Set sh = CreateObject("WScript.Shell")\r\nsh.Environment("Process")("HERMES_HOME") = "{home}"\r\n'
+    """A bare ``hermes`` whose install is not provable, setting SANA_HOME to this home: never parked, listed."""
+    home = r"C:\Users\u\.sana"
+    text = (f'Set sh = CreateObject("WScript.Shell")\r\nsh.Environment("Process")("SANA_HOME") = "{home}"\r\n'
             f'sh.Run "hermes {_TASK_ARGS}", 0\r\n')
     entry = system["startup"] / "dash.vbs"
     entry.write_bytes(_ENCODINGS["utf-16-le-bom"](text))
@@ -554,7 +554,7 @@ def test_a_startup_starter_that_cannot_be_read_refuses_the_automatic_move(system
         entry = system["startup"] / "dash.vbs"
     make(entry)
     if supervisor == "task":
-        system["tasks"] = [_task(r"\Hermes Dashboard", _EXE, _TASK_ARGS)]
+        system["tasks"] = [_task(r"\SANA Dashboard", _EXE, _TASK_ARGS)]
     try:
         sup, unit, path = gw.supervisor(6248, list(_RELAUNCHED))
         assert sup == ("scheduled-task" if supervisor == "task" else "manual") and path is None

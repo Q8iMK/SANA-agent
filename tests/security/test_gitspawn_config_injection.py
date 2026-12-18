@@ -347,7 +347,7 @@ def test_repo_named_filters_never_run_from_kanban_gc_or_hints(tmp_path, attrs, c
     sub = create_subagent_worktree(str(repo), "filters")
     assert sub is not None and (Path(sub["path"]) / "README").read_text() == "hi\n"
     # The subagent's automatic finalization and kanban teardown re-hash a touched file (status);
-    # hermes -w checks out a worktree of its own.
+    # sana -w checks out a worktree of its own.
     from hermes_cli import worktree_ops
     from agent.subagents.worktree import finalize_subagent_worktree
     for tree in (Path(sub["path"]), tmp_path / "wt"):
@@ -570,7 +570,7 @@ def _hook_repo(tmp_path: Path) -> tuple[Path, Path]:
 @pytest.mark.parametrize("name", [b"na\xffme", b"na\rme", b""], ids=["not_utf8", "carriage_return", "empty"])
 def test_hook_names_that_are_not_utf8_are_still_disabled(tmp_path, name):
     """A friendly name can be any bytes, a carriage return included, or empty. Discovery reads it as
-    bytes under a byte locale and pins the exact key, so ``hermes -w``'s checkout runs no hook named
+    bytes under a byte locale and pins the exact key, so ``sana -w``'s checkout runs no hook named
     that way."""
     from hermes_cli import worktree_ops
     repo, marker = _hook_repo(tmp_path)
@@ -617,7 +617,7 @@ def test_home_relative_includes_resolve_against_the_git_childs_home(tmp_path):
 
 def test_worktree_add_refuses_a_copied_config_with_relative_includes(tmp_path):
     """``worktree add`` copies ``config.worktree`` into the new tree's git dir, where a relative
-    include names another file than the one discovery read. Automatic ``hermes -w`` refuses it."""
+    include names another file than the one discovery read. Automatic ``sana -w`` refuses it."""
     from hermes_cli import worktree_ops
     repo, marker = _plain_repo(tmp_path)
     subprocess.run(["git", "-C", str(repo), "config", "extensions.worktreeConfig", "true"], check=True,
@@ -712,7 +712,7 @@ def test_reclaim_patch_equivalence_probe_does_not_lazy_fetch(tmp_path):
 def test_configured_hooks_do_not_run_from_worktree_setup_status_fetches_or_branch_cleanup(tmp_path):
     """git 2.54+ runs ``hook.<name>.command`` for the events ``hook.<name>.event`` lists, whatever
     core.hooksPath says, and ``hook.<event>.command`` voids the event-level off switch. The checkout
-    of ``hermes -w``, the session-start status (post-index-change), the worktree base fetch, the
+    of ``sana -w``, the session-start status (post-index-change), the worktree base fetch, the
     dashboard tracking fetch, the shallow deepen and the unattended branch deletions
     (reference-transaction) run none of the hooks this test arms, an include target's included."""
     from agent.coding_context import build_coding_workspace_block
@@ -838,7 +838,7 @@ def test_partial_clones_are_refused_on_git_without_no_lazy_fetch(tmp_path, versi
     ("2.45.0", True, "git 2.45.1 or newer"),
 ])
 def test_worktree_add_names_the_git_upgrade_it_needs(tmp_path, monkeypatch, version, partial, needed):
-    """``hermes -w`` on git that cannot carry the pins says which git it needs, not a config error."""
+    """``sana -w`` on git that cannot carry the pins says which git it needs, not a config error."""
     from hermes_cli import worktree_ops
     repo = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", str(repo)], check=True, env=_CLEAN_GIT_ENV)

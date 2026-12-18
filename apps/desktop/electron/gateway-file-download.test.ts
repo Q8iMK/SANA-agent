@@ -306,7 +306,7 @@ test('gatewayFileRequestPaths keeps streaming and fallback requests on the same 
 })
 
 test('an explicit backup download route replaces the workspace route and has no data-URL twin', () => {
-  const archive = '/home/u/.hermes/backups/hermes backup.zip'
+  const archive = '/home/u/.sana/backups/hermes backup.zip'
   const downloadPath = `/api/ops/backup/download?archive=${encodeURIComponent(archive)}`
 
   const paths = gatewayFileRequestPaths(

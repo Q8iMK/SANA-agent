@@ -1,6 +1,6 @@
 """The dashboard's manual cron Run now / Stop while the session relay is on (``dashboard.sessions: gateway``).
 
-With the relay on, a standalone ``hermes serve`` / ``hermes dashboard`` hands its chats to the gateway, the
+With the relay on, a standalone ``hermes serve`` / ``sana dashboard`` hands its chats to the gateway, the
 home's one session owner. Run now must then be executed by that gateway too (its ``cron-run-now``
 control-socket verb, beside the hosted ``cron-fire`` hand-off), never in the serve process; with no gateway
 answering, the route says so with the relay's own reason instead of running the job here. Where the relay
@@ -36,7 +36,7 @@ def worker_home(tmp_path, monkeypatch):
     """An isolated default home with one named profile, ``worker_alpha``, whose jobs these tests run."""
     from hermes_cli import profiles
 
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     profiles_root = default_home / "profiles"
     worker = profiles_root / "worker_alpha"
     for home in (default_home, worker):
@@ -504,7 +504,7 @@ def test_gateway_listener_respects_standalone_named_profile_under_multiplex(tmp_
     import hermes_constants
     from hermes_cli import gateway_multiplex_mode
 
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     standalone_home = default_home / "profiles" / "solo"
     shared_home = default_home / "profiles" / "shared"
     for home in (default_home, standalone_home, shared_home):

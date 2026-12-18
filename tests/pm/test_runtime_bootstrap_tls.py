@@ -40,7 +40,7 @@ def test_staged_uv_prepares_pm_before_any_tool_download(tmp_path):
     }}))
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("PYTHON", "UV_"))}
-    env.update(HERMES_HOME=str(home), HERMES_RUNTIME_DIR=str(store))
+    env.update(SANA_HOME=str(home), HERMES_RUNTIME_DIR=str(store))
     code = """
 import sys, subprocess
 from pathlib import Path
@@ -89,7 +89,7 @@ def test_pm_cli_verifies_tls_with_platform_trust(tmp_path, monkeypatch):
 
     home = tmp_path / "home"
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(home / "tools"))
     uv = shutil.which("uv")
     assert uv

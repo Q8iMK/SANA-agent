@@ -9,7 +9,7 @@ import { $shellChoice } from '@/store/shell-variant'
 import { ArtifactsView } from './index'
 
 const paths = vi.hoisted(() => [
-  '~/.hermes/memories/USER.md',
+  '~/.sana/memories/USER.md',
   './report.md',
   '../parent.md',
   String.raw`~\home.txt`,

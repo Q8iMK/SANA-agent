@@ -81,7 +81,7 @@ def test_fresh_process_refreshes_only_bridge_owned_values(tmp_path, source):
     config = home / "config.yaml"
     config.write_text("telegram:\n  reactions: false\n", encoding="utf-8")
     env = hermes_child_env(lambda key: not key.startswith(("HERMES_", "TELEGRAM_", "DISCORD_")))
-    env.update({key: str(home) for key in ("HERMES_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
+    env.update({key: str(home) for key in ("SANA_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
     first = _boot(home, env)
     assert first["value"] == "false"
     env["TELEGRAM_REACTIONS"] = first["value"]
@@ -106,7 +106,7 @@ def test_fresh_process_retracts_inherited_value_when_yaml_key_is_removed(tmp_pat
     config = home / "config.yaml"
     config.write_text("telegram:\n  reactions: false\n", encoding="utf-8")
     env = hermes_child_env(lambda key: not key.startswith(("HERMES_", "TELEGRAM_", "DISCORD_")))
-    env.update({key: str(home) for key in ("HERMES_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
+    env.update({key: str(home) for key in ("SANA_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
     first = _boot(home, env)
     assert first["value"] == "false"
     assert first["marker"] == bridged_env_digest("false")
@@ -127,7 +127,7 @@ def test_real_child_env_builder_preserves_refresh_retraction_and_operator_preced
     home.mkdir()
     (home / "config.yaml").write_text("telegram:\n  reactions: false\n", encoding="utf-8")
     env = hermes_child_env(lambda key: not key.startswith(("HERMES_", "TELEGRAM_", "DISCORD_")))
-    env.update({key: str(home) for key in ("HERMES_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
+    env.update({key: str(home) for key in ("SANA_HOME", "HOME", "USERPROFILE", "TMP", "TEMP", "TMPDIR")})
 
     observed = _boot(home, env, replacement=replacement, source=source)
 

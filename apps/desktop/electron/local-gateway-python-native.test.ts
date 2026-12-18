@@ -24,7 +24,7 @@ test.skipIf(process.platform !== 'win32')('native pipe tickets reuse one helper 
   const home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'ticket-bridge-')))
   const root = path.resolve(import.meta.dirname, '../../..')
   const python = process.env.HERMES_TEST_PYTHON || 'python'
-  const env = { ...process.env, PYTHONPATH: root, HERMES_HOME: home, PYTHONUTF8: '1' }
+  const env = { ...process.env, PYTHONPATH: root, SANA_HOME: home, PYTHONUTF8: '1' }
 
   const code = `
 import json, sys

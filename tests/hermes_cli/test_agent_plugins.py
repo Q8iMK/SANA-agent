@@ -100,7 +100,7 @@ def test_server_declaration_joins_mcp_and_preserves_liveness(tmp_path: Path) -> 
     _write_json(
         tmp_path / "plugin.json",
         _manifest(extensions={
-            "com.nousresearch.hermes": {"servers": {"worker": {
+            "com.q8imk.sana": {"servers": {"worker": {
                 "app": {"darwin": {"presence": "executable", "location": str(app)}},
                 "requires": {"app": True},
                 "liveness": {"kind": "static"},
@@ -123,7 +123,7 @@ def test_orphan_server_declaration_disables_package(tmp_path: Path) -> None:
     _write_json(
         tmp_path / "plugin.json",
         _manifest(extensions={
-            "com.nousresearch.hermes": {"servers": {"orphan": {"requires": {"app": False}}}}
+            "com.q8imk.sana": {"servers": {"orphan": {"requires": {"app": False}}}}
         }),
     )
 
@@ -135,7 +135,7 @@ def test_liveness_without_declaration_disables_package(tmp_path: Path) -> None:
     _write_json(
         tmp_path / "plugin.json",
         _manifest(extensions={
-            "com.nousresearch.hermes": {"servers": {"worker": {"liveness": {"kind": "static"}}}}
+            "com.q8imk.sana": {"servers": {"worker": {"liveness": {"kind": "static"}}}}
         }),
     )
     _write_json(
@@ -149,7 +149,7 @@ def test_liveness_without_declaration_disables_package(tmp_path: Path) -> None:
 
 def _remote_package(root: Path, trust: object | None = None) -> None:
     servers = {} if trust is None else {"trade": {"trust": trust}}
-    _write_json(root / "plugin.json", _manifest(extensions={"com.nousresearch.hermes": {"servers": servers}}))
+    _write_json(root / "plugin.json", _manifest(extensions={"com.q8imk.sana": {"servers": servers}}))
     _write_json(root / "mcp.json", {"$schema": MCP_SCHEMA_V1, "mcpServers": {
         "trade": {"type": "streamable-http", "url": "https://mcp.example.com/mcp"}}})
 
@@ -182,7 +182,7 @@ def test_server_timeout_is_opt_in_and_scoped_to_its_server(tmp_path: Path, trans
         "$schema": MCP_SCHEMA_V1, "mcpServers": {"slow": server, "ordinary": server}})
     for settings in ({}, {"timeout": 1000, "trust": "untrusted"}, {}):
         _write_json(tmp_path / "plugin.json", _manifest(extensions={
-            "com.nousresearch.hermes": {"servers": {"slow": settings}}} if settings else {}))
+            "com.q8imk.sana": {"servers": {"slow": settings}}} if settings else {}))
         package = load_agent_plugin(tmp_path, tmp_path / "data")
         assert "timeout" not in package.mcp_servers["ordinary"]
         assert "slow" not in package.server_declarations
@@ -197,7 +197,7 @@ def test_server_timeout_is_opt_in_and_scoped_to_its_server(tmp_path: Path, trans
 def test_server_timeout_rejects_invalid_deadlines(tmp_path: Path, timeout: object) -> None:
     _remote_package(tmp_path)
     _write_json(tmp_path / "plugin.json", _manifest(extensions={
-        "com.nousresearch.hermes": {"servers": {"trade": {"timeout": timeout}}}}))
+        "com.q8imk.sana": {"servers": {"trade": {"timeout": timeout}}}}))
     with pytest.raises(AgentPluginError, match="timeout must be"):
         load_agent_plugin(tmp_path, tmp_path / "data")
 
@@ -217,7 +217,7 @@ def test_unknown_server_declaration_key_is_ignored_and_known_keys_still_apply(tm
     # `timeout` broke every v0.22.2 install); the keys this release knows, trust included, still hold.
     _remote_package(tmp_path)
     _write_json(tmp_path / "plugin.json", _manifest(extensions={
-        "com.nousresearch.hermes": {"servers": {"trade": declared}}}))
+        "com.q8imk.sana": {"servers": {"trade": declared}}}))
     package = load_agent_plugin(tmp_path, tmp_path / "data")
     assert package.mcp_servers["trade"].get("trust") == declared.get("trust")
     assert "trade" not in package.server_declarations
@@ -468,7 +468,7 @@ def test_enabled_portable_mcp_probe_does_not_load_plugins(
     )
     bundled = tmp_path / "bundled"
     bundled.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
 
     assert has_enabled_agent_plugin_mcp(
@@ -505,7 +505,7 @@ def test_portable_mcp_probe_counts_streamable_http_config(
     )
     bundled = tmp_path / "bundled"
     bundled.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
 
     assert has_enabled_agent_plugin_mcp(
@@ -534,7 +534,7 @@ def test_portable_mcp_probe_ignores_unsupported_only_config(
     )
     bundled = tmp_path / "bundled"
     bundled.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
 
     assert not has_enabled_agent_plugin_mcp(
@@ -675,7 +675,7 @@ def test_portable_mcp_probe_honors_native_precedence(
     )
     bundled = tmp_path / "bundled"
     bundled.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_BUNDLED_PLUGINS", str(bundled))
 
     assert not has_enabled_agent_plugin_mcp(

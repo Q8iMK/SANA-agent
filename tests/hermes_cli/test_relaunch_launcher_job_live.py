@@ -1,6 +1,6 @@
 """LIVE Windows: the bootstrap's relaunched interpreter must be able to start a detached gateway.
 
-hermes.exe runs the bootstrap interpreter in a KILL_ON_JOB_CLOSE | SILENT_BREAKAWAY_OK job. A plain
+sana.exe runs the bootstrap interpreter in a KILL_ON_JOB_CLOSE | SILENT_BREAKAWAY_OK job. A plain
 ``subprocess.call`` child silently breaks away into the nearest enclosing job that forbids silent
 breakaway; if that job also forbids breakaway (the Multica daemon's, an agent host's), the relaunched
 process's CREATE_BREAKAWAY_FROM_JOB spawn fails with WinError 5 and the gateway start refuses with
@@ -79,12 +79,12 @@ def _job(k, flags: int) -> int:
 
 
 def _exit_code_under_launcher_job(driver_source: str, cwd: Path = _REPO_ROOT) -> int:
-    """Run ``python -I -c driver_source`` under hermes.exe's job, inside a no-breakaway job; return its status."""
+    """Run ``python -I -c driver_source`` under sana.exe's job, inside a no-breakaway job; return its status."""
     from hermes_cli.update_lock import resume_suspended_child
 
     k = _kernel32()
     enclosing = _job(k, 0x2000)  # KILL_ON_JOB_CLOSE alone: forbids breakaway and silent breakaway
-    launcher = _job(k, 0x2000 | 0x1000)  # what hermes.exe gives the bootstrap interpreter
+    launcher = _job(k, 0x2000 | 0x1000)  # what sana.exe gives the bootstrap interpreter
     try:
         driver = subprocess.Popen([_PYTHON, "-I", "-c", driver_source], cwd=str(cwd),
                                   creationflags=_CREATE_SUSPENDED)

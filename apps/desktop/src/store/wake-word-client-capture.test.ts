@@ -570,7 +570,7 @@ describe('a lost link is not a dead mic (#145749 review)', () => {
     await flush()
     capture.stop.mockClear()
 
-    // hermes update / sleep / a Wi-Fi blip: the socket drops. Capture stops with it, and a
+    // sana update / sleep / a Wi-Fi blip: the socket drops. Capture stops with it, and a
     // watchdog trip from the feeds that were already rejected changes nothing.
     socket.setState('closed')
     expect(capture.stop).toHaveBeenCalled()

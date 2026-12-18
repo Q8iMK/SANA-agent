@@ -167,8 +167,8 @@ def cmd_channel(args) -> None:
         if args.channel:
             bundle_env = parse_assignments(args.bundle_env, args.bundle_unset)
             if args.channel_specific_data_dirs:
-                bundle_env["HERMES_DATA_DIR_SUFFIX"] = f"-channel-build-{args.channel}"
-                bundle_env["HERMES_HOME"] = None
+                bundle_env["SANA_DATA_DIR_SUFFIX"] = f"-channel-build-{args.channel}"
+                bundle_env["SANA_HOME"] = None
                 bundle_env["HERMES_DESKTOP_USER_DATA_DIR"] = None
                 bundle_env["HERMES_SHARED_AUTH_DIR"] = None
 
@@ -246,7 +246,7 @@ def add_arguments(parser) -> None:
     parser.add_argument(
         "--channel-specific-data-dirs",
         action="store_true",
-        help="Set HERMES_HOME et al to a directory specific for this channel",
+        help="Set SANA_HOME et al to a directory specific for this channel",
     )
     parser.add_argument(
         "--branding",
@@ -303,8 +303,8 @@ def validate_arguments(parser, args) -> bool:
 
         env = parse_assignments(args.bundle_env, args.bundle_unset)
         banned = (
-            "HERMES_DATA_DIR_SUFFIX",
-            "HERMES_HOME",
+            "SANA_DATA_DIR_SUFFIX",
+            "SANA_HOME",
             "HERMES_SHARED_AUTH_DIR",
             "HERMES_DESKTOP_USER_DATA_DIR",
         )

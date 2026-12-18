@@ -32,8 +32,8 @@ const ownershipId = '0123456789abcdef0123456789abcdef'
 
 test('Windows spawn holds the update mutex across marker check and helper spawn', () => {
   const command = atomicWindowsSpawnCommand({
-    hermesHome: 'C:\\Users\\andre\\.hermes',
-    python: 'C:\\Users\\andre\\.hermes\\python.exe'
+    hermesHome: 'C:\\Users\\andre\\.sana',
+    python: 'C:\\Users\\andre\\.sana\\python.exe'
   })
 
   const script = decodePowerShellCommand(command)
@@ -48,15 +48,15 @@ test('Windows spawn holds the update mutex across marker check and helper spawn'
 test('Windows spawn publishes the initial ownership record before releasing the mutex', () => {
   const command = atomicWindowsSpawnCommand(
     {
-      hermesHome: 'C:\\Users\\andre\\.hermes',
-      python: 'C:\\Users\\andre\\.hermes\\python.exe'
+      hermesHome: 'C:\\Users\\andre\\.sana',
+      python: 'C:\\Users\\andre\\.sana\\python.exe'
     },
     {
       ownershipId,
       spawnNonce: '0123456789abcdef',
       profile: 'default',
-      hermesPath: 'C:\\Hermes\\hermes.exe',
-      hermesHome: 'C:\\Users\\andre\\.hermes',
+      hermesPath: 'C:\\Hermes\\sana.exe',
+      hermesHome: 'C:\\Users\\andre\\.sana',
       tokenFingerprint: 'a'.repeat(32),
       startedAt: '2026-07-14T00:00:00.000Z'
     }
@@ -171,10 +171,10 @@ test('every emitted PowerShell script keeps try blocks attached to their catch/f
 
       return 'CLEAR'
     }),
-    'C:\\Users\\alice\\.hermes'
+    'C:\\Users\\alice\\.sana'
   )
   scripts.push(
-    decode(atomicWindowsSpawnCommand({ hermesHome: 'C:\\Users\\alice\\.hermes', python: 'C:\\py\\python.exe' })),
+    decode(atomicWindowsSpawnCommand({ hermesHome: 'C:\\Users\\alice\\.sana', python: 'C:\\py\\python.exe' })),
     decode(buildWindowsInteractiveCommand('C:\\work'))
   )
 
@@ -201,12 +201,12 @@ test('Windows relaunch gate refuses live and uncertain markers before executing 
       const script = scriptFromInvocation(command, options)
       scripts.push(script)
 
-      if (script.includes('Get-Command hermes -CommandType Application')) {
+      if (script.includes('Get-Command sana -CommandType Application')) {
         return JSON.stringify({
           os: 'Windows',
           arch: 'AMD64',
-          hermesHome: 'C:\\Users\\alice\\.hermes',
-          hermesPath: 'C:\\Hermes\\hermes.exe',
+          hermesHome: 'C:\\Users\\alice\\.sana',
+          hermesPath: 'C:\\Hermes\\sana.exe',
           python: 'C:\\Hermes\\python.exe'
         })
       }
@@ -243,7 +243,7 @@ test('Windows gates keep a dead marker while the checkout lock or a lease byte i
   // after the update_lock byte range -- owner byte + 16 R5b lease bytes at
   // 1048576 -- of the installer checkout and the runtime python's checkout is free.
   const decode = (command: string, options: SshExecOptions = {}) => scriptFromInvocation(command, options)
-  const runtime = { hermesHome: 'C:\\Users\\alice\\.hermes', python: 'C:\\src\\hermes\\venv\\Scripts\\python.exe' }
+  const runtime = { hermesHome: 'C:\\Users\\alice\\.sana', python: 'C:\\src\\hermes\\venv\\Scripts\\python.exe' }
   const spawnScript = decode(atomicWindowsSpawnCommand(runtime))
   let probeScript = ''
 
@@ -289,7 +289,7 @@ test('Windows relaunch gate uses strict install-wide marker parsing and fail-clo
     return 'CLEAR'
   })
 
-  await assertWindowsRemoteInstallUpdateClear(ssh, 'C:\\Users\\alice\\.hermes\\profiles\\research')
+  await assertWindowsRemoteInstallUpdateClear(ssh, 'C:\\Users\\alice\\.sana\\profiles\\research')
   assert.match(script, /\.hermes-update-in-progress/)
   assert.match(script, /Split-Path -Leaf \$parent.*profiles/)
   assert.match(script, /UTF8Encoding.*true/)
@@ -308,17 +308,17 @@ test('Windows probe validates Hermes and Python topology before selection', asyn
         os: 'Windows',
         arch: 'AMD64',
         hermesHome: 'C:\\\\h',
-        hermesPath: 'C:\\\\h\\\\hermes.exe',
+        hermesPath: 'C:\\\\h\\\\sana.exe',
         python: 'C:\\\\h\\\\python.exe'
       })
     }),
-    'C:\\\\h\\\\hermes.exe'
+    'C:\\\\h\\\\sana.exe'
   )
 
   const explicitCheck = script.indexOf('if($explicit){Assert-NoReparse $explicit $false;')
   const explicitPythonCheck = script.indexOf('Assert-NoReparse $explicitPython $true')
-  const envHome = script.indexOf('$hermesHome=$env:HERMES_HOME')
-  // #118988: HERMES_HOME is trusted only when it is a directory on the remote; anything else
+  const envHome = script.indexOf('$hermesHome=$env:SANA_HOME')
+  // #118988: SANA_HOME is trusted only when it is a directory on the remote; anything else
   // (stale User-scope value, client path leaked over SSH) falls back to the remote default.
   const envHomeGuard = script.indexOf('Test-Path -LiteralPath $hermesHome -PathType Container')
   const fallbackJoin = script.indexOf('Join-Path $hermesHome')
@@ -344,7 +344,7 @@ const CLEAN_PROBE_RESULT = JSON.stringify({
   os: 'Windows',
   arch: 'AMD64',
   hermesHome: 'C:\\h',
-  hermesPath: 'C:\\h\\hermes.exe',
+  hermesPath: 'C:\\h\\sana.exe',
   python: 'C:\\h\\python.exe'
 })
 
@@ -377,7 +377,7 @@ test('Windows probe tolerates CLIXML progress-stream pollution around the probe 
 
     assert.equal(parsed.os, 'Windows')
     assert.equal(parsed.arch, 'AMD64')
-    assert.equal(parsed.hermesPath, 'C:\\h\\hermes.exe')
+    assert.equal(parsed.hermesPath, 'C:\\h\\sana.exe')
     assert.equal(parsed.python, 'C:\\h\\python.exe')
   }
 })
@@ -454,7 +454,7 @@ test('helper parsing ignores CLIXML progress blocks around its JSON line', async
       sshWith(async () => output),
       { python: 'C:\\py\\python.exe' },
       'inspect',
-      ['C:\\h\\hermes.exe']
+      ['C:\\h\\sana.exe']
     )
 
     assert.equal(parsed.supported, true)
@@ -477,7 +477,7 @@ test('Windows platform probe and marker gate send their scripts without stdin', 
         os: 'Windows',
         arch: 'AMD64',
         hermesHome: 'C:\\\\h',
-        hermesPath: 'C:\\\\h\\\\hermes.exe',
+        hermesPath: 'C:\\\\h\\\\sana.exe',
         python: 'C:\\\\h\\\\python.exe'
       })
     }
@@ -518,15 +518,15 @@ test('Windows platform probe preserves Unicode paths in its compressed command',
           os: 'Windows',
           arch: 'AMD64',
           hermesHome: 'C:\\\\h',
-          hermesPath: 'C:\\\\h\\\\hermes.exe',
+          hermesPath: 'C:\\\\h\\\\sana.exe',
           python: 'C:\\\\h\\\\python.exe'
         })
       }
     },
-    'C:\\Users\\한글\\hermes.exe'
+    'C:\\Users\\한글\\sana.exe'
   )
 
-  assert.ok(decodePowerShellCommand(command).includes('C:\\Users\\한글\\hermes.exe'))
+  assert.ok(decodePowerShellCommand(command).includes('C:\\Users\\한글\\sana.exe'))
 })
 
 test('every Windows remote command fits the cmd.exe 8191-char limit (#106716)', async () => {
@@ -550,15 +550,15 @@ test('every Windows remote command fits the cmd.exe 8191-char limit (#106716)', 
       os: 'Windows',
       arch: 'AMD64',
       hermesHome: 'C:\\h',
-      hermesPath: 'C:\\h\\hermes.exe',
+      hermesPath: 'C:\\h\\sana.exe',
       python: 'C:\\h\\python.exe'
     })
   })
 
   // Worst-case path lengths: an explicit path and home near the deeper end of
   // what the connection settings allow.
-  const longHome = `C:\\Users\\${'u'.repeat(100)}\\.hermes\\profiles\\${'p'.repeat(100)}`
-  const longExplicit = `C:\\${'h'.repeat(200)}\\hermes.exe`
+  const longHome = `C:\\Users\\${'u'.repeat(100)}\\.sana\\profiles\\${'p'.repeat(100)}`
+  const longExplicit = `C:\\${'h'.repeat(200)}\\sana.exe`
 
   await probeWindowsRemote(ssh, longExplicit)
   await assertWindowsRemoteInstallUpdateClear(ssh, longHome, `${longHome}\\python.exe`)
@@ -622,7 +622,7 @@ function runLocalWindowsCommand(command, stdinData) {
 
 test.skipIf(process.platform !== 'win32')('Windows platform probe executes in real PowerShell', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-probe-'))
-  const hermesPath = path.join(tempDir, 'hermes.exe')
+  const hermesPath = path.join(tempDir, 'sana.exe')
 
   try {
     fs.writeFileSync(hermesPath, '')
@@ -704,7 +704,7 @@ test('platform detection preserves POSIX and falls back to Windows PowerShell', 
         os: 'Windows',
         arch: 'ARM64',
         hermesHome: 'C:\\h',
-        hermesPath: 'C:\\h\\hermes.exe',
+        hermesPath: 'C:\\h\\sana.exe',
         python: 'C:\\h\\python.exe'
       })
     })
@@ -796,8 +796,8 @@ test('platform detection preserves typed Windows probe failures', async () => {
 
 test('helper command enters through the launcher module dispatch and quotes path data', () => {
   // The shape update drain and bootstrap rollback rebuild from stored state: no runtime command.
-  const command = helperCommand({ hermesPath: "C:\\Program Files\\Hermes's\\bin\\hermes.exe", hermesHome: 'C:\\h', python: '' }, 'inspect', [
-    'C:\\x y\\hermes.exe'
+  const command = helperCommand({ hermesPath: "C:\\Program Files\\Hermes's\\bin\\sana.exe", hermesHome: 'C:\\h', python: '' }, 'inspect', [
+    'C:\\x y\\sana.exe'
   ])
 
   const encoded = command.split(' ').pop()!
@@ -817,7 +817,7 @@ test('Windows lock validation is scoped and exact', () => {
     creationTimeNs: '1784219690452757504',
     port: 1234,
     tokenFingerprint: 'a'.repeat(32),
-    hermesPath: 'C:\\h\\hermes.exe',
+    hermesPath: 'C:\\h\\sana.exe',
     hermesHome: 'C:\\h'
   }
 
@@ -843,7 +843,7 @@ test('Windows SSH reuse requires the requested remote profile to match the lock'
     port: 1234,
     profile: 'default',
     tokenFingerprint: crypto.createHash('sha256').update(token).digest('hex').slice(0, 32),
-    hermesPath: 'C:\\h\\hermes.exe',
+    hermesPath: 'C:\\h\\sana.exe',
     hermesHome: 'C:\\h'
   }
 
@@ -873,7 +873,7 @@ test('managed update drain preserves a Windows owner when creation time does not
     port: 1234,
     profile: 'default',
     tokenFingerprint: 'a'.repeat(32),
-    hermesPath: 'C:\\h\\hermes.exe',
+    hermesPath: 'C:\\h\\sana.exe',
     hermesHome: 'C:\\h'
   }
 
@@ -915,7 +915,7 @@ test('managed update drain rechecks Windows PID/create-time ownership before exa
     port: 1234,
     profile: 'default',
     tokenFingerprint: 'a'.repeat(32),
-    hermesPath: 'C:\\h\\hermes.exe',
+    hermesPath: 'C:\\h\\sana.exe',
     hermesHome: 'C:\\h'
   }
 

@@ -14,18 +14,18 @@ TUI 是 Hermes 的现代前端——一个终端 UI（用户界面），与 [Cla
 
 ```bash
 # 启动 TUI
-hermes --tui
+sana --tui
 
 # 恢复最近的 TUI 会话（若无则回退到最近的 classic 会话）
-hermes --tui -c
-hermes --tui --continue
+sana --tui -c
+sana --tui --continue
 
 # 通过 ID 或标题恢复指定会话
-hermes --tui -r 20260409_000000_aa11bb
-hermes --tui --resume "my t0p session"
+sana --tui -r 20260409_000000_aa11bb
+sana --tui --resume "my t0p session"
 
 # 直接运行源码——跳过预构建步骤（供 TUI 贡献者使用）
-hermes --tui --dev
+sana --tui --dev
 ```
 
 也可以通过环境变量启用：
@@ -33,7 +33,7 @@ hermes --tui --dev
 ```bash
 export HERMES_TUI=1
 hermes          # 现在使用 TUI
-hermes chat     # 同上
+sana chat     # 同上
 ```
 
 Classic CLI 仍作为默认方式保留。[CLI 界面](cli.mdx)中记录的所有内容——斜杠命令、快捷命令、skill 预加载、personality、多行输入、中断——在 TUI 中均完全一致。
@@ -46,7 +46,7 @@ Classic CLI 仍作为默认方式保留。[CLI 界面](cli.mdx)中记录的所�
 - **实时会话面板** — 工具和 skill 在初始化过程中逐步填充。
 - **鼠标友好的选择** — 拖拽高亮时使用统一背景色，而非 SGR 反色。使用终端的常规复制手势即可复制。
 - **备用屏幕渲染** — 差量更新意味着流式传输时无闪烁，退出后无滚动历史残留。
-- **原生滚动缓冲模式** — 更喜欢终端自带的滚动历史？用 `hermes --tui --native`（别名 `--tui-native`）启动，或设置 `display.tui_native: true` 将其设为默认。此时对话保留在终端的普通滚动缓冲区中，而不是备用屏幕；此模式会关闭鼠标跟踪。
+- **原生滚动缓冲模式** — 更喜欢终端自带的滚动历史？用 `sana --tui --native`（别名 `--tui-native`）启动，或设置 `display.tui_native: true` 将其设为默认。此时对话保留在终端的普通滚动缓冲区中，而不是备用屏幕；此模式会关闭鼠标跟踪。
 - **编辑器增强** — 长片段的内联折叠粘贴、`Cmd+V` / `Ctrl+V` 文本粘贴（带剪贴板图片回退）、括号粘贴安全保护，以及图片/文件路径附件规范化。
 
 同样的 [skins](features/skins.md) 和 [personalities](features/personality.md) 均适用。会话中途使用 `/skin ares`、`/personality pirate` 切换，UI 实时重绘。完整的可定制键列表及其对 classic 与 TUI 的适用范围，请参阅 [Skins & Themes](features/skins.md)——TUI 支持 banner 调色板、UI 颜色、prompt 字形/颜色、会话显示、补全菜单、选区背景色、`tool_prefix` 和 `help_header`。
@@ -66,7 +66,7 @@ TUI 启动 banner 将运行时信息分为四个可折叠区块，每个区块�
 
 ## 环境要求
 
-- **Node.js** ≥ 20 — TUI 作为从 Python CLI 启动的子进程运行。`hermes doctor` 会验证此项。
+- **Node.js** ≥ 20 — TUI 作为从 Python CLI 启动的子进程运行。`sana doctor` 会验证此项。
 - **TTY** — 与 classic CLI 一样，通过管道传入 stdin 或在非交互式环境中运行时，将回退到单次查询模式。
 
 首次启动时，Hermes 会将 TUI 的 Node 依赖安装到 `ui-tui/node_modules`（一次性操作，耗时数秒）。后续启动速度很快。拉取新版 Hermes 后，若源文件比 dist 更新，TUI bundle 将自动重新构建。
@@ -77,7 +77,7 @@ TUI 启动 banner 将运行时信息分为四个可折叠区块，每个区块�
 
 ```bash
 export HERMES_TUI_DIR=/path/to/prebuilt/ui-tui
-hermes --tui
+sana --tui
 ```
 
 该目录必须包含 `dist/entry.js`。
@@ -108,7 +108,7 @@ hermes --tui
 | `/verbose details` | 切换详细工具调用详情（全局或按区块） |
 | `/usage` | 丰富的 token / 费用 / 上下文面板 |
 | `/agents`（别名 `/tasks`） | 可观测性浮层——带终止/暂停控制的实时子 agent 树、按分支的费用/token/文件汇总、逐轮历史记录 |
-| `/reload` | 将 `~/.hermes/.env` 重新读入运行中的 TUI 进程，使新添加的 API 密钥无需重启即可生效 |
+| `/reload` | 将 `~/.sana/.env` 重新读入运行中的 TUI 进程，使新添加的 API 密钥无需重启即可生效 |
 | `/mouse [on\|off\|toggle\|wheel\|buttons\|all]` | 在运行时选择鼠标跟踪预设（同时持久化到 `config.yaml` 的 `display.mouse_tracking`）。`wheel`（1000+1006）保留滚轮滚动而不产生悬停事件，避免在 tmux 中向 prompt 行发送"No image in clipboard"垃圾信息；`buttons` 添加 1002 以支持终端侧拖拽选择；`all` 是带悬停 UI 的默认值。 |
 
 其他所有斜杠命令（包括已安装的 skill、快捷命令和 personality 切换）与 classic CLI 完全一致。请参阅[斜杠命令参考](../reference/slash-commands.md)。
@@ -146,7 +146,7 @@ display:
 
 ## 自动恢复
 
-默认情况下，`hermes --tui` 每次启动都会开启新会话。若要自动重新连接到最近的 TUI 会话（在终端或 SSH 连接意外断开时很有用），可选择启用：
+默认情况下，`sana --tui` 每次启动都会开启新会话。若要自动重新连接到最近的 TUI 会话（在终端或 SSH 连接意外断开时很有用），可选择启用：
 
 ```bash
 export HERMES_TUI_RESUME=1          # 最近的 TUI 会话
@@ -176,11 +176,11 @@ TUI 的状态栏实时跟踪 agent 状态：
 - **每条 prompt 的耗时** — 轮次运行时显示 `⏱ 12s/3m 45s`（实时），轮次完成后冻结为 `⏲ 32s / 3m 45s`。第一个数字是自上次用户消息以来的时间；第二个是会话总时长。每次新 prompt 时重置。
 - **`🗜️ N`** — 当前会话被自动压缩的次数。首次压缩触发后显示。
 - **`▶ N`** — 当前会话中正在运行的 `/bg` 任务数量。至少有一个任务在执行时显示。
-- **`⚠ YOLO`** — 每当 YOLO 模式开启时（`hermes --yolo`、`/yolo` 或 `HERMES_YOLO_MODE=1`）显示的可见警告。同一徽章也出现在启动 banner 中，确保你不会在未注意到的情况下启动自动审批会话。
+- **`⚠ YOLO`** — 每当 YOLO 模式开启时（`sana --yolo`、`/yolo` 或 `HERMES_YOLO_MODE=1`）显示的可见警告。同一徽章也出现在启动 banner 中，确保你不会在未注意到的情况下启动自动审批会话。
 
 ## 配置
 
-TUI 遵循所有标准 Hermes 配置：`~/.hermes/config.yaml`、智能体、personality、skin、快捷命令、凭证池、内存提供商、工具/skill 启用状态。不存在 TUI 专属配置文件。
+TUI 遵循所有标准 Hermes 配置：`~/.sana/config.yaml`、智能体、personality、skin、快捷命令、凭证池、内存提供商、工具/skill 启用状态。不存在 TUI 专属配置文件。
 
 少数键专门用于调整 TUI 界面：
 
@@ -228,7 +228,7 @@ TUI 附带有主见的按区块默认值，将轮次以实时转录形式流式�
 
 ## 会话
 
-会话在 TUI 和 classic CLI 之间共享——两者均写入同一个 `~/.hermes/state.db`。可以在一个界面开始会话，在另一个界面恢复。会话选择器显示来自两个来源的会话，并带有来源标签。
+会话在 TUI 和 classic CLI 之间共享——两者均写入同一个 `~/.sana/state.db`。可以在一个界面开始会话，在另一个界面恢复。会话选择器显示来自两个来源的会话，并带有来源标签。
 
 会话生命周期、搜索、压缩和导出，请参阅[会话](sessions.mdx)。
 
@@ -236,11 +236,11 @@ TUI 附带有主见的按区块默认值，将轮次以实时转录形式流式�
 
 默认情况下，TUI 会在进程内启动自己的 gateway，因此每个 TUI 实例是自包含的——无需任何配置。
 
-你可能会在代码或日志中看到 `HERMES_TUI_GATEWAY_URL` 环境变量。它是 **Web 仪表板的内部接线细节**，并非面向用户的远程连接开关。当你打开仪表板的 "Chat" 标签页（`hermes dashboard` → `/chat`）时，仪表板的 Web 服务器会派生一个内嵌的 TUI 子进程，并注入 `HERMES_TUI_GATEWAY_URL`，让该子进程通过本地回环 WebSocket（`/api/ws`）连接到仪表板自己的进程内 `tui_gateway`。`/api/ws` 端点仅存在于仪表板服务器内部（`hermes_cli/web_server.py`），并绑定到该进程的生命周期和认证。
+你可能会在代码或日志中看到 `HERMES_TUI_GATEWAY_URL` 环境变量。它是 **Web 仪表板的内部接线细节**，并非面向用户的远程连接开关。当你打开仪表板的 "Chat" 标签页（`sana dashboard` → `/chat`）时，仪表板的 Web 服务器会派生一个内嵌的 TUI 子进程，并注入 `HERMES_TUI_GATEWAY_URL`，让该子进程通过本地回环 WebSocket（`/api/ws`）连接到仪表板自己的进程内 `tui_gateway`。`/api/ws` 端点仅存在于仪表板服务器内部（`hermes_cli/web_server.py`），并绑定到该进程的生命周期和认证。
 
-不存在通用的"将任意 TUI 指向任意独立 gateway 端口"的模式。特别是，OpenAI 兼容 API 服务器（`hermes gateway` / `api_server` 平台）**不**提供 `/api/ws`——它是模型后端接口（`/v1/chat/completions`、`/v1/models` 等），并刻意不暴露 TUI 的 JSON-RPC 控制通道。将 `HERMES_TUI_GATEWAY_URL` 设置为该端口将返回 404。
+不存在通用的"将任意 TUI 指向任意独立 gateway 端口"的模式。特别是，OpenAI 兼容 API 服务器（`sana gateway` / `api_server` 平台）**不**提供 `/api/ws`——它是模型后端接口（`/v1/chat/completions`、`/v1/models` 等），并刻意不暴露 TUI 的 JSON-RPC 控制通道。将 `HERMES_TUI_GATEWAY_URL` 设置为该端口将返回 404。
 
-如果你希望多个界面共享同一组会话，请使用共享的 `~/.hermes/state.db`（参见[会话](sessions.mdx)）或 Web 仪表板的内嵌聊天（参见 [Web Dashboard](features/web-dashboard.md#chat)）——而不是手动设置 gateway URL。
+如果你希望多个界面共享同一组会话，请使用共享的 `~/.sana/state.db`（参见[会话](sessions.mdx)）或 Web 仪表板的内嵌聊天（参见 [Web Dashboard](features/web-dashboard.md#chat)）——而不是手动设置 gateway URL。
 
 ## 回退到 Classic CLI
 

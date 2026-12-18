@@ -83,9 +83,9 @@ class TestHandleUpdateCommand:
         bare ``hermes`` string that a hostile PATH entry could shadow."""
         from gateway.run import _resolve_hermes_bin
 
-        with patch("shutil.which", return_value="/usr/local/bin/hermes"), \
+        with patch("shutil.which", return_value="/usr/local/bin/sana"), \
              patch("importlib.util.find_spec", return_value=None):
-            assert _resolve_hermes_bin() == ["/usr/local/bin/hermes"]
+            assert _resolve_hermes_bin() == ["/usr/local/bin/sana"]
 
         with patch("shutil.which", return_value=None), \
              patch("importlib.util.find_spec", side_effect=ImportError):
@@ -108,7 +108,7 @@ class TestHandleUpdateCommand:
         with patch("gateway.run._hermes_home", hermes_home), \
              patch("gateway.slash_commands.project_root_str", lambda: str(fake_root)), \
              patch("hermes_cli.config.detect_install_method", return_value="git"), \
-             patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "hermes" else "/usr/bin/setsid"), \
+             patch("shutil.which", side_effect=lambda x: "/usr/bin/sana" if x == "hermes" else "/usr/bin/setsid"), \
              patch("subprocess.Popen"):
             await runner._handle_update_command(event)
 
@@ -140,7 +140,7 @@ class TestHandleUpdateCommand:
 
         def which_no_setsid(x):
             if x == "hermes":
-                return "/usr/bin/hermes"
+                return "/usr/bin/sana"
             if x == "setsid":
                 return None
             return None
@@ -640,7 +640,7 @@ class TestWatchUpdateProgress:
 
 class TestUpdateCommandInstallMethodRefusal:
     """/update on a non-git install refuses with the steward's own update
-    command instead of attempting a git-based `hermes update`."""
+    command instead of attempting a git-based `sana update`."""
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("method", ["docker", "nix"])
@@ -756,7 +756,7 @@ async def test_a_routed_chat_gets_the_prompt_and_result_from_the_receiving_bot(t
     with patch("gateway.run._hermes_home", hermes_home), \
          patch("gateway.slash_commands.project_root_str", lambda: str(fake_root)), \
          patch("hermes_cli.config.detect_install_method", return_value="git"), \
-         patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "hermes" else "/usr/bin/setsid"), \
+         patch("shutil.which", side_effect=lambda x: "/usr/bin/sana" if x == "hermes" else "/usr/bin/setsid"), \
          patch("subprocess.Popen"), patch.object(runner, "_schedule_update_notification_watch"):
         await runner._handle_update_command(event)
         target = runner._resolve_update_target(runner._update_paths())

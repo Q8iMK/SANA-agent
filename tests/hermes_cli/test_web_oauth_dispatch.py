@@ -39,7 +39,7 @@ HEADERS = {"X-Hermes-Session-Token": _SESSION_TOKEN}
 
 
 def _make_profile_home(tmp_path, monkeypatch, profile="coder"):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     profile_home = tmp_path / "profiles" / profile
     profile_home.mkdir(parents=True)
     (profile_home / "config.yaml").write_text("{}\n")  # identity marker: a bare dir is not a profile
@@ -126,7 +126,7 @@ def test_minimax_start_route_honors_poller_mock_on_owning_module(tmp_path, monke
     """
     import threading
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     fake_user_code_resp = {
         "user_code": "ABCD-1234",
         "verification_uri": "https://api.minimax.io/oauth/verify",
@@ -178,7 +178,7 @@ def test_anthropic_card_connected_by_pool_only_login(tmp_path, monkeypatch):
     """`hermes auth add anthropic` writes only the pool: the card must read Connected (#130480),
     even between refreshes when the stored access token has lapsed but a refresh token remains.
     A Claude Code adoption row ahead of it belongs to the claude-code card, not this one."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     _write_anthropic_pool(tmp_path, [{
@@ -201,7 +201,7 @@ def test_anthropic_card_connected_by_pool_only_login(tmp_path, monkeypatch):
 def test_anthropic_card_disconnect_removes_only_its_own_sign_in(tmp_path, monkeypatch):
     """The card names one pooled sign-in, so its delete must not take the rest of the Anthropic pool
     with it: a separately added API key and a Claude Code row survive the disconnect."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     far = int(time.time() * 1000) + 3_600_000
@@ -337,7 +337,7 @@ def test_oauth_session_cannot_be_polled_or_cancelled_from_another_profile(
 ):
     """A named-profile OAuth session must reject default-profile retargeting."""
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "profiles" / "worker").mkdir(parents=True)
     (tmp_path / "profiles" / "worker" / "config.yaml").write_text("{}\n")  # identity marker
     session_id, _session = _rt_oauth._new_oauth_session(
@@ -600,7 +600,7 @@ def test_anthropic_dashboard_oauth_is_removed_and_external():
 
 def test_accounts_offers_every_oauth_provider_from_catalog():
     """PARITY CONTRACT: every accounts-tab provider in the unified catalog (the
-    `hermes model` universe) must be offered by /api/providers/oauth. This keeps
+    `sana model` universe) must be offered by /api/providers/oauth. This keeps
     the desktop Accounts tab in lockstep with the CLI picker — no provider the
     CLI can sign into may be missing from the GUI.
     """
@@ -612,7 +612,7 @@ def test_accounts_offers_every_oauth_provider_from_catalog():
     for d in provider_catalog():
         if d.tab == "accounts":
             assert d.slug in offered, (
-                f"{d.slug} is an accounts-tab provider in `hermes model` but is "
+                f"{d.slug} is an accounts-tab provider in `sana model` but is "
                 f"missing from the desktop Accounts tab (/api/providers/oauth)"
             )
 
@@ -667,7 +667,7 @@ def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path
     from hermes_cli import auth as auth_mod
     from agent.credential_pool import load_pool
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
 

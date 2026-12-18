@@ -2,7 +2,7 @@
  * Cold saved SSH machines in the Webapp, end to end over a real OpenSSH ControlMaster tunnel.
  *
  * A sandboxed serving Webapp gateway dials a user-space loopback sshd whose authorized_keys
- * wrapper isolates HOME/HERMES_HOME to a second sandbox with two profiles (`default` and
+ * wrapper isolates HOME/SANA_HOME to a second sandbox with two profiles (`default` and
  * `research`) backed by a separate scripted provider. Proof:
  *  - adding a cold saved SSH machine lists both of its profiles in the browser machine list;
  *  - opening its `research` agent routes through `/api/relay/<id>/api/ws?profile=research`,
@@ -129,7 +129,7 @@ async function startLoopbackSshHost(remote: CoreSandbox): Promise<LoopbackSshHos
     [
       '#!/bin/sh',
       `export HOME=${shQuote(remote.home)}`,
-      `export HERMES_HOME=${shQuote(remote.hermesHome)}`,
+      `export SANA_HOME=${shQuote(remote.hermesHome)}`,
       'export HERMES_DISABLE_LAZY_INSTALLS=1',
       `export PYTHONPATH=${shQuote(REPO_ROOT)}`,
       `exec ${shQuote(PYTHON)} -m hermes_cli.main "$@"`
@@ -143,7 +143,7 @@ async function startLoopbackSshHost(remote: CoreSandbox): Promise<LoopbackSshHos
     [
       '#!/bin/sh',
       `export HOME=${shQuote(remote.home)}`,
-      `export HERMES_HOME=${shQuote(remote.hermesHome)}`,
+      `export SANA_HOME=${shQuote(remote.hermesHome)}`,
       'export HERMES_DISABLE_LAZY_INSTALLS=1',
       'if [ -n "${SSH_ORIGINAL_COMMAND:-}" ]; then',
       '  exec /bin/sh -c "$SSH_ORIGINAL_COMMAND"',

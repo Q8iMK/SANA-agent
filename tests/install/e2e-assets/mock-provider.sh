@@ -10,10 +10,10 @@
 # dev:mock flow writes) with a real, chat-capable backend.
 #
 # Usage (sourced from a driver):
-#   mock_start <workroot>      start, write config into $HERMES_HOME
+#   mock_start <workroot>      start, write config into $SANA_HOME
 #   mock_stop                  kill the background server
 #
-# Requires: ASSETS (e2e-assets dir), LOG_DIR, HERMES_HOME, ok/fail helpers.
+# Requires: ASSETS (e2e-assets dir), LOG_DIR, SANA_HOME, ok/fail helpers.
 
 MOCK_PIDFILE=""
 MOCK_URLFILE=""
@@ -71,8 +71,8 @@ mock_start() {
 
 mock_configure_provider() {
   local url="${1:?mock_configure_provider needs a url}"
-  node "$ASSETS/../../../tests-js/scripts/mock-provider-config.ts" "$HERMES_HOME" "$url" || fail "mock provider config failed"
-  ok "configured in $HERMES_HOME as an OpenAI-compatible endpoint (api $url/v1)"
+  node "$ASSETS/../../../tests-js/scripts/mock-provider-config.ts" "$SANA_HOME" "$url" || fail "mock provider config failed"
+  ok "configured in $SANA_HOME as an OpenAI-compatible endpoint (api $url/v1)"
 }
 
 mock_stop() {

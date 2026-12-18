@@ -51,7 +51,7 @@ def test_partial_refuses_planted_symlink(tmp_path, umask_022, monkeypatch):
 
 @pytest.mark.platforms("posix")
 def test_pre_update_backup_owner_only_and_tightens_backups_dir(tmp_path, umask_022):
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     hermes_home.mkdir()
     (hermes_home / "config.yaml").write_text("model:\n  provider: openrouter\n")
     (hermes_home / "auth.json").write_text('{"token": "sk-test"}\n')

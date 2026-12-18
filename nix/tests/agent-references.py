@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as temporary:
         "print(json.dumps(observed), flush=True)\n"
         "os._exit(0)\n"
     )
-    env = {"HOME": str(home), "HERMES_HOME": str(home / ".hermes"),
+    env = {"HOME": str(home), "SANA_HOME": str(home / ".sana"),
            "PATH": os.defpath, "LANG": "C.UTF-8", "TZ": "UTC"}
     for name, entry in entries.items():
         command = command_map["commands"][name]

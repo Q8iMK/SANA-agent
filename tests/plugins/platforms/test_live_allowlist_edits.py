@@ -27,7 +27,7 @@ GATE_VARS = ("DISCORD_ALLOWED_ROLES", "DISCORD_ALLOWED_USERS", "TELEGRAM_ALLOWED
 
 @pytest.fixture(autouse=True)
 def _home(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for var in GATE_VARS:  # setenv first so teardown also removes what the loader bridges in
         monkeypatch.setenv(var, "")
         monkeypatch.delenv(var)
@@ -171,7 +171,7 @@ def test_a_secondary_owners_edit_seen_under_a_routed_scope_is_loaded_once(tmp_pa
     launch, owner, routed = (tmp_path / n for n in ("default", "a", "b"))
     for home in (launch, owner, routed):
         home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     _write(owner, {"allowed_roles": ["2"]})
     _write(routed, {"allowed_roles": ["7"]})
     token = set_multiplex_context(True)
@@ -474,7 +474,7 @@ def test_a_launch_profile_edit_first_seen_under_a_routed_scope_still_applies(tmp
     default, routed = tmp_path / "default", tmp_path / "b"
     default.mkdir()
     routed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(default))
+    monkeypatch.setenv("SANA_HOME", str(default))
     _write(default, {"allowed_roles": ["2"]})
     _write(routed, {"allowed_roles": ["7"]})
     token = set_multiplex_context(True)

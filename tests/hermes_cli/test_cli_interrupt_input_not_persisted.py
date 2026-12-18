@@ -1,4 +1,4 @@
-"""Text typed while a turn runs must not land in plaintext files under HERMES_HOME (#75461).
+"""Text typed while a turn runs must not land in plaintext files under SANA_HOME (#75461).
 
 Users paste credentials into the prompt (bot tokens during platform setup). The interrupt
 paths used to append the raw message to ``interrupt_debug.log`` with ``open().write()``,

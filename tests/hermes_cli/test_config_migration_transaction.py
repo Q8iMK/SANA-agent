@@ -20,7 +20,7 @@ custom_setting: preserved
 
 
 def _prepare(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
     path.write_text(OLD_CONFIG, encoding="utf-8")
     writes = []
@@ -112,7 +112,7 @@ def test_side_effects_run_before_the_write_so_a_failed_write_redoes_them_next_pa
 
 def test_a_step_that_returns_without_saving_leaves_the_document_unchanged(tmp_path, monkeypatch):
     """v17 pops the legacy summary keys and saves only when one held a value: a null-only file stays."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
     path.write_text("_config_version: 16\ncompression:\n  summary_model: null\n", encoding="utf-8")
     config.migrate_config(interactive=False, quiet=True)
@@ -126,7 +126,7 @@ def test_a_failing_legacy_env_cleanup_still_clears_the_other_variable(tmp_path, 
     import sys
 
     live_cfg = sys.modules["hermes_cli.config"]
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("_config_version: 12\n", encoding="utf-8")
     (tmp_path / ".env").write_text("LLM_MODEL=old-model\nOPENAI_MODEL=old-openai\n", encoding="utf-8")
     save = live_cfg.save_env_value
@@ -150,7 +150,7 @@ def test_a_readonly_home_dir_still_runs_v49_env_cleanup(tmp_path, monkeypatch):
     if os.name == "nt" or os.geteuid() == 0:
         return
     live_cfg = sys.modules["hermes_cli.config"]
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("_config_version: 30\n", encoding="utf-8")
     (tmp_path / ".env").write_text("TERMINAL_VERCEL_RUNTIME=node24\n", encoding="utf-8")
     os.chmod(tmp_path, 0o555)

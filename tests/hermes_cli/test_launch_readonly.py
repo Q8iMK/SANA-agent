@@ -15,7 +15,7 @@ def test_resume_and_exit_read_without_writing(tmp_path, populated):
     home = tmp_path / "profile"
     home.mkdir()
     env = hermes_child_env(("PATH", "SYSTEMROOT", "LANG", "TZ"))
-    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(repo))
+    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), SANA_HOME=str(home), PYTHONPATH=str(repo))
     code = '''
 from pathlib import Path
 from persistence_assembly import open_persistence, profile_scope
@@ -23,7 +23,7 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 from hermes_cli.main import _resolve_last_session, _resolve_session_by_name_or_id
 from hermes_cli.main_tui_launch import _print_tui_exit_summary
 import os
-path = Path(os.environ['HERMES_HOME']) / 'state.db'
+path = Path(os.environ['SANA_HOME']) / 'state.db'
 populated = POPULATED
 if populated:
     with open_persistence(profile_scope(home=path.parent)) as store:

@@ -168,7 +168,7 @@ def test_declared_model_levels_reach_the_picker_from_the_clamp_resolver(monkeypa
 
     monkeypatch.setattr(models_mod, "model_supports_fast_mode", lambda model: False)
     base_url = "http://127.0.0.1:8080/v1"
-    (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(
+    (Path(os.environ["SANA_HOME"]) / "config.yaml").write_text(
         "providers:\n  qwen-local:\n"
         f"    base_url: {base_url}\n"
         "    models:\n"

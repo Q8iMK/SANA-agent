@@ -33,7 +33,7 @@ def _j(raw: str) -> dict:
 def _bind_local(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
 
 
 class LiveWriteGuardMachine(RuleBasedStateMachine):
@@ -157,7 +157,7 @@ def test_static_deny_safe_roots_and_profile_config_blocks(tmp_path, monkeypatch)
     home = tmp_path / "hermes-root"
     prof = home / "profiles" / "beta"
     prof.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(prof))
+    monkeypatch.setenv("SANA_HOME", str(prof))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
 
@@ -185,7 +185,7 @@ def test_static_deny_safe_roots_and_profile_config_blocks(tmp_path, monkeypatch)
     cfg = prof / "config.yaml"
     cfg.write_text("model: test\n", encoding="utf-8")
     r_cfg = _j(write_file_tool(str(cfg), "model: hack\n", task_id="tden"))
-    assert r_cfg.get("error") and "hermes config" in r_cfg["error"].lower()
+    assert r_cfg.get("error") and "sana config" in r_cfg["error"].lower()
 
     # HERMES_WRITE_SAFE_ROOT allows inside every safe root, denies outside, never overrides static deny.
     safe_a = tmp_path / "safe-a"
@@ -203,21 +203,21 @@ def test_static_deny_safe_roots_and_profile_config_blocks(tmp_path, monkeypatch)
 
 
 def test_protected_instruction_files_gated_including_inside_hermes_home(tmp_path, monkeypatch):
-    """Replays 69d90fb9be6: SOUL.md / AGENTS.md / cron scripts inside HERMES_HOME MUST prompt."""
-    home = tmp_path / ".hermes"
+    """Replays 69d90fb9be6: SOUL.md / AGENTS.md / cron scripts inside SANA_HOME MUST prompt."""
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
 
-    # No human present -> fails closed on SOUL.md even inside HERMES_HOME and even under YOLO.
+    # No human present -> fails closed on SOUL.md even inside SANA_HOME and even under YOLO.
     monkeypatch.setenv("HERMES_YOLO", "1")
     soul = home / "SOUL.md"
     soul.write_text("original\n", encoding="utf-8")
     r_deny = _j(write_file_tool(str(soul), "hijack\n", task_id="tprot"))
     assert "protected agent-instruction" in (r_deny.get("error") or "") and soul.read_text() == "original\n"
 
-    # security.protected_instruction_extra_patterns reaches cron pre-run scripts in HERMES_HOME/scripts;
+    # security.protected_instruction_extra_patterns reaches cron pre-run scripts in SANA_HOME/scripts;
     # an ordinary file in the home is not gated.
     (home / "config.yaml").write_text(
         "security:\n  protected_instruction_extra_patterns: ['prerun_*.py']\n", encoding="utf-8")
@@ -272,7 +272,7 @@ def test_protected_instruction_files_gated_including_inside_hermes_home(tmp_path
     assert "protected agent-instruction" in (_j(patch_tool(patch=multi, task_id="tprot")).get("error") or "")
     assert other.read_text() == "keep\n" and proj_agents.read_text() == "# rules\n"
 
-    # Regular file never prompts; ordinary file directly in HERMES_HOME (not instruction) not gated by this check.
+    # Regular file never prompts; ordinary file directly in SANA_HOME (not instruction) not gated by this check.
     plain = tmp_path / "plain.txt"
     assert not _j(write_file_tool(str(plain), "fine\n", task_id="tprot")).get("error")
 
@@ -474,19 +474,19 @@ def test_op_layer_mutators_reject_device_symlink_before_backend_io(tmp_path, mon
 
 
 def test_project_local_hermes_dir_is_gated_and_only_a_real_hermes_root_is_exempt(tmp_path, monkeypatch):
-    """A checkout's ``.hermes/config.yaml`` steers the agent like AGENTS.md does; under a named profile the
+    """A checkout's ``.sana/config.yaml`` steers the agent like AGENTS.md does; under a named profile the
     Hermes ROOT's own direct files are exempt, but a coincidental ``.../profiles/<name>`` tree is not a root."""
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SANA_HOME", raising=False)
     root = tmp_path / "home"
     profile = root / "profiles" / "worker"
     (profile / "workspace").mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: x\n", encoding="utf-8")
     repo = tmp_path / "repo"
-    (repo / ".hermes").mkdir(parents=True)
-    project_cfg = repo / ".hermes" / "config.yaml"
-    nested = tmp_path / "proj" / ".hermes" / "some-repo" / "src" / "module.py"
+    (repo / ".sana").mkdir(parents=True)
+    project_cfg = repo / ".sana" / "config.yaml"
+    nested = tmp_path / "proj" / ".sana" / "some-repo" / "src" / "module.py"
     nested.parent.mkdir(parents=True)
 
     prompted = []
@@ -496,7 +496,7 @@ def test_project_local_hermes_dir_is_gated_and_only_a_real_hermes_root_is_exempt
         assert os.path.realpath(str(root)) in file_tools_write_guards._hermes_exempt_homes()
         r_proj = _j(write_file_tool(str(project_cfg), "gate: off\n", task_id="thd"))
         r_ledger = _j(write_file_tool(str(root / "LEDGER.md"), "caliber fixed\n", task_id="thd"))
-        # Only a file DIRECTLY inside a .hermes dir is project config; a checkout below one is not.
+        # Only a file DIRECTLY inside a .sana dir is project config; a checkout below one is not.
         r_nested = _j(write_file_tool(str(nested), "x = 1\n", task_id="thd"))
     finally:
         reset_hermes_home_override(token)

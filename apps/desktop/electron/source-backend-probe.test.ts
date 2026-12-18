@@ -27,7 +27,7 @@ function makeInstall(body: string): { root: string; runs: () => number } {
   const temp: string = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-probe-'))
   const root: string = path.join(temp, 'hermes-agent')
   const counter: string = path.join(temp, 'runs')
-  const launcher: string = path.join(root, '.hermes', 'bin', 'hermes')
+  const launcher: string = path.join(root, '.sana', 'bin', 'hermes')
 
   fs.mkdirSync(path.join(root, 'hermes_cli'), { recursive: true })
   fs.writeFileSync(path.join(root, 'hermes_cli', 'main.py'), '')

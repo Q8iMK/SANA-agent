@@ -21,10 +21,10 @@ from persistence.conversation.sessions import NewSession
 
 @pytest.fixture()
 def hermes_home(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from hermes_cli.goals import manager as goals
     goals._DB_CACHE.clear()
     yield home

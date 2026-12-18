@@ -2,7 +2,7 @@
  * Bounded, force-redacted in-memory client log capture for the browser Webapp.
  *
  * Native Electron captures renderer errors, `[boot]` timings, `notifyError`
- * details, and identity traces into `HERMES_HOME/logs/desktop.log`. A browser
+ * details, and identity traces into `SANA_HOME/logs/desktop.log`. A browser
  * tab has no main process or local log file, so `getRecentLogs()` previously
  * returned `[]` and omitted browser-side diagnostics from both Send Diagnostics
  * and the boot-failure recovery log view.

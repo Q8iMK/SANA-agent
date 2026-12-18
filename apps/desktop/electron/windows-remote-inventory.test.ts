@@ -11,7 +11,7 @@ import { atomicWindowsSpawn, atomicWindowsSpawnCommand, compressedPowerShellComm
 import { WINDOWS_NO_REPARSE_PS } from './windows-runtime-command'
 
 const python = process.env.HERMES_TEST_PYTHON || process.env.HERMES_PYTHON || 'python'
-const runtime = { os: 'Windows', arch: 'AMD64', hermesHome: 'C:\\hermes', hermesPath: 'C:\\hermes\\bin\\hermes.exe', python: 'C:\\runtime\\python.exe' }
+const runtime = { os: 'Windows', arch: 'AMD64', hermesHome: 'C:\\hermes', hermesPath: 'C:\\hermes\\bin\\sana.exe', python: 'C:\\runtime\\python.exe' }
 const bootstrap = "import os, sys, runpy; runpy.run_module('hermes_cli.main', run_name='__main__', alter_sys=True)"
 
 function streamed(command: string) {
@@ -25,7 +25,7 @@ test('PATH bin launcher is resolved independently of its absent sibling Python, 
     const script = streamed(command)
     calls.push(script)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {
+    if (script.includes('Get-Command sana -CommandType Application')) {
       return JSON.stringify({ ...runtime, python: '', launcherPath: runtime.hermesPath })
     }
 
@@ -53,7 +53,7 @@ test('held marker stops launcher imports and unrecognized runtime capabilities f
   const blocked = { exec: async (command: string) => {
     const script = streamed(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command sana -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
 
     if (script.includes('.hermes-update-in-progress')) {return 'HELD'}
     imported = true
@@ -67,7 +67,7 @@ test('held marker stops launcher imports and unrecognized runtime capabilities f
   const invalid = { exec: async (command: string) => {
     const script = streamed(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command sana -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
 
     if (script.includes('.hermes-update-in-progress')) {return 'CLEAR'}
 
@@ -78,7 +78,7 @@ test('held marker stops launcher imports and unrecognized runtime capabilities f
 })
 
 test('atomic spawn streams its whole script and explicitly pipes Unicode caller JSON after draining stdin', async () => {
-  const payload = JSON.stringify({ ownershipId: 'a'.repeat(32), spawnNonce: 'b'.repeat(16), profile: 'bob', hermesPath: 'C:\\用户\\hermes.exe' })
+  const payload = JSON.stringify({ ownershipId: 'a'.repeat(32), spawnNonce: 'b'.repeat(16), profile: 'bob', hermesPath: 'C:\\用户\\sana.exe' })
   let observed = ''
 
   const ssh = { exec: async (command: string, options: { stdinData?: string } = {}) => {
@@ -106,7 +106,7 @@ test('Connect refuses an older helper before token upload or backend spawn on a 
   const ssh = { exec: async (command: string) => {
     const script = streamed(command)
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
+    if (script.includes('Get-Command sana -CommandType Application')) {return JSON.stringify({ ...runtime, launcherPath: runtime.hermesPath })}
 
     if (script.includes('.hermes-update-in-progress')) {return 'CLEAR'}
 

@@ -37,7 +37,7 @@ class AdmittingHandler(AsyncMock):
 @pytest.fixture(autouse=True)
 def isolated_registry(tmp_path, monkeypatch):
     """Any current/future durable compatibility path must stay in tmp state."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     import terminal_backends.process_registry as pr_module
 
     monkeypatch.setattr(pr_module, "_checkpoint_path", lambda: tmp_path / "processes.json")

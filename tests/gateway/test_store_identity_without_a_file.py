@@ -60,7 +60,7 @@ def test_the_runner_keeps_one_handle_per_profile_without_a_store_file(tmp_path, 
     from gateway.run import GatewayRunner, _SESSION_DB_UNPINNED
     from gateway.session_db_recovery import RecoverableHandleCache
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "root"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "root"))
     runner = object.__new__(GatewayRunner)
     runner._session_db_pinned = _SESSION_DB_UNPINNED
     runner._session_db_handles = {}

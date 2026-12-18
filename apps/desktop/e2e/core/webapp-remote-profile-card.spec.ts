@@ -108,7 +108,7 @@ from pathlib import Path
 from gateway.owner_identity import host_owner_subject
 from hermes_state import SessionDB
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 count = int(os.environ["SEED_COUNT"])
 owner = host_owner_subject()
 SessionDB(home / "state.db").close()

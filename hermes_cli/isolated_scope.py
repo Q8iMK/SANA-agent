@@ -9,7 +9,7 @@ containers.
 
 Captured once at launch as a canonical path (never a name string: ``get_active_profile_name()``
 answers ``default``/``custom`` sentinels that are also valid profile ids), because a
-multi-profile host mirrors a turn's profile into ``HERMES_HOME`` later. The root home and
+multi-profile host mirrors a turn's profile into ``SANA_HOME`` later. The root home and
 Desktop-owned backends (its SSH ``serve --isolated`` is one backend per connection serving every
 profile by ``?profile=``) stay unscoped.
 """

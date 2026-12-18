@@ -1,7 +1,7 @@
 name: proxmox
 repo: https://github.com/cgray2222/hermes-proxmox
 sha: a760374f32b957449cf2abd7f484b90777ee4ff8
-description: 'Proxmox VE for Hermes Agent: six pve_* tools (cluster inventory, per-guest status
+description: 'Proxmox VE for SANA Agent: six pve_* tools (cluster inventory, per-guest status
   and config, node health and storage, snapshot list/create/delete, recent backup job results,
   and QEMU guest-agent command execution) plus an @pve: context reference that pulls live
   cluster, guest or node state into the prompt on demand. Talks to the Proxmox HTTP API

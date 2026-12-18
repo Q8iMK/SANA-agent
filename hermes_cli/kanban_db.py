@@ -400,7 +400,7 @@ def _require_slug(slug: str) -> str:
 
 def kanban_home() -> Path:
     """``HERMES_KANBAN_HOME`` else ``get_default_hermes_root()``. Shared across
-    profiles BY DESIGN: resolving through the active profile's HERMES_HOME would
+    profiles BY DESIGN: resolving through the active profile's SANA_HOME would
     fork the board per profile and break the dispatcher/worker handoff."""
     override = os.environ.get("HERMES_KANBAN_HOME", "").strip()
     if override:

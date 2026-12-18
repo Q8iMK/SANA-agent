@@ -3,7 +3,7 @@ the continue pinned (classic and archive mode, and a pin taken while the archive
 credential from the endpoint URL yet still refuses a changed endpoint, and a failed first record write is retried
 whole instead of leaving a pin with no row and later a partial row nobody can claim.
 
-Real SQLite, real git, real sweep, real dispatch against a temp HERMES_HOME; only the model is scripted.
+Real SQLite, real git, real sweep, real dispatch against a temp SANA_HOME; only the model is scripted.
 """
 
 import json

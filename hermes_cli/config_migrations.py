@@ -196,7 +196,7 @@ def support_floor_message() -> str:
     return (
         f"This config predates version {SUPPORT_FLOOR_VERSION} (~2 years old) "
         "and can no longer be auto-migrated. Back up "
-        f"{display_hermes_home()}/config.yaml and run `hermes setup` to "
+        f"{display_hermes_home()}/config.yaml and run `sana setup` to "
         f"regenerate, or manually set _config_version: {SUPPORT_FLOOR_VERSION} "
         "after reviewing the changelog.")
 
@@ -236,7 +236,7 @@ def _print(*args: Any, sep: str = " ") -> None:
 
 
 def _effects_need_writable_home(effects: Iterable[QueuedEffect]) -> bool:
-    """Whether any queued effect touches files under HERMES_HOME (``PrintNotice`` is stdout-only)."""
+    """Whether any queued effect touches files under SANA_HOME (``PrintNotice`` is stdout-only)."""
     return any(not isinstance(unwrap_migration_effect(eff), PrintNotice) for eff in effects)
 
 
@@ -510,7 +510,7 @@ def _migrate_to_17(config: dict[str, Any], results: dict[str, Any], quiet: bool)
 
 
 def _installed_user_plugins(disabled: set) -> list[str]:
-    """Names of plugins under ``$HERMES_HOME/plugins/`` with a manifest, minus *disabled*."""
+    """Names of plugins under ``$SANA_HOME/plugins/`` with a manifest, minus *disabled*."""
     _c = _cfg()
     found: list[str] = []
     try:
@@ -552,7 +552,7 @@ def _migrate_to_21(config: dict[str, Any], results: dict[str, Any], quiet: bool)
         f"{len(grandfathered)} existing plugin(s) into plugins.enabled"
         if grandfathered else
         "  ✓ Plugins now opt-in: no existing plugins to grandfather. "
-        "Use `hermes plugins enable <name>` to activate.")
+        "Use `sana plugins enable <name>` to activate.")
     _record(results, quiet,
         f"plugins.enabled (opt-in allow-list, {len(grandfathered)} grandfathered)", message)
 
@@ -595,7 +595,7 @@ def _migrate_to_23(config: dict[str, Any], results: dict[str, Any], quiet: bool)
             if not quiet:
                 _print(
                     f"  ✓ {'Curator' if label == 'curator' else label} settings now available "
-                    f"({', '.join(added)}) — edit via `hermes config set`")
+                    f"({', '.join(added)}) — edit via `sana config set`")
 
 
 def _migrate_to_29(config: dict[str, Any], results: dict[str, Any], quiet: bool) -> None:
@@ -1212,7 +1212,7 @@ MIGRATIONS: tuple[tuple[int, Callable[[dict[str, Any], dict[str, Any], bool], No
     (49, _migrate_to_49),
     # 49 → 50: security.tirith_* dropped; the bundled scanner is gone (see _migrate_to_50).
     (50, _migrate_to_50),
-    # 50 → 51: cron.bot_chat_delivery_timeout_seconds is gone with the local `hermes chat`
+    # 50 → 51: cron.bot_chat_delivery_timeout_seconds is gone with the local `sana chat`
     # fallback lane it bounded. Bot Chat deliveries are admitted to the running gateway and
     # settle on its durable receipt; there is no cron-side turn left to time out.
     (51, functools.partial(
@@ -1440,7 +1440,7 @@ def run_migrations(
                 results.clear()
                 results.update(before_results)
                 warning = (f"config migration to v{target_ver} failed: {exc}. It and the steps after "
-                           "it run again on the next start (`hermes doctor` shows it)")
+                           "it run again on the next start (`sana doctor` shows it)")
                 results.setdefault("warnings", []).append(warning)
                 logger.warning("%s", warning, exc_info=True)
                 if not quiet:

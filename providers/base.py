@@ -307,7 +307,7 @@ class ProviderProfile:
     process_command_env_vars: tuple = ()  # env overrides for the binary, in priority order
     process_args_env_var: str = ""       # env override for argv (shlex-split)
     # The CLI's own sign-in, as an argv tail after the resolved binary, e.g. ("auth", "login"). Sign-in
-    # hints (error copy, cron notices, the Desktop card) show it; empty keeps ``hermes model``. Declared,
+    # hints (error copy, cron notices, the Desktop card) show it; empty keeps ``sana model``. Declared,
     # not probed: hints are built on the gateway's event loop, so they never run ``setup_status()``.
     # Keyword-only so a plugin subclass's own positional option keeps its slot.
     login_args: tuple = field(default=(), kw_only=True)
@@ -387,7 +387,7 @@ class ProviderProfile:
     # The provider rotates refresh tokens on every use: its pool rows get the same single-grant,
     # no-profile-fork handling as the built-in single-use-refresh providers.
     single_use_refresh_token: bool = False
-    # ``model_setup_flow(config, current_model, args)``: this provider's own ``hermes model`` step
+    # ``model_setup_flow(config, current_model, args)``: this provider's own ``sana model`` step
     # (credential prompt, catalog, persist); None = the generic flow for its auth_type.
     model_setup_flow: Callable[[Any, str, Any], Any] | None = None
     # ``setup_reasoning_efforts(model) -> tuple | None``: levels the setup effort picker offers for
@@ -633,7 +633,7 @@ class ProviderProfile:
         through to its existing construction path.
 
         This is the hook that lets a provider ship *outside* this tree: with it,
-        a profile registered from ``~/.hermes/plugins/model-providers/`` or a
+        a profile registered from ``~/.sana/plugins/model-providers/`` or a
         pip entry point can supply its own transport without any core edit. See
         ``apps/docs/content/en/developer-guide/model-provider-plugin.md``.
         """

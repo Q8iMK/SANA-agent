@@ -63,7 +63,7 @@ accepted from:
   (maintained by Nous), at the catalog's reviewed pin.
 
 Every other plugin is refused at registration with a log line naming this rule: a plugin dropped
-into `~/.hermes/plugins/` by hand, a Git URL install, a community-tier catalog entry, a catalog
+into `~/.sana/plugins/` by hand, a Git URL install, a community-tier catalog entry, a catalog
 install moved off its pin with `--ref`, one installed with `--allow-removed`, a project plugin and
 a pip entry-point plugin. Provenance is read from Hermes's own install record
 (`plugins/.install-metadata.json`, written by the installer), never from a file inside the plugin, so

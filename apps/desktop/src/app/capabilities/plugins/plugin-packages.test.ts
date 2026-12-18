@@ -38,9 +38,9 @@ describe('mergePluginPackages', () => {
 
   it('pairs a desktop half with an agent row whose folder differs from its manifest name', () => {
     // Electron names the half after the package FOLDER (plugins/<folder>/desktop);
-    // the agent row is named from its manifest. `hermes plugins install` lands a
+    // the agent row is named from its manifest. `sana plugins install` lands a
     // package at plugins/<manifest name>, but a self-cloned one (the README's
-    // `git clone … ~/.hermes/plugins/hermes-subscription-meter`) keeps the repo
+    // `git clone … ~/.sana/plugins/hermes-subscription-meter`) keeps the repo
     // name. The join key has to be the folder or it splits into two rows.
     const rows = mergePluginPackages(
       [desktop({ id: 'meter-ui', name: 'Meter', packageName: 'hermes-subscription-meter' })],
@@ -48,7 +48,7 @@ describe('mergePluginPackages', () => {
         agent({
           name: 'subscription-meter',
           has_desktop_half: true,
-          install_dir: '/home/u/.hermes/plugins/hermes-subscription-meter'
+          install_dir: '/home/u/.sana/plugins/hermes-subscription-meter'
         })
       ]
     )
@@ -85,7 +85,7 @@ describe('mergePluginPackages', () => {
           name: 'Hermes Talk',
           description: 'GPT-Live subscription or explicit API voice, with Hermes task delegation.',
           packageName: 'hermes-talk',
-          file: '/Users/me/.hermes/desktop-plugins/hermes-talk/plugin.js'
+          file: '/Users/me/.sana/desktop-plugins/hermes-talk/plugin.js'
         })
       ],
       [agent({ name: 'hermes-talk', has_desktop_half: true, version: '0.21.0' })]
@@ -109,7 +109,7 @@ describe('mergePluginPackages', () => {
         desktop({
           id: 'hermes-talk',
           name: 'Hermes Talk',
-          file: '/Users/me/.hermes/desktop-plugins/hermes-talk/plugin.js'
+          file: '/Users/me/.sana/desktop-plugins/hermes-talk/plugin.js'
         })
       ],
       [agent({ name: 'hermes-talk', has_desktop_half: true })]
@@ -123,7 +123,7 @@ describe('mergePluginPackages', () => {
 
   it('leaves a same-named standalone desktop plugin alone when the agent package has no desktop half', () => {
     const rows = mergePluginPackages(
-      [desktop({ id: 'clock', name: 'Clock', file: '/Users/me/.hermes/desktop-plugins/clock/plugin.js' })],
+      [desktop({ id: 'clock', name: 'Clock', file: '/Users/me/.sana/desktop-plugins/clock/plugin.js' })],
       [agent({ name: 'clock' })]
     )
 

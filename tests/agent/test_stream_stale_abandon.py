@@ -287,7 +287,7 @@ def test_wedged_worker_under_the_lifetime_cap_is_abandoned_once(wedged, monkeypa
 
     monkeypatch.setenv("HERMES_STREAM_STALE_TIMEOUT", stale)
     (tmp_path / "config.yaml").write_text(f"agent:\n  stream_max_lifetime: {cap}\n")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     with caplog.at_level("WARNING"):
         caller, outcome = _call_in_thread(wedged)
         caller.join(timeout=10.0)

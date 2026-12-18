@@ -35,7 +35,7 @@ def _legacy_store(tmp_path, monkeypatch):
             conn.execute(f'DROP TABLE {table}')
         conn.commit()
         assert conn.execute('SELECT version FROM schema_version').fetchone()[0] == schema_version()
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setattr(sessions_cmd, 'get_hermes_home', lambda: tmp_path)
     return path
 
@@ -83,7 +83,7 @@ def test_canonical_store_is_unchanged(tmp_path, monkeypatch, with_history):
         if with_history:
             seed_session(store, 'normal', 'cli')
             seed_messages(store, 'normal', {'role': 'user', 'content': 'normal'})
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     before = path.read_bytes()
     assert sessions_cmd._cmd_repair(SimpleNamespace(check_only=False)) in (None, 0)
     assert path.read_bytes() == before
@@ -129,7 +129,7 @@ def test_repair_restores_missing_indexed_column(tmp_path, monkeypatch):
     with open_persistence(profile_scope(home=tmp_path)) as store:
         seed_session(store, 'retained', 'cli')
         seed_messages(store, 'retained', {'role': 'user', 'content': 'history survives'})
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     with closing(sqlite3.connect(path)) as conn:
         conn.execute('DROP INDEX idx_async_delegations_delivery')
         conn.execute('ALTER TABLE async_delegations DROP COLUMN completed_at')

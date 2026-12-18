@@ -14,8 +14,8 @@ type TerminalApi = Window['hermesDesktop']['terminal']
 // socket's subprotocols, never its URL.
 const HOST_TERMINAL_PATH = '/api/host-terminal'
 const TICKET_PATH = '/api/webapp/socket-ticket?socket=host-terminal'
-const GATEWAY_PROTOCOL = 'hermes-gateway-v1'
-const TICKET_PROTOCOL_PREFIX = 'hermes-gateway-ticket.'
+const GATEWAY_PROTOCOL = 'sana-gateway-v1'
+const TICKET_PROTOCOL_PREFIX = 'sana-gateway-ticket.'
 
 /** A URL or Cloud gateway: no SSH tunnel, so its shell is the gateway's host terminal. */
 export function runsOnHostTerminal(

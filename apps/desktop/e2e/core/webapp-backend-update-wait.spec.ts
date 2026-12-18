@@ -45,7 +45,7 @@ const UPDATE_AVAILABLE_CHECK = {
   install_method: 'git',
   message: '3 updates available.',
   update_available: true,
-  update_command: 'hermes update'
+  update_command: 'sana update'
 }
 
 async function installBackendUpdateRoutes(page: Page, state: MockUpdateState): Promise<void> {

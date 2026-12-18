@@ -21,12 +21,12 @@ def _tree(tmp_path, monkeypatch):
     project = tmp_path / "source"
     project.mkdir()
     (project / ".install_method").write_text("git", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(home / "tools"))
     monkeypatch.delenv("PREFIX", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(doctor, "PROJECT_ROOT", project)
-    monkeypatch.setattr(doctor, "HERMES_HOME", home)
+    monkeypatch.setattr(doctor, "SANA_HOME", home)
     monkeypatch.setattr(doctor, "DOCTOR_CHECKS", ((None, doctor_platform._check_command_installation),))
     command = tmp_path / ".local" / "bin" / "hermes"
     command.parent.mkdir(parents=True)
@@ -172,7 +172,7 @@ def test_doctor_reports_selected_import_tree_not_interpreter_prefix(tmp_path, mo
 
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("method, remedy", [
-    ("git", "hermes pm repair"), ("nix", "Nix"), ("docker", "docker pull"), ("apt", "pkg upgrade"),
+    ("git", "sana pm repair"), ("nix", "Nix"), ("docker", "docker pull"), ("apt", "pkg upgrade"),
 ])
 def test_remedies_and_launcher_repairs_respect_install_owner(tmp_path, monkeypatch, capsys, method, remedy):
     project, _home, command = _tree(tmp_path, monkeypatch)
@@ -195,7 +195,7 @@ def test_remedies_and_launcher_repairs_respect_install_owner(tmp_path, monkeypat
         assert command.is_symlink() and command.resolve() == entry
     else:
         assert not command.exists()
-        assert "hermes pm repair" not in out
+        assert "sana pm repair" not in out
 
 
 def _bundled_tree(tmp_path, monkeypatch, *, app_dir: Path | None = None, cli_name: str = "hermes",
@@ -204,7 +204,7 @@ def _bundled_tree(tmp_path, monkeypatch, *, app_dir: Path | None = None, cli_nam
     home.mkdir(exist_ok=True)
     user_home = tmp_path / "user"
     user_home.mkdir(exist_ok=True)
-    payload_root = (app_dir or (tmp_path / "Applications" / "Hermes Agent Canary.app" / "Contents" / "Resources")) / "agent-payload"
+    payload_root = (app_dir or (tmp_path / "Applications" / "SANA Agent Canary.app" / "Contents" / "Resources")) / "agent-payload"
     project = payload_root / "hermes-agent"
     project.mkdir(parents=True)
     (project / "hermes").write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
@@ -243,14 +243,14 @@ def _bundled_tree(tmp_path, monkeypatch, *, app_dir: Path | None = None, cli_nam
     site_packages(venv_dir).mkdir(parents=True)
     (venv_dir / "pyvenv.cfg").write_text("home = fixture\n", encoding="utf-8")
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(payload_root / "tools"))
     monkeypatch.delenv("PREFIX", raising=False)
     monkeypatch.delenv("ZDOTDIR", raising=False)
     monkeypatch.setenv("SHELL", "/bin/zsh")
     monkeypatch.setattr(Path, "home", lambda: user_home)
     monkeypatch.setattr(doctor, "PROJECT_ROOT", project)
-    monkeypatch.setattr(doctor, "HERMES_HOME", home)
+    monkeypatch.setattr(doctor, "SANA_HOME", home)
     monkeypatch.setattr(doctor, "DOCTOR_CHECKS", ((None, doctor_platform._check_command_installation),))
     link_dir = user_home / ".local" / "bin"
     link_dir.mkdir(parents=True)
@@ -270,7 +270,7 @@ def test_bundled_payload_accepts_bundle_bin_symlink_macos_layout(tmp_path, monke
     assert "All checks passed" in out
     assert "points to wrong target" not in out
     assert str(launcher) in out
-    assert "~/.local/bin/hermes → correct target" in out
+    assert "~/.local/bin/sana → correct target" in out
 
 
 @pytest.mark.platforms("posix")
@@ -287,7 +287,7 @@ def test_bundled_payload_accepts_minimal_stamp_without_manifest(tmp_path, monkey
     assert rc == 0
     assert "All checks passed" in out
     assert "points to wrong target" not in out
-    assert "~/.local/bin/hermes → correct target" in out
+    assert "~/.local/bin/sana → correct target" in out
 
 
 @pytest.mark.platforms("posix")
@@ -382,7 +382,7 @@ def test_command_installation_warns_when_local_bin_missing_from_path(tmp_path, m
 
     out = capsys.readouterr().out
     assert rc == 1
-    assert "~/.local/bin/hermes → correct target" in out
+    assert "~/.local/bin/sana → correct target" in out
     assert "~/.local/bin is not on your PATH" in out
     assert "~/.zprofile" in out
     assert 'export PATH="$HOME/.local/bin:$PATH"' in out
@@ -403,14 +403,14 @@ os.environ["PATH"] = pm.install.store_first_path(os.environ["PATH"])
 print("startup PATH=" + os.environ["PATH"], file=sys.stderr)
 from hermes_cli import doctor, doctor_platform
 doctor.PROJECT_ROOT = project
-doctor.HERMES_HOME = Path(os.environ["HERMES_HOME"])
+doctor.SANA_HOME = Path(os.environ["SANA_HOME"])
 doctor.DOCTOR_CHECKS = ((None, doctor_platform._check_command_installation),)
 sys.exit(doctor.run_doctor(Namespace(fix=False)))
 """
 
 
 def _doctor_after_startup(project: Path, inherited: str, tools: Path) -> subprocess.CompletedProcess:
-    """Doctor's command check in a child that boots like `hermes doctor`: real activation first."""
+    """Doctor's command check in a child that boots like `sana doctor`: real activation first."""
     repo = Path(__file__).resolve().parents[2]
     # The payload venv stands in for the bundle's own dependencies.
     (site_packages(project.parent / "venv") / "test-deps.pth").write_text(
@@ -489,7 +489,7 @@ def test_command_installation_path_check_respects_zdotdir_and_configured_rc(tmp_
     assert f"{zdotdir}/.zprofile" in out_missing
 
     (zdotdir / ".zprofile").write_text(
-        '# Hermes Agent command\n'
+        '# SANA Agent command\n'
         'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac\n',
         encoding="utf-8",
     )
@@ -670,10 +670,10 @@ def test_command_installation_path_check_accepts_trailing_slash_or_other_path_sy
 def test_path_check_ignores_a_path_only_the_hermes_env_file_sets(tmp_path, monkeypatch, capsys):
     _project, launcher, link_dir = _bundled_tree(tmp_path, monkeypatch, on_path=False)
     (link_dir / "hermes").symlink_to(launcher)
-    # A process whose startup put nothing in front of PATH, then loaded ~/.hermes/.env as main.py does.
+    # A process whose startup put nothing in front of PATH, then loaded ~/.sana/.env as main.py does.
     monkeypatch.setattr(environments, "_inherited_path", None)
     monkeypatch.setattr(env_loader, "_DOTENV_PUBLISHED", {})
-    env_file = Path(os.environ["HERMES_HOME"]) / ".env"
+    env_file = Path(os.environ["SANA_HOME"]) / ".env"
     env_file.write_text(f"PATH={link_dir}:${{PATH}}\n", encoding="utf-8")
     env_loader.load_hermes_dotenv(hermes_home=env_file.parent, load_external_secrets=False)
     assert os.environ["PATH"].split(os.pathsep)[0] == str(link_dir)
@@ -730,7 +730,7 @@ def test_source_install_warns_when_local_bin_missing_from_path_even_when_launche
     assert "~/.local/bin is not on your PATH" in out
 
     (tmp_path / ".bashrc").write_text(
-        '# Hermes Agent command\n'
+        '# SANA Agent command\n'
         'case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac\n',
         encoding="utf-8",
     )

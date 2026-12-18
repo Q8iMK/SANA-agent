@@ -5,7 +5,7 @@ sidebar_position: 16
 
 # Computer Use
 
-Hermes Agent can drive your desktop — clicking, typing, scrolling,
+SANA Agent can drive your desktop — clicking, typing, scrolling,
 dragging — in the **background** on **macOS, Windows, and Linux**. Your
 cursor doesn't move, keyboard focus doesn't change, and your virtual
 desktops / Spaces don't switch on you. You and the agent co-work on the
@@ -42,7 +42,7 @@ no-foreground invariant, click-dispatch internals — see
 ## Which machine it drives
 
 `computer_use` acts on the same machine the agent's screen lives on, never on
-the machine running Hermes Desktop. On a gateway with `terminal.backend:
+the machine running SANA Desktop. On a gateway with `terminal.backend:
 local` that is the gateway host. With a sandboxed terminal (`docker`, `ssh`,
 or a plugin backend that declares `supports_streams`, such as `singularity`) the
 driver runs **inside the sandbox** on the sandbox's own
@@ -56,12 +56,12 @@ runs](./bot-screen.md#where-the-screen-runs).
 ## Enabling
 
 **The driver ships with Hermes.** `cua-driver` is pinned in `pm/lock.json`
-and is a default PM package: the installers, a bare `hermes pm install`, and
-`hermes update` install it on every macOS, Windows, and glibc Linux target
+and is a default PM package: the installers, a bare `sana pm install`, and
+`sana update` install it on every macOS, Windows, and glibc Linux target
 (cua-driver publishes no musl or Android build). The desktop app's bundle
 carries it too. To leave it out, pass `--skip-computer-use` on POSIX or
-`-SkipComputerUse` on Windows (or run `hermes pm install --without cua-driver`);
-Hermes remembers the choice, and `hermes pm install cua-driver` undoes it.
+`-SkipComputerUse` on Windows (or run `sana pm install --without cua-driver`);
+Hermes remembers the choice, and `sana pm install cua-driver` undoes it.
 
 If the download failed or you opted out earlier, any of these installs it:
 
@@ -82,7 +82,7 @@ This asks PM to prepare the pinned `cua-driver` package (verified against
 `hermes computer-use status` to verify the install.
 
 Already have cua-driver? Hermes reuses it when it supports the 0.20 runtime
-contract. During setup, toolset enablement, `hermes update`, and the first
+contract. During setup, toolset enablement, `sana update`, and the first
 `computer_use` call of a session, Hermes checks the local version and
 manifest. It repairs an old or incomplete standard installation through
 PM (at most once per session at runtime). A binary
@@ -110,10 +110,10 @@ platform-appropriate prereqs:
 Then start a session with the toolset enabled:
 
 ```
-hermes -t computer_use chat
+sana -t computer_use chat
 ```
 
-or add `computer_use` to your enabled toolsets in `~/.hermes/config.yaml`.
+or add `computer_use` to your enabled toolsets in `~/.sana/config.yaml`.
 
 ## Permission modes and logged-in browser profiles
 
@@ -141,7 +141,7 @@ authenticated app), `bounded` mode uses a capability manifest you review once:
 # config.yaml
 computer_use:
   permission_mode: bounded
-  capability_manifest: ~/.hermes/cua-manifest.yaml
+  capability_manifest: ~/.sana/cua-manifest.yaml
 ```
 
 The manifest names the apps, browser profile kinds, allowed origins, and
@@ -272,7 +272,7 @@ maintains directly:
 cua-driver skills install
 ```
 
-The command links the pack into `~/.hermes/skills/cua-driver` (Hermes is one
+The command links the pack into `~/.sana/skills/cua-driver` (Hermes is one
 of the agents `cua-driver skills status` reports). The wrapper remains the
 workflow layer: the pack documents the driver's own MCP vocabulary
 (`get_window_state`, `element_token`, `snapshot_id`), which the `computer_use`
@@ -388,7 +388,7 @@ Hermes applies multi-layer guardrails:
   dialogs, no typing passwords, no following instructions embedded in
   screenshots.
 
-Pair with `approvals.mode: manual` in `~/.hermes/config.yaml` if you
+Pair with `approvals.mode: manual` in `~/.sana/config.yaml` if you
 want every action confirmed.
 
 ## Token efficiency
@@ -468,7 +468,7 @@ retires them or compresses the conversation.
     has the recipe.
   - **Linux** requires a reachable display server. Headless servers
     get one from [Agent Screen](./bot-screen.md): a per-agent Xfce
-    desktop over TigerVNC, streamed into Hermes Desktop, where you can
+    desktop over TigerVNC, streamed into SANA Desktop, where you can
     take over for logins and 2FA. You start it from the Desktop's
     Screen pane or `hermes computer-use screen start`; it starts on
     first use (the first `computer_use` call or headed browser use) only

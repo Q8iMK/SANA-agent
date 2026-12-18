@@ -28,10 +28,10 @@ description: "使用 Microsoft Graph webhook 配置 Microsoft Teams 会议摘要
 该流水线作为官方目录插件 [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) 提供（需手动选择安装，默认不安装）。请先安装它；它会注册 `teams-pipeline` CLI，并将自身绑定到核心的 `msgraph_webhook` 适配器：
 
 ```bash
-hermes plugins install teams-pipeline --enable
+sana plugins install teams-pipeline --enable
 ```
 
-已启用原内置 `teams_pipeline` 插件的智能体会在 `hermes update`（或下一次 agent / gateway 启动）时自动安装并启用该目录插件；`teams_pipeline` 在 `plugins.enabled` / `plugins.disabled` 中继续作为别名生效。
+已启用原内置 `teams_pipeline` 插件的智能体会在 `sana update`（或下一次 agent / gateway 启动）时自动安装并启用该目录插件；`teams_pipeline` 在 `plugins.enabled` / `plugins.disabled` 中继续作为别名生效。
 
 运维操作通过 CLI 完成：
 
@@ -53,7 +53,7 @@ hermes teams-pipeline maintain-subscriptions
 
 ## 第一步：添加 Microsoft Graph 凭据
 
-将 Graph 应用凭据添加到 `~/.hermes/.env`：
+将 Graph 应用凭据添加到 `~/.sana/.env`：
 
 ```bash
 MSGRAPH_TENANT_ID=<tenant-id>
@@ -92,7 +92,7 @@ https://ops.example.com/msgraph/webhook
 
 会议流水线从现有的 `teams` 平台条目读取运行时配置。流水线专属参数位于 `teams.extra.meeting_pipeline` 下。Teams 出站投递仍使用常规 Teams 平台配置。
 
-`~/.hermes/config.yaml` 示例：
+`~/.sana/config.yaml` 示例：
 
 ```yaml
 platforms:
@@ -173,7 +173,7 @@ platforms:
 更新配置后正常启动 Hermes：
 
 ```bash
-hermes gateway run
+sana gateway run
 ```
 
 若你在 Docker 中运行 Hermes，按现有部署方式启动 gateway 即可。

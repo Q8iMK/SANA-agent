@@ -1,6 +1,6 @@
 """Auto-installation of LSP server binaries.
 
-Installs go to a Hermes-owned staging dir, ``<HERMES_HOME>/lsp/bin/``, so the
+Installs go to a Hermes-owned staging dir, ``<SANA_HOME>/lsp/bin/``, so the
 user's global toolchain stays untouched.  Strategies: ``auto`` (install with
 the best available package manager), ``manual`` / ``off`` (probe only; a
 missing binary skips the server and ``hermes lsp status`` reports it).
@@ -44,9 +44,9 @@ TYPESCRIPT_SDK_PKG = "typescript@6.0.3"
 # registry on first use, so a bare name or a range takes whatever upstream
 # published last.  Bump by hand to a release at least 14 days old (the JS
 # minimum-release-age rule in pm/AGENTS.md).  Transitive deps still float
-# (there is no lockfile under ``<HERMES_HOME>/lsp``).
+# (there is no lockfile under ``<SANA_HOME>/lsp``).
 # Recipe key → {strategy, pkg, bin[, extra_pkgs]}.  After install we look for
-# ``bin`` in ``<HERMES_HOME>/lsp/bin/`` first, then on PATH.  ``extra_pkgs``
+# ``bin`` in ``<SANA_HOME>/lsp/bin/`` first, then on PATH.  ``extra_pkgs``
 # are sibling npm packages a server needs in the same node_modules tree.
 INSTALL_RECIPES: dict[str, dict[str, Any]] = {
     # Python recipes follow the Python dependency release-age rule (pinned releases older than 3 days).
@@ -272,7 +272,7 @@ def _install_npm(pkg: str, bin_name: str, extra_pkgs: Optional[list] = None) -> 
     except Exception as exc:
         logger.warning("[install] cannot prepare %s for %s: %s", pm, pkg, exc, exc_info=True)
         return None
-    staging = hermes_lsp_bin_dir().parent  # <HERMES_HOME>/lsp/
+    staging = hermes_lsp_bin_dir().parent  # <SANA_HOME>/lsp/
     install_targets = [pkg] + list(extra_pkgs or [])
     cmd = [pm_bin, *_NODE_PM_ARGV[pm](str(staging)), *install_targets]
     logger.info("[install] %s %s", pm, " ".join(cmd[1:]))

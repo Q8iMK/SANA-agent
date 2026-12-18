@@ -285,7 +285,7 @@ def preprocess_context_references(
     import concurrent.futures
     import contextvars
     # The side thread starts with an empty Context: without the caller's copy the served profile's
-    # HERMES_HOME override is lost and the credential-path guard checks the launch profile's .env.
+    # SANA_HOME override is lost and the credential-path guard checks the launch profile's .env.
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
         return pool.submit(contextvars.copy_context().run, asyncio.run, coro).result()
 
@@ -683,7 +683,7 @@ def _ensure_own_profile_path(path: Path, own_home: Path) -> None:
 
 def _ensure_git_repo_outside_other_profiles(cwd: Path, git: str, env: dict, own_home: Path) -> None:
     """Refuse git output from a repository that holds another profile's home (a dotfiles repo
-    tracking ``~/.hermes``, a linked worktree of one, a sibling's own repo): its diffs and commits
+    tracking ``~/.sana``, a linked worktree of one, a sibling's own repo): its diffs and commits
     would carry that profile's files. A bare repository or git dir has no work tree to judge."""
     def rev_parse(flag: str) -> Path | None:
         result = _run_quiet([git, *harden_git_argv(["rev-parse", flag])], cwd, 30, env=env)

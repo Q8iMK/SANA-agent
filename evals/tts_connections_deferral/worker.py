@@ -45,17 +45,17 @@ sys.path.insert(0, os.path.join(HARNESS, "..", "core_tool_deferral"))
 from sandbox import isolate_host
 
 tmp_root = os.environ.get("TCD_CELL_ROOT") or tempfile.mkdtemp(prefix="tcd-cell-")  # never the arm name: the model sees it
-hermes_home = os.path.join(tmp_root, ".hermes")
+hermes_home = os.path.join(tmp_root, ".sana")
 workspace = os.path.join(tmp_root, "ws")
 os.makedirs(hermes_home, exist_ok=True)
 os.makedirs(workspace, exist_ok=True)
 isolate_host(tmp_root, hermes_home)
 # A model that cannot see manage_connections reaches for the host's `hermes` CLI (`hermes mcp install`,
-# `hermes pm repair`); keep that out of the operator's install.
+# `sana pm repair`); keep that out of the operator's install.
 with open(os.path.join(tmp_root, "bin", "hermes"), "w", encoding="utf-8") as f:
     f.write("#!/bin/sh\necho 'hermes: the CLI is not available inside this eval sandbox' >&2\nexit 127\n")
 os.chmod(os.path.join(tmp_root, "bin", "hermes"), 0o755)
-os.environ["HERMES_HOME"] = hermes_home
+os.environ["SANA_HOME"] = hermes_home
 os.environ["TERMINAL_CWD"] = workspace
 os.chdir(workspace)
 sys.path.insert(0, TREE)
@@ -274,7 +274,7 @@ if DRY:
     from agent.inline_tool_executors import _manage_connections
     from tools.terminal_tool import terminal_tool
 
-    real_home = os.environ.get("TCD_REAL_HERMES_HOME") or "/nonexistent"
+    real_home = os.environ.get("TCD_REAL_SANA_HOME") or "/nonexistent"
     proof = {"arm": ARM, "surface": SURFACE, "tools": agent.tools, "hermes_home": hermes_home, "env_home": os.environ["HOME"],
              "real_home_visible": {n: os.path.exists(os.path.join(real_home, n))
                                    for n in ("config.yaml", "auth.json", ".env", "state.db", "mcp-tokens", "hermes-agent")},

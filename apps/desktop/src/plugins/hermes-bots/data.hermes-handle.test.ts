@@ -51,7 +51,7 @@ describe('the @hermes handle', () => {
     expect(resolveRosterMentions('@hermes ping', rows, { name: 'researcher' }).map(row => row.name)).toEqual([owner])
   })
 
-  it('names the default @default once a real hermes profile holds the handle', () => {
+  it('names the default @default once a real sana profile holds the handle', () => {
     const rows = roster(['default', 'hermes', 'researcher'])
     const byName = Object.fromEntries(rows.map(row => [row.name, botHandle(row.name, row)]))
 
@@ -59,7 +59,7 @@ describe('the @hermes handle', () => {
     expect(resolveRosterMentions('@default ping', rows, { name: 'researcher' }).map(row => row.name)).toEqual(['default'])
   })
 
-  it('keeps each source separate: a remote hermes profile does not rename the local default', () => {
+  it('keeps each source separate: a remote sana profile does not rename the local default', () => {
     const rows = claimDefaultHandles<Partial<RosterRow>>([
       { connectionId: 'local', name: 'default' },
       { connectionId: 'mini', name: 'default' },
@@ -70,7 +70,7 @@ describe('the @hermes handle', () => {
   })
 
   it("never lets a source's stale 'hermes' handle on its default answer @hermes", () => {
-    // An older backend labels its default @hermes even beside a real hermes profile.
+    // An older backend labels its default @hermes even beside a real sana profile.
     const rows = claimDefaultHandles<RosterRow>([
       { connectionId: 'mini', handle: 'hermes', name: 'default', remoteSource: true },
       { connectionId: 'mini', handle: 'hermes', name: 'hermes', remoteSource: true },
@@ -89,7 +89,7 @@ describe('the @hermes handle', () => {
       previewKind(`Message from 🤖 ${name} (@x): hi`, list, 'local').fromBot
 
     expect([sender('default', rows), sender('hermes', rows)]).toEqual(['default', 'hermes'])
-    // No real hermes profile: the default is still @hermes (#89484).
+    // No real sana profile: the default is still @hermes (#89484).
     expect(sender('default', claimDefaultHandles<RosterRow>([{ connectionId: 'local', name: 'default' }]))).toBe(
       'hermes'
     )

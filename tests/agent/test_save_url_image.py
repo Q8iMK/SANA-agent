@@ -76,17 +76,17 @@ class _TinyImageHandler(http.server.BaseHTTPRequestHandler):
 
 @pytest.fixture
 def http_server(tmp_path, monkeypatch):
-    """Spin up a localhost HTTP server and isolate HERMES_HOME under tmp_path.
+    """Spin up a localhost HTTP server and isolate SANA_HOME under tmp_path.
 
     ``HERMES_ALLOW_PRIVATE_URLS`` opts the loopback test server into private-IP
     reach (the same toggle a LAN-hosted provider would set) — save_url now
     refuses private targets by default.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     monkeypatch.setenv("HERMES_ALLOW_PRIVATE_URLS", "1")
     from utils import url_safety
     url_safety._reset_allow_private_cache()
-    (tmp_path / ".hermes").mkdir()
+    (tmp_path / ".sana").mkdir()
 
     httpd = socketserver.TCPServer(("127.0.0.1", 0), _TinyImageHandler)
     port = httpd.server_address[1]
@@ -107,7 +107,7 @@ class TestSaveUrlImage:
 
         assert path.exists()
         assert path.read_bytes() == PNG_1PX
-        # Durable generated-media dir: under HERMES_HOME but OUTSIDE the swept
+        # Durable generated-media dir: under SANA_HOME but OUTSIDE the swept
         # inbound caches — gateway cleanup must never delete the only copy of a
         # generated deliverable (#126445).
         assert os.path.join("cache", "generated", "images") in str(path)

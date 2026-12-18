@@ -44,7 +44,7 @@ def _dead_pid() -> int:
 def test_respawned_gateway_drops_the_unit_identity_but_keeps_its_profile(tmp_path, monkeypatch, host):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for key in ("HERMES_SUPERVISED_CHILD", "HERMES_GATEWAY_EXTERNAL_SUPERVISOR", "HERMES_GATEWAY_PROFILE_PIN"):
         monkeypatch.delenv(key, raising=False)
     for key, value in MARKERS.items():
@@ -59,7 +59,7 @@ def test_respawned_gateway_drops_the_unit_identity_but_keeps_its_profile(tmp_pat
         "markers": dict.fromkeys(MARKERS), "claims_supervisor": False, "keeps_profile": True}
 
 
-_LAUNCHD = {"XPC_SERVICE_NAME": "ai.hermes.gateway", "HERMES_LAUNCHD_LABEL": "ai.hermes.gateway",
+_LAUNCHD = {"XPC_SERVICE_NAME": "ai.sana.gateway", "HERMES_LAUNCHD_LABEL": "ai.sana.gateway",
             "HERMES_SUPERVISED_CHILD": "1", "INVOCATION_ID": "unit-invocation", "JOURNAL_STREAM": "8:1"}
 
 
@@ -68,11 +68,11 @@ def test_a_respawn_on_the_launchers_own_profile_sheds_the_markers_too(tmp_path, 
     """The watcher inherits the launcher's env for its own profile (an exported token may be its only
     credential); that path must still drop the unit identity, or the respawn races the unit."""
     from hermes_cli.gateway_restart_env import restart_watcher_env
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     api1 = root / "profiles" / "api1"
     api1.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(api1))
+    monkeypatch.setenv("SANA_HOME", str(api1))
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "exported-api1-token")
     for key, value in _LAUNCHD.items():
         monkeypatch.setenv(key, value)
@@ -87,10 +87,10 @@ def test_a_paused_gateway_replayed_from_a_supervised_update_claims_no_supervisor
     env used to drop only INVOCATION_ID/JOURNAL_STREAM, so it still claimed launchd."""
     from gateway.restart import is_gateway_supervisor_process
     from hermes_cli.update_cmd_posix_pause import _bare_replay_env
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "work").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     for key, value in _LAUNCHD.items():
         monkeypatch.setenv(key, value)
     for home in (root / "profiles" / "work", root):

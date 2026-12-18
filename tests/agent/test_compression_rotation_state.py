@@ -150,8 +150,8 @@ class TestGoalMigratesOnRotation:
         agent = _build_agent_with_db(db, parent)
 
         # Set a persistent goal on the parent via the real persistence path.
-        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path / ".hermes")}):
-            (tmp_path / ".hermes").mkdir(exist_ok=True)
+        with patch.dict(os.environ, {"SANA_HOME": str(tmp_path / ".sana")}):
+            (tmp_path / ".sana").mkdir(exist_ok=True)
             from hermes_cli.goals import manager as goals
             from persistence_assembly import open_persistence, profile_scope
             goals._DB_CACHE.clear()

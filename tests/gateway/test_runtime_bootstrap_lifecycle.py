@@ -34,7 +34,7 @@ async def test_runtime_preserves_browser_ticket_gate(tmp_path):
         ticket = mint_ticket(user_id='browser-owner', provider='stub')
         url = runner.session_api.api_origin.replace('http:', 'ws:') + '/api/ws'
         async with connect(url, origin='https://gateway.example.test', subprotocols=[
-                'hermes-gateway-v1', 'hermes-gateway-ticket.' + ticket]) as ws:
+                'sana-gateway-v1', 'sana-gateway-ticket.' + ticket]) as ws:
             await ws.send(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'gateway.ping'}))
             while True:
                 reply = json.loads(await asyncio.wait_for(ws.recv(), 10))

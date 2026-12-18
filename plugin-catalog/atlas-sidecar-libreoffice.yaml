@@ -71,8 +71,8 @@ known_issues:
     this profile completely before updating; closing a page or pressing Stop alone
     does not prove settlement. Current Hermes can reload plugins during an update,
     so a restart only afterward does not prevent the disclosed unload-fence gap.
-    Run hermes plugins update atlas-sidecar-libreoffice, then start or restart the
-    gateway serving this profile; quit and reopen Hermes Desktop if used. Add the
+    Run sana plugins update atlas-sidecar-libreoffice, then start or restart the
+    gateway serving this profile; quit and reopen SANA Desktop if used. Add the
     0.5.1 .oxt in Extension Manager, confirm it is enabled, then choose Restart Now
     or fully quit and reopen LibreOffice. The released extension identifier is
     unchanged; pairing, ports, API key and chat settings are retained. Chat that

@@ -6,13 +6,13 @@ description: "会话持久化、恢复、搜索、管理及各平台会话跟踪
 
 # Sessions（会话）
 
-Hermes Agent 自动将每次对话保存为一个 session。Session 支持对话恢复、跨 session 搜索以及完整的对话历史管理。
+SANA Agent 自动将每次对话保存为一个 session。Session 支持对话恢复、跨 session 搜索以及完整的对话历史管理。
 
 ## Session 的工作原理
 
 每次对话——无论来自 CLI、Telegram、Discord、Slack、WhatsApp、Signal、Matrix、Teams 还是其他任何消息平台——都会以完整消息历史的形式存储为一个 session。Session 记录在：
 
-1. **SQLite 数据库**（`~/.hermes/state.db`）——包含 FTS5 全文搜索的结构化 session 元数据，以及完整消息历史
+1. **SQLite 数据库**（`~/.sana/state.db`）——包含 FTS5 全文搜索的结构化 session 元数据，以及完整消息历史
 
 SQLite 数据库存储：
 - Session ID、来源平台、用户 ID
@@ -49,7 +49,7 @@ Hermes 存储 session 历史以便恢复对话，但不会在每次对话时重�
 
 | 来源 | 描述 |
 |--------|-------------|
-| `cli` | 交互式 CLI（`hermes` 或 `hermes chat`） |
+| `cli` | 交互式 CLI（`hermes` 或 `sana chat`） |
 | `telegram` | Telegram 消息 |
 | `discord` | Discord 服务器/私信 |
 | `slack` | Slack 工作区 |
@@ -80,12 +80,12 @@ Hermes 存储 session 历史以便恢复对话，但不会在每次对话时重�
 
 ```bash
 # 恢复最近的 CLI session
-hermes --continue
-hermes -c
+sana --continue
+sana -c
 
 # 或使用 chat 子命令
-hermes chat --continue
-hermes chat -c
+sana chat --continue
+sana chat -c
 ```
 
 这会从 SQLite 数据库中查找最近的 `cli` session 并加载其完整对话历史。
@@ -96,25 +96,25 @@ hermes chat -c
 
 ```bash
 # 恢复一个命名 session
-hermes -c "my project"
+sana -c "my project"
 
 # 如果存在谱系变体（my project、my project #2、my project #3），
 # 会自动恢复最新的一个
-hermes -c "my project"   # → 恢复 "my project #3"
+sana -c "my project"   # → 恢复 "my project #3"
 ```
 
 ### 恢复特定 Session
 
 ```bash
 # 按 ID 恢复特定 session
-hermes --resume 20250305_091523_a1b2c3d4
-hermes -r 20250305_091523_a1b2c3d4
+sana --resume 20250305_091523_a1b2c3d4
+sana -r 20250305_091523_a1b2c3d4
 
 # 按标题恢复
-hermes --resume "refactoring auth"
+sana --resume "refactoring auth"
 
 # 或使用 chat 子命令
-hermes chat --resume 20250305_091523_a1b2c3d4
+sana chat --resume 20250305_091523_a1b2c3d4
 ```
 
 Session ID 在退出 CLI session 时显示，也可通过 `hermes sessions list` 查找。
@@ -134,7 +134,7 @@ Session ID 在退出 CLI session 时显示，也可通过 `hermes sessions list`
 - **最多**显示最近 10 轮，并以"... N earlier messages ..."指示器标注
 - 使用**暗色样式**与活跃对话区分
 
-要禁用摘要并保留最简单的单行行为，在 `~/.hermes/config.yaml` 中设置：
+要禁用摘要并保留最简单的单行行为，在 `~/.sana/config.yaml` 中设置：
 
 ```yaml
 display:
@@ -174,7 +174,7 @@ Session ID 格式为 `YYYYMMDD_HHMMSS_<hex>`——CLI/TUI session 使用 6 位�
 
 6. 从此时起，对话在该平台上继续。在新线程中回复——该频道中任何已授权的用户共享同一 session，之后线程中任何真实用户消息都能无缝加入，因为线程 session 的键不含 `user_id`。
 
-**恢复到 CLI：** 当你想回到桌面时，只需运行 `/resume <title>`（或在 shell 中运行 `hermes -r "<title>"`），从平台停止的地方继续。
+**恢复到 CLI：** 当你想回到桌面时，只需运行 `/resume <title>`（或在 shell 中运行 `sana -r "<title>"`），从平台停止的地方继续。
 
 **故障模式：**
 - 未配置主频道 → CLI 拒绝并提示 `/sethome`。
@@ -225,7 +225,7 @@ hermes sessions rename 20250305_091523_a1b2c3d4 "refactoring auth module"
 "my project" → "my project #2" → "my project #3"
 ```
 
-按名称恢复时（`hermes -c "my project"`），会自动选取谱系中最新的 session。
+按名称恢复时（`sana -c "my project"`），会自动选取谱系中最新的 session。
 
 ### 在消息平台中使用 /title
 
@@ -348,7 +348,7 @@ Trace 导出默认强制脱敏（它们本来就是要离开本机的）；`--no
 
 #### Markdown / QMD
 
-当你想在隐藏或删除旧 session 之前保留一份可读的文件归档时，传入 `--format md` 或 `--format qmd`。Markdown/QMD 导出会为每个 session 写入一个文件到目录中（默认：`~/.hermes/session-exports`）。
+当你想在隐藏或删除旧 session 之前保留一份可读的文件归档时，传入 `--format md` 或 `--format qmd`。Markdown/QMD 导出会为每个 session 写入一个文件到目录中（默认：`~/.sana/session-exports`）。
 
 ```bash
 # 将单个 session 导出为 Markdown
@@ -565,14 +565,14 @@ Gateway 不会因空闲时间或每日时间边界而重置对话。需要新对
 
 | 内容 | 路径 | 描述 |
 |------|------|-------------|
-| SQLite 数据库 | `~/.hermes/state.db` | 所有 session 元数据 + 带 FTS5 的消息 |
-| Gateway 消息 | `~/.hermes/state.db` | SQLite——所有 session 消息的权威存储 |
-| Gateway 路由索引 | `~/.hermes/sessions/sessions.json` | 将 session 键映射到活跃 session ID（来源元数据、过期标志） |
+| SQLite 数据库 | `~/.sana/state.db` | 所有 session 元数据 + 带 FTS5 的消息 |
+| Gateway 消息 | `~/.sana/state.db` | SQLite——所有 session 消息的权威存储 |
+| Gateway 路由索引 | `~/.sana/sessions/sessions.json` | 将 session 键映射到活跃 session ID（来源元数据、过期标志） |
 
 SQLite 数据库使用 WAL 模式支持并发读取和单写入，非常适合 gateway 的多平台架构。
 
 :::note[遗留 JSONL 对话记录]
-在 state.db 成为权威存储之前创建的 session 可能在 `~/.hermes/sessions/` 中留有
+在 state.db 成为权威存储之前创建的 session 可能在 `~/.sana/sessions/` 中留有
 `*.jsonl` 文件。Hermes 不再写入或读取这些文件。在确认对应 session 存在于
 state.db 后可安全删除。
 :::
@@ -593,9 +593,9 @@ state.db 后可安全删除。
 - 重置前，agent 保存即将过期 session 中的记忆和技能
 - 可选自动清理：当 `sessions.auto_prune` 为 `true` 时，在 CLI/gateway 启动时清理早于 `sessions.retention_days`（默认 90）天的已结束 session
 - 实际删除了行的清理操作完成后，如果距离上次成功执行 `VACUUM` 已达到 `sessions.min_vacuum_interval_days`（默认 30）天，`state.db` 会执行 `VACUUM` 以回收磁盘空间（SQLite 在普通 DELETE 后不会缩小文件）
-- 清理最多每 `sessions.min_interval_hours`（默认 24）小时运行一次；上次运行时间戳记录在 `state.db` 内部，因此在同一 `HERMES_HOME` 下的所有 Hermes 进程间共享
+- 清理最多每 `sessions.min_interval_hours`（默认 24）小时运行一次；上次运行时间戳记录在 `state.db` 内部，因此在同一 `SANA_HOME` 下的所有 Hermes 进程间共享
 
-默认为**关闭**——session 历史对 `session_search` 召回很有价值，静默删除可能会让用户感到意外。在 `~/.hermes/config.yaml` 中启用：
+默认为**关闭**——session 历史对 `session_search` 召回很有价值，静默删除可能会让用户感到意外。在 `~/.sana/config.yaml` 中启用：
 
 ```yaml
 sessions:

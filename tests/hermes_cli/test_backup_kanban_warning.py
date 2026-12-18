@@ -25,9 +25,9 @@ def _write_kanban_db(path: Path, tasks: int, events: int) -> None:
 def _import_board(tmp_path, monkeypatch, board_rel: str, imported: tuple[int, int]) -> Path:
     from hermes_cli.backup import run_import
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     live_db = home / board_rel
     _write_kanban_db(live_db, tasks=3, events=4)
@@ -78,7 +78,7 @@ def test_a_writer_refilling_the_board_after_the_restore_does_not_hide_the_rollba
 
     out = capsys.readouterr().out
     assert "kanban.db: 3 task(s) / 4 event(s) -> 2 / 4" in out, out
-    assert not list((tmp_path / ".hermes").glob(".kanban.db.*")), "a staged copy or its sidecar was left behind"
+    assert not list((tmp_path / ".sana").glob(".kanban.db.*")), "a staged copy or its sidecar was left behind"
 
 
 @pytest.mark.parametrize("imported", [(3, 4), (4, 5), (3, 5)])

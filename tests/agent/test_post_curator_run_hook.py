@@ -32,12 +32,12 @@ def _plugins():
 
 @pytest.fixture
 def curator_env(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME with a skills/ dir + reset curator module state."""
-    home = tmp_path / ".hermes"
+    """Isolated SANA_HOME with a skills/ dir + reset curator module state."""
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "skills").mkdir()
     (home / "logs").mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     from agent import curator

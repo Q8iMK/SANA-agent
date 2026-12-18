@@ -53,7 +53,7 @@ function Invoke-ResolvedPaths {
     $psExe = (Get-Process -Id $PID).Path
     $outFile = [System.IO.Path]::GetTempFileName()
     $savedRuntimeDir = [Environment]::GetEnvironmentVariable('HERMES_RUNTIME_DIR')
-    $savedHermesHome = [Environment]::GetEnvironmentVariable('HERMES_HOME')
+    $savedHermesHome = [Environment]::GetEnvironmentVariable('SANA_HOME')
     try {
         if ($null -eq $savedRuntimeDir) {
             Remove-Item Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
@@ -61,9 +61,9 @@ function Invoke-ResolvedPaths {
             $env:HERMES_RUNTIME_DIR = $savedRuntimeDir
         }
         if ($null -eq $savedHermesHome) {
-            Remove-Item Env:HERMES_HOME -ErrorAction SilentlyContinue
+            Remove-Item Env:SANA_HOME -ErrorAction SilentlyContinue
         } else {
-            $env:HERMES_HOME = $savedHermesHome
+            $env:SANA_HOME = $savedHermesHome
         }
         $callArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $installScript) + $ExtraArgs + @('-ShowResolvedPaths')
         $prevEAP = $ErrorActionPreference
@@ -91,9 +91,9 @@ function Invoke-ResolvedPaths {
             $env:HERMES_RUNTIME_DIR = $savedRuntimeDir
         }
         if ($null -eq $savedHermesHome) {
-            Remove-Item Env:HERMES_HOME -ErrorAction SilentlyContinue
+            Remove-Item Env:SANA_HOME -ErrorAction SilentlyContinue
         } else {
-            $env:HERMES_HOME = $savedHermesHome
+            $env:SANA_HOME = $savedHermesHome
         }
         Remove-Item -LiteralPath $outFile -Force -ErrorAction SilentlyContinue
     }

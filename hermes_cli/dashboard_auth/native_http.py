@@ -12,7 +12,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
-HEADER = 'x-hermes-gateway-ticket'
+HEADER = 'x-sana-gateway-ticket'
 
 
 def native_profile_scope(request):

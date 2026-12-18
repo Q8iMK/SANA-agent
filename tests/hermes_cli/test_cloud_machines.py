@@ -2,7 +2,7 @@
 them into the shared gateway-connections store, and mints machine passes for relayed Cloud rows.
 
 A real HTTP server stands in for Nous Portal; the routes, the install login, the connections store
-and the relay's target resolution are the production ones, against a temp ``HERMES_HOME``.
+and the relay's target resolution are the production ones, against a temp ``SANA_HOME``.
 """
 
 import asyncio
@@ -110,7 +110,7 @@ def gateway(tmp_path, monkeypatch, portal):
     home.mkdir()
     for name in ("HERMES_DASHBOARD_OAUTH_CLIENT_ID", "HERMES_DASHBOARD_PUBLIC_URL", "HERMES_HOSTING"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", portal[1])
     (home / "auth.json").write_text(json.dumps(install_auth(portal[1])))

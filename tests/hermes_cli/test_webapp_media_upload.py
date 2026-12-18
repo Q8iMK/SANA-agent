@@ -20,7 +20,7 @@ _SESSION_HEADER = "X-Hermes-Session-Token"
 def _client(tmp_path: Path, monkeypatch) -> TestClient:
     home = tmp_path / "hermes-home"
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(web_server, "_SESSION_TOKEN", "webapp-test-token")
     monkeypatch.setattr(web_server.app.state, "auth_required", False, raising=False)
     monkeypatch.setattr(web_server.app.state, "bound_host", "127.0.0.1", raising=False)

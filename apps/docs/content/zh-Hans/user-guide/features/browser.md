@@ -77,19 +77,19 @@ print(js("[...document.querySelectorAll('article h2 a')].slice(0, 10).map(a => a
 **使用哪个 Chromium。** Hermes 按顺序选择第一个存在的：
 
 1. `browser.executable_path`（如已设置）。
-2. Hermes 包管理器安装的 Chromium（Chrome for Testing）——源码安装脚本和 `hermes update` 默认会安装它。Windows 桌面应用在安装包中预装它，并使用应用证书签名，因此智能应用控制（Smart App Control）会放行。macOS 和 Linux 桌面应用安装包不预装它：首次使用浏览器时会自动下载（约 200 MB，受 `security.allow_lazy_installs` 控制）到 Hermes 的可写工具目录（`~/.hermes/tools`）。
+2. Hermes 包管理器安装的 Chromium（Chrome for Testing）——源码安装脚本和 `sana update` 默认会安装它。Windows 桌面应用在安装包中预装它，并使用应用证书签名，因此智能应用控制（Smart App Control）会放行。macOS 和 Linux 桌面应用安装包不预装它：首次使用浏览器时会自动下载（约 200 MB，受 `security.allow_lazy_installs` 控制）到 Hermes 的可写工具目录（`~/.sana/tools`）。
 3. 官方 Docker 镜像中的 `/etc/hermes/chromium-executable-path`。
 4. `PATH` 上的系统 `chromium` / `chromium-browser`（Android/Termux，以及包管理器没有 Chromium 构建的平台）。
 
 如果都找不到，浏览器工具会给出明确提示，而不是静默失败。如果您安装时使用了 `--skip-browser` / `-SkipBrowser`，或下载失败，可以这样安装：
 
 ```bash
-hermes pm install chromium
+sana pm install chromium
 ```
 
 这也会撤销之前的 `--skip-browser` 选择，使后续更新继续保持浏览器为最新。在 Linux 上，Chromium 可能还需要发行版的系统库（在 Debian/Ubuntu 上可用 `npx playwright install-deps chromium` 安装）。在 Android/Termux 上，如果您的软件源提供，请运行 `pkg install chromium`；没有系统 Chromium 时，该设备上无法使用浏览器。
 
-**本地选项**（`~/.hermes/config.yaml`）：
+**本地选项**（`~/.sana/config.yaml`）：
 
 ```yaml
 browser:
@@ -120,7 +120,7 @@ browser:
 ## 云端浏览器
 
 :::tip[Nous 订阅用户]
-如果您拥有付费 [Nous Portal](https://portal.nousresearch.com) 订阅，可通过 **[Tool Gateway](tool-gateway.md)** 使用云端浏览器，无需单独的 API 密钥。新安装可运行 `hermes setup --portal` 登录并一次性开启所有 gateway 工具；已有安装可通过 `hermes model` 或 `hermes tools` 选择 **Nous Subscription** 作为浏览器提供商。
+如果您拥有付费 [Nous Portal](https://portal.nousresearch.com) 订阅，可通过 **[Tool Gateway](tool-gateway.md)** 使用云端浏览器，无需单独的 API 密钥。新安装可运行 `sana setup --portal` 登录并一次性开启所有 gateway 工具；已有安装可通过 `sana model` 或 `hermes tools` 选择 **Nous Subscription** 作为浏览器提供商。
 :::
 
 在 `hermes tools` → Browser Automation 中选择提供商。之后 `browser_exec` 驱动该提供商的浏览器，方式与驱动本地 Chromium 完全相同。
@@ -128,7 +128,7 @@ browser:
 ### Browser Use 云端
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.sana/.env
 BROWSER_USE_API_KEY=***
 ```
 
@@ -137,7 +137,7 @@ BROWSER_USE_API_KEY=***
 ### Browserbase
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.sana/.env
 BROWSERBASE_API_KEY=***
 BROWSERBASE_PROJECT_ID=your-project-id-here
 ```
@@ -172,7 +172,7 @@ Browserbase 隐身功能：
 ### Firecrawl
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.sana/.env
 FIRECRAWL_API_KEY=fc-***
 
 # Optional: self-hosted Firecrawl instance (default: https://api.firecrawl.dev)
@@ -199,7 +199,7 @@ FIRECRAWL_BROWSER_TTL=600
 该功能**默认开启**。如需禁用（所有 URL 均走已配置的云端提供商）：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 browser:
   cloud_provider: browserbase
   auto_local_for_private_urls: false
@@ -214,14 +214,14 @@ browser:
 默认情况下，本地浏览在干净的一次性 profile 中运行——Agent 未登录任何网站。开启**真实 profile 浏览**后，Agent 可以以*您*的身份浏览，使用您现有的登录状态和 Cookie：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 browser:
   use_real_profile: true
 ```
 
-开启后，Hermes 会把您默认浏览器的**当前活跃** profile（`Local State → profile.last_used`，包括 Cookie、已保存登录和偏好设置）复制到 `~/.hermes/browser-profile/<browser>/` 下的托管快照中，然后用您**真实的浏览器程序**在该快照上启动并连接。您正在使用的 profile **从不被直接打开**：快照是独立目录，因此不会与运行中的浏览器争抢 profile 锁，也绕开了 Chrome 136+ 对默认 profile 目录远程调试的封锁。每次启动新会话时，认证文件都会从真实 profile 重新同步。只复制活跃 profile。
+开启后，Hermes 会把您默认浏览器的**当前活跃** profile（`Local State → profile.last_used`，包括 Cookie、已保存登录和偏好设置）复制到 `~/.sana/browser-profile/<browser>/` 下的托管快照中，然后用您**真实的浏览器程序**在该快照上启动并连接。您正在使用的 profile **从不被直接打开**：快照是独立目录，因此不会与运行中的浏览器争抢 profile 锁，也绕开了 Chrome 136+ 对默认 profile 目录远程调试的封锁。每次启动新会话时，认证文件都会从真实 profile 重新同步。只复制活跃 profile。
 
-快照浏览器以**无头**方式在后台运行，不抢占焦点；设置 `browser.headed: true` 可显示窗口。在无显示器的主机上始终为无头模式。如需固定快照来源，可设置 `browser.real_profile_pin: "Profile 2"`（浏览器 user-data 目录下的 profile 目录名）；指向不存在目录的固定值不会回退到其他 profile。关闭开关后，Hermes 会在下一次使用浏览器时删除快照存储（`~/.hermes/browser-profile/`）。
+快照浏览器以**无头**方式在后台运行，不抢占焦点；设置 `browser.headed: true` 可显示窗口。在无显示器的主机上始终为无头模式。如需固定快照来源，可设置 `browser.real_profile_pin: "Profile 2"`（浏览器 user-data 目录下的 profile 目录名）；指向不存在目录的固定值不会回退到其他 profile。关闭开关后，Hermes 会在下一次使用浏览器时删除快照存储（`~/.sana/browser-profile/`）。
 
 如果无法复制您的 profile（例如 Windows 上运行中的浏览器以独占锁持有 Cookie 数据库、默认浏览器不是受支持的 Chromium，或 Cookie 数据库损坏），Agent 会获得一个**不带登录状态**的全新浏览器，且第一个浏览器结果会说明原因（`real_profile_unavailable`）。设置 `browser.real_profile_autoclose: true` 后，Hermes 会在需要时**询问**是否替您关闭浏览器，获得批准后才运行 `hermes browser close-profile`。
 
@@ -241,24 +241,24 @@ browser:
 Lightpanda 是**本地引擎**（与本地 Chromium 一样是浏览器来源），而非云端提供商。安装该程序并将其放到 `PATH` 上（参见 [Lightpanda 安装指南](https://lightpanda.io/docs/run-locally/installation/one-liner)），然后在 `hermes tools` → Browser Automation 中选择 **Lightpanda**，或设置：
 
 ```yaml
-# Add to ~/.hermes/config.yaml
+# Add to ~/.sana/config.yaml
 browser:
   cloud_provider: local
   engine: lightpanda   # auto (default, Chromium) | lightpanda
 ```
 
-Hermes 会自己启动 `lightpanda serve --host 127.0.0.1 --port <free>`——每个 `browser_exec` 会话名（或每个任务）一个进程——并让 `browser_exec` 指向它。无需 Chromium 或 Node.js。进程会在 `browser.inactivity_timeout` 后、退出时以及 Hermes 崩溃后的孤儿清理中被回收。所有这些进程共享位于 `$HERMES_HOME/cache/browser-use/lightpanda/http-cache` 的磁盘 HTTP 缓存。
+Hermes 会自己启动 `lightpanda serve --host 127.0.0.1 --port <free>`——每个 `browser_exec` 会话名（或每个任务）一个进程——并让 `browser_exec` 指向它。无需 Chromium 或 Node.js。进程会在 `browser.inactivity_timeout` 后、退出时以及 Hermes 崩溃后的孤儿清理中被回收。所有这些进程共享位于 `$SANA_HOME/cache/browser-use/lightpanda/http-cache` 的磁盘 HTTP 缓存。
 
 Lightpanda 没有图形渲染器，因此 `capture_screenshot()` 不可用，工具描述会让模型以文本为主；它每个会话只保持一个页面，因此模型会被告知只调用一次 `new_tab()`，之后使用 `goto_url()`（上游跟踪：[lightpanda-io/browser#1962](https://github.com/lightpanda-io/browser/issues/1962)）。
 
-**引擎何时被忽略。** `browser.engine` 是优先级最低的浏览器设置：云端提供商（包括 Nous 订阅浏览器）、`browser.cdp_url` / `/browser connect` 覆盖，或 `browser.use_real_profile` 都优先于它。`/browser status` 和 `hermes doctor` 会报告引擎已配置但被覆盖的情况，以及被什么覆盖。
+**引擎何时被忽略。** `browser.engine` 是优先级最低的浏览器设置：云端提供商（包括 Nous 订阅浏览器）、`browser.cdp_url` / `/browser connect` 覆盖，或 `browser.use_real_profile` 都优先于它。`/browser status` 和 `sana doctor` 会报告引擎已配置但被覆盖的情况，以及被什么覆盖。
 
 ## 通过 CDP 连接你自己的浏览器（`/browser connect`）
 
 除了 Hermes 自己启动的 Chromium 或云端提供商，您还可以通过 Chrome DevTools Protocol（CDP）将浏览器工具连接到本地运行的 Chrome、Brave、Chromium 或 Edge 实例。当您希望实时查看 Agent 操作、与需要自身 Cookie/会话的页面交互，或避免云端浏览器费用时，此方式非常有用。
 
 :::note
-`/browser connect` 是**交互式 CLI 斜杠命令** — 不由 gateway 分发。若在 WebUI、Telegram、Discord 或其他 gateway 聊天中尝试运行，消息将作为纯文本发送给 Agent，命令不会执行。请从终端启动 Hermes（`hermes` 或 `hermes chat`）并在那里执行 `/browser connect`。
+`/browser connect` 是**交互式 CLI 斜杠命令** — 不由 gateway 分发。若在 WebUI、Telegram、Discord 或其他 gateway 聊天中尝试运行，消息将作为纯文本发送给 Agent，命令不会执行。请从终端启动 Hermes（`hermes` 或 `sana chat`）并在那里执行 `/browser connect`。
 :::
 
 在 CLI 中使用：
@@ -279,28 +279,28 @@ Lightpanda 没有图形渲染器，因此 `capture_screenshot()` 不可用，工
 # Linux — Brave
 brave-browser \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.sana/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # Linux — Google Chrome
 google-chrome \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.sana/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Brave
 "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.sana/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Google Chrome
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.sana/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 ```
@@ -399,7 +399,7 @@ hermes tools disable browser --platform telegram  # one gateway platform
 
 ## Camofox
 
-Camofox 已移至插件：`hermes plugins install camofox`。现有的 Camofox 配置会在更新时自动迁移。
+Camofox 已移至插件：`sana plugins install camofox`。现有的 Camofox 配置会在更新时自动迁移。
 
 ## 实际示例
 

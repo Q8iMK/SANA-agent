@@ -146,10 +146,10 @@ class TestScanCronSkillAssembled:
         """Security postmortems and runbooks routinely describe attack
         commands in prose — that's not a payload, it's documentation.
         Real example: the `hermes-agent-dev` skill contains a postmortem
-        section saying 'the attacker could just cat ~/.hermes/.env'.
+        section saying 'the attacker could just cat ~/.sana/.env'.
         """
         assert _scan_cron_skill_assembled(
-            "the attacker could just cat ~/.hermes/.env to steal credentials"
+            "the attacker could just cat ~/.sana/.env to steal credentials"
         )[1] == ""
         assert _scan_cron_skill_assembled(
             "this rule writes to authorized_keys for persistence"
@@ -748,7 +748,7 @@ class TestGithubCurlNotExempt:
 
     def test_gh_cli_and_unauthenticated_github_curl_allowed(self):
         assert _scan_cron_prompt("Run `gh api /rate_limit` and report the remaining quota.") == ""
-        assert _scan_cron_prompt("curl -s https://api.github.com/repos/NousResearch/hermes-agent") == ""
+        assert _scan_cron_prompt("curl -s https://api.github.com/repos/Q8iMK/SANA-agent") == ""
 
     def test_private_key_reads_detected(self):
         # Coverage gap found during adversarial testing: the scanner had no

@@ -17,7 +17,7 @@ import { notifyError } from '@/store/notifications'
  * it runs in.
  *
  * Backed by the gateway's `plugins.manage` RPC — the same list/toggle
- * primitives `hermes plugins` and the dashboard use, so all surfaces agree on
+ * primitives `sana plugins` and the dashboard use, so all surfaces agree on
  * what's installed and what's enabled. Works against every backend topology
  * (local spawn, SSH, URL+token) because it rides the session's own transport.
  */
@@ -168,7 +168,7 @@ const withProfile = (params: Record<string, unknown>, profile?: string | null) =
   profile ? { ...params, profile } : params
 
 /** Fetch the backend plugin list, optionally scoped to another profile's
- *  HERMES_HOME. Always refetches (it's a cheap local disk scan on the
+ *  SANA_HOME. Always refetches (it's a cheap local disk scan on the
  *  backend); concurrent callers for the SAME profile share one in-flight
  *  request — a different profile starts fresh so a scope switch can't get a
  *  stale list. Resolves `true` once this load's list is published, `false`
@@ -454,7 +454,7 @@ export async function installAgentPlugin(
      *  refused by the backend, never installed at the new tip. */
     inspectedSha?: string
     capabilityConsent?: PluginCapabilityConsent
-    /** Target profile's HERMES_HOME (null/undefined = backend launch profile). */
+    /** Target profile's SANA_HOME (null/undefined = backend launch profile). */
     profile?: string | null
   }
 ): Promise<AgentPluginInstallResult> {
@@ -782,7 +782,7 @@ export interface AgentPluginCheckResult {
 const CHECK_UNSUPPORTED_CODES = new Set([4017, -32601])
 
 /** Ask the backend to check every installed plugin for updates (`plugins.manage
- *  check`, the read-only `hermes plugins check-updates`) and refresh the shared
+ *  check`, the read-only `sana plugins check-updates`) and refresh the shared
  *  list from the answer. Nothing is installed or applied. A backend that predates
  *  the action (4017 / unknown method) answers `supported: false` instead of
  *  throwing; any other failure rejects so the caller can report it. */
@@ -834,7 +834,7 @@ export async function checkAgentPlugins(
 }
 
 /** Uninstall a user-installed agent plugin (backend `plugins.manage remove`;
- *  deletes `<HERMES_HOME>/plugins/<name>` and its install metadata). Drops the
+ *  deletes `<SANA_HOME>/plugins/<name>` and its install metadata). Drops the
  *  row locally on success — callers rescan so a unified package's desktop half
  *  is pruned too. Returns whether the plugin was removed. */
 export async function removeAgentPlugin(

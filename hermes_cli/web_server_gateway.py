@@ -327,7 +327,7 @@ def _display_system_platform(*, system: str, release: str, version: str, platfor
 
 # Gateway + update actions (invoked from the Status page). Spawned detached so the request
 # returns immediately; stdin is DEVNULL so stray input() fails fast; stdout/stderr stream to
-# ~/.hermes/logs/<action>.log which the dashboard tails.
+# ~/.sana/logs/<action>.log which the dashboard tails.
 
 _ACTION_LOG_DIR: Path = get_hermes_home() / "logs"
 
@@ -395,8 +395,8 @@ def _is_gateway_action(subcommand: list[str]) -> bool:
 def _is_host_gateway_spawn(subcommand: list[str]) -> bool:
     """True when *subcommand* starts the host multiplexer, not a named profile's own gateway.
 
-    ``hermes gateway restart`` and ``hermes -p default gateway restart`` are the host.
-    ``hermes -p coder gateway stop`` is not.
+    ``sana gateway restart`` and ``sana -p default gateway restart`` are the host.
+    ``sana -p coder gateway stop`` is not.
     """
     return _named_profile_from_action(subcommand) in (None, "default") and _is_gateway_action(subcommand)
 
@@ -407,14 +407,14 @@ def _profile_action_environment(
     """Environment for a detached ``hermes <subcommand>`` action.
 
     The dashboard loads its own profile's ``.env`` into process-global ``os.environ``. Copying
-    that mapping verbatim into ``hermes -p <other> ...`` lets the named child see the dashboard
+    that mapping verbatim into ``sana -p <other> ...`` lets the named child see the dashboard
     profile's platform credentials and ports *before* its own dotenv loads (``load_hermes_dotenv``
     does not override keys already present): a supposedly A2A-only profile then claims the default
     Discord token and binds the default API/BlueBubbles ports.
 
     Named-profile actions therefore start from Hermes' standard scrubbed subprocess env, then drop
     the profile-managed keys plus every key declared by the dashboard/default profile dotenv files
-    and their hydrated secret sources, and pin ``HERMES_HOME`` to the target profile. The child's
+    and their hydrated secret sources, and pin ``SANA_HOME`` to the target profile. The child's
     normal startup then loads that profile's own ``.env``. A host-gateway verb (bare ``gateway``
     or ``-p default gateway``) starts from ``host_gateway_child_env`` so a named-profile dashboard
     cannot donate its dotenv to the multiplexer. Other actions without a profile selector keep
@@ -462,7 +462,7 @@ def _profile_action_environment(
 
         # Pin the child before import-time startup runs; the explicit -p flag stays authoritative
         # and resolves to the same validated directory.
-        action_env["HERMES_HOME"] = str(target_home)
+        action_env["SANA_HOME"] = str(target_home)
         apply_subprocess_home_env(action_env)
         if _is_gateway_action(subcommand):  # as host_gateway_child_env does: install can start one too
             from terminal_backends.local import keep_deployment_stamps, keep_launch_login_name
@@ -494,7 +494,7 @@ def _action_targets_system_gateway(subcommand: list[str]) -> bool:
     Scope is decided by the CLI's own picker (``_select_systemd_scope``) evaluated for the profile
     the action addresses, not by "a system unit exists": a host carrying both units resolves to the
     user unit, which the dashboard user operates unelevated. Same root/sudo posture as the
-    ``hermes update`` fleet restart (``update_cmd_fleet._needs_sudo`` / ``_sudo_noninteractive_ok``).
+    ``sana update`` fleet restart (``update_cmd_fleet._needs_sudo`` / ``_sudo_noninteractive_ok``).
     """
     from hermes_cli.update_cmd_fleet import _needs_sudo
 
@@ -513,7 +513,7 @@ def _action_targets_system_gateway(subcommand: list[str]) -> bool:
     profile = _named_profile_from_action(subcommand)
     if profile is None:
         return _select_systemd_scope(False)
-    # Unit names are derived from HERMES_HOME, so a selector-bearing action must be resolved
+    # Unit names are derived from SANA_HOME, so a selector-bearing action must be resolved
     # against the TARGET profile's home (``-p default gateway restart`` from a pooled named
     # dashboard asks about the default unit, not about its own).
     from hermes_cli.web_server_profiles import _resolve_profile_dir
@@ -555,10 +555,10 @@ def _spawn_hermes_action(
         # A system-scope lifecycle verb spawned as the dashboard's own user can only ever write
         # "System gateway <verb> requires root" into this log, so the button never worked on a
         # system install (#110820). Elevate — the CLI is sudo-aware: it adopts the unit's
-        # HERMES_HOME past sudo's env_reset and reads SUDO_USER for the service identity.
+        # SANA_HOME past sudo's env_reset and reads SUDO_USER for the service identity.
         # ``-n`` never prompts (stdin is DEVNULL anyway); without a passwordless path the
         # REQUEST fails instead of reporting a started action whose child refuses. Same
-        # two-step gate as the ``hermes update`` fleet restart: a refused blanket probe falls
+        # two-step gate as the ``sana update`` fleet restart: a refused blanket probe falls
         # back to ``sudo -l`` on the exact argv, so a command-scoped NOPASSWD entry qualifies.
         from hermes_cli.update_cmd_fleet import _sudo_noninteractive_ok
 
@@ -615,7 +615,7 @@ def _spawn_hermes_action(
     # The handle stays here until /api/actions/<name>/status polls it, so CPython never reaps it: a
     # finished action nobody asked about would sit as a zombie under the dashboard. poll() still
     # reports the exit code the reaper collected.
-    if name != "gateway-restart" or not track_restart(proc, _ACTION_LOG_DIR, action_env.get("HERMES_HOME")):
+    if name != "gateway-restart" or not track_restart(proc, _ACTION_LOG_DIR, action_env.get("SANA_HOME")):
         reap_in_background(proc)
     _ACTION_LOG_STARTS[name] = (proc.pid, section_start)
     if action_id:
@@ -627,7 +627,7 @@ def _spawn_hermes_action(
 
 def _own_profile_selector(profile: Optional[str]) -> Optional[str]:
     """The profile a lifecycle verb addresses: the explicit selector, else the process's own
-    profile (a pooled Desktop ``hermes --profile X serve`` answers ``/api/gateway/*`` without
+    profile (a pooled Desktop ``sana --profile X serve`` answers ``/api/gateway/*`` without
     ``?profile=``; an unscoped verb there is about X). The default home resolves to the literal
     ``"default"`` selector, never to a bare argv: a selector-less child re-reads the sticky
     ``active_profile`` and would act on another profile's gateway (and skips the named-target
@@ -645,7 +645,7 @@ def _gateway_subcommand(profile: Optional[str], verb: str) -> list[str]:
     that actually serves X — a ``-p X gateway restart`` child only exits 78 into the action log while the
     UI reports "restarted"); ``start``/``stop`` are refused by the caller (``multiplexed_profile_refusal``).
     The multiplexer is addressed as ``-p default`` explicitly: a bare ``gateway restart`` spawned from a
-    pooled ``--profile X serve`` would inherit X's ``HERMES_HOME`` and hit the same exit-78 refusal. The
+    pooled ``--profile X serve`` would inherit X's ``SANA_HOME`` and hit the same exit-78 refusal. The
     selector is explicit for the default home too: a bare child re-reads the sticky ``active_profile``
     and would restart another profile's gateway."""
     from hermes_cli.web_server_profiles import _profile_cli_args
@@ -684,7 +684,7 @@ def multiplexed_profile_refusal(profile: Optional[str], verb: str) -> Optional[s
     """Refusal text for ``gateway start``/``stop`` on a named profile with no gateway of its own (a
     ``--force``-started separate one is managed normally), else None. A profile the live host
     multiplexer serves is parked by ``stop`` and a parked one is unparked by ``start`` (the spawned
-    ``hermes -p X gateway <verb>`` runs ``gateway_profile_lifecycle``), so neither is refused;
+    ``sana -p X gateway <verb>`` runs ``gateway_profile_lifecycle``), so neither is refused;
     ``start`` on an unparked named profile is — one host gateway serves every profile, so a new
     per-profile gateway is never the answer (the CLI twin ``_named_profile_refused_under_multiplexer``
     exits 78 into an action log nobody reads while the UI shows the verb as done)."""
@@ -720,9 +720,9 @@ def multiplexed_profile_refusal(profile: Optional[str], verb: str) -> Optional[s
     if _installed_services(profile_dir):
         return None  # a --force-installed fleet member is not NEW; its own service is started normally
     return (f"Profile '{requested}' does not get a gateway of its own: one host gateway serves every "
-            f"profile. Install or start it from the default profile (hermes gateway install), or fold an "
-            f"existing per-profile fleet with `hermes gateway migrate --multiplex`; "
-            f"`hermes -p {requested} gateway install --force` starts a separate one anyway.")
+            f"profile. Install or start it from the default profile (sana gateway install), or fold an "
+            f"existing per-profile fleet with `sana gateway migrate --multiplex`; "
+            f"`sana -p {requested} gateway install --force` starts a separate one anyway.")
 
 
 def live_session_refusal(profile: Optional[str], verb: str) -> Optional[str]:

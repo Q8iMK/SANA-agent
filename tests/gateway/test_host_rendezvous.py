@@ -68,7 +68,7 @@ def test_a_leftover_permissive_temp_file_cannot_widen_the_session_token(host_dir
 
 
 def test_two_homes_take_their_own_per_home_lock_but_only_one_host_lock(host_dir, monkeypatch):
-    """The per-home lock is per HERMES_HOME (N profiles = N locks); the host lock is not.
+    """The per-home lock is per SANA_HOME (N profiles = N locks); the host lock is not.
 
     This is the whole point of the host layer: before it, a second profile's gateway took its
     own ``gateway.lock`` and nothing on the machine noticed.
@@ -78,7 +78,7 @@ def test_two_homes_take_their_own_per_home_lock_but_only_one_host_lock(host_dir,
     for home in (home_a, home_b):
         home.mkdir()
 
-    env = {**os.environ, "HERMES_HOME": str(home_a), "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
+    env = {**os.environ, "SANA_HOME": str(home_a), "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
     child = subprocess.Popen(
         [sys.executable, "-c", _CHILD.format(tree=tree)], env=env, cwd=tree,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -91,7 +91,7 @@ def test_two_homes_take_their_own_per_home_lock_but_only_one_host_lock(host_dir,
         first = json.loads(line)
         assert first == {"per_home": True, "host": True}
 
-        monkeypatch.setenv("HERMES_HOME", str(home_b))
+        monkeypatch.setenv("SANA_HOME", str(home_b))
         from gateway import status
 
         assert status.acquire_gateway_runtime_lock() is True, "second home must get its OWN lock"
@@ -203,7 +203,7 @@ def test_live_legacy_owner_survives_a_clock_step_past_its_create_time(host_dir):
 
     from gateway.status import get_process_start_time
 
-    env = {**os.environ, "HERMES_HOME": str(host_dir / "home"), "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
+    env = {**os.environ, "SANA_HOME": str(host_dir / "home"), "HERMES_GATEWAY_LOCK_DIR": str(host_dir / "locks")}
     child = subprocess.Popen(
         [sys.executable, "-c", _CHILD.format(tree=_tree())], env=env, cwd=_tree(),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)

@@ -72,7 +72,7 @@ def test_a_turn_warning_is_not_overwritten():
 
 
 def test_classic_cli_view_prints_the_restart_notice_for_an_interrupted_turn(capsys):
-    """The attached classic CLI (``hermes chat``) prints the notice on stderr; a completed turn's
+    """The attached classic CLI (``sana chat``) prints the notice on stderr; a completed turn's
     warning stays unprinted there, as before."""
     from hermes_cli.gateway_chat_view import GatewayChatView
 
@@ -178,7 +178,7 @@ def test_managed_worker_turn_settles_with_the_cause_of_the_stop_that_reached_it(
     from tests.gateway.restart_test_helpers import make_restart_runner
     from tests.waiting import async_wait_until
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     runner, _adapter = make_restart_runner()
     runner._restart_requested = True
     db = storage_handle(tmp_path)
@@ -399,7 +399,7 @@ def _core_closed_turn(tmp_path, monkeypatch, *, principal='person', earlier_fail
     the real AIAgent persists the user row and the real core closer
     (``agent/conversation_loop.py::_close_durable_failed_turn``) writes its failed-turn boundary.
     ``earlier_failed``: a previous turn already ended on a failed-turn boundary before this claim."""
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     from agent.conversation_loop import _close_durable_failed_turn
     from agent.turn_failure_copy import FAILED_TURN_DISPLAY_KIND, FAILED_TURN_NOTICE
     from gateway.session_authority import LiveSession, SessionAuthority, admission_row
@@ -475,7 +475,7 @@ def test_shutdown_stop_before_the_managed_worker_spawned_carries_its_cause(tmp_p
     from tests.gateway.restart_test_helpers import make_restart_runner
     from tests.waiting import async_wait_until
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     runner, _adapter = make_restart_runner()
     db = storage_handle(tmp_path)
     seed_session(db, 's', 'test')
@@ -536,7 +536,7 @@ def test_a_stop_during_context_reference_expansion_never_spawns_the_worker(tmp_p
     from gateway.session_policy import build_policy
     from tests.gateway.restart_test_helpers import make_restart_runner
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     runner, _adapter = make_restart_runner()
     db = storage_handle(tmp_path)
     seed_session(db, 's', 'test')

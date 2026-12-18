@@ -58,7 +58,7 @@ test('primary remote descriptor keeps the gateway endpoint of an SSH connection 
     authority_epoch: 1,
     capabilities: ['session-authority-v1'],
     instance_id: 'gw-1',
-    profile_id: '/home/dev/.hermes',
+    profile_id: '/home/dev/.sana',
     runtime_protocol: 1,
     supervisor: 'none',
     transport: 'ssh' as const
@@ -88,7 +88,7 @@ test('primary remote descriptor type-checks the gateway endpoint it carries', ()
     {
       baseUrl: 'http://127.0.0.1:37263',
       // @ts-expect-error not a GatewayEndpoint
-      gatewayEndpoint: { profile_id: '/home/dev/.hermes' },
+      gatewayEndpoint: { profile_id: '/home/dev/.sana' },
       token: '',
       wsUrl: 'ws://127.0.0.1:37263/api/ws'
     },

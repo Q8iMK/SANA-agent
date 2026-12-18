@@ -57,7 +57,7 @@ EXCLUDED: tuple[tuple[str, str, str], ...] = (
     ("hermes_cli/_launchers.py", '"        from hermes_cli import _early_recovery\\n"', PERSISTED),
     ("hermes_cli/_launchers.py", '"    from hermes_cli._launchers import print_runtime_command\\n"', PERSISTED),
     ("hermes_cli/_launchers.py", '"    import hermes_bootstrap\\n"', PERSISTED),
-    ("hermes_cli/_launchers.py", 'command = ([str(root / ".hermes/bin/hermes"), "--run-module", "run_agent"]', PERSISTED),
+    ("hermes_cli/_launchers.py", 'command = ([str(root / ".sana/bin/sana"), "--run-module", "run_agent"]', PERSISTED),
     ("hermes_cli/_subprocess_compat.py", "def _text_names_hermes(", IDENTITY),
     ("hermes_cli/codex_runtime_plugin_migration.py", '"args": ["-P", "-m", "agent.transports.hermes_tools_mcp_server"],',
      PERSISTED),

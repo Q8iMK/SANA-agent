@@ -412,7 +412,7 @@ async def test_estop_refuses_fire_before_admission_and_lifts_on_resume(adapter, 
     claimed job that the retry and the misfire backstop both race for."""
     from agent import estop
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     estop._logged_components.clear()
     provider = _SpyProvider()
     monkeypatch.setattr("cron.scheduler_provider.resolve_cron_scheduler", lambda: provider)
@@ -462,7 +462,7 @@ async def test_redelivered_fire_for_a_slot_already_run_does_not_run_it_again(ada
     from cron.scheduler_provider import InProcessCronScheduler
     from hermes_time import now
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     effect = tmp_path / "effects.txt"
     (tmp_path / "scripts").mkdir()
     script = tmp_path / "scripts" / "effect.py"

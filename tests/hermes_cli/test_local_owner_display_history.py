@@ -46,10 +46,10 @@ async def reset_history(tmp_path, monkeypatch):
     from gateway.session_local import create_local_session
     from hermes_cli.web_routers.sessions import manage_router
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(run, "_load_gateway_config", lambda: {"platform_toolsets": {"cli": []}})
     store = SessionStore(home / "sessions", GatewayConfig())
     db = store.persistence

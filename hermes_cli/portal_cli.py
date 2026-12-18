@@ -70,7 +70,7 @@ def _cmd_status(args) -> int:
     if provider == "nous":
         print(f"  Model:   {color('✓ using Nous as inference provider', Colors.GREEN)}")
     elif provider:
-        print(f"  Model:   currently {provider} (switch with `hermes model`)")
+        print(f"  Model:   currently {provider} (switch with `sana model`)")
 
     _heading("Tool Gateway")
     try:
@@ -135,7 +135,7 @@ def _cmd_tools(args) -> int:
 def _cmd_login(args) -> int:
     """One-shot Nous Portal onboarding (login + model + provider + tools).
 
-    Reuses the exact wiring behind ``hermes setup --portal`` so the commands stay in lockstep.
+    Reuses the exact wiring behind ``sana setup --portal`` so the commands stay in lockstep.
     """
     from hermes_cli.setup import _run_portal_one_shot
 
@@ -150,7 +150,7 @@ def _cmd_login(args) -> int:
 
 
 # Default (None/"") is the one-shot onboarding (alias for `hermes auth add nous --type oauth` /
-# `hermes setup --portal`). `status` kept as a back-compat alias for `info`.
+# `sana setup --portal`). `status` kept as a back-compat alias for `info`.
 _SUBCOMMANDS = {
     None: _cmd_login,
     "": _cmd_login,
@@ -182,7 +182,7 @@ def add_parser(subparsers) -> None:
             "Run `hermes portal` with no subcommand to log in to Nous Portal "
             "and set it up — pick a model, set Nous as your provider, and offer "
             "the Tool Gateway (the human-readable alias for `hermes auth add "
-            "nous --type oauth`, identical to `hermes setup --portal`). "
+            "nous --type oauth`, identical to `sana setup --portal`). "
             "Subcommands: login (default), info, open, tools."
         ),
     )

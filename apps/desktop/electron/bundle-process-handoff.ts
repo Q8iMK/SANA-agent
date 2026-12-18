@@ -96,7 +96,7 @@ export async function runBundledSourceMigrationCli(
   const platform = opts.platform ?? process.platform
   const childEnv: NodeJS.ProcessEnv = {
     ...env,
-    HERMES_HOME: opts.hermesHome,
+    SANA_HOME: opts.hermesHome,
     HERMES_RUNTIME_DIR: payload.toolsDir,
     PYTHONPATH: payloadPythonPath(payload),
     ...payloadPycacheEnv(env, platform)
@@ -384,10 +384,10 @@ export function rewriteSystemdBundlePayloadPaths(
     .join('\n')
 }
 
-/** The private launcher `hermes gateway install` generates inside a Linux payload's checkout; never shipped. */
-const PRIVATE_LAUNCHER_REL = 'hermes-agent/.hermes/bin/hermes'
+/** The private launcher `sana gateway install` generates inside a Linux payload's checkout; never shipped. */
+const PRIVATE_LAUNCHER_REL = 'hermes-agent/.sana/bin/sana'
 const SYSTEMD_EXEC_LINE = /^\s*(?:ExecStart|ExecStartPre|ExecStartPost|ExecStop|ExecStopPost|ExecReload)=/
-/** The switch scripts/build/launchers.py's posix_launcher ships in `<payload>/bin/hermes`. */
+/** The switch scripts/build/launchers.py's posix_launcher ships in `<payload>/bin/sana`. */
 const SHIPPED_RUN_MODULE_SWITCH = /=[ \t]+(['"]?)--run-module\1[ \t]+\]/
 
 function escapeRegExp(value: string): string {
@@ -403,7 +403,7 @@ function escapeRegExp(value: string): string {
 function retargetMissingPrivateLauncher(unitText: string, payloadRoot: string): { text: string } | { error: string } {
   const root = payloadRoot.replace(/\/+$/, '')
   const privateExe = `${root}/${PRIVATE_LAUNCHER_REL}`
-  const publicExe = `${root}/bin/hermes`
+  const publicExe = `${root}/bin/sana`
   // Only the executable field: right after `Exec*=` and systemd's `-@:+!` prefixes, quoted or bare.
   // Arguments (e.g. `ExecStartPre=/usr/bin/test ! -e "<private>"`) are never touched.
   const exeField = new RegExp(
@@ -566,7 +566,7 @@ export async function refreshLinuxBundledGatewayService(
   const written: UnitRewrite[] = []
 
   for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.startsWith('hermes-gateway') || !entry.name.endsWith('.service')) {
+    if (!entry.isFile() || !entry.name.startsWith('sana-gateway') || !entry.name.endsWith('.service')) {
       continue
     }
 

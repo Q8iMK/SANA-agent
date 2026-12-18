@@ -2,24 +2,24 @@
 sidebar_position: 15
 title: "Hermes Web Dashboard"
 sidebar_label: "Web Dashboard (Deprecated)"
-description: "Deprecated browser-based administration panel — replaced by the gateway Webapp (hermes webapp) and Hermes Desktop"
+description: "Deprecated browser-based administration panel — replaced by the gateway Webapp (hermes webapp) and SANA Desktop"
 ---
 
 # Hermes Web Dashboard
 
 :::warning[Deprecated — slated for removal]
-The standalone web dashboard (`hermes dashboard`) is **deprecated and being removed**. Use the gateway's
-[Webapp](../desktop.md#use-the-desktop-workspace-from-a-browser) (`hermes webapp`) or [Hermes Desktop](../desktop.md)
+The standalone web dashboard (`sana dashboard`) is **deprecated and being removed**. Use the gateway's
+[Webapp](../desktop.md#use-the-desktop-workspace-from-a-browser) (`hermes webapp`) or [SANA Desktop](../desktop.md)
 instead, and configure remote sign-in with [Webapp Authentication](./webapp-auth.md) (`hermes webapp register` /
 `hermes webapp password`).
 
 To migrate an existing dashboard backend to the gateway, preview the move with
-`hermes gateway migrate --backends` (see
+`sana gateway migrate --backends` (see
 [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway)). `hermes serve` is also
-deprecated for hosting chats: the gateway is the supported backend for Hermes Desktop, the Webapp, and the mobile apps.
+deprecated for hosting chats: the gateway is the supported backend for SANA Desktop, the Webapp, and the mobile apps.
 :::
 
-The web dashboard is a legacy browser-based UI for managing your Hermes Agent installation.
+The web dashboard is a legacy browser-based UI for managing your SANA Agent installation.
 
 :::tip
 For remote sign-in on new setups, use [Webapp Authentication](./webapp-auth.md) (`hermes webapp register`). If you also want Nous Portal to wire up the model and tool gateway, see [Nous Portal](../../integrations/nous-portal.md).
@@ -28,12 +28,12 @@ For remote sign-in on new setups, use [Webapp Authentication](./webapp-auth.md) 
 ## Quick Start
 
 ```bash
-hermes dashboard
+sana dashboard
 ```
 
 This starts a local web server and opens `http://127.0.0.1:9119` in your browser. The dashboard runs entirely on your machine — no data leaves localhost.
 
-On a loopback address the dashboard's pages never carry its session token, so another account on the machine (or a sandbox that can reach this port) cannot read it from `http://127.0.0.1:9119`. `hermes dashboard` instead prints a one-use link (valid for 60 seconds) and opens it in your browser; on macOS, the BSDs and WSL it opens the link through a page only you can read, or you open the printed link yourself. The link is printed only to a terminal: when the output goes to a log or a pipe (a service manager), the dashboard prints only a reminder to run `hermes dashboard` in a terminal. The link signs that browser tab in, and reloading the tab keeps working. A tab opened by typing the address, or a tab left open across a dashboard restart, asks you to run `hermes dashboard` again: with a dashboard already running, that command prints a new link for it (valid for 30 seconds). Scripts that read the token from the page must provision it instead with `HERMES_DASHBOARD_SESSION_TOKEN`, and `hermes serve` no longer serves a token page at `/`.
+On a loopback address the dashboard's pages never carry its session token, so another account on the machine (or a sandbox that can reach this port) cannot read it from `http://127.0.0.1:9119`. `sana dashboard` instead prints a one-use link (valid for 60 seconds) and opens it in your browser; on macOS, the BSDs and WSL it opens the link through a page only you can read, or you open the printed link yourself. The link is printed only to a terminal: when the output goes to a log or a pipe (a service manager), the dashboard prints only a reminder to run `sana dashboard` in a terminal. The link signs that browser tab in, and reloading the tab keeps working. A tab opened by typing the address, or a tab left open across a dashboard restart, asks you to run `sana dashboard` again: with a dashboard already running, that command prints a new link for it (valid for 30 seconds). Scripts that read the token from the page must provision it instead with `HERMES_DASHBOARD_SESSION_TOKEN`, and `hermes serve` no longer serves a token page at `/`.
 
 ### Options
 
@@ -47,10 +47,10 @@ On a loopback address the dashboard's pages never carry its session token, so an
 
 ```bash
 # Custom port
-hermes dashboard --port 8080
+sana dashboard --port 8080
 
 # Start without opening browser
-hermes dashboard --no-open
+sana dashboard --no-open
 ```
 
 For remote/non-loopback browser access, use the gateway Webapp (`hermes webapp register` or `hermes webapp password`, followed by `hermes webapp --host 0.0.0.0`) — see [Webapp Authentication](./webapp-auth.md).
@@ -94,14 +94,14 @@ SOUL editor) show only the launch agent.
 Every agent under one OS user can read every other agent's files: on
 the dedicated server, routes that take an agent selector, `/api/fs/*` and
 the agent's own terminal and file tools can still reach sibling agents
-(`~/.hermes/profiles/*`). Different auth per agent's server
+(`~/.sana/profiles/*`). Different auth per agent's server
 does not change that. To keep people's data apart (family members,
 customers, teams), run each tenant's Hermes as a **separate OS user** or in
-a **separate container**. See [SECURITY.md](https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md) §2.2.
+a **separate container**. See [SECURITY.md](https://github.com/Q8iMK/SANA-agent/blob/main/SECURITY.md) §2.2.
 :::
 
 The **Chat** tab follows the switcher too: a scoped chat spawns its PTY
-child with the selected agent's `HERMES_HOME`, so the conversation runs
+child with the selected agent's `SANA_HOME`, so the conversation runs
 with that agent's model, skills, memory, and session history. Switching
 agents starts a fresh terminal session.
 
@@ -111,7 +111,7 @@ secret sources — not the dashboard process's environment; this includes
 actions targeting the `default` agent from the machine dashboard.
 
 What stays per-agent and is *not* absorbed by the switcher: gateway
-processes (manage them via `hermes -p <name> gateway …`), each agent's
+processes (manage them via `sana -p <name> gateway …`), each agent's
 session database, and cron schedulers (the Cron page already aggregates
 across agents with its own filter).
 
@@ -122,13 +122,13 @@ The `web` extra adds exact constraints for the HTTP stack. The `pty` extra is
 empty because its dependencies are already core. Standard PM setup includes
 `web` through `all`.
 
-If these dependencies are damaged, run `hermes pm repair` and restart Hermes.
+If these dependencies are damaged, run `sana pm repair` and restart Hermes.
 For source setup, use the [PM developer workflow](../../reference/package-management.md#developer-workflow).
 Messaging and voice extras are separate requests, not implied by `all`.
 
-When you run `hermes dashboard` without the dependencies, it will tell you what to install. If the frontend hasn't been built yet, it builds automatically on first launch with the Node and pnpm Hermes provisions.
+When you run `sana dashboard` without the dependencies, it will tell you what to install. If the frontend hasn't been built yet, it builds automatically on first launch with the Node and pnpm Hermes provisions.
 
-The Chat tab is part of every `hermes dashboard` launch — the embedded browser chat pane (running the TUI over PTY/WebSocket) is always available, with no extra flag required.
+The Chat tab is part of every `sana dashboard` launch — the embedded browser chat pane (running the TUI over PTY/WebSocket) is always available, with no extra flag required.
 
 ## Pages
 
@@ -154,7 +154,7 @@ the dashboard (fed by the same status poll — no extra requests):
 - **"Your agent restarted unexpectedly, most likely because it ran out of
   memory"** — the lifecycle ledger recorded an unclean exit under memory
   pressure on the previous boot (a suspected OOM kill).
-- **Disk warnings** — the volume holding `~/.hermes` is nearly full
+- **Disk warnings** — the volume holding `~/.sana` is nearly full
   (*elevated* below 512 MB free, *critical* below 256 MB free).
 
 Only the most severe active warning shows at a time (disk critical > memory
@@ -165,12 +165,12 @@ it, and a stale heartbeat renders nothing rather than a spurious alert.
 
 ### Chat
 
-The **Chat** tab embeds the full Hermes TUI (the same interface you get from `hermes --tui`) directly in the browser. Everything you can do in the terminal TUI — slash commands, model picker, tool-call cards, markdown streaming, clarify/sudo/approval prompts, skin theming — works identically here, because the dashboard is running the real TUI binary and rendering its ANSI output through [xterm.js](https://xtermjs.org/) with its WebGL renderer for pixel-perfect cell layout.
+The **Chat** tab embeds the full Hermes TUI (the same interface you get from `sana --tui`) directly in the browser. Everything you can do in the terminal TUI — slash commands, model picker, tool-call cards, markdown streaming, clarify/sudo/approval prompts, skin theming — works identically here, because the dashboard is running the real TUI binary and rendering its ANSI output through [xterm.js](https://xtermjs.org/) with its WebGL renderer for pixel-perfect cell layout.
 
 **How it works:**
 
 - `/api/pty` opens a WebSocket authenticated with the dashboard's session token
-- The server spawns `hermes --tui` behind a POSIX pseudo-terminal
+- The server spawns `sana --tui` behind a POSIX pseudo-terminal
 - Keystrokes travel to the PTY; ANSI output streams back to the browser
 - xterm.js's WebGL renderer paints each cell to an integer-pixel grid; mouse tracking (SGR 1006), wide characters (Unicode 11), and box-drawing glyphs all render natively
 - Resizing the browser window resizes the TUI via the `@xterm/addon-fit` addon
@@ -184,20 +184,20 @@ The **Chat** tab embeds the full Hermes TUI (the same interface you get from `he
 
 **Prerequisites:**
 
-- Node.js (same requirement as `hermes --tui`; the TUI bundle is built on first launch)
+- Node.js (same requirement as `sana --tui`; the TUI bundle is built on first launch)
 - `ptyprocess` — a core dependency on POSIX
 - POSIX kernel (Linux, macOS, or WSL2).  The `/chat` terminal pane specifically needs a POSIX PTY — native Windows Python has no equivalent, so on a native Windows install the rest of the dashboard (sessions, jobs, metrics, config editor) works but the `/chat` tab will show a banner telling you to use WSL2 for that feature.
 
 Close the browser tab and the PTY is reaped cleanly on the server. Re-opening spawns a fresh session.
 
-To point [Hermes Desktop](#connecting-hermes-desktop-to-a-remote-backend) at a dashboard running on another machine instead of its own bundled backend, see the remote-backend section below.
+To point [SANA Desktop](#connecting-hermes-desktop-to-a-remote-backend) at a dashboard running on another machine instead of its own bundled backend, see the remote-backend section below.
 
-### Connecting Hermes Desktop to a remote backend
+### Connecting SANA Desktop to a remote backend
 
-Hermes Desktop normally launches its own local backend, but it can also attach to a dashboard running on a remote machine (a VM, a homelab box, etc.) via **Settings → Machines → Remote machine**. This is the most common source of "Desktop says the backend is ready but chat never works" reports, because Desktop's readiness check verifies less than the live chat connection actually needs.
+SANA Desktop normally launches its own local backend, but it can also attach to a dashboard running on a remote machine (a VM, a homelab box, etc.) via **Settings → Machines → Remote machine**. This is the most common source of "Desktop says the backend is ready but chat never works" reports, because Desktop's readiness check verifies less than the live chat connection actually needs.
 
-:::info[Prerequisite: a `hermes dashboard` must be running on the remote host]
-The "remote backend" Desktop connects to **is** a `hermes dashboard` process running on the remote machine — the same server this page documents. It has to be up and reachable before any of the steps below matter; Desktop attaches to it, it doesn't start it for you. Keep it running under `systemd`/`tmux`/etc. so it survives logout and reboots. The **gateway** (Telegram/Discord/Slack/etc.) is a *separate* long-running process — start it independently if you rely on messaging channels; it is not the thing the desktop app connects to.
+:::info[Prerequisite: a `sana dashboard` must be running on the remote host]
+The "remote backend" Desktop connects to **is** a `sana dashboard` process running on the remote machine — the same server this page documents. It has to be up and reachable before any of the steps below matter; Desktop attaches to it, it doesn't start it for you. Keep it running under `systemd`/`tmux`/etc. so it survives logout and reboots. The **gateway** (Telegram/Discord/Slack/etc.) is a *separate* long-running process — start it independently if you rely on messaging channels; it is not the thing the desktop app connects to.
 :::
 
 Desktop's "remote backend is ready" probe only hits `GET /api/status`, which is a public endpoint — it answers as soon as *any* dashboard is running on the host. The live chat connection is a **separate** WebSocket to `/api/ws` (and `/api/pty`), and that socket is gated by two more checks the status probe never touches:
@@ -209,11 +209,11 @@ Desktop's "remote backend is ready" probe only hits `GET /api/status`, which is 
 
 For new remote setups, prefer the gateway Webapp (`hermes webapp register` or `hermes webapp password`, followed by `hermes webapp --host 0.0.0.0`) — see [Webapp Authentication](./webapp-auth.md) and [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend).
 
-If you still run a legacy `hermes dashboard` under `systemd`:
+If you still run a legacy `sana dashboard` under `systemd`:
 
 ```ini
 [Service]
-EnvironmentFile=%h/.hermes/.env
+EnvironmentFile=%h/.sana/.env
 ExecStart=/path/to/venv/bin/python -m hermes_cli.main dashboard \
     --host 0.0.0.0 --port 9119 --no-open
 Restart=always
@@ -223,12 +223,12 @@ RestartSec=10
 RestartPreventExitStatus=78
 ```
 
-One backend serves a whole host, so when `hermes dashboard` finds a live backend it cannot
+One backend serves a whole host, so when `sana dashboard` finds a live backend it cannot
 serve your typed `--host`/`--port` with, it refuses with exit 78 and names the owner. Stop that
 backend, or give the service its own dedicated server with `--isolated`. The Desktop app's own
 loopback backends never claim host ownership, so the two can coexist without either flag.
 
-Configure a sign-in provider (`hermes webapp password` or `HERMES_DASHBOARD_BASIC_AUTH_*` in `~/.hermes/.env`), then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in**. See [Webapp Authentication → Username and password](./webapp-auth.md#username-password) for the full configuration surface.
+Configure a sign-in provider (`hermes webapp password` or `HERMES_DASHBOARD_BASIC_AUTH_*` in `~/.sana/.env`), then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in**. See [Webapp Authentication → Username and password](./webapp-auth.md#username-password) for the full configuration surface.
 
 :::tip[Verify the gate is on before retrying Desktop]
 From any machine, check that the dashboard advertises the username/password provider:
@@ -248,7 +248,7 @@ If `/api/status` shows the gate is on with the `"basic"` provider and Desktop *s
 
 #### Dashboard chats run in the gateway (`dashboard.sessions`)
 
-By default (`dashboard.sessions: gateway`, or unset) a standalone `hermes serve` / `hermes dashboard` hands each `/api/ws` chat to the gateway that owns the same agent instead of running it in its own process. To keep the old behavior, where serve runs each chat turn itself beside the gateway, set it in `config.yaml`:
+By default (`dashboard.sessions: gateway`, or unset) a standalone `hermes serve` / `sana dashboard` hands each `/api/ws` chat to the gateway that owns the same agent instead of running it in its own process. To keep the old behavior, where serve runs each chat turn itself beside the gateway, set it in `config.yaml`:
 
 ```yaml
 dashboard:
@@ -257,7 +257,7 @@ dashboard:
 
 On an agent that Hermes Cloud runs (the Portal sets `HERMES_HOSTING=nous_cloud`) the default is `legacy`: the dashboard keeps running its own chats, as before, unless that agent's config sets `dashboard.sessions: gateway`.
 
-**Starting the dashboard starts a sessions-only gateway.** With the default, starting `hermes dashboard` or `hermes serve` starts this agent's gateway if none is running. A gateway the dashboard starts this way serves chats only: it does not connect the messaging platforms configured for the agent (Telegram, Discord, Slack and the rest) and does not run scheduled (cron) jobs on their schedule. **Run now** on the Cron page still works through it. It exits on its own once idle after the dashboard stops. If a gateway is already running (an installed gateway service, `hermes gateway run`, or the one Hermes Desktop starts), the dashboard uses it as it is, and if a gateway service is installed but stopped, the dashboard starts that service, which is the full gateway. Starting the full gateway later (an installed gateway service, `hermes gateway run`, Hermes Desktop, or `hermes webapp`) replaces the sessions-only one, so your bots and scheduled jobs come up. Set `dashboard.sessions: legacy` to keep the old behavior, where the dashboard runs chats itself and starts no gateway.
+**Starting the dashboard starts a sessions-only gateway.** With the default, starting `sana dashboard` or `hermes serve` starts this agent's gateway if none is running. A gateway the dashboard starts this way serves chats only: it does not connect the messaging platforms configured for the agent (Telegram, Discord, Slack and the rest) and does not run scheduled (cron) jobs on their schedule. **Run now** on the Cron page still works through it. It exits on its own once idle after the dashboard stops. If a gateway is already running (an installed gateway service, `sana gateway run`, or the one SANA Desktop starts), the dashboard uses it as it is, and if a gateway service is installed but stopped, the dashboard starts that service, which is the full gateway. Starting the full gateway later (an installed gateway service, `sana gateway run`, SANA Desktop, or `hermes webapp`) replaces the sessions-only one, so your bots and scheduled jobs come up. Set `dashboard.sessions: legacy` to keep the old behavior, where the dashboard runs chats itself and starts no gateway.
 
 With `gateway`, each `/api/ws` socket is piped to that agent's gateway, which admits and runs every turn, so a turn keeps going when serve restarts or stops (except with `local_runtime.enabled` when serve started the managed local model server, which stops with serve). Serve starts the gateway when it starts and whenever a chat connects and none runs, and keeps it up while serve runs. A gateway you stop yourself stays stopped until a chat connects again; one serve started exits on its own once idle after serve stops. Hosted Bot rooms ride the same piped socket, so serve does not run its own hosted-room service beside the gateway.
 
@@ -296,7 +296,7 @@ Fields with known valid values (terminal backend, skin, approval mode, etc.) ren
 - **Import** — uploads a JSON config file to replace the current values
 
 :::tip
-Config changes take effect on the next agent session or gateway restart. The web dashboard edits the same `config.yaml` file that `hermes config set` and the gateway read from.
+Config changes take effect on the next agent session or gateway restart. The web dashboard edits the same `config.yaml` file that `sana config set` and the gateway read from.
 :::
 
 ### API Keys
@@ -371,19 +371,19 @@ Create and manage [agents](../profiles.md) — isolated Hermes instances with th
 - **Profile cards** — each shows its model/provider, skill count, gateway state, description, and badges (active, default, alias)
 - **Create** — name + optional clone-from-default / clone-everything / no-bundled-skills, description, and model; the dedicated Profile Builder page (`/profiles/new`) offers the full flow (model, MCPs, skills)
 - **Manage skills & tools** — jumps to the Skills page scoped to that agent (sets the sidebar agent switcher)
-- **Set as active** — flips the sticky default that **future CLI/gateway runs** pick up (same as `hermes profile use`). This does *not* change what the dashboard manages — that's the agent switcher's job
+- **Set as active** — flips the sticky default that **future CLI/gateway runs** pick up (same as `sana profile use`). This does *not* change what the dashboard manages — that's the agent switcher's job
 - **Edit model / description / SOUL** — inline editors writing into that agent
 - **Rename / Delete** — named agents only
 
 ### Skills
 
-Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.hermes/skills/` and grouped by category.
+Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.sana/skills/` and grouped by category.
 
 - **Search** — filter installed skills and toolsets by name, description, or category
 - **Category filter** — click category pills to narrow the list (e.g. MLOps, MCP, Red Teaming, AI)
 - **Toggle** — enable or disable individual skills with a switch. Changes take effect on the next session.
 - **Toolsets** — a separate view shows built-in toolsets (file operations, web browsing, etc.) with their active/inactive status, setup requirements, and list of included tools
-- **Browse hub** — a third view searches the skill hub across all sources (the same as `hermes skills search`), installs any result by identifier with a live install log, and offers an "Update all" button to refresh installed skills.
+- **Browse hub** — a third view searches the skill hub across all sources (the same as `sana skills search`), installs any result by identifier with a live install log, and offers an "Update all" button to refresh installed skills.
 
 ![Skills admin page — the Browse hub view: search, install, and update](/img/dashboard/admin-skills-hub.png)
 
@@ -428,7 +428,7 @@ onboards Telegram/Discord/etc. users to a paired gateway. Full parity with
 ### Channels
 
 Connect Hermes to any messaging platform from the browser — full parity with
-`hermes setup gateway`. The page lists every supported channel (Telegram,
+`sana setup gateway`. The page lists every supported channel (Telegram,
 Discord, Slack, Matrix, Mattermost, WhatsApp, Signal, BlueBubbles/iMessage,
 Email, SMS/Twilio, Feishu/Lark, plus
 the API server and webhook endpoints) with its live connection status; platforms from installed plugins (WeChat, QQ Bot, Yuanbao, DingTalk, WeCom, Home Assistant, ...) appear too.
@@ -436,7 +436,7 @@ the API server and webhook endpoints) with its live connection status; platforms
 - **Configure** — open a per-platform form with exactly the fields that channel needs (bot token, app token, server URL, allowlist, etc.). Secrets render as password inputs and are stored redacted; leaving a field blank keeps the existing value. Required fields are marked and validated. A "Setup guide" link points to the platform's credential docs.
 - **Enable / disable** — toggle a channel on or off. The credential stays on disk; only the active state changes.
 - **Test** — check whether the channel is configured, enabled, and reporting a live connection from the gateway.
-- **Restart gateway** — credentials are written to `~/.hermes/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`hermes gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
+- **Restart gateway** — credentials are written to `~/.sana/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`sana gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
 
 ![Channels admin page — every messaging platform with status, enable toggles, and per-platform setup forms](/img/dashboard/admin-channels.png)
 
@@ -444,7 +444,7 @@ the API server and webhook endpoints) with its live connection status; platforms
 
 A consolidated administration panel for installation-wide operations:
 
-- **Host** — live system stats: OS / kernel, architecture, hostname, Python and Hermes versions, CPU core count + utilization, memory, disk usage of the Hermes home, uptime, and load average. (CPU/memory/disk come from `psutil` when installed; identity fields are always shown.) The Hermes version shows an **update-status badge** (up to date / N commits behind) and a **Check for updates** button. When an update is available on a git install, an **Update now** button opens a confirmation dialog — showing how many commits you'll pull — before running `hermes update` in the background. On Docker/Nix installs the dashboard can't apply the update in place, so it shows the correct out-of-band command instead.
+- **Host** — live system stats: OS / kernel, architecture, hostname, Python and Hermes versions, CPU core count + utilization, memory, disk usage of the Hermes home, uptime, and load average. (CPU/memory/disk come from `psutil` when installed; identity fields are always shown.) The Hermes version shows an **update-status badge** (up to date / N commits behind) and a **Check for updates** button. When an update is available on a git install, an **Update now** button opens a confirmation dialog — showing how many commits you'll pull — before running `sana update` in the background. On Docker/Nix installs the dashboard can't apply the update in place, so it shows the correct out-of-band command instead.
 - **Nous Portal** — login status, the active inference provider, and the Tool Gateway routing table (which tools run via the Portal vs. locally), with a link to manage your subscription. Read-only mirror of `hermes portal`.
 - **Skill curator** — the background skill-maintenance status (active / paused, interval, last run) with pause/resume and a run-now button. Mirrors `hermes curator`.
 - **Gateway** — start, stop, and restart the messaging gateway, with live status (running/stopped, PID, state)
@@ -453,7 +453,7 @@ A consolidated administration panel for installation-wide operations:
 - **Operations** — run `doctor`, a security audit, create a backup, restore from a backup archive, update skills, show the system-prompt size breakdown, generate a support dump, or migrate config for retired settings. Each spawns a background action whose live log streams into the page.
 - **Checkpoints** — see the `/rollback` shadow store size and prune it
 - **Shell hooks** — list configured hooks with their consent + executable status, **create** a hook (event, command, matcher, timeout, with an opt-in consent grant), and remove one. Hooks run arbitrary commands, so the create form carries a security warning and the hook only fires after consent is granted.
-- **Move to a single Hermes** — shown only when an older Hermes server (`hermes dashboard` or `hermes serve`) still serves the selected agent's home, or when the last move needs reporting. See [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway).
+- **Move to a single Hermes** — shown only when an older Hermes server (`sana dashboard` or `hermes serve`) still serves the selected agent's home, or when the last move needs reporting. See [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway).
 
 ![System admin page — host stats and Nous Portal status](/img/dashboard/admin-system-top.png)
 
@@ -471,14 +471,14 @@ The web dashboard reads and writes your `.env` file, which contains API keys and
 
 ## Reporting dashboard background services
 
-Hermes never installs a service for `hermes dashboard` or `hermes serve`, so any that run in the
+Hermes never installs a service for `sana dashboard` or `hermes serve`, so any that run in the
 background were set up by hand: a systemd unit copied from this page, a launchd plist, the Nix
 `hermes-backend` unit, the Docker image's `dashboard` slot or Compose sidecar, or a Desktop SSH
-backend. Run `hermes gateway migrate --backends` to see what Hermes finds for the current home
+backend. Run `sana gateway migrate --backends` to see what Hermes finds for the current home
 and [preview the move](#planning-a-move-to-the-gateway-dry-run). The preview does not stop or
 restart services or edit their configuration. Normal Hermes startup still runs first, as for any
-`hermes` command: it creates the `HERMES_HOME` layout and a default `SOUL.md` if missing, records the
-install under `HERMES_HOME/installs/`, opens `logs/agent.log` and `logs/errors.log`, and prunes
+`hermes` command: it creates the `SANA_HOME` layout and a default `SOUL.md` if missing, records the
+install under `SANA_HOME/installs/`, opens `logs/agent.log` and `logs/errors.log`, and prunes
 `cache/scratch`. Running backends are found by what they run, whatever the unit is called; units
 that are enabled but not running are listed only when they are named `hermes-serve*`,
 `hermes-dashboard*` or `hermes-backend*`. On macOS a backend started through the install's `hermes`
@@ -487,10 +487,10 @@ launcher is found too.
 ### Previewing a move to the gateway [#planning-a-move-to-the-gateway-dry-run]
 
 ```bash
-hermes gateway migrate --backends
+sana gateway migrate --backends
 ```
 
-The dry run prints what moving this home's old `hermes dashboard` / `hermes serve` backend onto the
+The dry run prints what moving this home's old `sana dashboard` / `hermes serve` backend onto the
 gateway's Webapp would do. The command itself changes nothing: no file, unit, plist, config, `.env` or
 process. It reads `GET /api/health` and, when sign-in is required, `GET /api/auth/providers` for
 interactive sign-in choices. A failed provider-list read leaves those choices unknown. A backend from Hermes before v2026.7.30 has no `/api/health`: the dry run then
@@ -504,7 +504,7 @@ stays that address). It says whether sign-in is required, which `HERMES_DASHBOAR
 copied into `.env` (names only; values are never printed; one `.env` already sets is not copied, and a
 `.env` line that sets a sign-in setting as a `${VAR}` template reading a VAR from outside the `.env` blocks
 the move when the gateway's service would not start with the value VAR has for the old backend (a gateway
-service not installed yet is judged as `hermes gateway install` would write it: the user manager's
+service not installed yet is judged as `sana gateway install` would write it: the user manager's
 environment plus the unit's `Environment=` lines, or the LaunchAgent's variables), or when
 the old unit's `env` launcher sets VAR: put the literal value in `.env`, or set VAR where the gateway
 runs), the public URL it would copy into
@@ -525,10 +525,10 @@ Exit codes: 0 the move could run, or no old backend serves this home; 2 invalid 
 or a bind address or public URL the gateway would refuse);
 6 this kind of backend cannot be migrated automatically (Nix, s6 or another container, a systemd
 system unit, Windows, or a host where the gateway cannot be a service). Exit 6 prints the steps to do
-it by hand, one per line, each `hermes` command naming this home (`hermes -p PROFILE ...`; for the default
-home `hermes -p default ...`, so an agent chosen with `hermes profile use` does not redirect it; under a
-Hermes root other than the standard one they also set it, e.g. `HERMES_HOME=/srv/team-hermes hermes -p work ...`, or
-`$env:HERMES_HOME='C:\Teams\hermes'; hermes -p work ...` in PowerShell). They stop the old backend first, then install, start or restart the gateway by the line `hermes
+it by hand, one per line, each `hermes` command naming this home (`sana -p PROFILE ...`; for the default
+home `sana -p default ...`, so an agent chosen with `sana profile use` does not redirect it; under a
+Hermes root other than the standard one they also set it, e.g. `SANA_HOME=/srv/team-hermes sana -p work ...`, or
+`$env:SANA_HOME='C:\Teams\hermes'; sana -p work ...` in PowerShell). They stop the old backend first, then install, start or restart the gateway by the line `hermes
 gateway status` prints (the steps quote it), and end with `hermes webapp --status`. A gateway that has just
 started takes a few seconds to serve the address; until then that prints "The gateway is not running", so
 wait a few seconds and run it again. A by-hand move passes the same checks as an automatic one: an address the gateway
@@ -538,16 +538,16 @@ planned: the dry run names that gateway and stops. When it cannot tell which gat
 (no service of its own and no running gateway serving it), it blocks and asks you to identify it. For a system unit only one line, `sudo
 systemctl disable --now UNIT`, needs root, and the next one shows the unit is no longer active. For Nix
 and containers the steps say what to change in the Nix configuration or the container definition
-instead (Nix refuses `hermes config set` on a managed install; the image ships the Webapp built). Where
-the gateway cannot be a service, the last step is `hermes gateway run`, for the supervisor you use. A
+instead (Nix refuses `sana config set` on a managed install; the image ships the Webapp built). Where
+the gateway cannot be a service, the last step is `sana gateway run`, for the supervisor you use. A
 stopped system unit counts for this home only when it runs as you (`User=`) and pins no other
-`HERMES_HOME`, judged by the environment systemd gives it (`Environment=`, then each `EnvironmentFile=`
+`SANA_HOME`, judged by the environment systemd gives it (`Environment=`, then each `EnvironmentFile=`
 in order, the later value winning); when a file it needs cannot be read, the dry run is blocked instead
-of guessing. An `env` launcher in its ExecStart (`/usr/bin/env HERMES_HOME=/srv/other hermes dashboard`)
+of guessing. An `env` launcher in its ExecStart (`/usr/bin/env SANA_HOME=/srv/other sana dashboard`)
 runs after that environment, and `systemctl show` joins its arguments with spaces, so the planner does
-not read values on that line: one that sets or unsets a home variable (`HERMES_HOME`, `HOME`), uses an
+not read values on that line: one that sets or unsets a home variable (`SANA_HOME`, `HOME`), uses an
 option that changes the environment as a whole (`-i`, `-S`) or one it does not know, or has a `$` anywhere
-but inside another variable's value (`-u ${DROP}`), blocks the dry run for that unit. Put `HERMES_HOME` in the unit's `Environment=` instead, or stop and disable that unit by
+but inside another variable's value (`-u ${DROP}`), blocks the dry run for that unit. Put `SANA_HOME` in the unit's `Environment=` instead, or stop and disable that unit by
 hand. A line that sets or unsets only other variables leaves the home to the unit's environment. A `.env`
 sign-in template that reads a variable from outside the `.env` blocks the move when that line sets that
 variable, or has a `-u`, `-C` or `-S` option at all, because the joined line does not show what those
@@ -561,11 +561,11 @@ LaunchAgent is planned like a systemd user unit.
 ### Moving a dashboard backend to the gateway [#moving-a-dashboard-backend-to-the-gateway]
 
 ```bash
-hermes gateway migrate --backends           # preview the move and check for blockers
-hermes gateway migrate --backends --apply   # make the move after reviewing the plan
+sana gateway migrate --backends           # preview the move and check for blockers
+sana gateway migrate --backends --apply   # make the move after reviewing the plan
 ```
 
-The gateway's Webapp takes over the **existing address** of `hermes dashboard` or `hermes serve`.
+The gateway's Webapp takes over the **existing address** of `sana dashboard` or `hermes serve`.
 If the dashboard runs on `:9119` and the Webapp already runs on `:9120`, the Webapp moves to
 `:9119`. If you chose a custom host or port for the old backend, the Webapp uses that instead.
 New installs that never ran either backend default to `:9120` and need no migration.
@@ -575,14 +575,14 @@ already works on `:9119`, Hermes sets aside any stale Webapp registration for `:
 that client. Otherwise it uses the Web Access registration. A rollback or `--restore` restores the
 previous Webapp settings and any registration Hermes set aside.
 
-Use `hermes gateway migrate --backends --status` to check the current or last run, or
-`hermes gateway migrate --backends --restore` to undo a finished move. Add `-y`/`--yes` to skip
+Use `sana gateway migrate --backends --status` to check the current or last run, or
+`sana gateway migrate --backends --restore` to undo a finished move. Add `-y`/`--yes` to skip
 confirmation. `--dry-run` prevents changes even with `--apply`; the preview needs neither flag.
 
 #### What changes in the browser [#what-changes-in-the-browser]
 
 After a move, the old backend's address is served by the gateway's **Webapp**, the browser version of
-Hermes Desktop. The Web Dashboard is not served at that address any more, so its pages are not there:
+SANA Desktop. The Web Dashboard is not served at that address any more, so its pages are not there:
 Chat, Sessions, Files, Analytics, Models, Logs, Cron, Skills, Plugins, MCP, Channels, Webhooks, Pairing,
 Profiles, Config, Keys and System. The Webapp is a different interface with its own layout.
 
@@ -596,27 +596,27 @@ How you get in afterwards depends on the address (details in
   through a one-use link.
 
 The dry run's last lines and the **Move** card with its confirmation say this before anything changes.
-The `hermes update` notice says that the address will serve the Webapp and points at the dry run.
+The `sana update` notice says that the address will serve the Webapp and points at the dry run.
 
 An agent that Hermes Cloud runs (the Portal sets `HERMES_HOSTING=nous_cloud`) is never moved: the dry run, `--apply` and the **Move** card answer "This agent is run by Hermes Cloud, whose Portal uses its dashboard, so it is not moved to the gateway here." and change nothing (exit 6); `--restore` and `--status` work as usual.
 
 #### Keeping or restoring the dashboard [#keeping-or-restoring-the-dashboard]
 
 - **To keep the Web Dashboard at its address, do not move it.** Nothing moves by itself: the move runs
-  only when you run `--apply` or confirm the **Move** card, and `hermes update` only prints a notice.
-- **To undo a finished move**, run `hermes gateway migrate --backends --restore`. It puts back
+  only when you run `--apply` or confirm the **Move** card, and `sana update` only prints a notice.
+- **To undo a finished move**, run `sana gateway migrate --backends --restore`. It puts back
   `config.yaml` and `.env` from the backups, the gateway service as it was, and the old backend on its
   address with the enablement it had. It refuses when one of those files changed after the move (see
   below). `--restore` undoes a move the command carried out: a move done by hand (the steps the plan
   prints where it cannot carry out the move itself) has no record to restore from.
-- **After a move, `hermes dashboard` cannot start on the gateway's port**: it names the gateway and exits
+- **After a move, `sana dashboard` cannot start on the gateway's port**: it names the gateway and exits
   78. Its message offers `--port <other>` to run it beside the gateway. A dashboard started that way is a
   server of its own: a second copy of Hermes that runs its own chats, apart from the gateway, and
-  `hermes update` names a running one as an old backend again. The old unit stays stopped and disabled,
+  `sana update` names a running one as an old backend again. The old unit stays stopped and disabled,
   so such a dashboard needs its own launcher.
 - **If an earlier migration left the Webapp on its own port** and the old dashboard address no
-  longer answers, run `hermes gateway migrate --backends --restore` first. Then preview with
-  `hermes gateway migrate --backends` and reapply with `hermes gateway migrate --backends --apply`
+  longer answers, run `sana gateway migrate --backends --restore` first. Then preview with
+  `sana gateway migrate --backends` and reapply with `sana gateway migrate --backends --apply`
   to use the old backend's address.
 
 The gateway does not serve the dashboard's pages itself, at the moved address or beside the Webapp.
@@ -627,7 +627,7 @@ gateway adds beside it for this machine's own clients) and same port. Before cha
 the current state in `backend_migration.json` in the home, with mode-600 backups of `config.yaml` and
 `.env`. Then it builds the Webapp bundle if it is missing, copies `HERMES_DASHBOARD_*` sign-in settings
 that exist only in the old unit's environment into `.env` (names are printed, values never), installs the
-gateway as a user service (`hermes gateway install`, which also tries to enable lingering; a launchd agent
+gateway as a user service (`sana gateway install`, which also tries to enable lingering; a launchd agent
 on macOS), stops and disables the old unit (its file is kept; a drop-in `UNIT.d/hermes-migrated.conf` with
 `RestartPreventExitStatus=78` makes a later manual start exit once and stay down), starts the gateway and
 checks every address it now listens on within 300 seconds: `/api/status` answers from the gateway and the
@@ -678,7 +678,7 @@ backend down (exit 5) and prints the `--restore` command to run from a terminal.
 On macOS the old backend's LaunchAgent is booted out, disabled (`launchctl disable gui/UID/LABEL`) and its plist
 renamed to `.disabled`, so neither the next login nor a later `launchctl bootstrap` starts it; `--restore` and a
 rollback undo all three.
-After a migration, `hermes update` leaves the stopped old backend stopped, and a second `--apply` says
+After a migration, `sana update` leaves the stopped old backend stopped, and a second `--apply` says
 there is nothing to migrate.
 
 The plan's "The move also" list (JSON `takes_over`) names what the move stops or replaces besides the old
@@ -686,8 +686,8 @@ backend:
 
 - **A legacy `hermes.service`** (a user unit from a pre-rename install that serves this home) is replaced by
   the gateway service. Its own `Environment=` and `EnvironmentFile=` lines are kept in a mode-600
-  `hermes-gateway.service.d/hermes-legacy-environment.conf` drop-in (without the ones the gateway unit sets
-  itself: `HOME`, `PATH`, `HERMES_HOME`, ...), and a private copy of its unit file is kept in
+  `sana-gateway.service.d/hermes-legacy-environment.conf` drop-in (without the ones the gateway unit sets
+  itself: `HOME`, `PATH`, `SANA_HOME`, ...), and a private copy of its unit file is kept in
   `backend_migration/`. Bot tokens and pairings live in the home, so no messaging platform signs in again. A
   rollback or `--restore` removes the drop-in and puts the unit back, enabled and running as it was.
 - **A gateway of this home running outside its service** is stopped right after the old backend, and the
@@ -704,7 +704,7 @@ The dashboard's **Move** confirmation lists any replies or gateways it would sto
 move allows those interruptions. Other blockers still disable the button. If the old backend changes
 between the check and the move, preview again before retrying.
 
-Commands printed by the migration name this agent (`hermes -p NAME ...`). `--status` lists any
+Commands printed by the migration name this agent (`sana -p NAME ...`). `--status` lists any
 manual steps needed after an incomplete rollback. Only one run (apply, restore, or the rollback of an
 interrupted run) can change a home at a time: a second one started meanwhile exits 3 with "already
 running" and changes nothing (the dashboard's buttons answer 409); `--status` and the preview never wait for it.
@@ -715,7 +715,7 @@ migrated automatically (Nix, s6/containers, a systemd system unit, Windows; the 
 command per line, and for a system unit only one of them, `sudo systemctl disable --now UNIT`, needs
 root). On Windows the report names the Task Scheduler task or Startup-folder entry that starts the old
 backend, and the steps end and disable that task (`schtasks /End`, `schtasks /Change ... /DISABLE`) or set
-the entry aside before `hermes gateway install`; they run as typed in PowerShell or Command Prompt.
+the entry aside before `sana gateway install`; they run as typed in PowerShell or Command Prompt.
 
 The dashboard's **System** page offers the same move as a **Move to a single Hermes** card. The card
 appears only when an older server serves the home of the agent the dashboard manages, or when the
@@ -732,14 +732,14 @@ dashboard's pages, and give the `--restore` command that undoes a finished move.
 move started from another window, follows the run already going instead of starting another. When
 nothing confirms that the move started (the start request gets no answer, or the background run does
 not report in time), the card says the outcome is not known and gives the
-`hermes -p PROFILE gateway migrate --backends --status` command. It reports that the move did not start
+`sana -p PROFILE gateway migrate --backends --status` command. It reports that the move did not start
 only when the run recorded why. After a finished move it gives the `--restore` command for undoing it,
 and for a run whose process died part-way it gives the same command as the way back. Every command the
 card shows names the agent. The card asks the server for the plan once per page load. The server
 answers repeated loads for five minutes from one scan of this machine's processes and units, and
 starting a move or an undo always scans again.
 
-The card uses four routes, which other clients (Hermes Desktop's Web Access banner) use too:
+The card uses four routes, which other clients (SANA Desktop's Web Access banner) use too:
 `GET /api/gateway/migrate/backends/plan`, `POST .../apply`, `POST .../restore` and `GET .../status`.
 Each takes `?profile=NAME` and acts on that agent's home, or on the server's own home without it. An
 agent this server does not have gets a 404 with `"error": "unknown_profile"` and never falls back to
@@ -752,13 +752,13 @@ unfinished, a home already migrated, and a run that could not be started outside
 (`not_started`) get a 409, and so does an `apply` whose `expect` (the plan's opaque `expect_token`) no longer
 matches the server's fresh plan (`plan_changed`, with that plan); the background run checks the token again before it changes anything. A `running` status also says whether the run's process is still
 `alive`. Commands in the answers name the agent, spelled as the CLI prints them (an agent outside
-the standard root keeps its `HERMES_HOME=…` pin; plan and status carry the status and restore commands
+the standard root keeps its `SANA_HOME=…` pin; plan and status carry the status and restore commands
 as `commands`), and no answer carries a URL's user name or password.
 
 Where the command exits 6, the move is done by hand: [Docker and Compose](../docker.md#moving-a-dashboard-backend-to-the-gateway),
 [Nix](../../getting-started/nix-setup.md#moving-the-backend-to-the-gateway),
 [Windows](../windows-native.md#moving-a-dashboard-backend-to-the-gateway). There `--apply` prints the same steps and exits 6. When the command exits 3 instead, something blocks the move and it
-prints no steps: fix what it names and run it again. After an update, `hermes update` names an old backend that
+prints no steps: fix what it names and run it again. After an update, `sana update` names an old backend that
 still serves this agent and points at the dry run; it changes nothing itself. A backend still running a Hermes
 older than v2026.7.30 has no `/api/health`, so the dry run stops and says to restart that backend with the updated
 hermes first, then run the dry run again.
@@ -791,7 +791,7 @@ You → /reload
   Reloaded .env (3 var(s) updated)
 ```
 
-This re-reads `~/.hermes/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
+This re-reads `~/.sana/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
 
 ## REST API
 
@@ -805,7 +805,7 @@ The management endpoint families — `/api/config`, `/api/env`, `/api/skills`,
 `/api/ops/debug-share`, `/api/learning/{graph,node}`, and `/api/dashboard/plugins/hub` —
 accept an optional `?profile=<name>` query parameter (or `"profile"` in the
 JSON body for writes) that scopes the read/write to that agent's
-`HERMES_HOME`. Omitted = the dashboard's own agent. Unknown agent names
+`SANA_HOME`. Omitted = the dashboard's own agent. Unknown agent names
 return `404`. The `/api/pty` WebSocket accepts the same parameter to spawn
 a chat under the selected agent.
 :::
@@ -839,7 +839,7 @@ The response also carries two advisory resource blocks (they never affect the
   numbers but degrade `pressure` to `unknown`, so a dead gateway's last
   sample can't masquerade as a live reading.
 - **`disk`** — a live `shutil.disk_usage()` sample of the volume holding
-  `~/.hermes`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
+  `~/.sana`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
   `sampled_at`. Pressure is `elevated` below 512 MB free (or ≥85% used with
   under 4 GB headroom) and `critical` below 256 MB free (or ≥95% used with
   under 1 GB headroom).
@@ -930,7 +930,7 @@ bypass the per-session revision fence, so they are **offline maintenance**: they
 agent's exclusive `gateway.lock`. While that agent's gateway is running they return
 `409` with `Exclusive maintenance refused: Gateway runtime already owns profile <home>.
 Drain and stop the gateway, then retry.` and change nothing. Stop the gateway
-(`hermes gateway stop`), run the maintenance call, then start it again. `dry_run` prune
+(`sana gateway stop`), run the maintenance call, then start it again. `dry_run` prune
 and every read endpoint keep working against a live gateway. The Desktop's one-shot legacy
 owner backfill treats this `409` as the steady state of an attached gateway (like a backend
 without the route) and does not retry it on every sidebar refresh.
@@ -1038,7 +1038,7 @@ same auth gate as the rest of `/api/`.
 
 Authentication and remote sign-in setup now live on the dedicated **[Webapp Authentication](./webapp-auth.md)** page.
 
-Use `hermes webapp` to configure and serve authenticated remote access — do not use `hermes dashboard` for auth setup:
+Use `hermes webapp` to configure and serve authenticated remote access — do not use `sana dashboard` for auth setup:
 
 - **Nous Portal OAuth (LAN / Tailscale or HTTPS reverse proxy / tunnel):** `hermes webapp register` — see [Webapp Authentication → Nous Research](./webapp-auth.md#nous-research).
 - **Username and password (trusted LAN / VPN only):** `hermes webapp password` — see [Webapp Authentication → Username and password](./webapp-auth.md#username-password).
@@ -1046,12 +1046,12 @@ Use `hermes webapp` to configure and serve authenticated remote access — do no
 - **Deployment session token (`HERMES_DASHBOARD_SESSION_TOKEN`):** see [Webapp Authentication → Deployment session token](./webapp-auth.md#deployment-session-token).
 - **Public URL (`webapp.public_url`), `dashboard.trusted_proxies`, custom `DashboardAuthProvider` plugins, bearer/drain auth, and `/api/peer` passes:** see [Webapp Authentication](./webapp-auth.md).
 
-For connecting Hermes Desktop to a remote machine, see [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend) and [Webapp Authentication](./webapp-auth.md).
+For connecting SANA Desktop to a remote machine, see [Desktop → Connecting to a remote backend](../desktop.md#connecting-to-a-remote-backend) and [Webapp Authentication](./webapp-auth.md).
 ## CORS
 
 The web server grants CORS, and accepts browser WebSocket upgrades, only for its own origin: a
 loopback origin (`localhost`, `127.0.0.1`, `[::1]`) on the port the server is bound to. That is
-`http://127.0.0.1:9119` for a default `hermes dashboard`, the `--port` you chose, or the ephemeral
+`http://127.0.0.1:9119` for a default `sana dashboard`, the `--port` you chose, or the ephemeral
 port a Desktop backend binds. The packaged desktop app loads from `file://` and is not affected.
 
 A backend spawned by a desktop dev build also trusts that build's own renderer (the loopback
@@ -1085,7 +1085,7 @@ If you're contributing to the web dashboard frontend:
 
 ```bash
 # Terminal 1: start the backend API
-hermes dashboard --no-open
+sana dashboard --no-open
 
 # Terminal 2: start the Vite dev server with HMR
 cd web/
@@ -1101,7 +1101,7 @@ The build is CPU- and memory-intensive (Vite 8's Rust-native Rolldown bundler pa
 
 ## Automatic Build on Update
 
-When you run `hermes update`, the web frontend is automatically rebuilt with the Node and pnpm Hermes provisions. This keeps the dashboard in sync with code updates. If the update cannot provision them (for example with lazy installs disabled), it skips the frontend build and `hermes dashboard` will build it on first launch.
+When you run `sana update`, the web frontend is automatically rebuilt with the Node and pnpm Hermes provisions. This keeps the dashboard in sync with code updates. If the update cannot provision them (for example with lazy installs disabled), it skips the frontend build and `sana dashboard` will build it on first launch.
 
 ## Themes & plugins
 

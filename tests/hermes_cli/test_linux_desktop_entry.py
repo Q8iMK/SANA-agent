@@ -20,7 +20,7 @@ def xdg_home(tmp_path, monkeypatch) -> Path:
     data_home = tmp_path / "xdg-data"
     monkeypatch.setenv("XDG_DATA_HOME", str(data_home))
     # Isolate the known-wrapper probe too: tests must never see the real
-    # ~/.local/bin/hermes on the dev machine.
+    # ~/.local/bin/sana on the dev machine.
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(lde.sys, "platform", "linux")
     return data_home
@@ -155,7 +155,7 @@ def test_install_icon_copy_failure_falls_back_to_absolute(
 def test_installed_entry_is_executable(tmp_path, xdg_home, monkeypatch):
     root = _make_project(tmp_path)
     monkeypatch.setattr(
-        "hermes_cli.relaunch.resolve_hermes_bin", lambda: "/usr/bin/hermes"
+        "hermes_cli.relaunch.resolve_hermes_bin", lambda: "/usr/bin/sana"
     )
     monkeypatch.setattr(lde, "refresh_desktop_databases", lambda _dir: [])
 
@@ -575,7 +575,7 @@ def test_exec_rejects_known_wrapper_from_another_checkout(
 ):
     """A known-location wrapper that targets a DIFFERENT checkout is skipped.
 
-    On machines with multiple installs over time, ~/.local/bin/hermes may
+    On machines with multiple installs over time, ~/.local/bin/sana may
     belong to another checkout. Persisting it would make the entry stable
     but silently point at that other installation — the failure class the
     aidiyet check exists to prevent. The runnable module fallback must win
@@ -626,25 +626,25 @@ def test_exec_rejects_known_wrapper_from_another_checkout(
         pytest.param(
             "user",
             {},
-            "HOME-SET-BY-TEST/.local/bin/hermes",
+            "HOME-SET-BY-TEST/.local/bin/sana",
             id="user-layout",
         ),
         pytest.param(
             "termux",
             {"PREFIX": "PREFIX-SET-BY-TEST"},
-            "PREFIX-SET-BY-TEST/bin/hermes",
+            "PREFIX-SET-BY-TEST/bin/sana",
             id="termux-prefix-first",
         ),
         pytest.param(
             "root-fhs",
             {"__EUID0__": "1"},
-            "/usr/local/bin/hermes",
+            "/usr/local/bin/sana",
             id="root-fhs",
         ),
         pytest.param(
             "non-root-no-fhs",
             {"__EUID0__": "0"},
-            "HOME-SET-BY-TEST/.local/bin/hermes",
+            "HOME-SET-BY-TEST/.local/bin/sana",
             id="non-root-excludes-fhs",
         ),
     ],
@@ -677,12 +677,12 @@ def test_known_wrapper_candidates_cover_installer_layouts(
         assert candidates[0] == expected_resolved
     if layout == "root-fhs":
         # Root FHS outranks the user layout.
-        assert candidates.index("/usr/local/bin/hermes") < candidates.index(
-            f"{sentinel_home}/.local/bin/hermes"
+        assert candidates.index("/usr/local/bin/sana") < candidates.index(
+            f"{sentinel_home}/.local/bin/sana"
         )
     if layout == "non-root-no-fhs":
         # Non-root euid: /usr/local/bin must be excluded outright.
-        assert "/usr/local/bin/hermes" not in candidates
+        assert "/usr/local/bin/sana" not in candidates
 
 
 def test_installed_entry_carries_the_window_app_id(tmp_path, xdg_home, monkeypatch):
@@ -768,7 +768,7 @@ def test_install_opt_out_preserves_the_legacy_entry(tmp_path, xdg_home, monkeypa
     """
     hermes_home = tmp_path / "hermes-home"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     (hermes_home / "config.yaml").write_text(
         "desktop:\n  manage_launcher_entry: false\n", encoding="utf-8"
     )
@@ -811,7 +811,7 @@ def test_app_id_matches_the_desktop_build_identity():
 def test_install_is_idempotent_and_skips_cache_refresh(tmp_path, xdg_home, monkeypatch):
     root = _make_project(tmp_path)
     monkeypatch.setattr(
-        "hermes_cli.relaunch.resolve_hermes_bin", lambda: "/usr/bin/hermes"
+        "hermes_cli.relaunch.resolve_hermes_bin", lambda: "/usr/bin/sana"
     )
     calls: list[Path] = []
     monkeypatch.setattr(
@@ -830,7 +830,7 @@ def test_install_without_source_icon_uses_themed_name(tmp_path, xdg_home, monkey
     root = tmp_path / "hermes-agent"
     root.mkdir()
     monkeypatch.setattr(
-        "hermes_cli.relaunch.resolve_hermes_bin", lambda: "/usr/bin/hermes"
+        "hermes_cli.relaunch.resolve_hermes_bin", lambda: "/usr/bin/sana"
     )
     monkeypatch.setattr(lde, "refresh_desktop_databases", lambda _dir: [])
 
@@ -1398,11 +1398,11 @@ def test_capability_follows_wrapper_to_its_target(tmp_path):
     full_tree = _full_tree(tmp_path)
     bad_wrapper = _write_script(
         tmp_path / "shims" / "hermes",
-        f'#!/usr/bin/env bash\nexec "{env_tree}/venv/bin/hermes" "$@"\n',
+        f'#!/usr/bin/env bash\nexec "{env_tree}/venv/bin/sana" "$@"\n',
     )
     good_wrapper = _write_script(
         tmp_path / "shims" / "hermes-good",
-        f'#!/usr/bin/env bash\nexec "{full_tree}/venv/bin/hermes" "$@"\n',
+        f'#!/usr/bin/env bash\nexec "{full_tree}/venv/bin/sana" "$@"\n',
     )
     assert lde._can_serve_desktop(str(bad_wrapper)) is False
     assert lde._can_serve_desktop(str(good_wrapper)) is True
@@ -1414,7 +1414,7 @@ def test_resolver_skips_incapable_primary_for_wrapper(tmp_path, xdg_home):
     checkout = _full_tree(tmp_path, "checkout")
     wrapper = _write_script(
         tmp_path / ".local" / "bin" / "hermes",
-        f'#!/usr/bin/env bash\nexec "{checkout}/venv/bin/hermes" "$@"\n',
+        f'#!/usr/bin/env bash\nexec "{checkout}/venv/bin/sana" "$@"\n',
     )
     resolution = lde._resolve_hermes_bin_for_desktop_entry(
         resolve_fn=lambda: str(env_tree / "venv" / "bin" / "hermes"),
@@ -1473,7 +1473,7 @@ def test_install_through_wrapper_when_primary_is_incapable(tmp_path, xdg_home, m
     env_tree = _env_shaped_tree(tmp_path)
     wrapper = _write_script(
         tmp_path / ".local" / "bin" / "hermes",
-        f'#!/usr/bin/env bash\nexec "{root}/venv/bin/hermes" "$@"\n',
+        f'#!/usr/bin/env bash\nexec "{root}/venv/bin/sana" "$@"\n',
     )
     monkeypatch.setattr(lde, "_launcher_entry_management_enabled", lambda: True)
     monkeypatch.setattr(

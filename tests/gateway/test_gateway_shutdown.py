@@ -485,7 +485,7 @@ def _run_stop_child(tmp_path, ending):
     env = {key: value for key, value in os.environ.items() if key != "PYTEST_CURRENT_TEST"}  # arms it
     managed = tmp_path / "managed"
     managed.mkdir()
-    env.update(HERMES_HOME=str(home), HERMES_MANAGED_DIR=str(managed), HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"),
+    env.update(SANA_HOME=str(home), HERMES_MANAGED_DIR=str(managed), HERMES_GATEWAY_LOCK_DIR=str(tmp_path / "locks"),
                PYTHONIOENCODING="utf-8")
     return subprocess.run([sys.executable, str(child), repo_root, ending], cwd=tmp_path, env=env,
                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",

@@ -82,7 +82,7 @@ def test_sessions_delete_with_unfinished_turn_points_to_discard(tmp_path, monkey
     from tests.fixtures.storage_read import session_row
     from tests.fixtures.storage_seed import seed_session
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     with open_persistence(profile_scope(home=tmp_path)) as store:
         seed_session(store, 's1', 'cli')
         epoch = store.runtime.begin_epoch(instance_id='a')

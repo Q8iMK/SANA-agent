@@ -27,7 +27,7 @@ def test_entry_imports_from_cwd_with_colliding_packages(tmp_path):
     # Source importable via PYTHONPATH; CWD ('') still precedes it on sys.path
     # for ``-c``, so the shadow (and thus the guard) is exercised.
     env["PYTHONPATH"] = str(PROJECT_ROOT)
-    env["HERMES_HOME"] = str(tmp_path / "hermes_home")
+    env["SANA_HOME"] = str(tmp_path / "hermes_home")
 
     result = subprocess.run(
         [sys.executable, "-c", "import tui_gateway.entry"],

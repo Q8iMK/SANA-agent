@@ -20,7 +20,7 @@ def test_owned_reply_paths(case, tmp_path, monkeypatch):
     from agent.turn_finalizer import _close_transcript_tail
     from gateway.reply_delivery import settle_local_reply
     from tests.agent.test_hold_stream_agent import _text_after_tool_call
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     script = _text_after_tool_call() if case == 'post-tool' else [Text('Normal answer.')]
     with FakeLLMServer(script) as server:
         write_hermes_home(tmp_path, server.base_url)
@@ -75,7 +75,7 @@ def test_codex_commentary_rows_share_the_completed_turn_verdict(tmp_path, monkey
     from agent.transports.codex_app_server_session import CodexAppServerSession, TurnResult
     from gateway.reply_delivery import settle_local_reply
     from tests.agent.test_codex_app_server_integration import _make_codex_agent
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setattr(CodexAppServerSession, 'ensure_started', lambda self: 'fixture-thread')
     def run_turn(self, user_input, **kwargs):
         return TurnResult(final_text='Final answer.', projected_messages=[

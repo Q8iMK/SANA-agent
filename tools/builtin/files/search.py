@@ -847,7 +847,7 @@ class Searcher:
         return f"\\( {terms} \\) -prune"
 
     def _root_under_hidden_dir(self, path: str) -> bool:
-        """True when the search root or any ancestor is dot-named (``~/.hermes/skills``)."""
+        """True when the search root or any ancestor is dot-named (``~/.sana/skills``)."""
         root = _normalized_filename_search_root(self.shell.env, path or ".", self.shell.init_cwd)
         return any(part.startswith(".") and part not in (".", "..") for part in root.replace("\\", "/").split("/"))
 
@@ -1549,7 +1549,7 @@ class Searcher:
         protected_paths = self._protected_prune_paths(path)
         # grep applies --exclude-dir='.*' to the command-line root too (GNU grep: to
         # every component of it), so a search rooted under a hidden dir such as
-        # ~/.hermes returns nothing (#18473); find's -prune only sees descendants.
+        # ~/.sana returns nothing (#18473); find's -prune only sees descendants.
         if protected_paths or self._root_under_hidden_dir(path):
             return self._search_with_grep_pruned(
                 pattern, path, file_glob, limit, offset, output_mode, context, protected_paths)

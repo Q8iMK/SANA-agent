@@ -16,7 +16,7 @@ _SMALL_PROMPT = {"model": "gpt-5.5", "input": [{"role": "user", "content": "x" *
 
 
 def _codex_agent(tmp_path: Path, monkeypatch, effort: str, *, enabled: bool = True):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / ".env").write_text("", encoding="utf-8")
     (tmp_path / "config.yaml").write_text("{}\n", encoding="utf-8")
     for var in ("HERMES_API_CALL_STALE_TIMEOUT", "HERMES_CODEX_TTFB_TIMEOUT_SECONDS",

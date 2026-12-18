@@ -19,7 +19,7 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/NousResearch/hermes-agent.git"
+_OFFICIAL_URL = "https://github.com/Q8iMK/SANA-agent.git"
 
 
 def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
@@ -29,7 +29,7 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
     from hermes_cli import web_server_profiles
     from hermes_cli.web_routers import actions
 
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: repo)
     monkeypatch.setattr(actions, "_server_path", lambda _name: repo)
     monkeypatch.setattr(actions, "_dashboard_local_update_managed_externally", lambda: False)
@@ -51,14 +51,14 @@ def checkout_env(tmp_path, monkeypatch):
     from hermes_cli import github_api, source_check, source_releases
 
     fake_home = tmp_path / "userhome"
-    root = fake_home / ".hermes"
+    root = fake_home / ".sana"
     worker = root / "profiles" / "worker"
     worker.mkdir(parents=True)
 
     monkeypatch.setattr(Path, "home", lambda: fake_home)
     monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: root)
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.delenv("HERMES_REVISION", raising=False)
     monkeypatch.delenv("HERMES_MANAGED", raising=False)
 
@@ -97,11 +97,11 @@ def checkout_env(tmp_path, monkeypatch):
     monkeypatch.setattr(source_check, "remote_git_run", local_remote_git_run)
 
     responses = {
-        "/repos/NousResearch/hermes-agent/releases/latest": (
+        "/repos/Q8iMK/SANA-agent/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/NousResearch/hermes-agent/commits/v0.23.6": (200, {"sha": release_sha}),
-        "/repos/NousResearch/hermes-agent/commits/main": (200, main_tip),
+        "/repos/Q8iMK/SANA-agent/commits/v0.23.6": (200, {"sha": release_sha}),
+        "/repos/Q8iMK/SANA-agent/commits/main": (200, main_tip),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -135,7 +135,7 @@ def checkout_env(tmp_path, monkeypatch):
     monkeypatch.setattr(github_api, "_gh_cli_token", lambda: None)
 
     canary_record = {
-        "schema": 1, "name": "canary", "repository": "NousResearch/hermes-agent",
+        "schema": 1, "name": "canary", "repository": "Q8iMK/SANA-agent",
         "policy": "preview", "state": "active", "identity": {}, "nextSequence": 2,
         "head": {"buildId": "canary-build", "sequence": 1},
     }
@@ -148,7 +148,7 @@ def checkout_env(tmp_path, monkeypatch):
                 "buildId": "canary-build",
                 "channel": "canary",
                 "sequence": 1,
-                "repository": "NousResearch/hermes-agent",
+                "repository": "Q8iMK/SANA-agent",
                 "commit": canary_sha,
                 "sourceVersion": "0.24.0",
                 "version": "0.24.0+canary.20261210T022429Z",
@@ -291,7 +291,7 @@ def test_external_update_lock_blocks_channel_switch_with_409(checkout_env, monke
     env = checkout_env
     client = _rest_client(env.repo, env.root, env.worker, monkeypatch)
 
-    # A separate process (e.g. CLI `hermes update`) holds UpdateLock for this checkout.
+    # A separate process (e.g. CLI `sana update`) holds UpdateLock for this checkout.
     # Run it in a real child process because UpdateLock is re-entrant within the same PID.
     holder = subprocess.Popen(
         [
@@ -312,7 +312,7 @@ def test_external_update_lock_blocks_channel_switch_with_409(checkout_env, monke
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        env={**os.environ, "HERMES_HOME": str(env.root)},
+        env={**os.environ, "SANA_HOME": str(env.root)},
     )
     try:
         assert holder.stdout is not None and holder.stdin is not None

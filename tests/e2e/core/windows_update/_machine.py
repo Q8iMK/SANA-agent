@@ -1,12 +1,12 @@
-"""A fresh Windows machine for the PR-time install.ps1 -> ``hermes update`` suite.
+"""A fresh Windows machine for the PR-time install.ps1 -> ``sana update`` suite.
 
 Every file here drives the REAL user entry points on a real Windows runner:
 
 * ``scripts/install.ps1 -NonInteractive`` (this checkout's script, run as a file from a
   directory that is not a project, like a user who downloaded it);
-* the ``hermes.exe`` it publishes in ``%LOCALAPPDATA%\\hermes\\bin`` for every later
+* the ``sana.exe`` it publishes in ``%LOCALAPPDATA%\\hermes\\bin`` for every later
   command (``--version``, one-shot turns, ``gateway run/status/stop``, ``update``);
-* ``hermes update --yes`` from HEAD to NEXT, a synthetic child of HEAD.
+* ``sana update --yes`` from HEAD to NEXT, a synthetic child of HEAD.
 
 Only external edges are replaced (tests/install/README.md, "The isolation trick"):
 
@@ -21,7 +21,7 @@ Tool and dependency downloads (uv, the managed Python, wheels, Node) use the net
 exactly like the real installer.
 
 Each machine is a fake user profile: ``USERPROFILE``/``HOME``/``LOCALAPPDATA``/``APPDATA``
-point inside it and ``HERMES_HOME`` is NOT set, so the installer and every ``hermes``
+point inside it and ``SANA_HOME`` is NOT set, so the installer and every ``hermes``
 command resolve the default ``%LOCALAPPDATA%\\hermes`` the way a real user's do. CI
 puts the profiles in ``C:\\Users`` itself (``HERMES_E2E_PROFILES_ROOT``): the checkout
 carries 159-character paths, so a profile any deeper than a real one would hit MAX_PATH
@@ -75,9 +75,9 @@ UPDATE_TIMEOUT = 1200.0
 CMD_TIMEOUT = 300.0
 GATEWAY_READY_TIMEOUT = 240.0
 CANONICAL_URLS = (
-    "https://github.com/NousResearch/hermes-agent.git",
-    "https://github.com/NousResearch/hermes-agent",
-    "git@github.com:NousResearch/hermes-agent.git",
+    "https://github.com/Q8iMK/SANA-agent.git",
+    "https://github.com/Q8iMK/SANA-agent",
+    "git@github.com:Q8iMK/SANA-agent.git",
 )
 NEXT_MARKER = ".hermes-e2e-next"
 # Captured before any machine strips PATH: harness plumbing (serve.git, rev-parse) only.
@@ -184,7 +184,7 @@ class Machine:
 
     @property
     def hermes_exe(self) -> Path:
-        return self.hermes_home / "bin" / "hermes.exe"
+        return self.hermes_home / "bin" / "sana.exe"
 
     @property
     def serve(self) -> Path:
@@ -484,7 +484,7 @@ class Machine:
             return {}
 
     def spawn_gateway(self, env_extra: dict[str, str] | None = None, *, as_user: bool = False) -> subprocess.Popen:
-        """``hermes gateway run`` through the published launcher, windowless and detached from
+        """``sana gateway run`` through the published launcher, windowless and detached from
         this console: the shape the Desktop / login item uses to host a gateway.
 
         ``as_user``: under a standard-user token, as a non-elevated login item / Desktop starts it."""
@@ -525,7 +525,7 @@ class Machine:
     # -- diagnostics ----------------------------------------------------------
 
     def owned_processes(self) -> list[Any]:
-        """Live processes of this machine: exe/cwd/argv under its root, or its HERMES_HOME."""
+        """Live processes of this machine: exe/cwd/argv under its root, or its SANA_HOME."""
         import psutil
 
         roots = {os.path.normcase(os.path.normpath(str(p))) for p in (self.root, self.profile)}
@@ -534,7 +534,7 @@ class Machine:
         for proc in live_processes(since=self.started):  # fresh handles: never a reused PID's cached one
             try:
                 env = {k.upper(): v for k, v in proc.environ().items()}
-                hh = os.path.normcase(os.path.normpath(env.get("HERMES_HOME", "") or "-"))
+                hh = os.path.normcase(os.path.normpath(env.get("SANA_HOME", "") or "-"))
                 blob = os.path.normcase(" ".join([proc.exe() or "", proc.cwd() or "", *proc.cmdline()]))
             except (psutil.Error, OSError):
                 continue
@@ -696,7 +696,7 @@ class Turn:
 
 
 def one_shot_turn(machine: Machine, srv: Any, label: str, *, as_user: bool = False) -> Turn:
-    """``hermes chat -q ... -Q`` through the published launcher against the loopback provider."""
+    """``sana chat -q ... -Q`` through the published launcher against the loopback provider."""
     from tests.e2e.core.windows._helpers import last_user
     from tests.fakes.fake_llm_provider import Text
 

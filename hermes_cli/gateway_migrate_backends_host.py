@@ -1,4 +1,4 @@
-"""Host operations for ``hermes gateway migrate --backends --apply/--restore``.
+"""Host operations for ``sana gateway migrate --backends --apply/--restore``.
 
 The plan (:mod:`hermes_cli.gateway_migrate_backends_plan`) and the engine
 (:mod:`hermes_cli.gateway_migrate_backends_apply`) reach the machine only through :class:`SystemHost`:
@@ -111,11 +111,11 @@ def unit_text_environment(text: str) -> tuple[dict[str, str], Optional[str]]:
 
 
 def _future_gateway_environment(kind: str) -> tuple[dict[str, str], Optional[str]]:
-    """The environment of the gateway service ``hermes gateway install`` would write for this home, and why it
+    """The environment of the gateway service ``sana gateway install`` would write for this home, and why it
     cannot be told: a systemd user unit gets the user manager's environment, then the ``Environment=`` lines
     of :func:`hermes_cli.gateway.generate_systemd_unit`; a LaunchAgent the ``EnvironmentVariables`` of
     :func:`hermes_cli.gateway_launchd.generate_launchd_plist`."""
-    service = "the gateway service `hermes gateway install` would write"
+    service = "the gateway service `sana gateway install` would write"
     if kind == "launchd":
         import plistlib
         from xml.parsers.expat import ExpatError
@@ -171,7 +171,7 @@ def _env_tokens(environment: str) -> dict[str, str]:
 
 
 #: Set by the gateway service's own unit (``gateway.generate_systemd_unit``): a legacy unit's values are not carried.
-_GATEWAY_UNIT_ENV = frozenset({"HOME", "USER", "LOGNAME", "PATH", "VIRTUAL_ENV", "HERMES_HOME", "HERMES_SUPERVISED_CHILD"})
+_GATEWAY_UNIT_ENV = frozenset({"HOME", "USER", "LOGNAME", "PATH", "VIRTUAL_ENV", "SANA_HOME", "HERMES_SUPERVISED_CHILD"})
 
 
 def _systemd_words(environment: str) -> list[str]:
@@ -195,7 +195,7 @@ def _systemd_words(environment: str) -> list[str]:
     return [*words, word] if word else words
 
 
-_HOME_KEYS = ("HERMES_HOME", "HOME", "HERMES_DATA_DIR_SUFFIX")  # the variables that decide a unit's home
+_HOME_KEYS = ("SANA_HOME", "HOME", "HERMES_DATA_DIR_SUFFIX")  # the variables that decide a unit's home
 _HOME_LINE = re.compile(r"^\s*(export\s+)?(" + "|".join(_HOME_KEYS) + r")\s*=(.*)$")
 
 
@@ -230,7 +230,7 @@ def _alive_markers(path, pid: int) -> Optional[int]:
 def _unit_file_syntax(path: str) -> Optional[str]:
     """Why *path* cannot be read the way systemd reads it, or None. systemd's EnvironmentFile= rules
     (systemd.exec(5)) differ from a Hermes ``.env`` for continuation lines, backslashes, quotes and a
-    ``#`` after the value, so a HERMES_HOME written with any of those is not guessed."""
+    ``#`` after the value, so a SANA_HOME written with any of those is not guessed."""
     with contextlib.suppress(OSError, UnicodeDecodeError):
         lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
         if any(line.rstrip().endswith("\\") for line in lines):
@@ -250,7 +250,7 @@ def run_quietly(fn):
     """Call *fn* with everything it prints captured: Python output and its children's (fds 1 and 2).
 
     The captured text is shown only when *fn* fails, before its exception propagates, so a step such
-    as ``hermes gateway install`` cannot fill the migration's output with its own "Next steps"."""
+    as ``sana gateway install`` cannot fill the migration's output with its own "Next steps"."""
     import io
     import sys
     import tempfile
@@ -283,15 +283,15 @@ def run_quietly(fn):
 def profile_args(home) -> list[str]:
     """``["-p", NAME]`` for the profile that owns *home* (``default`` for the root home), [] for a home
     that is no profile. Every re-launch and printed command carries it: without it a ``hermes`` started
-    with the root home re-reads the sticky ``hermes profile use`` choice and acts on another profile."""
+    with the root home re-reads the sticky ``sana profile use`` choice and acts on another profile."""
     from hermes_constants import profile_name_for_home
     name = profile_name_for_home(home) if home else None
     return ["-p", name] if name else []
 
 
 def _with_profile(argv: list[str], home: Path) -> list[str]:
-    """*argv* of a ``hermes dashboard``/``serve`` with this home's ``-p NAME`` before the subcommand
-    (unless it names a profile already): replayed without it, a sticky ``hermes profile use`` choice
+    """*argv* of a ``sana dashboard``/``serve`` with this home's ``-p NAME`` before the subcommand
+    (unless it names a profile already): replayed without it, a sticky ``sana profile use`` choice
     would start it for another profile."""
     from hermes_cli._parser import scan_profile_flag
     extra = profile_args(home)
@@ -339,7 +339,7 @@ def _staged_copy(path: Path, expect: Optional[str], *, private: bool = False):
 
 
 #: Windows refuses a rename over a file another process has open without delete sharing (a backend that
-#: `hermes update` just restarted reads config.yaml while it starts): Access is denied for a moment.
+#: `sana update` just restarted reads config.yaml while it starts): Access is denied for a moment.
 _WINDOWS_REPLACE_TRIES = 10
 
 
@@ -480,7 +480,7 @@ class SystemHost:
         """Whether this home is the default home of a process with *env* running as the caller: the
         platform default (``hermes_constants._platform_default_hermes_home``) of *env*'s own ``HOME`` and
         ``HERMES_DATA_DIR_SUFFIX``, its ``HOME`` defaulting to the account's passwd home, never this
-        shell's HOME or HERMES_HOME root (a unit started by systemd does not inherit them). None when
+        shell's HOME or SANA_HOME root (a unit started by systemd does not inherit them). None when
         *env*'s ``HOME`` is not a plain absolute path, so the default cannot be told."""
         from hermes_constants import _get_platform_default_hermes_home, _platform_default_hermes_home
         env = env or {}
@@ -526,7 +526,7 @@ class SystemHost:
                 files += [(path, flag == "yes") for path, flag in _ENV_FILE_ENTRY.findall(value)]
         for path, optional in files:
             if any(c in path for c in "*?["):  # systemd expands it; which files it matches is not read here
-                return env, f"its EnvironmentFile={path} is a pattern, so the files that set its HERMES_HOME are unknown"
+                return env, f"its EnvironmentFile={path} is a pattern, so the files that set its SANA_HOME are unknown"
             try:
                 Path(path).read_bytes()
             except FileNotFoundError:
@@ -808,7 +808,7 @@ class SystemHost:
         in memory), and why it cannot be told (None when it can): a systemd user service gets the user
         manager's environment, then its unit's ``Environment=`` and ``EnvironmentFile=``; a LaunchAgent its
         plist's ``EnvironmentVariables``. One not installed yet (a first move installs it) gets what
-        ``hermes gateway install`` would write: :func:`_future_gateway_environment`."""
+        ``sana gateway install`` would write: :func:`_future_gateway_environment`."""
         from hermes_cli import gateway as gw
         kind = self.gateway_kind()
         if kind == "systemd":
@@ -848,8 +848,8 @@ class SystemHost:
         return state
 
     def foreign_gateway_home(self) -> Optional[str]:
-        """The HERMES_HOME pinned by the gateway's unit or LaunchAgent when it belongs to ANOTHER home (two
-        homes can share ``hermes-gateway-NAME``: ``~/.hermes/profiles/NAME`` and ``/srv/x/profiles/NAME``),
+        """The SANA_HOME pinned by the gateway's unit or LaunchAgent when it belongs to ANOTHER home (two
+        homes can share ``sana-gateway-NAME``: ``~/.sana/profiles/NAME`` and ``/srv/x/profiles/NAME``),
         else None. Driving it would restart, stop or remove that home's gateway."""
         from hermes_cli import gateway as gw
         from hermes_cli import gateway_service_owner as owner
@@ -863,7 +863,7 @@ class SystemHost:
         return None
 
     def legacy_gateway_units(self) -> bool:
-        """Whether a legacy ``hermes.service`` exists: ``hermes gateway install`` would stop, disable and
+        """Whether a legacy ``hermes.service`` exists: ``sana gateway install`` would stop, disable and
         delete it, which no rollback or --restore could bring back."""
         from hermes_cli import gateway as gw
         return self.gateway_kind() == "systemd" and gw.has_legacy_hermes_units()
@@ -925,7 +925,7 @@ class SystemHost:
     def write_gateway_env_dropin(self, path: str, lines: list[str]) -> None:
         from hermes_cli.gateway_migrate_backends_apply import write_private_file
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        header = "# Written by `hermes gateway migrate --backends`: the environment of the legacy unit it replaced.\n"
+        header = "# Written by `sana gateway migrate --backends`: the environment of the legacy unit it replaced.\n"
         write_private_file(Path(path), (header + "[Service]\n" + "\n".join(lines) + "\n").encode("utf-8"))
         self.daemon_reload("user")
 
@@ -1034,7 +1034,7 @@ class SystemHost:
         return None
 
     def install_gateway(self) -> None:
-        """``hermes gateway install`` for the user (unit + enable + lingering), non-interactive."""
+        """``sana gateway install`` for the user (unit + enable + lingering), non-interactive."""
         from hermes_cli import gateway as gw
         if self.gateway_kind() == "windows":
             from hermes_cli.gateway_migrate_backends_windows import install_gateway
@@ -1050,7 +1050,7 @@ class SystemHost:
             try:
                 gw.systemd_install(system=False, non_interactive=True)
             except SystemExit as exc:
-                raise RuntimeError(f"hermes gateway install refused (exit {exc.code})") from None
+                raise RuntimeError(f"sana gateway install refused (exit {exc.code})") from None
         run_quietly(install)  # its own "Next steps" would contradict the migration's; shown on failure
         self._require(_systemctl("user", ["enable", gw.get_service_name()]), "enable the gateway service")
 
@@ -1080,7 +1080,7 @@ class SystemHost:
             before = ((read_manifest(self.home) or {}).get("gateway") or {}).get("launcher_files")
             if not isinstance(before, list):
                 raise RuntimeError("the migration record does not list the gateway's login item files from before "
-                                   "it, so none was removed; remove them with hermes gateway uninstall")
+                                   "it, so none was removed; remove them with sana gateway uninstall")
             uninstall_gateway(before)
             return
         self._refuse_foreign_gateway("uninstall")
@@ -1331,9 +1331,9 @@ class SystemHost:
     # sees the gateway on its port and exits 78 (configuration error); this drop-in makes systemd stop
     # there instead of looping under Restart=always.
     DROPIN_NAME = "hermes-migrated.conf"
-    DROPIN_TEXT = ("# Written by `hermes gateway migrate --backends`: the gateway serves this backend's address now.\n"
+    DROPIN_TEXT = ("# Written by `sana gateway migrate --backends`: the gateway serves this backend's address now.\n"
                    "# Started by hand, the old command exits 78 (configuration error) and is not restarted.\n"
-                   "# `hermes gateway migrate --backends --restore` removes this file.\n"
+                   "# `sana gateway migrate --backends --restore` removes this file.\n"
                    "[Service]\nRestartPreventExitStatus=78\n")
 
     def user_unit_dir(self) -> Path:
@@ -1378,13 +1378,13 @@ class SystemHost:
         from terminal_backends.local import build_subprocess_env
         # The caller's env unscrubbed (the run reads the same credentials), pinned to this home.
         env = build_subprocess_env(scrub_secrets=False, inherit_profile_home=False,
-                                   extra={"HERMES_HOME": str(self.home)})
+                                   extra={"SANA_HOME": str(self.home)})
         unit = f"{DETACHED_UNIT_PREFIX}{int(time.time())}"
         systemd_run = locate_command("systemd-run").command  # a tuple: () when missing, else (path,)
         if systemd_run and self.gateway_kind() == "systemd":
             cmd = [*systemd_run, "--user", "--collect", f"--unit={unit}", "--quiet",
                    f"--property=StandardOutput=append:{log}", f"--property=StandardError=append:{log}",
-                   *(f"--setenv={k}={env[k]}" for k in ("HERMES_HOME", "PATH") if k in env),
+                   *(f"--setenv={k}={env[k]}" for k in ("SANA_HOME", "PATH") if k in env),
                    *argv]
             res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                  timeout=30, check=False)

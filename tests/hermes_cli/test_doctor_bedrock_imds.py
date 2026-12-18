@@ -1,4 +1,4 @@
-"""``hermes doctor`` on an EC2 host whose Bedrock credential is the instance role (#153434).
+"""``sana doctor`` on an EC2 host whose Bedrock credential is the instance role (#153434).
 
 Doctor disables boto3's instance-metadata lookup so non-AWS users don't wait on 169.254.169.254. When
 Bedrock is the configured provider or a fallback, that lookup is how an instance-role host finds its
@@ -48,7 +48,7 @@ def _instance_role_host(monkeypatch, provider: str, fallback: str = ""):
     config = f"model:\n  provider: {provider}\n  default: anthropic.claude-sonnet-5\n"
     if fallback:
         config += f"fallback_providers:\n  - provider: {fallback}\n    model: anthropic.claude-sonnet-5\n"
-    (get_hermes_home() / "config.yaml").write_text(config, encoding="utf-8")  # the suite's temp HERMES_HOME
+    (get_hermes_home() / "config.yaml").write_text(config, encoding="utf-8")  # the suite's temp SANA_HOME
 
 
 # "aws" is an alias of bedrock; the fallback row is a host whose primary is elsewhere but whose fallback is Bedrock.

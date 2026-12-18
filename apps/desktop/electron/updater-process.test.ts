@@ -151,7 +151,7 @@ test('resolveStagedUpdaterBinary hands Windows the staged installer it finds', (
 })
 
 test('resolveStagedUpdaterBinary returns null off Windows even when hermes-setup is staged (#74836)', () => {
-  const home = '/Users/hermes/.hermes'
+  const home = '/Users/hermes/.sana'
   let probes = 0
 
   const resolved = resolveStagedUpdaterBinary(home, {
@@ -216,7 +216,7 @@ test('resolveUpdateScriptHandoff returns null when the checkout predates the scr
 })
 
 test('resolveUpdateScriptHandoff is Windows-only (POSIX updates in place)', () => {
-  const handoff = resolveUpdateScriptHandoff('/home/hermes/.hermes/hermes-agent', {
+  const handoff = resolveUpdateScriptHandoff('/home/hermes/.sana/hermes-agent', {
     isWindows: false,
     fileExists: () => true
   })
@@ -301,7 +301,7 @@ if (!$NoGateway -or $DesktopPid -ne 42 -or $env:HERMES_UPDATE_HANDOFF) { exit 3 
 )
 
 test('resolvePosixScriptHandoff returns the bash recipe when the script exists', () => {
-  const root = '/home/hermes/.hermes/hermes-agent'
+  const root = '/home/hermes/.sana/hermes-agent'
   const expected = path.join(root, 'scripts', 'desktop-update', 'posix.sh')
 
   const handoff = resolvePosixScriptHandoff(root, {
@@ -315,7 +315,7 @@ test('resolvePosixScriptHandoff returns the bash recipe when the script exists',
 })
 
 test('resolvePosixScriptHandoff is null when the checkout predates the script', () => {
-  const handoff = resolvePosixScriptHandoff('/home/hermes/.hermes/hermes-agent', {
+  const handoff = resolvePosixScriptHandoff('/home/hermes/.sana/hermes-agent', {
     isWindows: false,
     fileExists: () => false
   })
@@ -525,7 +525,7 @@ test('observeUpdaterHandoff settles ok for children without an event interface',
 test.skipIf(process.platform === 'win32')('launcherInstallDirectory returns the root the launcher reports', async () => {
   const dir = await realpathMkdtemp('launcher-install-')
   const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'hermes-agent')).then(() => path.join(dir, 'hermes-agent')))
-  const launcher = await writeLauncher(dir, `printf 'Hermes Agent v0.22.1\\nInstall directory: ${reported}\\n'`)
+  const launcher = await writeLauncher(dir, `printf 'SANA Agent v0.22.1\\nInstall directory: ${reported}\\n'`)
 
   assert.equal(launcherInstallDirectory(launcher), reported)
 })
@@ -533,7 +533,7 @@ test.skipIf(process.platform === 'win32')('launcherInstallDirectory returns the 
 test.skipIf(process.platform === 'win32')('launcherInstallDirectory stays null when the launcher reports nothing', async () => {
   const dir = await realpathMkdtemp('launcher-install-')
 
-  for (const body of ["printf 'Hermes Agent v0.22.1\\n'", 'exit 3']) {
+  for (const body of ["printf 'SANA Agent v0.22.1\\n'", 'exit 3']) {
     const launcher = await writeLauncher(dir, body)
 
     assert.equal(launcherInstallDirectory(launcher), null)
@@ -567,7 +567,7 @@ test.skipIf(process.platform === 'win32')('launcherInstallRoot caches a miss for
   const dir = await realpathMkdtemp('launcher-root-')
   const reported = await fs.realpath(await fs.mkdir(path.join(dir, 'hermes-agent')).then(() => path.join(dir, 'hermes-agent')))
   const calls = path.join(dir, 'calls')
-  const launcher = await writeLauncher(dir, `echo x >> ${calls}; printf 'Hermes Agent v0.22.1\\n'`)
+  const launcher = await writeLauncher(dir, `echo x >> ${calls}; printf 'SANA Agent v0.22.1\\n'`)
   const count = async () => (await fs.readFile(calls, 'utf8')).trim().split('\n').length
   const now = vi.spyOn(Date, 'now')
 

@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 def load_hermes_env_vars() -> dict[str, str]:
-    """``~/.hermes/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
+    """``~/.sana/.env`` values, or ``{}`` — a broken .env must not fail command execution."""
     try:
         from hermes_cli.config import load_env
         return load_env() or {}

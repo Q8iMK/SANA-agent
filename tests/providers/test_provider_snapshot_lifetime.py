@@ -114,7 +114,7 @@ def installation(tmp_path):
 @contextmanager
 def _provider_process(home: Path, os_temp: Path, stderr_path: Path):
     env = hermes_child_env(
-        ("PATH",), HOME=str(home), HERMES_HOME=str(home), HERMES_RUNTIME_DIR=str(home / "tools"),
+        ("PATH",), HOME=str(home), SANA_HOME=str(home), HERMES_RUNTIME_DIR=str(home / "tools"),
         TMPDIR=str(os_temp), TMP=str(os_temp), TEMP=str(os_temp), LANG="C.UTF-8", TZ="UTC",
     )
     for key in ("SYSTEMROOT", "USERPROFILE", "LOCALAPPDATA"):

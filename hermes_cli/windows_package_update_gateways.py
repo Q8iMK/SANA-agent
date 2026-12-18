@@ -5,7 +5,7 @@ ERROR_PACKAGES_IN_USE (0x80073D02) while a process from the old package's folder
 desktop app starts its gateway with ``gateway ensure`` from the payload inside the package, and that
 gateway outlives the app by design, so an in-app update could never finish while it ran.
 
-This sends each such gateway the same ``pause-for-update`` request ``hermes update`` sends on
+This sends each such gateway the same ``pause-for-update`` request ``sana update`` sends on
 Windows: restart when idle, so in-flight turns, cron runs and messaging drain instead of being
 killed, and the gateway then exits by its own graceful path. Nothing supervises a desktop-started
 gateway, so it stays down; the new version's first launch starts it again (``gateway ensure``).

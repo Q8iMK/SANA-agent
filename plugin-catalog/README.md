@@ -2,8 +2,8 @@
 
 Curated, Nous-approved Hermes plugins. Each YAML file in this directory
 (except `removed.yaml`) is one catalog entry, discoverable via
-`hermes plugins catalog` / `hermes plugins search` and installable with
-`hermes plugins install <name>`.
+`sana plugins catalog` / `sana plugins search` and installable with
+`sana plugins install <name>`.
 
 ## Admission policy
 
@@ -22,7 +22,7 @@ meaningful:
    remote `plugin.js` loaders). The exact SHA pin *is* the trust model; a
    self-updater lets an installed copy move to a commit nobody reviewed.
    Updates reach users only through a SHA-bump PR here plus
-   `hermes plugins update <name>`. Keep the updater in the standalone
+   `sana plugins update <name>`. Keep the updater in the standalone
    distribution if you want one; strip it from the catalog build. Downloading
    a separate third-party tool pinned by checksum is not a self-updater; a
    maintainer allows such a file by repo, pinned sha and file hash in
@@ -43,7 +43,7 @@ meaningful:
    (tools, hooks, middleware, env vars) must match what the plugin actually
    registers at the pinned commit. Validation fails the entry otherwise —
    undeclared capability creep is treated as a security issue.
-7. **The install scanner runs at admission.** `hermes plugins validate` includes
+7. **The install scanner runs at admission.** `sana plugins validate` includes
    the `security scan` check: `dangerous` fails the entry; `caution` findings
    appear as warnings in the CI log and the reviewer reads them before merging.
    In exchange, installs at the pinned SHA accept `caution` without a prompt
@@ -79,7 +79,7 @@ meaningful:
    injection, no reaching into the app's internal stores or its own markup
    (querying `data-slot` / `data-tour` / `data-sidebar` / `data-testid`
    elements from `document`, or a `document.body` MutationObserver, to restyle,
-   hide, click or rewrite core UI). `hermes plugins validate` refuses these at
+   hide, click or rewrite core UI). `sana plugins validate` refuses these at
    admission (`desktop surface` check) and warns, for the reviewer, on raw
    `window.hermesDesktop` bridge calls and on the app's markup selected any
    other way (`[data-slot]`, `[data-tree-*]` in CSS text or `closest()`); a
@@ -92,7 +92,7 @@ meaningful:
    private dicts in place (`AIAgent.<method> = ...`, `setattr(server, ...)`,
    `sys.modules[...]`, writes into a core module's tables). Two plugins
    patching the same seam silently break each other, and every core release
-   can break both. `hermes plugins validate` refuses these at admission (`no
+   can break both. `sana plugins validate` refuses these at admission (`no
    core override` check), and warns (without failing) on each import of an
    undocumented core module and each call to a private method of a core
    object it is handed (`db._execute_write(...)`), by file and line. If the hook you need does not
@@ -143,7 +143,7 @@ meaningful:
 14. **Compatibility metadata is truthful.** `requires_hermes` is a SemVer floor
    (`">=0.21.5"`), never a CalVer date, and never newer than the current release.
    The entry's `requires_hermes` is enforced: an install by catalog name refuses
-   on a Hermes it rejects, and `hermes plugins update` keeps an installed plugin
+   on a Hermes it rejects, and `sana plugins update` keeps an installed plugin
    at its current pin until Hermes is updated. Declare the same floor in
    `plugin.yaml` as well, because older Hermes versions enforce only that one
    (the loader skips the plugin when it does not match). A portable package
@@ -151,7 +151,7 @@ meaningful:
    `requires_hermes` is its only floor: set one when the package needs a recent
    Hermes (a server declaration key an older release ignores). `version` matches the
    pinned code, and Python dependencies resolve under Hermes's core constraints
-   (`hermes plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
+   (`sana plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
    for an entry whose `requires_hermes` excludes that Hermes, such as a cap below it,
    only the capability probe that imports the plugin may fail there, and every other
    check still has to pass).
@@ -270,7 +270,7 @@ enables it automatically:
 - **Foreground preflight before first backend/gateway start:** Docker
   (`docker/stage2-hook.sh`, default 300 s timeout), Desktop (DMG, MSIX,
   AppImage, and local source backends, default 120 s timeout), and
-  `hermes profile create` (120 s timeout)
+  `sana profile create` (120 s timeout)
   run `python -m hermes_cli.default_plugins ensure` in the foreground before
   starting the local backend/gateway so default plugins and their Python
   dependencies are live for the very first session. If the deadline is reached,
@@ -283,7 +283,7 @@ enables it automatically:
   adopted in place, and the platform reconcile starts the adapter), so a
   container or Desktop start no longer waits on them. `ensure --json` names
   them in `background`; their outcome is in `logs/default-plugins.log`.
-- **Updates and CLI rechecks:** Source installs and `hermes update` install
+- **Updates and CLI rechecks:** Source installs and `sana update` install
   defaults in the foreground across all profile homes. On CLI starts (including
   Nix, Termux, and already-maintained revisions), boot bootstrap rechecks the
   live catalog using local state only (zero network wait) and spawns the

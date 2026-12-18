@@ -65,7 +65,7 @@ def _old_desktop(home: Path, mode: str, foreign: int = 0, other_desktop: int = 0
     program.write_text(OLD_DESKTOP, encoding='utf-8')
     desktop = subprocess.Popen([sys.executable, str(program), str(home), str(SCRIPT), mode, str(foreign),
                                 str(other_desktop), str(env_skew)],
-                               env={**os.environ, 'HERMES_HOME': str(home), 'POWERSHELL': POWERSHELL})
+                               env={**os.environ, 'SANA_HOME': str(home), 'POWERSHELL': POWERSHELL})
     deadline = time.monotonic() + 30
     while not (home / 'desktop.json').exists():
         assert time.monotonic() < deadline and desktop.poll() is None, 'old desktop never spawned'

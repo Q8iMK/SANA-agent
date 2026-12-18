@@ -78,7 +78,7 @@ def test_live_backend_survives_timezone_drifted_parent_marker(tmp_path):
         env = dict(os.environ)
         env.update(
             TZ=backend_tz,
-            HERMES_HOME=str(home),
+            SANA_HOME=str(home),
             HERMES_SERVE_HEADLESS="1",
             PYTHONUNBUFFERED="1",
             HERMES_PARENT_PID=str(parent.pid),

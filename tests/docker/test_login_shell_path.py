@@ -27,7 +27,7 @@ def test_login_shell_resolves_hermes_to_the_image_shim(built_image: str) -> None
     )
     assert r.returncode == 0, r.stderr
     lines = dict(line.split("=", 1) for line in r.stdout.splitlines() if "=" in line)
-    assert lines["hermes"] == "/opt/hermes/bin/hermes"
+    assert lines["hermes"] == "/opt/hermes/bin/sana"
     entries = lines["path"].split(":")
     assert entries.index("/opt/hermes/bin") < entries.index("/opt/hermes/.venv/bin")
     assert entries.count("/opt/hermes/bin") == 1

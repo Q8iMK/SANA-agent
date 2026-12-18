@@ -25,9 +25,9 @@ def test_failed_service_removal_or_reregister_preserves_checkout_fallback(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    unit_file = unit_dir / "hermes-gateway.service"
+    unit_file = unit_dir / "sana-gateway.service"
     unit_file.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={source_root}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={source_root}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -72,19 +72,19 @@ def test_foreign_hermes_home_service_is_not_stopped_and_blocks_checkout_deletion
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    foreign_unit = unit_dir / "hermes-gateway-other.service"
+    foreign_unit = unit_dir / "sana-gateway-other.service"
     foreign_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={other_home}\nExecStart={source_root}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={other_home}\nExecStart={source_root}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
-    own_unit = unit_dir / "hermes-gateway.service"
+    own_unit = unit_dir / "sana-gateway.service"
     own_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={source_root}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={source_root}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
     insp = inspect_source_install(hermes_home, running_bundle_root=bundle_root, platform="linux")
-    assert [s.identifier for s in insp.services] == ["hermes-gateway"]
+    assert [s.identifier for s in insp.services] == ["sana-gateway"]
     assert insp.can_delete_checkout is False
     assert insp.git is not None
     assert "foreign_home_service" in insp.git.keep_reasons
@@ -100,15 +100,15 @@ def test_dangling_source_service_detected_and_cleaned_after_checkout_removed(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale_unit = unit_dir / "hermes-gateway.service"
+    stale_unit = unit_dir / "sana-gateway.service"
     stale_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
     insp = inspect_source_install(hermes_home, running_bundle_root=bundle_root, platform="linux")
     assert insp.found is False
-    assert [s.identifier for s in insp.services] == ["hermes-gateway"]
+    assert [s.identifier for s in insp.services] == ["sana-gateway"]
 
     removed: list[str] = []
     reregistered: list[str] = []
@@ -121,7 +121,7 @@ def test_dangling_source_service_detected_and_cleaned_after_checkout_removed(
     )
     assert res.ok is True
     assert res.status == "cleaned_dangling_shims"
-    assert removed == ["hermes-gateway"]
+    assert removed == ["sana-gateway"]
     assert reregistered == ["default"]
 
 
@@ -136,9 +136,9 @@ def test_custom_home_hashed_unit_name_maps_to_default_profile(
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    hashed_unit = unit_dir / "hermes-gateway-a1b2c3d4.service"
+    hashed_unit = unit_dir / "sana-gateway-a1b2c3d4.service"
     hashed_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={source_root}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={source_root}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -169,12 +169,12 @@ def test_macos_launchd_osascript_jxa_wrapper_is_discovered_and_respects_boundari
         hermes_home / "logs" / "gateway.log",
         hermes_home / "logs" / "gateway.error.log",
     )
-    (agents_dir / "ai.hermes.gateway.plist").write_bytes(
+    (agents_dir / "ai.sana.gateway.plist").write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway",
+                "Label": "ai.sana.gateway",
                 "ProgramArguments": own_args,
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )
@@ -187,12 +187,12 @@ def test_macos_launchd_osascript_jxa_wrapper_is_discovered_and_respects_boundari
         hermes_home / "logs" / "dev.log",
         hermes_home / "logs" / "dev.err",
     )
-    (agents_dir / "ai.hermes.gateway.dev.plist").write_bytes(
+    (agents_dir / "ai.sana.gateway.dev.plist").write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway.dev",
+                "Label": "ai.sana.gateway.dev",
                 "ProgramArguments": sibling_args,
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )
@@ -203,23 +203,23 @@ def test_macos_launchd_osascript_jxa_wrapper_is_discovered_and_respects_boundari
         hermes_home / "logs" / "bundled.log",
         hermes_home / "logs" / "bundled.err",
     )
-    (agents_dir / "ai.hermes.gateway.bundled.plist").write_bytes(
+    (agents_dir / "ai.sana.gateway.bundled.plist").write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway.bundled",
+                "Label": "ai.sana.gateway.bundled",
                 "ProgramArguments": bundled_args,
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )
 
     insp = inspect_source_install(hermes_home, running_bundle_root=bundle_root, platform="darwin")
-    assert [s.identifier for s in insp.services] == ["ai.hermes.gateway"]
+    assert [s.identifier for s in insp.services] == ["ai.sana.gateway"]
 
     # 4. Dangling checkout (removed source_root) MUST still discover the JXA-wrapped LaunchAgent
     shutil.rmtree(source_root)
     insp_dangling = inspect_source_install(hermes_home, running_bundle_root=bundle_root, platform="darwin")
-    assert [s.identifier for s in insp_dangling.services] == ["ai.hermes.gateway"]
+    assert [s.identifier for s in insp_dangling.services] == ["ai.sana.gateway"]
 
 
 
@@ -232,9 +232,9 @@ def test_dangling_service_cleanup_failure_is_not_marked_complete_and_retries_rer
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale_unit = unit_dir / "hermes-gateway.service"
+    stale_unit = unit_dir / "sana-gateway.service"
     stale_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -302,9 +302,9 @@ def test_write_ahead_pending_reregister_persists_before_removal_and_aborts_on_wr
 
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale_unit = unit_dir / "hermes-gateway.service"
+    stale_unit = unit_dir / "sana-gateway.service"
     stale_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -355,7 +355,7 @@ def test_write_ahead_pending_reregister_persists_before_removal_and_aborts_on_wr
     #    even when a follow-up existence query is inconclusive (None); post-delete inconclusive retains WAL (A3).
     win_vbs = hermes_home / "gateway-service" / "Hermes_Gateway.vbs"
     win_vbs.parent.mkdir(parents=True, exist_ok=True)
-    win_vbs.write_bytes(f'env.Item("HERMES_HOME") = "{hermes_home}"\r\n'.encode("utf-16"))
+    win_vbs.write_bytes(f'env.Item("SANA_HOME") = "{hermes_home}"\r\n'.encode("utf-16"))
     win_ref = handoff_mod.SourceServiceRef(
         kind="windows_task",
         profile="default",
@@ -435,12 +435,12 @@ def test_non_root_systemd_system_refusal_rolls_back_fresh_wal(
     from hermes_cli.bundle_migration.pending_state import pending_reregister_path
 
     _fake_home, hermes_home = _seed_hermes_home(tmp_path, monkeypatch)
-    sys_unit = tmp_path / "hermes-gateway-system.service"
-    sys_unit.write_text(f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\n", encoding="utf-8")
+    sys_unit = tmp_path / "sana-gateway-system.service"
+    sys_unit.write_text(f"[Service]\nEnvironment=SANA_HOME={hermes_home}\n", encoding="utf-8")
     sys_ref = handoff_mod.SourceServiceRef(
         kind="systemd_system",
         profile="default",
-        identifier="hermes-gateway",
+        identifier="sana-gateway",
         path=str(sys_unit),
         hermes_home=str(hermes_home),
     )
@@ -531,10 +531,10 @@ def test_launchd_dashboard_does_not_suppress_pending_gateway_and_sh_c_forwards_p
     agents_dir.mkdir(parents=True)
 
     # 1. `/bin/sh -c 'exec "$@"' sh <spaced checkout>/venv/bin/python ...` MUST resolve positional argv (A4).
-    (agents_dir / "ai.hermes.gateway.plist").write_bytes(
+    (agents_dir / "ai.sana.gateway.plist").write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway",
+                "Label": "ai.sana.gateway",
                 "ProgramArguments": [
                     "/bin/sh",
                     "-c",
@@ -544,24 +544,24 @@ def test_launchd_dashboard_does_not_suppress_pending_gateway_and_sh_c_forwards_p
                     "-m",
                     "gateway.run",
                 ],
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )
     insp_sh = inspect_source_install(
         hermes_home, explicit_source_root=spaced_checkout, running_bundle_root=bundle_root, platform="darwin"
     )
-    assert [s.identifier for s in insp_sh.services] == ["ai.hermes.gateway"]
+    assert [s.identifier for s in insp_sh.services] == ["ai.sana.gateway"]
 
     # 2. A remaining launchd_dashboard MUST NOT suppress a pending gateway registration for default (A3).
-    (agents_dir / "ai.hermes.gateway.plist").unlink()
+    (agents_dir / "ai.sana.gateway.plist").unlink()
     missing_checkout = hermes_home / "hermes-agent"
     (agents_dir / "ai.hermes.dashboard.plist").write_bytes(
         plistlib.dumps(
             {
                 "Label": "ai.hermes.dashboard",
                 "ProgramArguments": [str(missing_checkout / "venv" / "bin" / "hermes"), "dashboard"],
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )
@@ -598,9 +598,9 @@ def test_astra_r2_partial_removal_retains_wal_query_access_denied_preserves_laun
     # A1: Partial removal failure MUST retain the WAL pending entry (never roll it back).
     unit_dir = fake_home / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale_unit = unit_dir / "hermes-gateway.service"
+    stale_unit = unit_dir / "sana-gateway.service"
     stale_unit.write_text(
-        f"[Service]\nEnvironment=HERMES_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/hermes gateway run\n",
+        f"[Service]\nEnvironment=SANA_HOME={hermes_home}\nExecStart={missing_checkout}/venv/bin/sana gateway run\n",
         encoding="utf-8",
     )
 
@@ -639,10 +639,10 @@ def test_astra_r2_partial_removal_retains_wal_query_access_denied_preserves_laun
     _init_source_repo(spaced_checkout)
     agents_dir = fake_home / "Library" / "LaunchAgents"
     agents_dir.mkdir(parents=True)
-    (agents_dir / "ai.hermes.gateway.literal.plist").write_bytes(
+    (agents_dir / "ai.sana.gateway.literal.plist").write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway.literal",
+                "Label": "ai.sana.gateway.literal",
                 "ProgramArguments": [
                     "/bin/sh",
                     "-c",
@@ -650,14 +650,14 @@ def test_astra_r2_partial_removal_retains_wal_query_access_denied_preserves_laun
                     "sh",
                     str(spaced_checkout / "venv" / "bin" / "python"),
                 ],
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )
-    (agents_dir / "ai.hermes.gateway.star.plist").write_bytes(
+    (agents_dir / "ai.sana.gateway.star.plist").write_bytes(
         plistlib.dumps(
             {
-                "Label": "ai.hermes.gateway.star",
+                "Label": "ai.sana.gateway.star",
                 "ProgramArguments": [
                     "/bin/sh",
                     "-c",
@@ -667,7 +667,7 @@ def test_astra_r2_partial_removal_retains_wal_query_access_denied_preserves_laun
                     "-m",
                     "gateway.run",
                 ],
-                "EnvironmentVariables": {"HERMES_HOME": str(hermes_home)},
+                "EnvironmentVariables": {"SANA_HOME": str(hermes_home)},
             }
         )
     )

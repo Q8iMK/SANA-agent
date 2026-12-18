@@ -22,11 +22,11 @@ def launchers(tmp_path, monkeypatch):
     monkeypatch.setattr("hermes_cli._startup_fast.project_root_str", lambda: str(root))
     old_bin = tmp_path / "old generation" / "bin"
     old_bin.mkdir(parents=True)
-    name = "hermes.exe" if sys.platform == "win32" else "hermes"
+    name = "sana.exe" if sys.platform == "win32" else "hermes"
     sibling = old_bin / name
     sibling.touch()
     monkeypatch.setattr(sys, "executable", str(old_bin / "python"))
-    published = root / ".hermes" / "bin" / name
+    published = root / ".sana" / "bin" / name
     published.parent.mkdir(parents=True)
     return published, sibling
 
@@ -92,7 +92,7 @@ def test_real_delivery_launcher_imports_new_generation(tmp_path, monkeypatch):
         "activate_dependencies(Path(__file__).resolve().parent)\n", encoding="utf-8")
     runtime = tmp_path / "runtime"
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(runtime))
-    out = root / ".hermes" / "bin"
+    out = root / ".sana" / "bin"
     out.mkdir(parents=True)
     published = _launchers.mint_launcher("hermes", root, out, real_python, None)
     assert published is not None
@@ -132,7 +132,7 @@ def test_real_delivery_launcher_imports_new_generation(tmp_path, monkeypatch):
     assert "old-generation" not in result.stdout
 
 
-@pytest.mark.parametrize("name", ["hermes", "hermes.exe"])
+@pytest.mark.parametrize("name", ["hermes", "sana.exe"])
 def test_launcher_shape_preserves_profile(tmp_path, monkeypatch, name):
     from bots import dm_delivery as bot_mode_dm, roster_probe as bot_mode_probe
 

@@ -29,7 +29,7 @@ def launcher_dashboard(monkeypatch):
     proc = subprocess.Popen([sys.executable, "-I", "-c", _LAUNCHER_SOURCE, *_ARGS],
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # The real scan, narrowed to this process: other backends running on the machine (another test run's,
-    # whose HERMES_HOME may sit under the real home) must not reach the report's per-backend reads.
+    # whose SANA_HOME may sit under the real home) must not reach the report's per-backend reads.
     scan = gmb._running_backends
     monkeypatch.setattr(gmb, "_running_backends", lambda: [row for row in scan() if row[0] == proc.pid])
     try:

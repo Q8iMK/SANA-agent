@@ -2,7 +2,7 @@
 stays pinned after it leaves that repository, a late record write never recreates a removed profile, and boot
 recovery names the continuable children on the ledger row that reports them (independent completions on or off).
 
-Real SQLite, real git, real sweep, real dispatch and boot recovery against a temp HERMES_HOME; only the model is
+Real SQLite, real git, real sweep, real dispatch and boot recovery against a temp SANA_HOME; only the model is
 scripted.
 """
 

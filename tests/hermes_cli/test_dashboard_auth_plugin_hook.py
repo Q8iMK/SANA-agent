@@ -152,7 +152,7 @@ def test_auth_provider_kept_out_of_manager_teardown_order():
     manager, ctx = _real_ctx()
     ctx.register_dashboard_auth_provider(_Basic())
     assert manager._registration_order == []
-    # Still attributed to the plugin for `hermes plugins list`.
+    # Still attributed to the plugin for `sana plugins list`.
     assert "basic" in manager._ownership_ledger
 
 
@@ -193,7 +193,7 @@ def test_profile_manager_cannot_replace_launch_home_auth_provider():
 def test_profile_directory_can_be_the_process_launch_home(monkeypatch, tmp_path):
     """A process launched directly into a profile owns dashboard auth."""
     launch_home = tmp_path / "profiles" / "bot"
-    monkeypatch.setenv("HERMES_HOME", str(launch_home))
+    monkeypatch.setenv("SANA_HOME", str(launch_home))
     manager, ctx = _real_ctx()
     provider = _Basic("profile-launch-home")
 
@@ -218,7 +218,7 @@ def test_targeted_unload_disposes_persistent_auth_provider():
     ctx.register_dashboard_auth_provider(_Basic())
     assert get_provider("basic") is not None
 
-    # `hermes plugins disable basic` drives a targeted unload of that plugin.
+    # `sana plugins disable basic` drives a targeted unload of that plugin.
     assert manager.unload("basic") is True
 
     assert get_provider("basic") is None, (

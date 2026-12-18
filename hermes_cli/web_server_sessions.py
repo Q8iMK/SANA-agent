@@ -383,7 +383,7 @@ async def _maintain_via_gateway_owner(profile, owner_params, operation, *args):
 
 _SCHEMA_UNAVAILABLE = (
     "Session store schema is unavailable or corrupt. Start or restart this profile's "
-    "gateway to reconcile it; if it persists, run `hermes doctor` for diagnosis. "
+    "gateway to reconcile it; if it persists, run `sana doctor` for diagnosis. "
     "Browsing does not repair the store.")
 
 
@@ -454,7 +454,7 @@ def _open_session_db_at_path(db_path: Path, *, read_only: bool):
         if isinstance(exc, CorruptStoreError) and (
                 not isinstance(cause, sqlite3.DatabaseError) or is_malformed_db_error(cause)):
             # Same structured 503 the analytics routers publish (``corrupt_store_as_status``): a
-            # corrupt image names the repair (`hermes doctor`), never a generic "schema unavailable".
+            # corrupt image names the repair (`sana doctor`), never a generic "schema unavailable".
             from hermes_cli.web_routers._common import corrupt_store_status
             raise corrupt_store_status(db_path, exc) from exc
         if is_transient_store_error(exc):
@@ -537,7 +537,7 @@ def _maybe_auto_archive_for_profile(profile: Optional[str]) -> None:
         from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
         # The config that governs a store is the one in that store's OWN home. A zero-arg
-        # load_config() resolves through the PROCESS HERMES_HOME, so the dashboard swept every
+        # load_config() resolves through the PROCESS SANA_HOME, so the dashboard swept every
         # profile's sessions with the launch profile's sessions.auto_archive/auto_archive_days —
         # one profile's retention silently decided another's.
         profile_home = _session_db_path_for_profile(profile).parent

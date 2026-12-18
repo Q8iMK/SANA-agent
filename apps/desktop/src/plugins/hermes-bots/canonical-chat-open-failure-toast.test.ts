@@ -181,7 +181,7 @@ describe('notifyBotOpenFailure', () => {
   it('a redesign agent row refused for version skew says to update, not just "try again"', async () => {
     const { notifyBotOpenFailure } = await load()
     const raw =
-      'invalid params for session.create: request_id: Extra inputs are not permitted — the client and the Hermes backend are out of sync (different versions); run `hermes update` and restart both'
+      'invalid params for session.create: request_id: Extra inputs are not permitted — the client and the Hermes backend are out of sync (different versions); run `sana update` and restart both'
 
     notifyBotOpenFailure(new Error(raw), BOT, 'open', { botName: 'default', explain: true })
 

@@ -32,7 +32,7 @@ def test_v38_migration_removes_only_legacy_relay_plugin_keys(tmp_path):
         encoding="utf-8",
     )
 
-    with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
+    with patch.dict(os.environ, {"SANA_HOME": str(tmp_path)}):
         results = migrate_config(interactive=False, quiet=True)
 
     raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))

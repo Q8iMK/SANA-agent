@@ -14,10 +14,10 @@ import path from 'node:path';
  * @returns {{launcher: string, command: string, args: string[], windowsVerbatimArguments: boolean}}
  */
 export function sourceRuntimeSettleCommand(root, env, platform = process.platform) {
-  const local = path.join(root, '.hermes', 'bin');
+  const local = path.join(root, '.sana', 'bin');
   const candidates = platform === 'win32'
-    ? [path.join(local, 'hermes.cmd'), path.join(local, 'hermes.exe'),
-      path.join(root, 'venv', 'Scripts', 'hermes.exe')]
+    ? [path.join(local, 'sana.cmd'), path.join(local, 'sana.exe'),
+      path.join(root, 'venv', 'Scripts', 'sana.exe')]
     : [path.join(local, 'hermes'), path.join(root, 'venv', 'bin', 'hermes')];
   const launcher = candidates.find(candidate => fs.existsSync(candidate));
   if (!launcher) throw new Error(`No source launcher available to settle ${root}`);

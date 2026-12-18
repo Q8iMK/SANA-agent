@@ -1,4 +1,4 @@
-"""Hermes Agent Uninstaller."""
+"""SANA Agent Uninstaller."""
 
 import os
 import shutil
@@ -78,7 +78,7 @@ def code_removal_refusal() -> str | None:
     is ours to remove. A sealed tree (no ``.git``) belongs to a steward —
     the Nix store, the bundled desktop app, a Docker image — and only the
     steward removes it. Returns the user-facing refusal text for sealed
-    trees; the text always points at ``hermes uninstall --data`` for the
+    trees; the text always points at ``sana uninstall --data`` for the
     user-data cleanup that IS allowed everywhere.
     """
     from hermes_cli.steward import sealed_steward, steward_uninstall_message
@@ -133,8 +133,8 @@ def remove_path_from_shell_configs():
             skip_next = False
             
             for line in content.split('\n'):
-                # Skip the "# Hermes Agent" comment and following line
-                if '# Hermes Agent' in line or '# hermes-agent' in line:
+                # Skip the "# SANA Agent" comment and following line
+                if '# SANA Agent' in line or '# hermes-agent' in line:
                     skip_next = True
                     continue
                 if skip_next and ('hermes' in line.lower() and 'PATH' in line):
@@ -172,7 +172,7 @@ def remove_wrapper_script():
         Path.home() / ".local" / "bin" / "hermes",
         Path.home() / ".local" / "bin" / "hermes-acp",
         Path.home() / ".local" / "bin" / "hermes-agent",
-        Path("/usr/local/bin/hermes"),
+        Path("/usr/local/bin/sana"),
         Path("/usr/local/bin/hermes-acp"),
         Path("/usr/local/bin/hermes-agent"),
     ]
@@ -242,7 +242,7 @@ def uninstall_gateway_service():
     - Linux: user + system systemd services (with proper DBUS env setup)
     - macOS: launchd plists
     - Windows: Scheduled Task + Startup-folder fallback, via ``gateway_windows``
-    - All platforms: standalone ``hermes gateway run`` processes
+    - All platforms: standalone ``sana gateway run`` processes
     """
     import platform
     stopped_something = False
@@ -298,12 +298,12 @@ def _remove_systemd_gateway() -> bool:
     return removed_any
 
 
-# Both gateway LaunchAgent naming schemes: the current ``ai.hermes.gateway*``
+# Both gateway LaunchAgent naming schemes: the current ``ai.sana.gateway*``
 # label and the ``io.nousresearch.hermes-agent.gateway*`` label older builds
 # installed. An uninstall must sweep BOTH — a stale agent keeps respawning the
 # gateway after the code tree is gone (#62209).
 _LAUNCHD_GATEWAY_PLIST_PATTERNS = (
-    "ai.hermes.gateway*.plist",
+    "ai.sana.gateway*.plist",
     "io.nousresearch.hermes-agent.gateway*.plist",
 )
 
@@ -367,7 +367,7 @@ _GATEWAY_SERVICE_REMOVERS = {
     "Windows": (_remove_windows_gateway, "Could not check Windows gateway service")}
 
 # Windows helpers. install.ps1 leaves four things no rc file covers: User-scope env vars
-# HERMES_HOME / HERMES_GIT_BASH_PATH (HKCU\Environment), User-scope PATH entries
+# SANA_HOME / HERMES_GIT_BASH_PATH (HKCU\Environment), User-scope PATH entries
 # (%LOCALAPPDATA%\hermes\git\{cmd,bin,usr\bin}, ...\hermes\node), PortableGit + Node copies
 # (~200MB) and the gateway-service dir. Direct winreg writes (not PowerShell): no subprocess, and
 # they work under Constrained Language Mode; new shells see them without WM_SETTINGCHANGE.
@@ -403,9 +403,9 @@ def remove_path_from_windows_registry(hermes_home: Path, *, include_managed_bin:
 
 
 def remove_hermes_env_vars_windows() -> list[str]:
-    """Delete HERMES_HOME and HERMES_GIT_BASH_PATH from User-scope env vars."""
+    """Delete SANA_HOME and HERMES_GIT_BASH_PATH from User-scope env vars."""
     def edit(winreg, key, removed):
-        for name in ("HERMES_HOME", "HERMES_GIT_BASH_PATH"):
+        for name in ("SANA_HOME", "HERMES_GIT_BASH_PATH"):
             try:
                 winreg.QueryValueEx(key, name)
             except FileNotFoundError:
@@ -445,7 +445,7 @@ def remove_portable_tooling_windows(hermes_home: Path) -> list[Path]:
 
 
 def _xdg_leftover_paths(full_uninstall: bool) -> tuple[list[Path], list[Path]]:
-    """The XDG cache/data dirs an install scatters outside HERMES_HOME.
+    """The XDG cache/data dirs an install scatters outside SANA_HOME.
 
     Returns (removable, data_preserved): the cache dir is always removable;
     the XDG data dir is user data, so it is only removed on a full uninstall
@@ -462,7 +462,7 @@ def _xdg_leftover_paths(full_uninstall: bool) -> tuple[list[Path], list[Path]]:
 
 
 def remove_desktop_app_leftovers(*, full_uninstall: bool) -> list[Path]:
-    """Remove per-user app leftovers that live outside HERMES_HOME and the
+    """Remove per-user app leftovers that live outside SANA_HOME and the
     checkout, which earlier uninstallers left behind (#62209): the macOS
     Library caches/logs/browser-store/state entries the packaged app and
     Electron scatter, and the XDG cache dir on every platform. On a full
@@ -503,12 +503,12 @@ def _remove_path_or_tree(path: Path) -> bool:
 
 
 def remove_legacy_runtime_trees(hermes_home: Path) -> list[Path]:
-    """Delete managed-runtime trees a PRE-SPLIT install left in HERMES_HOME.
+    """Delete managed-runtime trees a PRE-SPLIT install left in SANA_HOME.
 
     Runtime artifacts are install-scoped now, so the current locations go
     away with ``rmtree(project_root)``. But a checkout OUTSIDE the home
     (the common case: ``~/src/hermes-agent``) used to put its node/uv
-    under ``$HERMES_HOME`` — that tree survives removing the checkout and
+    under ``$SANA_HOME`` — that tree survives removing the checkout and
     survives "keep my data" uninstalls, because it is not data.
 
     Only the exact managed layout is removed: ``node/`` (a tree the
@@ -629,8 +629,8 @@ def _discover_named_profiles():
 
 def _uninstall_profile(profile) -> None:
     """Fully uninstall a named profile: stop its gateway, remove its alias, wipe its home. Shells
-    out to ``hermes -p <name> gateway stop|uninstall`` because service names / unit paths derive
-    from the current HERMES_HOME and can't be switched in-process."""
+    out to ``sana -p <name> gateway stop|uninstall`` because service names / unit paths derive
+    from the current SANA_HOME and can't be switched in-process."""
     name = profile.name
     log_info(f"Uninstalling profile '{name}'...")
 
@@ -654,7 +654,7 @@ def _uninstall_profile(profile) -> None:
             log_success(f"  Removed alias {alias_path}")
         except Exception as e:
             log_warn(f"  Could not remove alias {alias_path}: {e}")
-    # 3. Wipe the profile's HERMES_HOME directory.
+    # 3. Wipe the profile's SANA_HOME directory.
     _rmtree_step(profile.path, indent="  ", fully=False)
 
 
@@ -708,9 +708,9 @@ def run_data_uninstall(args):
 def run_gui_uninstall(args):
     """GUI-only uninstall: remove the Chat GUI, leave the agent + data intact.
 
-    Mirrors ``hermes uninstall --gui``. Removes the desktop app's built
+    Mirrors ``sana uninstall --gui``. Removes the desktop app's built
     artifacts, the packaged app bundle (best-effort), and the Electron
-    userData dir — nothing under ``$HERMES_HOME`` config/sessions/.env, and
+    userData dir — nothing under ``$SANA_HOME`` config/sessions/.env, and
     never the Python agent or its venv.
     """
     from hermes_cli.gui_uninstall import (
@@ -769,12 +769,12 @@ def run_gui_uninstall(args):
     _print_box("│            ✓ Chat GUI Uninstalled!                      │", Colors.GREEN)
     print()
     print("The Hermes agent is still installed. Run 'hermes' to use the CLI,")
-    print("or 'hermes uninstall' to remove the agent too.")
+    print("or 'sana uninstall' to remove the agent too.")
     print()
 
 
 def dispatch_uninstall(args, *, require_tty) -> None:
-    """Route ``hermes uninstall`` flags, including bundle-safe ``--migrate-from-source``."""
+    """Route ``sana uninstall`` flags, including bundle-safe ``--migrate-from-source``."""
     import json
 
     if getattr(args, "gui_summary", False):
@@ -850,8 +850,8 @@ def run_uninstall(args):
     Run the uninstall process.
     
     Options:
-    - Full uninstall: removes code + ~/.hermes/ (configs, data, logs)
-    - Keep data: removes code but keeps ~/.hermes/ for future reinstall
+    - Full uninstall: removes code + ~/.sana/ (configs, data, logs)
+    - Keep data: removes code but keeps ~/.sana/ for future reinstall
     """
     _refuse_if_steward_owned()
 
@@ -870,7 +870,7 @@ def run_uninstall(args):
         return
 
     # Named profiles (only when uninstalling from the default root) are offered for cleanup too,
-    # instead of leaving zombie HERMES_HOMEs and systemd units behind.
+    # instead of leaving zombie SANA_HOMEs and systemd units behind.
     is_default_profile = _is_default_hermes_home(hermes_home)
     named_profiles = _discover_named_profiles() if is_default_profile else []
 
@@ -883,7 +883,7 @@ def run_uninstall(args):
         return
 
     print()
-    _print_box("│            ☤ Hermes Agent Uninstaller                  │", Colors.MAGENTA)
+    _print_box("│            ☤ SANA Agent Uninstaller                  │", Colors.MAGENTA)
     print()
 
     # Show what will be affected
@@ -928,7 +928,7 @@ def run_uninstall(args):
         _guarded_home(guard_whole_home_removal, configured_home, project_root)
 
     # Full uninstall from the default profile: offer to remove named profiles too (gateway
-    # services, alias wrappers, HERMES_HOME dirs) — otherwise they leave zombie services behind.
+    # services, alias wrappers, SANA_HOME dirs) — otherwise they leave zombie services behind.
     remove_profiles = False
     n_profiles = len(named_profiles)
     profile_names = ", ".join(p.name for p in named_profiles)
@@ -967,7 +967,7 @@ def _guarded_home(guard, home: Path, project_root: Path) -> Path:
         return guard(home, project_root)
     except (OSError, ValueError, RuntimeError) as exc:
         log_warn(str(exc))
-        log_info(f"Nothing was removed. HERMES_HOME is {home}: check where it is set "
+        log_info(f"Nothing was removed. SANA_HOME is {home}: check where it is set "
                  "(shell profile, service environment, or a Hermes .env file).")
         raise SystemExit(1) from exc
 
@@ -1017,7 +1017,7 @@ def _rmtree(path: Path) -> None:
     """``shutil.rmtree`` that also clears Windows read-only bits.
 
     Git stores objects read-only, and the Windows installer puts the checkout
-    inside HERMES_HOME, so a plain rmtree of the home fails there with WinError 5.
+    inside SANA_HOME, so a plain rmtree of the home fails there with WinError 5.
     """
     if _is_windows():
         from hermes_cli.fs_utils import rmtree_force
@@ -1102,7 +1102,7 @@ def _remove_home(hermes_home: Path, *, remove_profiles: bool) -> None:
 
 
 def _macos_cache_leftover_dirs() -> list[Path]:
-    """Cache dirs Electron/Chromium and the setup binary write OUTSIDE HERMES_HOME on
+    """Cache dirs Electron/Chromium and the setup binary write OUTSIDE SANA_HOME on
     macOS. Chromium splits the desktop app's HTTP/script caches under ``~/Library/Caches``
     keyed by both the product name and the app id, and the Tauri setup binary does the
     same under its own pair of identifiers. ``gui_uninstall`` removes the userData dir
@@ -1110,9 +1110,9 @@ def _macos_cache_leftover_dirs() -> list[Path]:
     caches = Path.home() / "Library" / "Caches"
     return [
         caches / "Hermes",
-        caches / "com.nousresearch.hermes",
+        caches / "com.q8imk.sana",
         caches / "hermes-setup",
-        caches / "com.nousresearch.hermes.setup",
+        caches / "com.q8imk.sana.setup",
     ]
 
 
@@ -1126,7 +1126,7 @@ def _rmtree_if_exists(path: Path) -> bool:
 
 def remove_dashboard_launchd_jobs() -> list[Path]:
     """macOS: boot out and delete every launchd job whose ``ProgramArguments`` runs a
-    ``hermes dashboard`` / ``hermes serve`` backend, returning the removed plist paths.
+    ``sana dashboard`` / ``hermes serve`` backend, returning the removed plist paths.
 
     The gateway uninstall only reaches the gateway label, so a dashboard/serve
     LaunchAgent survives a full uninstall and launchd keeps respawning its backend.
@@ -1194,7 +1194,7 @@ def _perform_uninstall(
     named_profiles: list) -> None:
     """The uninstall steps shared by the interactive and ``--yes`` paths: stop gateway -> strip PATH
     (rc files + Windows registry) -> wrapper/launchers/node symlinks -> Chat GUI artifacts -> delete
-    the checkout -> (Windows) PortableGit/Node -> optionally ``$HERMES_HOME`` and named profiles."""
+    the checkout -> (Windows) PortableGit/Node -> optionally ``$SANA_HOME`` and named profiles."""
     print()
     print(color("Uninstalling...", Colors.CYAN, Colors.BOLD))
     print()
@@ -1217,7 +1217,7 @@ def _perform_uninstall(
          lambda: remove_path_from_windows_registry(
              Path(os.path.expandvars(str(hermes_home))), include_managed_bin=sweep_managed_bin),
          "Removed from User PATH: {}", "No Hermes-owned PATH entries in User environment"),
-        (windows, "Removing HERMES_HOME / HERMES_GIT_BASH_PATH User env vars...",
+        (windows, "Removing SANA_HOME / HERMES_GIT_BASH_PATH User env vars...",
          remove_hermes_env_vars_windows, "Removed User env var: {}", "No Hermes-set User env vars to remove"),
         (True, "Removing hermes command...", remove_wrapper_script, "Removed {}", "No wrapper script found"),
         (windows, "Removing Windows hermes launchers...",
@@ -1230,7 +1230,7 @@ def _perform_uninstall(
             _remove_step(label, remove, success_fmt, none_msg)
 
     # 3c. Chat GUI artifacts go with the agent code. uninstall_gui() never touches config/sessions/
-    #     .env (safe in keep-data mode); the packaged app + Electron userData live OUTSIDE HERMES_HOME.
+    #     .env (safe in keep-data mode); the packaged app + Electron userData live OUTSIDE SANA_HOME.
     #     The userData dir is user configuration (connections.json, OAuth partitions, renderer
     #     state), so keep-data preserves it — only the full wipe removes it.
     log_info("Removing desktop Chat GUI artifacts...")
@@ -1241,7 +1241,7 @@ def _perform_uninstall(
     except Exception as e:
         log_warn(f"Could not remove desktop GUI artifacts: {e}")
 
-    # 3d. Per-user app leftovers outside HERMES_HOME: macOS Library caches/logs/
+    # 3d. Per-user app leftovers outside SANA_HOME: macOS Library caches/logs/
     #     browser-store/state entries, the XDG cache dir, and (full mode) the XDG
     #     data dir. Only Hermes-named entries are touched (#62209).
     log_info("Removing app caches and leftovers outside the install...")
@@ -1264,7 +1264,7 @@ def _perform_uninstall(
             "No Windows installer artifacts to remove")
 
     # 4c. Remove managed-runtime trees a PRE-SPLIT install left in
-    #     HERMES_HOME. Current installs keep these inside the checkout, so
+    #     SANA_HOME. Current installs keep these inside the checkout, so
     #     step 4 already removed them — but a checkout outside the home
     #     (~/src/hermes-agent) used to leave its node/uv behind, surviving
     #     both the checkout removal and a "keep my data" uninstall. They
@@ -1278,7 +1278,7 @@ def _perform_uninstall(
     else:
         log_info("No legacy runtime trees to remove")
 
-    # 5. Optionally remove ~/.hermes/ data directory (and named profiles)
+    # 5. Optionally remove ~/.sana/ data directory (and named profiles)
     if full_uninstall:
         # 5a. Named profiles' homes live under <default>/profiles/ (kept below unless opted in),
         #     but their services + alias scripts live OUTSIDE the default root.
@@ -1292,7 +1292,7 @@ def _perform_uninstall(
                 "Removing dashboard/serve launchd jobs...",
                 remove_dashboard_launchd_jobs, "Removed {}",
                 "No dashboard/serve launchd jobs found")
-        # 5c. macOS: Electron/Chromium and setup cache dirs written OUTSIDE HERMES_HOME
+        # 5c. macOS: Electron/Chromium and setup cache dirs written OUTSIDE SANA_HOME
         #     survive both the checkout removal and the home rmtree below (#62209).
         if sys.platform == "darwin":
             _remove_step(
@@ -1324,7 +1324,7 @@ def _perform_uninstall(
     for line, col in _RELOAD_HINT[windows]:
         print(color(line, col) if col else line)
     print()
-    print("Thank you for using Hermes Agent! ☤")
+    print("Thank you for using SANA Agent! ☤")
     print()
 
 

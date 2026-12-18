@@ -85,7 +85,7 @@ def _sign_in(home, sub: str, **extra_claims) -> str:
 
 @pytest.fixture()
 def gateway(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _sign_in(tmp_path, "maker")
     local = tmp_path / "skills" / "gateway" / "notes" / "SKILL.md"
     local.parent.mkdir(parents=True)

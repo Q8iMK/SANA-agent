@@ -18,7 +18,7 @@ from hermes_scope import Principal, Scope, ScopeSwitchRefused, push_state
 
 def test_profile_state_covers_all_six_states_and_matches_hermes_constants(tmp_path):
     """HomeLayout.profile_state() classifies every lifecycle state and matches hermes_constants predicates."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     assert HomeLayout.for_home(root).profile_state() is ProfileState.ABSENT
     root.mkdir()
     assert HomeLayout.for_home(root).profile_state() is ProfileState.LIVE
@@ -54,7 +54,7 @@ def test_profile_state_covers_all_six_states_and_matches_hermes_constants(tmp_pa
     assert work.profile_state() is ProfileState.RETIRED
     assert hermes_constants.named_profile_is_deleted(work.home)
 
-    # Unmarked non-.hermes root: empty profile dir is still SHELL, never LIVE.
+    # Unmarked non-.sana root: empty profile dir is still SHELL, never LIVE.
     custom_root = tmp_path / "custom-install"
     custom_work = Profile.for_name("work", root=custom_root)
     custom_work.home.mkdir(parents=True)
@@ -65,9 +65,9 @@ def test_profile_state_covers_all_six_states_and_matches_hermes_constants(tmp_pa
 
 def test_profile_owner_composes_layout_config_secrets_and_bind(tmp_path, monkeypatch):
     """Profile unifies HomeLayout, ConfigStore, ProfileSecretSnapshot, and runtime binding."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
 
     work = Profile.for_name("WORK", root=root)
     assert work.name == "work"
@@ -117,9 +117,9 @@ def test_profile_current_refuses_inside_hosted_scope():
 
 def test_carry_propagates_bound_profile_across_threads_and_reused_calls(tmp_path, monkeypatch):
     """carry(fn) preserves bound profile across threads, pools, and repeated invocations cleanly."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     work_home = root / "profiles" / "work"
     work_home.mkdir(parents=True)
     (work_home / "config.yaml").write_text("_config_version: 59\n", encoding="utf-8")

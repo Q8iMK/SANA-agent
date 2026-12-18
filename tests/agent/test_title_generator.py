@@ -52,7 +52,7 @@ class TestGenerateTitle:
         """The titler receives the opener AFTER @-reference expansion: the generated ref carries a
         `--- Context Warnings ---` (or `--- Attached Context ---`) footer, which must not turn a
         paste-only opener into "instruction + trailing preview" (live wire finding on #114984)."""
-        ref = "@file:/home/u/.hermes/attachments/pasted_content_2026-09-18_14-09-43-735_d0ee85.txt"
+        ref = "@file:/home/u/.sana/attachments/pasted_content_2026-09-18_14-09-43-735_d0ee85.txt"
         preview = "Quarterly incident analysis for the database cluster"
         for footer in (f"\n\n--- Context Warnings ---\n- {ref}: path is outside the allowed workspace",
                        "\n\n--- Attached Context ---\n\n### file: pasted_content.txt\n" + preview):
@@ -67,7 +67,7 @@ class TestGenerateTitle:
         ``@file:``) sends NO Desktop paste preview, so the build_title_input
         ref-only shortcut cannot rescue it. The titler must still refuse to
         name the session after the truncated file path."""
-        msg = "@file:AppData/Local/hermes/profiles/local/attachments/report.pdf"
+        msg = "@file:AppData/Local/sana/profiles/local/attachments/report.pdf"
 
         assert is_titleable_user_message(msg) is False
         assert derive_title(msg) is None
@@ -85,8 +85,8 @@ class TestGenerateTitle:
         assert generate_title(msg) is None
 
     @pytest.mark.parametrize("ref", [
-        "@file:.hermes/composer-pastes/pasted_content_2026-12-14_12-17-09-272_a6ce08.txt",
-        "@file:`.hermes/attachments/Pasted content (4.3 KB)`",
+        "@file:.sana/composer-pastes/pasted_content_2026-12-14_12-17-09-272_a6ce08.txt",
+        "@file:`.sana/attachments/Pasted content (4.3 KB)`",
     ])
     def test_paste_only_opener_is_titled_from_its_preview(self, tmp_path, ref):
         """A Desktop large paste with nothing typed arrives as an attachment-only opener (expanded,

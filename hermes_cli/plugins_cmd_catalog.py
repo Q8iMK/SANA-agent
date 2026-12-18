@@ -1,4 +1,4 @@
-"""``hermes plugins`` catalog surface: resolution, provenance sidecar, search/browse/info/validate,
+"""``sana plugins`` catalog surface: resolution, provenance sidecar, search/browse/info/validate,
 catalog-aware update, plus the dashboard/TUI-facing catalog payload helpers.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the installer core, enable/disable state and console helpers
@@ -60,7 +60,7 @@ def resolve_catalog_name(identifier: str, console) -> PluginCatalogEntry:
     if entry is None:
         _fail(console, (
             f"[red]Error:[/red] '{identifier}' is not in the Hermes plugin catalog and is not a Git URL or "
-            "owner/repo shorthand. Browse entries with `hermes plugins search`."))
+            "owner/repo shorthand. Browse entries with `sana plugins search`."))
         raise SystemExit(1)  # _fail exits; keeps type-checkers honest
     return entry
 
@@ -217,7 +217,7 @@ def stale_catalog_pin(plugin_dir: Path, entry: PluginCatalogEntry) -> Optional[s
     When the live catalog cannot be read only this checkout's catalog answers (``shipped_fallback``), and
     a release's copy is frozen at release time: an install made later from the live catalog is then NEWER
     than the pin it offers (#153636). Such a pin is trusted only when this checkout's catalog changed
-    after the install (the ``hermes update`` that bumped it, dated by its catalog commit); a release or
+    after the install (the ``sana update`` that bumped it, dated by its catalog commit); a release or
     pip copy has no such date and its file mtimes say only when it was unpacked, so it is never trusted
     here. The install time is when its catalog sidecar was written, else the plugin folder's mtime."""
     if not entry.shipped_fallback:
@@ -245,7 +245,7 @@ LOGIN_BACKEND_TIERS = frozenset({"official", "verified"})
 LOGIN_BACKEND_RULE = ("password-manager login backends are accepted only from plugins bundled with Hermes or "
                       "installed from the Hermes plugin catalog at tier verified or official (published by the "
                       "password-manager vendor itself or by Nous)")
-_NON_CATALOG_SOURCES = {"project": "a project .hermes/plugins directory", "entrypoint": "a pip entry point"}
+_NON_CATALOG_SOURCES = {"project": "a project .sana/plugins directory", "entrypoint": "a pip entry point"}
 
 
 BROWSER_PAGE_BACKEND_RULE = ("browser page backends (which carry browser_vault fill scripts) are accepted only from "
@@ -406,8 +406,8 @@ def refuse_if_installed_removed(name: str, plugin_dir) -> None:
     if removed is not None:
         raise PluginOperationError(
             f"Plugin '{name}' was removed from the Hermes plugin catalog: "
-            f"{removed.reason or 'no reason recorded'}. Remove it with `hermes plugins remove {name}`, "
-            "or reinstall with `hermes plugins install <source> --force --allow-removed` if you trust it.")
+            f"{removed.reason or 'no reason recorded'}. Remove it with `sana plugins remove {name}`, "
+            "or reinstall with `sana plugins install <source> --force --allow-removed` if you trust it.")
 
 
 _PRESERVE_SKIP = ("__pycache__", ".git", CATALOG_SIDECAR)
@@ -681,7 +681,7 @@ def repin_catalog_plugin(
 
     Publication stays PM-owned and recoverable. Untracked/ignored user files are copied into the
     staged replacement before publication; tracked edits are backed up under
-    ``<HERMES_HOME>/plugins-backup/<name>-<sha8>/``. A manifest rename moves the selection and removes
+    ``<SANA_HOME>/plugins-backup/<name>-<sha8>/``. A manifest rename moves the selection and removes
     the stale directory.
 
     A pin that widens the plugin (new tools, hooks, Python deps, host capabilities or a Desktop half)
@@ -702,7 +702,7 @@ def repin_catalog_plugin(
     if entry is None:
         raise PluginOperationError(
             f"Plugin '{catalog_name}' is no longer in the catalog — it may have been removed. "
-            "See `hermes plugins info` and the removed blocklist.")
+            "See `sana plugins info` and the removed blocklist.")
     refuse_if_installed_removed(catalog_name, target)
     if at_catalog_pin(sidecar, entry.sha):
         return RepinResult(entry.sha, False, target.name, [])
@@ -798,7 +798,7 @@ def cmd_update_catalog(name: str, target: Path, sidecar: dict, console, *, inter
             console.print(f"    {line}")
         if not interactive or not _is_tty():
             console.print("  [yellow]Non-interactive session: update NOT applied (fail closed). "
-                          "Re-run `hermes plugins update` in a terminal to review and confirm.[/yellow]")
+                          "Re-run `sana plugins update` in a terminal to review and confirm.[/yellow]")
             return False
         return _ask_yes("  Apply this update? [y/N]: ")
 
@@ -821,7 +821,7 @@ def cmd_update_catalog(name: str, target: Path, sidecar: dict, console, *, inter
                 else:
                     console.print(
                         f"[yellow]Plugin {result.installed_name} has new capabilities; review them with "
-                        f"`hermes plugins capabilities {result.installed_name}`.[/yellow]")
+                        f"`sana plugins capabilities {result.installed_name}`.[/yellow]")
     return result.changed
 
 
@@ -857,7 +857,7 @@ def _render_entries(entries: list[PluginCatalogEntry], console) -> None:
     console.print()
     console.print(table)
     console.print()
-    console.print("[dim]Details:[/dim] hermes plugins info <name>    [dim]Install:[/dim] hermes plugins install <name>")
+    console.print("[dim]Details:[/dim] sana plugins info <name>    [dim]Install:[/dim] sana plugins install <name>")
 
 
 def cmd_search(term: str = "", *, json_output: bool = False) -> None:
@@ -912,7 +912,7 @@ def cmd_info(name: str) -> None:
         from hermes_cli.config import recommended_update_command
         console.print(f"[yellow]⚠ {held} Update Hermes (`{recommended_update_command()}`) to install it.[/yellow]")
         console.print()
-    console.print(f"[dim]Install:[/dim]     hermes plugins install {entry.name}")
+    console.print(f"[dim]Install:[/dim]     sana plugins install {entry.name}")
     console.print()
 
 

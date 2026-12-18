@@ -1,14 +1,14 @@
 ---
 sidebar_position: 5
 title: "WhatsApp"
-description: "Set up Hermes Agent as a WhatsApp bot via the built-in Baileys bridge"
+description: "Set up SANA Agent as a WhatsApp bot via the built-in Baileys bridge"
 ---
 
 # WhatsApp Setup
 
 Hermes connects to WhatsApp through a built-in bridge based on **Baileys**. This works by emulating a WhatsApp Web session — **not** through the official WhatsApp Business API. No Meta developer account or Business verification is required.
 
-> Run `hermes gateway setup` and pick **WhatsApp** for a guided walk-through.
+> Run `sana gateway setup` and pick **WhatsApp** for a guided walk-through.
 
 :::tip[Two WhatsApp integrations]
 This page is for the **Baileys bridge** — quick to set up, personal accounts, no public URL needed, ban risk.
@@ -36,7 +36,7 @@ loop means WhatsApp refused the WhatsApp Web build, not that the account logged 
 ## Multiple agents [#multiple-profiles]
 
 The host multiplexer can serve a separate paired WhatsApp session for each agent.
-Run `hermes -p work whatsapp` to pair a secondary agent, then enable WhatsApp
+Run `sana -p work whatsapp` to pair a secondary agent, then enable WhatsApp
 for that agent. An enabled agent without `creds.json` is skipped with the
 `whatsapp_unpaired` status and its pairing command.
 
@@ -55,7 +55,7 @@ what a gateway crash leaves behind. An unhealthy one is reaped by that same
 identity and restarted. Any other process bound on the port is a fatal error
 for that agent only. Set `platforms.whatsapp.extra.bridge_port` to a
 distinct free port, or stop the process holding it. Other
-agents continue running. `hermes gateway status --profile work` reports the
+agents continue running. `sana gateway status --profile work` reports the
 agent's own WhatsApp adapter rather than shared ingress.
 
 Agents that each run their own gateway, rather than one multiplexed gateway,
@@ -202,7 +202,7 @@ After getting the number:
 
 ## Step 3: Configure Hermes
 
-Add the following to your `~/.hermes/.env` file:
+Add the following to your `~/.sana/.env` file:
 
 ```bash
 # Required
@@ -222,7 +222,7 @@ To use the pairing flow instead, remove both variables and rely on the
 [DM pairing system](../security.md#dm-pairing-system).
 :::
 
-Optional behavior settings in `~/.hermes/config.yaml`:
+Optional behavior settings in `~/.sana/config.yaml`:
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -254,9 +254,9 @@ turn reuses that transcript).
 Then start the gateway:
 
 ```bash
-hermes gateway              # Foreground
-hermes gateway install      # Install as a user service
-sudo hermes gateway install --system   # Linux only: boot-time system service
+sana gateway              # Foreground
+sana gateway install      # Install as a user service
+sudo sana gateway install --system   # Linux only: boot-time system service
 ```
 
 The gateway starts the WhatsApp bridge automatically using the saved session.
@@ -277,7 +277,7 @@ Set these in the agent's `.env`. Most also have a `config.yaml` key under `whats
 | `WHATSAPP_REQUIRE_MENTION` | `false` | In groups, answer only @mentions, replies to the bot, or slash commands such as `/help` |
 | `WHATSAPP_MENTION_PATTERNS` | — | JSON array of regex wake words for groups |
 | `WHATSAPP_FREE_RESPONSE_CHATS` | — | Comma-separated group JIDs exempt from the mention requirement |
-| `WHATSAPP_REPLY_PREFIX` | `☤ **Hermes Agent**` header | Prefix on every reply; empty disables it |
+| `WHATSAPP_REPLY_PREFIX` | `☤ **SANA Agent**` header | Prefix on every reply; empty disables it |
 | `WHATSAPP_SEND_READ_RECEIPTS` | `false` | Mark accepted inbound messages as read (blue ticks) |
 | `WHATSAPP_WEB_VERSION` | automatic | Pin the WhatsApp Web build (see [WhatsApp Web version](#whatsapp-web-version)) |
 | `WHATSAPP_FORWARD_OWNER_MESSAGES` | `false` | Bot mode: forward messages you type from the linked phone in allowlisted chats to Hermes as owner messages, instead of dropping them |
@@ -301,7 +301,7 @@ hermes send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@155512
 
 ## Session Persistence
 
-The Baileys bridge saves its session under `~/.hermes/platforms/whatsapp/session`. This means:
+The Baileys bridge saves its session under `~/.sana/platforms/whatsapp/session`. This means:
 
 - **Sessions survive restarts** — you don't need to re-scan the QR code every time
 - The session data includes encryption keys and device credentials
@@ -346,11 +346,11 @@ Hermes never deletes the session for it:
 - **Pairing** (`hermes whatsapp`, dashboard): stops at once with WhatsApp's close code and the build
   it tried, instead of waiting for a QR that never comes.
 
-If automatic resolution keeps getting 405, update Hermes first (`hermes update`). As an emergency
+If automatic resolution keeps getting 405, update Hermes first (`sana update`). As an emergency
 control you can pin the build in the agent's `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml (or ~/.hermes/profiles/<name>/config.yaml)
+# ~/.sana/config.yaml (or ~/.sana/profiles/<name>/config.yaml)
 whatsapp:
   web_version: "2.3000.1023456789"   # three dot-separated numbers; "" or absent = automatic
 ```
@@ -363,7 +363,7 @@ whatsapp:
 - It belongs to that agent only: other agents keep their own value or automatic resolution.
 - A malformed value stops the WhatsApp connection (gateway status `whatsapp_web_version_invalid`)
   or pairing with an error naming the expected format. Nothing connects with a guessed build.
-- Changes reach the gateway bridge on the next gateway restart (`hermes gateway restart`) and
+- Changes reach the gateway bridge on the next gateway restart (`sana gateway restart`) and
   pairing on the next `hermes whatsapp` or dashboard pairing run.
 - A pin goes stale the next time WhatsApp raises its minimum build. Remove it once automatic
   resolution connects again.
@@ -376,10 +376,10 @@ Hermes supports voice on WhatsApp:
 
 - **Incoming:** Voice messages (`.ogg` opus) are automatically transcribed using the configured STT provider: local `faster-whisper`, Groq Whisper (`GROQ_API_KEY`), or OpenAI Whisper (`VOICE_TOOLS_OPENAI_KEY`)
 - **Outgoing:** TTS responses are sent as MP3 audio file attachments
-- Agent responses are prefixed with "☤ **Hermes Agent**" by default. You can customize or disable this in `config.yaml`:
+- Agent responses are prefixed with "☤ **SANA Agent**" by default. You can customize or disable this in `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 whatsapp:
   reply_prefix: ""                          # Empty string disables the header
   # reply_prefix: "🤖 *My Bot*\n──────\n"  # Custom prefix (supports \n for newlines)
@@ -436,7 +436,7 @@ All of this works out of the box in bot (Baileys) mode; no configuration needed.
 WhatsApp delivers each message individually, so a rapid burst (forwarded batches, paste-splits, multi-line text) would otherwise trigger a separate agent invocation per fragment — wasting tokens and producing several disjointed replies. The adapter buffers successive text messages from the same sender in the same chat and dispatches them as one combined request after a short quiet period (default **0.3s**, extended to **1s** for very long fragments; capped at 2s / 4s). Tune via `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 gateway:
   platforms:
     whatsapp:
@@ -461,7 +461,7 @@ numbers), everyone on the allowlist is trusted the same way, so harden the gatew
 live:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.sana/config.yaml
 display:
   platforms:
     whatsapp:
@@ -470,7 +470,7 @@ display:
 
 platforms:
   whatsapp:
-    home_channel:                       # or WHATSAPP_HOME_CHANNEL in ~/.hermes/.env
+    home_channel:                       # or WHATSAPP_HOME_CHANNEL in ~/.sana/.env
       platform: whatsapp
       chat_id: "15551234567@s.whatsapp.net"   # your operator chat, not a customer's
       name: Operator
@@ -501,17 +501,17 @@ platforms:
 | Problem | Solution |
 |---------|----------|
 | **QR code not scanning** | Ensure terminal is wide enough (60+ columns). Try a different terminal. Make sure you're scanning from the correct WhatsApp account (bot number, not personal). |
-| **Pairing stops with "WhatsApp closed the connection before linking (405 …)"** | WhatsApp refused the connection before showing a QR (405 usually means it rejected this WhatsApp Web build). Run `hermes whatsapp` again; if it repeats, run `hermes update` and retry, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version). |
-| **`bridge.log` repeats "WhatsApp refused WhatsApp Web … (405 …)"** | The session is fine; do not re-pair. Run `hermes update`, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version) and restart the gateway. |
+| **Pairing stops with "WhatsApp closed the connection before linking (405 …)"** | WhatsApp refused the connection before showing a QR (405 usually means it rejected this WhatsApp Web build). Run `hermes whatsapp` again; if it repeats, run `sana update` and retry, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version). |
+| **`bridge.log` repeats "WhatsApp refused WhatsApp Web … (405 …)"** | The session is fine; do not re-pair. Run `sana update`, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version) and restart the gateway. |
 | **QR code expires** | QR codes refresh every ~20 seconds. If it times out, restart `hermes whatsapp`. |
-| **Session not persisting** | Check that `~/.hermes/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
+| **Session not persisting** | Check that `~/.sana/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
 | **Logged out unexpectedly** | WhatsApp unlinks devices after long inactivity. Keep the phone on and connected to the network, then re-pair with `hermes whatsapp` if needed. |
 | **Bridge crashes or reconnect loops** | Restart the gateway and update Hermes. For a 405 loop see [WhatsApp Web version](#whatsapp-web-version); re-pair only if the log says the session logged out. |
 | **Bot stops working after WhatsApp update** | Update Hermes to get the latest bridge version. Re-pair only if the log says the session logged out. |
 | **`bridge.log` says "WhatsApp cannot decrypt incoming messages … (Bad MAC)"** | The socket is up but the paired session no longer decrypts what contacts send (repeated `Bad MAC` / `No session record` with no successful decrypt since). The dashboard and desktop app show WhatsApp as `retrying` with this message, and the bridge's `/health` reports `healthy: false` with a `decrypt` block. Re-pair from the dashboard or run `hermes whatsapp`; the warning clears by itself if a message decrypts again. |
-| **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `hermes gateway install` to re-snapshot your current PATH into the plist, then `hermes gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
+| **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `sana gateway install` to re-snapshot your current PATH into the plist, then `sana gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
 | **Messages not being received** | Verify `WHATSAPP_ALLOWED_USERS` includes the sender's number (with country code, no `+` or spaces), or set it to `*` to allow everyone. Set `WHATSAPP_DEBUG=true` in `.env` and restart the gateway to see raw message events in `bridge.log`. |
-| **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.hermes/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
+| **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.sana/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
 
 ---
 
@@ -531,8 +531,8 @@ whatsapp:
   unauthorized_dm_behavior: ignore
 ```
 
-- The `~/.hermes/platforms/whatsapp/session` directory contains full session credentials — protect it like a password
-- Set file permissions: `chmod 700 ~/.hermes/platforms/whatsapp/session`
+- The `~/.sana/platforms/whatsapp/session` directory contains full session credentials — protect it like a password
+- Set file permissions: `chmod 700 ~/.sana/platforms/whatsapp/session`
 - Use a **dedicated phone number** for the bot to isolate risk from your personal account
 - If you suspect compromise, unlink the device from WhatsApp → Settings → Linked Devices
 - Phone numbers in logs are partially redacted, but review your log retention policy

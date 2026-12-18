@@ -16,7 +16,7 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 async def test_snapshot_reports_real_counters_and_absent_import_anchor(tmp_path, monkeypatch):
     from hermes_cli import web_server
     monkeypatch.setattr(web_server, '_SESSION_TOKEN', 'snapshot-token')
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     app = FastAPI()
     app.include_router(manage_router)
     store = storage_handle(tmp_path)

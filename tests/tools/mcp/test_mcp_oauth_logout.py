@@ -13,7 +13,7 @@ from tools.mcp.auth.storage import HermesTokenStorage
 
 @pytest.mark.parametrize("all_servers", [False, True])
 def test_logout_does_not_silently_skip_lookup_errors(tmp_path, monkeypatch, capsys, all_servers):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(mcp_config, "_get_mcp_servers", lambda: {"reports": {"url": "https://reports.example/mcp"}})
     store = HermesTokenStorage("reports")
     path = store._tokens_path()

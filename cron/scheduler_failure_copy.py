@@ -106,7 +106,7 @@ def _inherited_discontinued_login() -> tuple[str, str]:
     """``(slug, command)`` for the cron/main default an unpinned job ran on when its sign-in is
     discontinued (its remedy applies to this job too); ``("", "")`` otherwise, so every other default
     keeps the placeholder. ``command`` is set when the slug came from ``cron.model_provider``: the
-    job reads that key before ``model.provider``, and ``hermes model`` writes only the latter."""
+    job reads that key before ``model.provider``, and ``sana model`` writes only the latter."""
     from agent.turn_failure_copy import discontinued_login_remedy
     from cron.scheduler_preflight import cron_default_provider
     from hermes_cli.config import load_config_readonly

@@ -1,4 +1,4 @@
-"""config.yaml backups: one dir, deduped, bounded — never a pile of siblings in HERMES_HOME."""
+"""config.yaml backups: one dir, deduped, bounded — never a pile of siblings in SANA_HOME."""
 import os
 from pathlib import Path
 
@@ -152,7 +152,7 @@ def test_good_backup_rotation_retains_large_copy_after_shrink(tmp_path: Path, mo
 
 
 def test_save_config_backs_up_before_shrink(tmp_path: Path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from hermes_cli.config import save_config
     cfg = tmp_path / "config.yaml"
     original = (
@@ -192,7 +192,7 @@ def test_good_backup_rotation_retains_largest_across_two_stage_shrink(tmp_path: 
     ],
 )
 def test_save_config_backs_up_single_anchor_or_half_key_drop(tmp_path: Path, monkeypatch, original, proposed):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     from hermes_cli.config import save_config
     cfg = tmp_path / "config.yaml"
     body = original + ("# pad\n" * 200)

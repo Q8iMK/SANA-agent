@@ -17,7 +17,7 @@ from tests.fixtures.storage_seed import seed_messages
 
 @pytest.fixture(autouse=True)
 def _home(tmp_path, monkeypatch):
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
 
 
 async def _compressed_chat(tmp_path):

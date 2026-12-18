@@ -38,7 +38,7 @@ If the job fires once and then disappears from the list, it's a one-shot schedul
 
 Cron jobs are fired by the gateway's background ticker thread, which ticks every 60 seconds. A regular CLI chat session does **not** automatically fire cron jobs.
 
-If you're expecting jobs to fire automatically, you need a running gateway (`hermes gateway` for foreground, or `hermes gateway start` for the installed service). For one-off debugging, you can manually trigger a tick with `hermes cron tick` — but that tick still needs the gateway: it never starts one, and with no gateway running it skips agent jobs (logged, shown in `hermes cron list`) until the next tick after `hermes gateway start`.
+If you're expecting jobs to fire automatically, you need a running gateway (`sana gateway` for foreground, or `sana gateway start` for the installed service). For one-off debugging, you can manually trigger a tick with `hermes cron tick` — but that tick still needs the gateway: it never starts one, and with no gateway running it skips agent jobs (logged, shown in `hermes cron list`) until the next tick after `sana gateway start`.
 
 **Desktop app:** a local Desktop attaches to this machine's gateway, which ticks **every local agent's** cron store, so jobs on a secondary agent fire whether or not that agent is open in the app. An SSH-connected Desktop's remote backend runs its own ticker over every agent on that host. You do not need to keep an agent open for its scheduled jobs to run.
 
@@ -61,15 +61,15 @@ Delivery targets are case-sensitive and require the correct platform to be confi
 
 | Target | Requires |
 |--------|----------|
-| `telegram` | `TELEGRAM_BOT_TOKEN` in `~/.hermes/.env` |
-| `discord` | `DISCORD_BOT_TOKEN` in `~/.hermes/.env` |
-| `slack` | `SLACK_BOT_TOKEN` in `~/.hermes/.env` |
+| `telegram` | `TELEGRAM_BOT_TOKEN` in `~/.sana/.env` |
+| `discord` | `DISCORD_BOT_TOKEN` in `~/.sana/.env` |
+| `slack` | `SLACK_BOT_TOKEN` in `~/.sana/.env` |
 | `whatsapp` | WhatsApp gateway configured |
 | `signal` | Signal gateway configured |
 | `matrix` | Matrix homeserver configured |
 | `email` | SMTP configured in `config.yaml` |
 | `sms` | SMS provider configured |
-| `local` | Write access to `~/.hermes/cron/output/` |
+| `local` | Write access to `~/.sana/cron/output/` |
 | `origin` | Delivers to the chat where the job was created |
 
 Other supported platforms include `mattermost`, `homeassistant` (plugin), `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, and `webhook`. You can also target a specific chat with `platform:chat_id` syntax (e.g., `telegram:-1001234567890`).
@@ -114,14 +114,14 @@ When a platform's credential lives in the relay connector (e.g. Slack or Discord
 ### Check 1: Verify skills are installed
 
 ```bash
-hermes skills list
+sana skills list
 ```
 
-Skills must be installed before they can be attached to cron jobs. If a skill is missing, install it first with `hermes skills install <skill-name>` or via `/skills` in the CLI.
+Skills must be installed before they can be attached to cron jobs. If a skill is missing, install it first with `sana skills install <skill-name>` or via `/skills` in the CLI.
 
 ### Check 2: Check skill name vs. skill folder name
 
-Skill names are case-sensitive and must match the installed skill's folder name. If your job specifies `ai-funding-report` but the skill folder is `ai-funding-daily-report`, confirm the exact name from `hermes skills list`.
+Skill names are case-sensitive and must match the installed skill's folder name. If your job specifies `ai-funding-report` but the skill folder is `ai-funding-daily-report`, confirm the exact name from `sana skills list`.
 
 ### Check 3: Skills that require interactive tools
 
@@ -148,7 +148,7 @@ In this example, `context-skill` loads before `target-skill`.
 If a job ran and failed, you may see error context in:
 
 1. The chat where the job delivers (if delivery succeeded)
-2. `~/.hermes/logs/agent.log` for scheduler messages (or `errors.log` for warnings)
+2. `~/.sana/logs/agent.log` for scheduler messages (or `errors.log` for warnings)
 3. The job's `last_run` metadata via `hermes cron list`
 
 ### Check 2: Common error patterns
@@ -156,12 +156,12 @@ If a job ran and failed, you may see error context in:
 **"No such file or directory" for scripts**
 The `script` path must be an absolute path (or relative to the Hermes config directory). Verify:
 ```bash
-ls ~/.hermes/scripts/your-script.py   # Must exist
-hermes cron edit <job_id> --script ~/.hermes/scripts/your-script.py
+ls ~/.sana/scripts/your-script.py   # Must exist
+hermes cron edit <job_id> --script ~/.sana/scripts/your-script.py
 ```
 
 **"Skill not found" at job execution**
-The skill must be installed on the machine running the scheduler. If you move between machines, skills don't automatically sync — reinstall them with `hermes skills install <skill-name>`.
+The skill must be installed on the machine running the scheduler. If you move between machines, skills don't automatically sync — reinstall them with `sana skills install <skill-name>`.
 
 **Job runs but delivers nothing**
 Likely a delivery target issue (see Delivery Failures above), no output, or a response containing the cron quiet marker `[SILENT]`.
@@ -181,11 +181,11 @@ ps aux | grep hermes
 
 ### Check 4: Permissions on jobs.json
 
-Jobs are stored in `~/.hermes/cron/jobs.json`. If this file is not readable/writable by your user, the scheduler will fail silently:
+Jobs are stored in `~/.sana/cron/jobs.json`. If this file is not readable/writable by your user, the scheduler will fail silently:
 
 ```bash
-ls -la ~/.hermes/cron/jobs.json
-chmod 600 ~/.hermes/cron/jobs.json   # Your user should own it
+ls -la ~/.sana/cron/jobs.json
+chmod 600 ~/.sana/cron/jobs.json   # Your user should own it
 ```
 
 ---
@@ -212,8 +212,8 @@ Scripts that dump megabytes of output will slow down the agent and may hit token
 hermes cron list                    # Show all jobs, states, next_run times
 hermes cron run <job_id>            # Request a real run now; may send messages
 hermes cron edit <job_id>           # Fix configuration issues
-hermes logs                         # View recent Hermes logs
-hermes skills list                  # Verify installed skills
+sana logs                         # View recent Hermes logs
+sana skills list                  # Verify installed skills
 ```
 
 ---
@@ -223,8 +223,8 @@ hermes skills list                  # Verify installed skills
 If you've worked through this guide and the issue persists:
 
 1. Run the job with `hermes cron run <job_id>` only if it is safe to repeat its effects. Check the CLI outcome and `hermes cron runs <job_id>` before retrying.
-2. Check `~/.hermes/logs/agent.log` for scheduler messages and `~/.hermes/logs/errors.log` for warnings
-3. Open an issue at [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) with:
+2. Check `~/.sana/logs/agent.log` for scheduler messages and `~/.sana/logs/errors.log` for warnings
+3. Open an issue at [github.com/Q8iMK/SANA-agent](https://github.com/Q8iMK/SANA-agent) with:
    - The job ID and schedule
    - The delivery target
    - What you expected vs. what happened

@@ -6,8 +6,8 @@ workspaces the desktop sidebar groups chats by, and a kanban task linked to a pr
 primary folder defaults to a worktree and branch under that repo.
 
 Projects are **not** git concepts and not config keys: they live in their own SQLite store,
-one per profile (`$HERMES_HOME/projects.db`; `~/.hermes` by default, `%LOCALAPPDATA%\hermes`
-on Windows), created on first use. `hermes -p <profile> project list` shows another
+one per profile (`$SANA_HOME/projects.db`; `~/.sana` by default, `%LOCALAPPDATA%\hermes`
+on Windows), created on first use. `sana -p <profile> project list` shows another
 profile's projects.
 
 ## Command surface
@@ -97,7 +97,7 @@ accept the display name; get the slug from `hermes project list`.
 
 ```bash
 # Make a project for a repo and start using it
-hermes project create "Hermes Agent" ~/Work/hermes-agent --use
+hermes project create "SANA Agent" ~/Work/hermes-agent --use
 
 # A workspace spanning two repos (first given = primary)
 hermes project create "Payments" ~/Work/payments-api ~/Work/payments-web

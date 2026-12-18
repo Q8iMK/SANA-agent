@@ -19,7 +19,7 @@ from tests.plugins.platforms.test_live_allowlist_edits import GATE_VARS, USER_ID
 def _home(tmp_path, monkeypatch):
     home = tmp_path / "default"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for var in GATE_VARS:  # setenv first so teardown also removes what the loader bridges in
         for name in (var, f"HERMES_BRIDGED_{var}"):
             monkeypatch.setenv(name, "")

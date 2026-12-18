@@ -692,7 +692,7 @@ async def run_toolset_post_setup(
     name: str, body: ToolsetPostSetup, profile: Optional[str] = None):
     """Spawn ``hermes tools post-setup <key>`` (long-running installs) as a
     background action tailed via ``GET /api/actions/tools-post-setup/status``;
-    ``profile`` is threaded so hooks see the drawer's HERMES_HOME."""
+    ``profile`` is threaded so hooks see the drawer's SANA_HOME."""
     from hermes_cli.tools_config import valid_post_setup_keys
 
     scope_profile = body.profile or profile

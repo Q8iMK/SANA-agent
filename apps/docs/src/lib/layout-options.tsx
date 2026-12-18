@@ -6,9 +6,9 @@ export function layoutOptions(locale: Locale): BaseLayoutProps {
   return {
     nav: {
       url: localizedHref('/', locale),
-      title: <><img src={publicHref('/img/logo.png')} alt="" width={28} height={28} className="dark:hidden" /><img src={publicHref('/img/logo-dark.png')} alt="" width={28} height={28} className="hidden dark:block" /><span>Hermes Agent</span></>,
+      title: <><img src={publicHref('/img/logo.png')} alt="" width={28} height={28} className="dark:hidden" /><img src={publicHref('/img/logo-dark.png')} alt="" width={28} height={28} className="hidden dark:block" /><span>SANA Agent</span></>,
     },
-    githubUrl: 'https://github.com/NousResearch/hermes-agent',
+    githubUrl: 'https://github.com/Q8iMK/SANA-agent',
     links: [
       { text: navigationLabel('Docs', locale), url: localizedHref('/', locale) },
       { text: navigationLabel('Skills', locale), url: MARKETPLACE_URL.skills, external: true },

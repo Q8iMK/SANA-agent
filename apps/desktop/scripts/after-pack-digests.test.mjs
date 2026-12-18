@@ -27,7 +27,7 @@ function fixture() {
   pe.writeUInt32LE(pe.length, 296)
   pe.writeUInt32LE(24, 300)
   fs.writeFileSync(binary, pe)
-  const env = { ...process.env, HERMES_HOME: path.join(directory, 'home'),
+  const env = { ...process.env, SANA_HOME: path.join(directory, 'home'),
     HERMES_RUNTIME_DIR: path.join(directory, 'runtime'),
     HERMES_PYTHON: python, UV_PYTHON_DOWNLOADS: 'never', UV_OFFLINE: '1',
     UV_CACHE_DIR: path.join(directory, 'uv-cache') }

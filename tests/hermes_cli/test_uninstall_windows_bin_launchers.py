@@ -40,9 +40,9 @@ def managed_bin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     python = home / "tools" / "python.exe"
     python.parent.mkdir()
     python.write_bytes(b"")
-    (bin_dir / "hermes.exe").write_bytes(b"MZ launcher")
+    (bin_dir / "sana.exe").write_bytes(b"MZ launcher")
     _write_cmd_launcher(bin_dir, "hermes-acp", home / "hermes-agent", python)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return bin_dir
 
 
@@ -52,24 +52,24 @@ def test_removes_the_whole_managed_bin_dir(managed_bin: Path, checkout_name: str
         managed_bin.parent / checkout_name, windows=True
     )
 
-    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.exe"]
+    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "sana.exe"]
     assert not managed_bin.exists()
 
 
 def test_anchors_on_default_root_not_profile_home(
     managed_bin: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    """The launcher dir is per-machine; a profile HERMES_HOME must not
+    """The launcher dir is per-machine; a profile SANA_HOME must not
     redirect the sweep into ``profiles/<name>/bin``."""
     home = managed_bin.parent
-    monkeypatch.setenv("HERMES_HOME", str(home / "profiles" / "work"))
+    monkeypatch.setenv("SANA_HOME", str(home / "profiles" / "work"))
 
     removed = uninstall.remove_windows_bin_launchers(
         home / "hermes-agent", windows=True
     )
 
-    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.exe"]
-    assert not (managed_bin / "hermes.exe").exists()
+    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "sana.exe"]
+    assert not (managed_bin / "sana.exe").exists()
 
 
 def test_noop_on_posix(managed_bin: Path):
@@ -79,13 +79,13 @@ def test_noop_on_posix(managed_bin: Path):
         )
         == []
     )
-    assert (managed_bin / "hermes.exe").exists()
+    assert (managed_bin / "sana.exe").exists()
 
 
 def test_noop_when_no_bin_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     assert (
         uninstall.remove_windows_bin_launchers(home / "hermes-agent", windows=True)
@@ -101,7 +101,7 @@ def test_unrelated_checkout_preserves_managed_bin(managed_bin: Path, tmp_path: P
         )
         == []
     )
-    assert (managed_bin / "hermes.exe").read_bytes() == b"MZ launcher"
+    assert (managed_bin / "sana.exe").read_bytes() == b"MZ launcher"
     assert (managed_bin / "hermes-acp.cmd").exists()
 
 
@@ -114,11 +114,11 @@ def test_custom_install_dir_checkout_removes_its_own_launchers(
     python = managed_bin.parent / "tools" / "python.exe"
     for name in _launchers.WINDOWS_BIN_LAUNCHERS:
         _write_cmd_launcher(managed_bin, name, custom, python)
-    (managed_bin / "hermes.exe").unlink()
+    (managed_bin / "sana.exe").unlink()
 
     removed = uninstall.remove_windows_bin_launchers(custom, windows=True)
 
-    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "hermes.cmd"]
+    assert sorted(p.name for p in removed) == ["hermes-acp.cmd", "sana.cmd"]
     assert not managed_bin.exists()
 
 

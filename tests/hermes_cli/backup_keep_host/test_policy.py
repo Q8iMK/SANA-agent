@@ -249,7 +249,7 @@ def test_full_backup_excludes_portal_recovery_and_lost_and_found_at_the_hermes_r
     in a skill or a named profile are user data: they stay in backups (and so in undo points)."""
     from hermes_cli.backup import _write_full_zip_backup
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     _write(home, "config.yaml", "model: test\n")
     _write(home, "portal-recovery/snapshots/last-ready/config.yaml", "root-only\n")
     _write(home, "lost+found/orphan.bin", "orphan\n")
@@ -258,7 +258,7 @@ def test_full_backup_excludes_portal_recovery_and_lost_and_found_at_the_hermes_r
     for rel in kept:
         _write(home, rel, "user content\n")
     _deny_reading(monkeypatch, home / "portal-recovery/snapshots/last-ready/config.yaml")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 
     out_zip = home / "backups" / "pre-transfer-test.zip"

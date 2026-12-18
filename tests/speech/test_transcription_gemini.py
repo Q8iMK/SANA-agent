@@ -46,7 +46,7 @@ def test_saved_config_yaml_reaches_the_gemini_request(monkeypatch, tmp_path):
     """Gemini model, language and smart mode written to config.yaml reach the wire through
     ``transcribe_audio`` and the real config loader; only the HTTP POST is mocked."""
     import wave
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("GEMINI_API_KEY", "saved-key")
     monkeypatch.delenv("HERMES_LOCAL_STT_LANGUAGE", raising=False)
     (tmp_path / "config.yaml").write_text(

@@ -45,9 +45,9 @@ def _append_messages(store, session_id: str, count: int, *, prefix: str = "msg",
 @pytest.fixture
 def cursor_client(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from hermes_cli.web_routers.sessions import manage_router
 
     app = FastAPI()
@@ -298,12 +298,12 @@ def test_cursor_paging_uses_indexed_seek_on_display_order(cursor_client, monkeyp
 def test_profile_scoped_cursor_reads_isolate_secondary_profile(tmp_path, monkeypatch):
     """Cursor paging routes ?profile= reads strictly to that profile's state.db without leaking the default profile."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     work_home = default_home / "profiles" / "work"
     default_home.mkdir(parents=True)
     work_home.mkdir(parents=True)
     (work_home / "profile.yaml").write_text("name: work\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
 
     from hermes_cli.web_routers.sessions import manage_router
 
@@ -338,9 +338,9 @@ def test_profile_scoped_cursor_reads_isolate_secondary_profile(tmp_path, monkeyp
 def test_api_server_messages_route_supports_before_cursor_and_emits_next_cursor(tmp_path, monkeypatch):
     """The gateway api_server /api/sessions/{id}/messages route (also used by peer relay) supports before_cursor."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     async def _run():
         with open_persistence(profile_scope(home=home)) as db:
@@ -382,9 +382,9 @@ def test_api_server_messages_route_supports_before_cursor_and_emits_next_cursor(
 def test_legacy_readonly_store_without_display_order_supports_before_cursor(tmp_path, monkeypatch):
     """A read-only store whose rows have NULL display_order/display_identity still pages accurately by cursor."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from hermes_cli.web_routers.sessions import manage_router
 
     app = FastAPI()

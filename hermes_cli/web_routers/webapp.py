@@ -333,7 +333,7 @@ def _ticket_scope(socket: str, checks_profile: bool, profile: str | None, plugin
 async def issue_socket_ticket(request: Request, socket: str = "", profile: str | None = None,
                               plugin: str | None = None, connection_id: str | None = None):
     """The browser's one-use ticket for one dial of *socket* on this same origin: ``gateway`` for
-    ``/api/ws`` (also offered as the ``hermes-gateway-ticket.`` subprotocol), ``host-terminal`` for
+    ``/api/ws`` (also offered as the ``sana-gateway-ticket.`` subprotocol), ``host-terminal`` for
     ``/api/host-terminal``, ``speak-stream`` and ``transcribe-stream`` for ``/api/audio/<name>``,
     ``relay`` for ``/api/relay/<id>/...``, and ``plugin`` for ``/api/plugins/<plugin>/...`` (offered
     only as the ``hermes-plugin-ticket.`` subprotocol). The upgrade gate redeems it as this caller's
@@ -472,7 +472,7 @@ async def launch_page(request: Request):
     from hermes_cli.web_server_surface import surface
 
     _require_private_webapp(request)
-    command = "hermes webapp" if surface(request.app.state) == "webapp" else "hermes dashboard"
+    command = "hermes webapp" if surface(request.app.state) == "webapp" else "sana dashboard"
     return _handoff_page(request, "Opening Hermes", "Opening Hermes…", _LAUNCH_SCRIPT.replace("__COMMAND__", command))
 
 

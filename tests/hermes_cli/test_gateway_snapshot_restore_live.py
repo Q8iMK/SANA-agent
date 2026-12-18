@@ -47,7 +47,7 @@ def local_gateway(tmp_path, monkeypatch):
 
     def spawn(home, *, deadline, idle_exit=False):
         env = child_env()
-        env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+        env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home),
                    PYTHONPATH=str(root), OPENAI_API_KEY="loopback-only", OPENAI_BASE_URL=url,
                    # This child owns a disposable default root; it is reaped below.
                    HERMES_STATE_DB_GUARD_BYPASS="1")
@@ -62,7 +62,7 @@ def local_gateway(tmp_path, monkeypatch):
     monkeypatch.setattr(GatewayConnection, "_shared", None)
 
     def configure(multiplex):
-        home = user / ".hermes"
+        home = user / ".sana"
         config = {"gateway": {"multiplex_profiles": multiplex},
                   "model": {"provider": "custom", "default": "fixture", "base_url": url},
                   "auxiliary": {"title_generation": {"enabled": False}},
@@ -72,7 +72,7 @@ def local_gateway(tmp_path, monkeypatch):
             target.mkdir(parents=True, mode=0o700)
             (target / "config.yaml").write_text(json.dumps(config), encoding="utf-8")
             (target / ".env").write_text("OPENAI_API_KEY=loopback-only\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(homes[-1]))
+        monkeypatch.setenv("SANA_HOME", str(homes[-1]))
         return homes[-1]
 
     try:

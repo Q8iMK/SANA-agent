@@ -145,7 +145,7 @@ class TestTelegramYamlConfigLoading:
     """Tests for reply_to_mode loaded from config.yaml telegram section."""
 
     def _write_config(self, tmp_path, content: str):
-        hermes_home = tmp_path / ".hermes"
+        hermes_home = tmp_path / ".sana"
         hermes_home.mkdir()
         (hermes_home / "config.yaml").write_text(content, encoding="utf-8")
         return hermes_home
@@ -156,7 +156,7 @@ class TestTelegramYamlConfigLoading:
         hermes_home = self._write_config(
             tmp_path, "telegram:\n  extra:\n    reply_to_mode: \"off\"\n"
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.delenv("TELEGRAM_REPLY_TO_MODE", raising=False)
 
         load_gateway_config()
@@ -170,7 +170,7 @@ class TestTelegramYamlConfigLoading:
             tmp_path,
             "telegram:\n  reply_to_mode: all\n  extra:\n    reply_to_mode: \"off\"\n",
         )
-        monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+        monkeypatch.setenv("SANA_HOME", str(hermes_home))
         monkeypatch.delenv("TELEGRAM_REPLY_TO_MODE", raising=False)
 
         load_gateway_config()
@@ -216,7 +216,7 @@ class TestSyntheticReplyAnchor:
 class TestDMTopicFallbackReplyToMode:
     """Tests for reply_to_mode enforcement on DM topic fallback paths.
 
-    Regression tests for https://github.com/NousResearch/hermes-agent/issues/23994:
+    Regression tests for https://github.com/Q8iMK/SANA-agent/issues/23994:
     reply_to_mode 'off' was ignored when sending via Hermes-created DM topic
     lanes (telegram_dm_topic_reply_fallback metadata), causing quote bubbles
     despite the user setting reply_to_mode: 'off'.
@@ -275,7 +275,7 @@ class TestDMTopicFallbackReplyToMode:
 class TestDMTopicSyntheticSendRouting:
     """Anchor-less synthetic sends must stay in the active DM topic lane.
 
-    Regression tests for https://github.com/NousResearch/hermes-agent/issues/87051:
+    Regression tests for https://github.com/Q8iMK/SANA-agent/issues/87051:
     after a gateway restart, /loop wakeups and background-process notifications
     are injected as synthetic events with no reply anchor. The DM-topic
     fallback's no-anchor branch routed them via Telegram's native

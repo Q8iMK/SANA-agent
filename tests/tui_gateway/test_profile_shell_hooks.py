@@ -14,7 +14,7 @@ def test_agent_build_arms_only_consented_profile_policy(tmp_path, monkeypatch):
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
     from tui_gateway import server
 
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setenv('HOME', str(tmp_path / 'os-home'))
     monkeypatch.setattr(Path, 'home', lambda: tmp_path / 'os-home')
     monkeypatch.setenv('HERMES_IGNORE_RULES', '1')

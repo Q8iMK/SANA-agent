@@ -21,7 +21,7 @@ PROXIES = ["https://codex-proxy.example.test/backend-api/codex", "http://127.0.0
 
 
 def _home(monkeypatch, base_url: str) -> Path:
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     home.mkdir(parents=True, exist_ok=True)
     monkeypatch.delenv("HERMES_CODEX_BASE_URL", raising=False)
     import hermes_yaml as yaml
@@ -76,7 +76,7 @@ def test_codex_proxy_in_model_base_url_still_routes(monkeypatch, proxy):
 
 
 def test_setup_written_codex_url_routes_without_a_warning(monkeypatch, caplog):
-    """``hermes model`` writes the Codex URL itself into ``model.base_url``: that is not a leftover."""
+    """``sana model`` writes the Codex URL itself into ``model.base_url``: that is not a leftover."""
     with caplog.at_level("WARNING", logger="hermes_cli.runtime_provider"):
         assert _routes(monkeypatch, CHATGPT) == {"chat_pool": CHATGPT, "aux_pool": CHATGPT, "singleton": CHATGPT}
     assert "Ignoring model.base_url" not in caplog.text
@@ -180,7 +180,7 @@ def test_ignored_leftover_url_is_logged_by_host_once(monkeypatch, caplog):
 
 @pytest.fixture
 def auth_registry_rows():
-    """Discovering a ``$HERMES_HOME`` profile writes its alias keys into the process-wide auth registry:
+    """Discovering a ``$SANA_HOME`` profile writes its alias keys into the process-wide auth registry:
     put the stored rows back afterwards so no later test in the worker sees them."""
     from hermes_cli.auth import PROVIDER_REGISTRY
 
@@ -191,10 +191,10 @@ def auth_registry_rows():
 
 
 def test_user_codex_profile_keeps_its_proxy_through_its_aliases(monkeypatch, auth_registry_rows):
-    """A ``$HERMES_HOME`` copy of the bundled openai-codex profile keeps its aliases; the auth registry rows
+    """A ``$SANA_HOME`` copy of the bundled openai-codex profile keeps its aliases; the auth registry rows
     they add are still Codex, so the proxy it points at is not another provider's host."""
     proxy = PROXIES[0]
-    plugin = Path(os.environ["HERMES_HOME"]) / "plugins" / "model-providers" / "openai-codex"
+    plugin = Path(os.environ["SANA_HOME"]) / "plugins" / "model-providers" / "openai-codex"
     plugin.mkdir(parents=True)
     (plugin / "plugin.yaml").write_text("name: openai-codex-provider\nkind: model-provider\nversion: 1.0.0\n")
     (plugin / "__init__.py").write_text(

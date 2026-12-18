@@ -1,4 +1,4 @@
-"""Real CLI, picker, tools-config, and web-server MCP journeys against temp HERMES_HOME and FakeMCPServer."""
+"""Real CLI, picker, tools-config, and web-server MCP journeys against temp SANA_HOME and FakeMCPServer."""
 
 from __future__ import annotations
 

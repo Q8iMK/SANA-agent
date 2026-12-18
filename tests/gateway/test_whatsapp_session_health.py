@@ -42,7 +42,7 @@ async def _poll_once(adapter, batch):
 @pytest.mark.asyncio
 async def test_decrypt_failure_event_degrades_the_platform_until_a_decrypt_succeeds(tmp_path, monkeypatch):
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     adapter = WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
     adapter._http_session = object()
@@ -66,7 +66,7 @@ async def test_decrypt_failure_event_degrades_the_platform_until_a_decrypt_succe
 @pytest.mark.asyncio
 async def test_health_in_a_poll_applies_even_when_an_earlier_message_handler_raises(tmp_path, monkeypatch, caplog):
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     adapter = WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
     adapter._http_session = object()
@@ -91,7 +91,7 @@ async def test_adopted_desynced_bridge_stays_degraded_through_the_gateways_conne
     on /health, and the gateway's own "connected" stamp after connect() must not erase it."""
     from gateway.run import GatewayRunner
     from plugins.platforms.whatsapp import adapter as wa
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     adapter = wa.WhatsAppAdapter(PlatformConfig(enabled=True, extra={}))
     bridge = Path(adapter._bridge_script)

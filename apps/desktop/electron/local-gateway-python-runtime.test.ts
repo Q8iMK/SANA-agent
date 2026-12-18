@@ -26,7 +26,7 @@ test('a Python backend is the helper interpreter as-is', async () => {
 
 test('a bundled launcher keeps its CLI command but names the payload Python for ticket minting', async () => {
   const backend = {
-    command: '/resources/agent-payload/bin/hermes.exe',
+    command: '/resources/agent-payload/bin/sana.exe',
     kind: 'python',
     shell: false,
     env: { HERMES_RUNTIME_DIR: '/resources/agent-payload/tools' },

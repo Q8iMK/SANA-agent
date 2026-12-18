@@ -111,7 +111,7 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
   return {
     schema: 1,
     name: channel,
-    repository: 'NousResearch/hermes-agent',
+    repository: 'Q8iMK/SANA-agent',
     policy: channel === 'stable' ? 'stable-release' : 'canary-release',
     state: 'active',
     revision: 1,
@@ -161,7 +161,7 @@ function buildManifest(
       schema: 1,
       buildId: id,
       channel,
-      repository: 'NousResearch/hermes-agent',
+      repository: 'Q8iMK/SANA-agent',
       commit: sha,
       sourceVersion: releaseTagVersion(tag)!.split('+')[0],
       releaseTag: tag,
@@ -261,16 +261,16 @@ it.each(['stable', 'canary', 'main'] as const)('carries the %s install channel f
         })
       )
       responses.set(`/${manifestKey(channel)}`, body)
-      responses.set(`/repos/NousResearch/hermes-agent/releases/tags/${tags[channel]}`, {
+      responses.set(`/repos/Q8iMK/SANA-agent/releases/tags/${tags[channel]}`, {
         tag_name: tags[channel],
         draft: false,
         prerelease: channel === 'canary'
       })
-      responses.set(`/repos/NousResearch/hermes-agent/commits/${tags[channel]}`, { sha })
+      responses.set(`/repos/Q8iMK/SANA-agent/commits/${tags[channel]}`, { sha })
     }
 
     // Stable IS the latest published GitHub release; no R2 record is consulted for it.
-    responses.set('/repos/NousResearch/hermes-agent/releases/latest', {
+    responses.set('/repos/Q8iMK/SANA-agent/releases/latest', {
       tag_name: tags.stable,
       draft: false,
       prerelease: false
@@ -329,7 +329,7 @@ if not getattr(urllib.request, '_hermes_loopback', False):
 
     const environment: NodeJS.ProcessEnv = {
       ...process.env,
-      HERMES_HOME: home,
+      SANA_HOME: home,
       HERMES_INSTALL_ROOT: root,
       PYTHONPATH: repository,
       PYTHONHOME: '',
@@ -410,8 +410,8 @@ if not getattr(urllib.request, '_hermes_loopback', False):
     const script: string = path.join(scriptDirectory, process.platform === 'win32' ? 'windows.ps1' : 'posix.sh')
     fs.mkdirSync(scriptDirectory, { recursive: true })
     fs.writeFileSync(path.join(scriptDirectory, 'runtime.ps1'), '')
-    fs.mkdirSync(path.join(root, '.hermes', 'bin'), { recursive: true })
-    fs.writeFileSync(path.join(root, '.hermes', 'bin', 'hermes.exe'), '')
+    fs.mkdirSync(path.join(root, '.sana', 'bin'), { recursive: true })
+    fs.writeFileSync(path.join(root, '.sana', 'bin', 'sana.exe'), '')
 
     for (const channel of scenario === 'main' ? [] : [scenario]) {
       await setChannel(channel)
@@ -424,9 +424,9 @@ if not getattr(urllib.request, '_hermes_loopback', False):
         updateAvailable: true
       })
       fs.rmSync(scriptDirectory, { recursive: true, force: true })
-      expect(await strategy.apply()).toMatchObject({ manual: true, command: `hermes update --channel ${channel}` })
+      expect(await strategy.apply()).toMatchObject({ manual: true, command: `sana update --channel ${channel}` })
       deps.resolveUpdaterBinary = (): string => path.join(temporary, 'frozen-updater')
-      expect(await strategy.apply()).toMatchObject({ manual: true, command: `hermes update --channel ${channel}` })
+      expect(await strategy.apply()).toMatchObject({ manual: true, command: `sana update --channel ${channel}` })
       expect(spawned).toHaveLength(0)
       fs.mkdirSync(scriptDirectory, { recursive: true })
       fs.writeFileSync(script, '')
@@ -443,7 +443,7 @@ if not getattr(urllib.request, '_hermes_loopback', False):
         expect(handoff?.args).not.toContain('--branch')
       }
       expect(handoff?.command).not.toBe(deps.resolveUpdaterBinary())
-      expect(handoff?.options.env?.HERMES_HOME).toBe(home)
+      expect(handoff?.options.env?.SANA_HOME).toBe(home)
       expect(handoff?.options.env?.HERMES_INSTALL_ROOT).toBe(root)
       expect(handoff?.options.env?.PYTHONPATH).toBe('')
       expect(handoff?.options.env?.PYTHONHOME).toBe('')
@@ -494,7 +494,7 @@ if not getattr(urllib.request, '_hermes_loopback', False):
     }
     fs.rmSync(markerPath(home), { force: true })
     fs.rmSync(scriptDirectory, { recursive: true, force: true })
-    expect(await strategy.apply()).toMatchObject({ manual: true, command: 'hermes update --branch feature/gui' })
+    expect(await strategy.apply()).toMatchObject({ manual: true, command: 'sana update --branch feature/gui' })
     // main IS the git branch: re-resolving it reads no channel record and makes no
     // GitHub or artifact request, so a WAF that 403s the record can't stop the update.
     expect(requests.slice(count)).toEqual([])

@@ -61,8 +61,8 @@ def test_a_private_link_reaches_the_browser_in_a_page_only_the_user_can_read(pri
 
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize(("flag", "sticky", "command"), [
-    ("work", None, "hermes -p work webapp --no-open"),
-    ("default", "work", "hermes -p default webapp --no-open"),
+    ("work", None, "sana -p work webapp --no-open"),
+    ("default", "work", "sana -p default webapp --no-open"),
     ("work", "work", "hermes webapp --no-open"),
 ])
 def test_the_no_open_hint_keeps_the_profile_a_bare_rerun_would_not_pick(private, capsys, flag, sticky, command):
@@ -86,9 +86,9 @@ def test_a_folder_other_users_could_read_is_closed_before_the_page_is_written(pr
 
 @pytest.mark.platforms("posix")
 def test_a_relative_hermes_home_still_reaches_the_browser_in_a_page(private, monkeypatch, capsys):
-    """``HERMES_HOME=./root`` is supported; the page's ``file:`` URI is built from its absolute path."""
+    """``SANA_HOME=./root`` is supported; the page's ``file:`` URI is built from its absolute path."""
     monkeypatch.chdir(private["tmp"])
-    monkeypatch.setenv("HERMES_HOME", "./root")
+    monkeypatch.setenv("SANA_HOME", "./root")
     assert launcher.cmd_webapp(_args()) == 0
     [opened] = private["calls"]["opened"]
     page = _page_path(opened)

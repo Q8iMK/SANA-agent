@@ -1,17 +1,17 @@
 """Repoint generated named-profile CLI wrappers off a source checkout during an accepted switch.
 
-``hermes profile create`` writes ``~/.local/bin/<alias>`` as the exact two-line script
+``sana profile create`` writes ``~/.local/bin/<alias>`` as the exact two-line script
 ``#!/bin/sh`` / ``exec <hermes> -p <profile> "$@"`` with ``<hermes>`` frozen to whatever
 ``hermes`` resolved to at the time. That can be a checkout launcher or the stable shim
 itself. If the switch removed that shim, restore the link without rewriting its aliases.
 
 Only a wrapper that has a valid alias filename, is byte-for-byte what Hermes generates, is a
 regular file (never a symlink), names an existing profile, and execs the inspected checkout's
-own ``hermes`` launcher (``.hermes/bin``, ``venv/bin`` or ``.venv/bin`` directly under the
+own ``hermes`` launcher (``.sana/bin``, ``venv/bin`` or ``.venv/bin`` directly under the
 source root) is touched. It is rewritten (atomically, in place) to exec the stable per-user
-``~/.local/bin/hermes`` command that Desktop keeps pointed at the current bundle across
-upgrades, never a version-pinned payload path. That happens only when ``~/.local/bin/hermes``
-already is a bundled ``agent-payload/bin/hermes`` link, or is absent and gets linked to the
+``~/.local/bin/sana`` command that Desktop keeps pointed at the current bundle across
+upgrades, never a version-pinned payload path. That happens only when ``~/.local/bin/sana``
+already is a bundled ``agent-payload/bin/sana`` link, or is absent and gets linked to the
 running bundle's launcher here (the shape Desktop manages). A custom script or a link to any
 other install is never replaced, and the wrappers then stay as they are. Edited scripts,
 comments, symlinks, other checkouts, nested worktrees, backup copies and removed aliases are
@@ -33,7 +33,7 @@ from hermes_constants import PROFILE_ID_RE
 _WRAPPER_RE = re.compile(r'#!/bin/sh\nexec (?P<exe>[^\n]+) -p (?P<profile>[a-z0-9][a-z0-9_-]{0,63}) "\$@"\n')
 _READ_LIMIT = 4096
 # The checkout launcher layouts a source install exposes as ``hermes`` (see launchers.py).
-_SOURCE_LAUNCHERS = ((".hermes", "bin", "hermes"), ("venv", "bin", "hermes"), (".venv", "bin", "hermes"))
+_SOURCE_LAUNCHERS = ((".sana", "bin", "hermes"), ("venv", "bin", "hermes"), (".venv", "bin", "hermes"))
 
 
 def _render(exe: str, profile: str) -> str:
@@ -134,7 +134,7 @@ def stable_cli_command() -> Path:
 def _usable_stable_command(target: Path, bundled_cli: Path, source_root: Path) -> str | None:
     """Make sure *target* launches a bundled ``hermes``; return why not, else ``None``.
 
-    An existing bundled ``agent-payload/bin/hermes`` link is used as is. An absent *target* is
+    An existing bundled ``agent-payload/bin/sana`` link is used as is. An absent *target* is
     linked to *bundled_cli* (exactly the link Desktop provisions, and only when absent: the
     symlink call fails rather than overwrite anything that appeared meanwhile). Anything else,
     such as a custom script or a link to another install, is the user's and is kept.

@@ -205,7 +205,7 @@ There is deliberately no in-dashboard execution fallback. The verifier is
   `get_job` returns `None` after the final fire → the agent does **not** re-arm
   → the schedule stops cleanly with no orphaned one-shot.
 - **Multi-replica agents:** the store CAS makes the fire at-most-once across N
-  gateway replicas sharing one `HERMES_HOME` — exactly one replica runs each
+  gateway replicas sharing one `SANA_HOME` — exactly one replica runs each
   fire.
 
 ## Reconcile (self-healing)
@@ -233,7 +233,7 @@ credentials. For hosted agents NAS sets these at provision time:
 | `cron.chronos.nas_jwks_url` | NAS JWKS for verifying the fire JWT |
 
 NAS writes these into the **root** Hermes home's `config.yaml` only
-(`HERMES_HOME=/opt/data` on hosted agents) and checks them there. They describe
+(`SANA_HOME=/opt/data` on hosted agents) and checks them there. They describe
 the machine, not an agent, so arming and both fire verifiers read every
 `cron.chronos.*` key from the root config for every agent, whether a request
 runs in a multiplexed `/p/<profile>/` scope or the process was launched as an

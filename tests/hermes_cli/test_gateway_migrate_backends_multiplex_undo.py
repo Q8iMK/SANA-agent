@@ -23,7 +23,7 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost, _args
 def home(tmp_path, monkeypatch):
     h = tmp_path / "hermes-home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     monkeypatch.setattr(engine, "VERIFY_SECONDS", 0.0)
     monkeypatch.setattr(engine, "ROLLBACK_VERIFY_SECONDS", 0.0)
     monkeypatch.setattr(engine, "RESTART_HANDOFF_SECONDS", 0.0)
@@ -97,7 +97,7 @@ def test_a_single_profile_move_records_no_gateway_write(home):
 
 
 def test_an_operator_opt_in_after_a_finished_move_is_kept(home):
-    """``hermes config set gateway.multiplex_profiles true`` after the move writes the same bytes the
+    """``sana config set gateway.multiplex_profiles true`` after the move writes the same bytes the
     gateway would. Only the run itself can tell the two apart, so a later restore keeps the file."""
     host = FakeHost(home)
     assert engine.cmd_apply(host, _args()) == engine.EXIT_OK
@@ -168,7 +168,7 @@ def test_the_check_creates_nothing_in_any_hermes_home(home, tmp_path, monkeypatc
     ``cron``, ...) in the ambient home, nor anything in the migrated one."""
     ambient = tmp_path / "ambient"
     ambient.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(ambient))
+    monkeypatch.setenv("SANA_HOME", str(ambient))
     data = (home / "config.yaml").read_bytes()
     m = {"files_after_apply": {"config.yaml": hashlib.sha256(data).hexdigest()}}
     if change == "gateway":

@@ -18,9 +18,9 @@ DM = "8631530276"
 
 @pytest.fixture
 def task(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     for name in ("PLATFORM", "CHAT_ID", "THREAD_ID", "USER_ID", "USER_ID_ALT"):
         monkeypatch.delenv(f"HERMES_SESSION_{name}", raising=False)

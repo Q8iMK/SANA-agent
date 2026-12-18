@@ -24,7 +24,7 @@ def test_transfer_dotenv_spelling_arrives_off(homes, monkeypatch, profile, key):
     home = dst / rel
     assert (home / ".env").read_bytes() == (src / rel / ".env").read_bytes()
     assert _fresh_telegram(home, tmp) == (False, "telegram-token")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", load_dotenv_dict(home / ".env", lookup_env={})["TELEGRAM_BOT_TOKEN"])
     assert not load_gateway_config().platforms[Platform.TELEGRAM].enabled
     _write_platform_enabled("telegram", True)

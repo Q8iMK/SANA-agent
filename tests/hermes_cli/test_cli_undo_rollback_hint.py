@@ -19,7 +19,7 @@ from agent.checkpoints.manager import CheckpointManager
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     project = tmp_path / "proj"
     (project / ".git").mkdir(parents=True)
     (project / "app.js").write_text("hello\n")

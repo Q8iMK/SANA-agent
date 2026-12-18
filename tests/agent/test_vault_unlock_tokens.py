@@ -59,7 +59,7 @@ def _held_by_unlock(token: str, *, closures: bool) -> bool:
 
 @pytest.fixture(autouse=True)
 def _profile(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     unlock.lock()
     yield
     unlock.lock()

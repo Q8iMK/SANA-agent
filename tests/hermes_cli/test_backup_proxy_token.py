@@ -23,7 +23,7 @@ _KEPT = ["config.yaml", "notes.tmp", "profiles/work/notes.tmp", "skills/mine/pro
          "Profiles/work/skills/x/proxy_token", ".proxy_token.notes", "profiles/work/config.yaml"]
 # What the memory provider in the ``_external/`` rows declares: every folder they restore, the Hermes
 # home included, so the token stays out even where a provider declares the folder holding it.
-_DECLARED = (".honcho", ".hermes-notes", ".hermes")
+_DECLARED = (".honcho", ".hermes-notes", ".sana")
 
 
 def _touch(root: Path, rel: str) -> None:
@@ -52,23 +52,23 @@ def test_full_backup_leaves_the_proxy_token_out_of_an_active_provider_s_external
     folder holding the Hermes home, the proxy tokens and their staging files there stay out."""
     from hermes_cli.backup import run_backup
 
-    hermes_home = tmp_path / ".hermes"
+    hermes_home = tmp_path / ".sana"
     for rel in _TOKEN_PATHS + _KEPT:
         _touch(hermes_home, rel)
-    install_memory_provider(hermes_home, ".hermes")
+    install_memory_provider(hermes_home, ".sana")
     (hermes_home / "config.yaml").write_text("memory:\n  provider: declaring\n")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     run_backup(Namespace(output=str(tmp_path / "out.zip")))
 
     with zipfile.ZipFile(tmp_path / "out.zip") as zf:
-        external = {n.removeprefix("_external/.hermes/").casefold() for n in zf.namelist() if n.startswith("_external/")}
+        external = {n.removeprefix("_external/.sana/").casefold() for n in zf.namelist() if n.startswith("_external/")}
     assert not external & {rel.casefold() for rel in _TOKEN_PATHS}
     assert {rel.casefold() for rel in _KEPT} <= external
 
 
 def _import(tmp_path, monkeypatch, members: dict[str, str], user_home: Path | None = None, *,
-            active: str = ".hermes", damaged: str | None = None, install=None, declared: tuple[str, ...] = (),
+            active: str = ".sana", damaged: str | None = None, install=None, declared: tuple[str, ...] = (),
             ) -> tuple[Path, int | None]:
     """Run a real ``hermes import`` of a ZIP holding ``members`` into ``<tmp>/<active>``, with
     ``user_home`` (default ``tmp_path``) as the user's home; the ``damaged`` member fails its CRC.
@@ -84,7 +84,7 @@ def _import(tmp_path, monkeypatch, members: dict[str, str], user_home: Path | No
     (hermes_home / "config.yaml").write_text("model: live\n")
     if install:
         install(hermes_home, *declared)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(Path, "home", lambda: user_home or tmp_path)
     zip_path = tmp_path / "backup.zip"
     with zipfile.ZipFile(zip_path, "w") as zf:  # stored: a flipped data byte fails the CRC
@@ -114,10 +114,10 @@ def test_import_of_an_older_backup_does_not_recreate_the_proxy_token(tmp_path, m
 
 def test_import_never_restores_the_proxy_token_through_an_external_member(tmp_path, monkeypatch, install_memory_provider):
     """``_external/`` members restore relative to the user's home, which holds the Hermes home;
-    one that lands on a profile's proxy token is skipped like the HERMES_HOME-relative members,
+    one that lands on a profile's proxy token is skipped like the SANA_HOME-relative members,
     even where an installed memory provider declares the folder holding it."""
-    tokens = [".hermes/proxy_token", ".hermes/PROXY_TOKEN", ".hermes/profiles/work/.proxy_token.ab12cd.tmp",
-              ".hermes/Profiles/work/Proxy_Token"]
+    tokens = [".sana/proxy_token", ".sana/PROXY_TOKEN", ".sana/profiles/work/.proxy_token.ab12cd.tmp",
+              ".sana/Profiles/work/Proxy_Token"]
     members = {f"_external/{rel}": "archived-proxy-token\n" for rel in tokens}
     members.update({"_external/.honcho/config.json": "{}\n", "_external/.hermes-notes/proxy_token": "user\n",
                     "config.yaml": "model: restored\n"})
@@ -133,14 +133,14 @@ def test_a_proxy_token_member_no_provider_declares_is_left_out_once_as_the_token
         tmp_path, monkeypatch, install_memory_provider, capsys):
     """A token member outside every declared path is the proxy token first: left out without a
     warning, so it neither asks for the provider to be installed nor ends the import incomplete."""
-    tokens = [".hermes/proxy_token", ".hermes/profiles/work/proxy_token"]
+    tokens = [".sana/proxy_token", ".sana/profiles/work/proxy_token"]
     members = {f"_external/{rel}": "archived-proxy-token\n" for rel in tokens}
     members.update({"_external/.honcho/config.json": "{}\n", "config.yaml": "model: restored\n"})
     hermes_home, status = _import(tmp_path, monkeypatch, members, install=install_memory_provider, declared=(".honcho",))
 
     out = capsys.readouterr().out
     assert status is None
-    assert "_external/.hermes/" not in out and "declares" not in out
+    assert "_external/.sana/" not in out and "declares" not in out
     assert (hermes_home / "config.yaml").read_text() == "model: restored\n"
     assert [rel for rel in tokens if (tmp_path / rel).exists()] == []
 
@@ -160,10 +160,10 @@ def test_an_external_member_reaching_the_hermes_home_by_another_spelling_is_stil
         return Path(os.path.abspath(self)) if str(self).startswith(str(alias)) else real_resolve(self, strict)
 
     monkeypatch.setattr(Path, "resolve", resolve)
-    tokens = [".hermes/proxy_token", ".hermes/Profiles/work/proxy_token", ".hermes/profiles/work/.proxy_token.ab12cd.tmp"]
+    tokens = [".sana/proxy_token", ".sana/Profiles/work/proxy_token", ".sana/profiles/work/.proxy_token.ab12cd.tmp"]
     members = {f"_external/{rel}": "archived-proxy-token\n" for rel in tokens}
     members.update({"_external/.honcho/config.json": "{}\n", "_external/.hermes-notes/proxy_token": "user\n",
-                    "_external/.hermes/skills/x/proxy_token": "skill data\n", "config.yaml": "model: restored\n"})
+                    "_external/.sana/skills/x/proxy_token": "skill data\n", "config.yaml": "model: restored\n"})
     hermes_home, status = _import(real_home, monkeypatch, members, user_home=alias, install=install_memory_provider,
                                   declared=_DECLARED)
 
@@ -200,9 +200,9 @@ def test_an_unresolvable_external_destination_is_reported_and_the_import_continu
 def test_a_damaged_external_proxy_token_member_does_not_block_the_restore(tmp_path, monkeypatch, install_memory_provider):
     """The integrity pre-flight checks only members the restore writes; an ``_external/`` member
     that lands on the proxy token is never written, so its damage cannot refuse the archive."""
-    members = {"_external/.hermes/proxy_token": "archived-proxy-token\n", "_external/.honcho/config.json": "{}\n",
+    members = {"_external/.sana/proxy_token": "archived-proxy-token\n", "_external/.honcho/config.json": "{}\n",
                "config.yaml": "model: restored\n"}
-    hermes_home, status = _import(tmp_path, monkeypatch, members, damaged="_external/.hermes/proxy_token",
+    hermes_home, status = _import(tmp_path, monkeypatch, members, damaged="_external/.sana/proxy_token",
                                   install=install_memory_provider, declared=_DECLARED)
 
     assert status is None
@@ -221,16 +221,16 @@ def test_a_damaged_external_member_the_restore_writes_still_blocks_it(tmp_path, 
 
 
 def test_a_profile_import_leaves_the_installation_s_other_proxy_tokens_alone(tmp_path, monkeypatch, install_memory_provider):
-    """``hermes -p work import`` restores into the work profile, but an ``_external/`` member can
+    """``sana -p work import`` restores into the work profile, but an ``_external/`` member can
     still name the default profile's (or another profile's) published token under the same root."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles/other").mkdir(parents=True)
     (root / "proxy_token").write_text("live-default-token\n")
     (root / "profiles/other/proxy_token").write_text("live-other-token\n")
-    tokens = [".hermes/proxy_token", ".hermes/profiles/other/proxy_token", ".hermes/profiles/work/proxy_token"]
+    tokens = [".sana/proxy_token", ".sana/profiles/other/proxy_token", ".sana/profiles/work/proxy_token"]
     members = {f"_external/{rel}": "archived-proxy-token\n" for rel in tokens}
-    members.update({"config.yaml": "model: restored\n", "_external/.hermes/notes.txt": "user\n"})
-    hermes_home, status = _import(tmp_path, monkeypatch, members, active=".hermes/profiles/work",
+    members.update({"config.yaml": "model: restored\n", "_external/.sana/notes.txt": "user\n"})
+    hermes_home, status = _import(tmp_path, monkeypatch, members, active=".sana/profiles/work",
                                   install=install_memory_provider, declared=_DECLARED)
 
     assert status is None

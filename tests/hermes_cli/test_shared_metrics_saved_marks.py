@@ -32,7 +32,7 @@ _ROW = ("hermes.process.exit", {"crash_class": "none", "exit_kind": "killed", "p
 
 
 def _enable(monkeypatch, tmp_path, config: dict[str, Any]) -> None:
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes-home"))
     monkeypatch.setattr("hermes_cli.config.read_raw_config_readonly", lambda: config)
     # A store or delivery that never answers would otherwise end at the timeout and look prompt.
     monkeypatch.setattr(relay_shared_metrics, "_SAVED_WAIT_TIMEOUT", 60.0, raising=False)

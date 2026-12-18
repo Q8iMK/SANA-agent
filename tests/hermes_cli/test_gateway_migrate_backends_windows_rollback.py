@@ -1,4 +1,4 @@
-"""Windows rollback and ``--restore`` of ``hermes gateway migrate --backends``: what puts the old backend back
+"""Windows rollback and ``--restore`` of ``sana gateway migrate --backends``: what puts the old backend back
 (its task, its Startup-folder entry, its by-hand steps) and the runs that may not. Task Scheduler and the
 process table are fakes passed in as data; nothing here changes the machine.
 """
@@ -101,7 +101,7 @@ def test_a_task_whose_enablement_cannot_be_read_is_refused_before_anything_chang
     code = engine.cmd_apply(host, _args(dry_run=dry_run))
     out = " ".join(capsys.readouterr().out.split())
     assert code == engine.EXIT_BLOCKED and host.calls == [], out
-    assert "Whether the task Hermes Dashboard is enabled cannot be read" in out
+    assert "Whether the task SANA Dashboard is enabled cannot be read" in out
 
 
 @pytest.mark.parametrize("ancestor", [True, False])
@@ -114,15 +114,15 @@ def test_a_task_and_a_startup_entry_that_both_start_the_backend_are_printed_step
     monkeypatch.setattr(gw, "_schedule_service_pid", lambda: 700)
     monkeypatch.setattr(gw, "_ancestors", lambda pid: [(700, "svchost.exe")] if ancestor else [(10, "python.exe")])
     monkeypatch.setattr(gw, "_query_tasks_xml", lambda: "<xml/>")
-    monkeypatch.setattr(gw, "tasks_running", lambda xml, argv, **kw: [("Hermes Dashboard", True)])
+    monkeypatch.setattr(gw, "tasks_running", lambda xml, argv, **kw: [("SANA Dashboard", True)])
     sup, unit, path = gw.supervisor(42, list(_BACKEND))
-    assert (sup, unit, path) == ("scheduled-task", "Hermes Dashboard", str(entry))
+    assert (sup, unit, path) == ("scheduled-task", "SANA Dashboard", str(entry))
 
     item = BackendItem(supervisor=sup, running=True, argv=list(_BACKEND), unit=unit, unit_path=path)
     kind, why = gw.drive_kind(item, WindowsHost(tmp_path / "home"))
-    assert kind == "windows" and "Hermes Dashboard" in why and str(entry) in why
+    assert kind == "windows" and "SANA Dashboard" in why and str(entry) in why
     steps = gw.manual_steps("0.0.0.0", 9119, item, home=r"C:\h")
-    assert 'schtasks /Change /TN "Hermes Dashboard" /DISABLE' in steps
+    assert 'schtasks /Change /TN "SANA Dashboard" /DISABLE' in steps
     assert any(s.startswith("move ") and str(entry) in s for s in steps)
 
 
@@ -131,7 +131,7 @@ def test_a_startup_entry_in_the_all_users_folder_is_printed_steps_and_nothing_st
     """A standard user cannot move an entry out of the all-users Startup folder (and moving it would change
     sign-in for every user): refused before the old backend is stopped, not after the park fails."""
     monkeypatch.setenv("PROGRAMDATA", r"C:\ProgramData")
-    entry = r"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\Hermes Dashboard.lnk"
+    entry = r"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\SANA Dashboard.lnk"
     host = WindowsHost(home)
     host.supervisor_name = "startup-folder"
     real_backends = host.backends
@@ -149,7 +149,7 @@ def test_a_stale_parked_startup_entry_is_refused_before_anything_stops(home, cap
     the stop, and a rollback could move the stale copy into the Startup folder."""
     host = WindowsHost(home)
     host.supervisor_name = "startup-folder"
-    stale = home / "backend_migration" / "Hermes Dashboard.lnk"
+    stale = home / "backend_migration" / "SANA Dashboard.lnk"
     stale.parent.mkdir()
     stale.write_bytes(b"stale")
     code = engine.cmd_apply(host, _args(dry_run=dry_run))
@@ -175,16 +175,16 @@ def test_a_task_end_refused_in_another_language_is_judged_by_the_process(monkeyp
 
 
 def test_another_installations_startup_entry_beside_the_task_is_never_named_for_a_move(tmp_path, monkeypatch):
-    """An entry with the same arguments whose ``hermes.exe`` is another installation's is not this backend's
+    """An entry with the same arguments whose ``sana.exe`` is another installation's is not this backend's
     to move: the steps must never tell the user to move it into this home's folder."""
-    monkeypatch.setattr(gw, "_on_path", lambda name: r"C:\B\hermes.exe")
-    (tmp_path / "other.cmd").write_text(r"C:\B\hermes.exe " + _ARGS)
+    monkeypatch.setattr(gw, "_on_path", lambda name: r"C:\B\sana.exe")
+    (tmp_path / "other.cmd").write_text(r"C:\B\sana.exe " + _ARGS)
     monkeypatch.setattr(gw, "startup_dirs", lambda: [tmp_path])
     monkeypatch.setattr(gw, "_schedule_service_pid", lambda: None)
     monkeypatch.setattr(gw, "_query_tasks_xml", lambda: "<xml/>")
-    monkeypatch.setattr(gw, "tasks_running", lambda xml, argv, **kw: [("Hermes Dashboard", True)])
+    monkeypatch.setattr(gw, "tasks_running", lambda xml, argv, **kw: [("SANA Dashboard", True)])
     sup, unit, path = gw.supervisor(42, list(_BACKEND))
-    assert (sup, unit, path) == ("scheduled-task", "Hermes Dashboard", None)
+    assert (sup, unit, path) == ("scheduled-task", "SANA Dashboard", None)
     item = BackendItem(supervisor=sup, running=True, argv=list(_BACKEND), unit=unit, unit_path=path)
     assert not any("other.cmd" in step for step in gw.manual_steps("0.0.0.0", 9119, item, home=r"C:\h"))
 
@@ -195,10 +195,10 @@ def _beside_the_task(tmp_path, monkeypatch, name, text):
     startup.mkdir()
     (startup / name).write_text(text)
     monkeypatch.setattr(gw, "startup_dirs", lambda: [startup])
-    monkeypatch.setattr(gw, "_on_path", lambda name: r"C:\B\hermes.exe")
+    monkeypatch.setattr(gw, "_on_path", lambda name: r"C:\B\sana.exe")
     monkeypatch.setattr(gw, "_schedule_service_pid", lambda: None)
     monkeypatch.setattr(gw, "_query_tasks_xml", lambda: "<xml/>")
-    monkeypatch.setattr(gw, "tasks_running", lambda xml, argv, **kw: [("Hermes Dashboard", True)])
+    monkeypatch.setattr(gw, "tasks_running", lambda xml, argv, **kw: [("SANA Dashboard", True)])
     sup, unit, path = gw.supervisor(42, list(_BACKEND))
     return BackendItem(supervisor=sup, running=True, argv=list(_BACKEND), unit=unit, unit_path=path)
 
@@ -210,21 +210,21 @@ def _task_host(home):
 
 
 def test_an_unowned_startup_entry_for_this_home_beside_the_task_is_printed_steps(home, monkeypatch, tmp_path):
-    """An entry that sets HERMES_HOME to this home and runs this backend's command, which this installation
+    """An entry that sets SANA_HOME to this home and runs this backend's command, which this installation
     cannot show it owns: the move would leave it, and it would start the old backend beside the gateway at
     the next sign-in. Refused, named, and never moved by the printed steps."""
-    item = _beside_the_task(tmp_path, monkeypatch, "mine.cmd", f'set "HERMES_HOME={home}"\r\n"{_EXE}" {_ARGS}\r\n')
+    item = _beside_the_task(tmp_path, monkeypatch, "mine.cmd", f'set "SANA_HOME={home}"\r\n"{_EXE}" {_ARGS}\r\n')
     assert item.unit_path is None
     kind, why = gw.drive_kind(item, _task_host(home))
     entry = str(tmp_path / "Startup" / "mine.cmd")
-    assert kind == "windows" and "Hermes Dashboard" in why and entry in why and "by hand" in why
+    assert kind == "windows" and "SANA Dashboard" in why and entry in why and "by hand" in why
     assert not any(step.startswith("move ") and entry in step
                    for step in gw.manual_steps("0.0.0.0", 9119, item, home=str(home)))
 
 
 @pytest.mark.parametrize(("name", "text"), [
-    ("other-home.cmd", 'set "HERMES_HOME=C:\\other\\home"\r\n"{exe}" {args}\r\n'),  # another home
-    ("other-install.cmd", "C:\\B\\hermes.exe {args}\r\n"),  # another installation's hermes.exe
+    ("other-home.cmd", 'set "SANA_HOME=C:\\other\\home"\r\n"{exe}" {args}\r\n'),  # another home
+    ("other-install.cmd", "C:\\B\\sana.exe {args}\r\n"),  # another installation's sana.exe
 ])
 def test_a_startup_entry_clearly_for_another_home_or_install_leaves_the_task_move(home, monkeypatch, tmp_path,
                                                                                     name, text):

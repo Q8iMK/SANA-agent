@@ -331,26 +331,26 @@ describe('pages opened from a shared folder load only themselves', () => {
 
   beforeAll(() => {
     home = at('home')
-    hermesHome = at('home', '.hermes')
+    hermesHome = at('home', '.sana')
 
     for (const rel of [
       'home/report.html',
       'home/notes.txt',
       'home/docs/a.txt',
-      'home/.hermes/cache/documents/mail.html',
-      'home/.hermes/cache/documents/other-chat.pdf',
-      'home/.hermes/profiles/work/cache/documents/mail.html',
-      'home/.hermes/profiles/work/cache/documents/other.txt',
-      'home/.hermes/cache/scratch/page.html',
-      'home/.hermes/cache/scratch/other.txt',
-      'home/.hermes/attachments/uploaded.html',
-      'home/.hermes/attachments/other-chat.pdf',
-      'home/.hermes/profiles/work/attachments/uploaded.html',
-      'home/.hermes/profiles/work/attachments/other-chat.txt',
-      'home/.hermes/uploads/web-page.html',
-      'home/.hermes/uploads/web-other.txt',
-      'home/.hermes/cache/images/page.html',
-      'home/.hermes/cache/images/other.png',
+      'home/.sana/cache/documents/mail.html',
+      'home/.sana/cache/documents/other-chat.pdf',
+      'home/.sana/profiles/work/cache/documents/mail.html',
+      'home/.sana/profiles/work/cache/documents/other.txt',
+      'home/.sana/cache/scratch/page.html',
+      'home/.sana/cache/scratch/other.txt',
+      'home/.sana/attachments/uploaded.html',
+      'home/.sana/attachments/other-chat.pdf',
+      'home/.sana/profiles/work/attachments/uploaded.html',
+      'home/.sana/profiles/work/attachments/other-chat.txt',
+      'home/.sana/uploads/web-page.html',
+      'home/.sana/uploads/web-other.txt',
+      'home/.sana/cache/images/page.html',
+      'home/.sana/cache/images/other.png',
       'elsewhere/work/attachments/uploaded.html',
       'elsewhere/work/attachments/other-chat.txt'
     ]) {
@@ -358,7 +358,7 @@ describe('pages opened from a shared folder load only themselves', () => {
     }
 
     if (linked) {
-      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.hermes', 'profiles', 'linked'))
+      fs.symlinkSync(at('elsewhere', 'work'), at('home', '.sana', 'profiles', 'linked'))
     }
   })
 
@@ -369,13 +369,13 @@ describe('pages opened from a shared folder load only themselves', () => {
 
   it.each([
     ['home folder', 'home', 'report.html', 'notes.txt'],
-    ['attachment cache', 'home/.hermes/cache/documents', 'mail.html', 'other-chat.pdf'],
-    ['profile attachment cache', 'home/.hermes/profiles/work/cache/documents', 'mail.html', 'other.txt'],
-    ['scratch folder', 'home/.hermes/cache/scratch', 'page.html', 'other.txt'],
-    ['chat attachments', 'home/.hermes/attachments', 'uploaded.html', 'other-chat.pdf'],
-    ['profile chat attachments', 'home/.hermes/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
-    ['browser uploads', 'home/.hermes/uploads', 'web-page.html', 'web-other.txt'],
-    ['gateway image cache', 'home/.hermes/cache/images', 'page.html', 'other.png']
+    ['attachment cache', 'home/.sana/cache/documents', 'mail.html', 'other-chat.pdf'],
+    ['profile attachment cache', 'home/.sana/profiles/work/cache/documents', 'mail.html', 'other.txt'],
+    ['scratch folder', 'home/.sana/cache/scratch', 'page.html', 'other.txt'],
+    ['chat attachments', 'home/.sana/attachments', 'uploaded.html', 'other-chat.pdf'],
+    ['profile chat attachments', 'home/.sana/profiles/work/attachments', 'uploaded.html', 'other-chat.txt'],
+    ['browser uploads', 'home/.sana/uploads', 'web-page.html', 'web-other.txt'],
+    ['gateway image cache', 'home/.sana/cache/images', 'page.html', 'other.png']
   ])('%s', async (_label, dir, page, neighbour) => {
     stubHome(home)
     setSensitiveHermesHome(hermesHome)
@@ -446,8 +446,8 @@ describe('pages opened from a shared folder load only themselves', () => {
     before.emit('did-navigate', {}, pathToFileURL(outside).href)
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', before)).toBe(true)
 
-    fs.symlinkSync(at('later'), at('home', '.hermes', 'profiles', 'later'))
-    const page = at('home', '.hermes', 'profiles', 'later', 'attachments', 'uploaded.html')
+    fs.symlinkSync(at('later'), at('home', '.sana', 'profiles', 'later'))
+    const page = at('home', '.sana', 'profiles', 'later', 'attachments', 'uploaded.html')
     const guest = fakeGuest()
     expect(await load(page, 'mainFrame', guest)).toBe(true)
     guest.emit('did-navigate', {}, pathToFileURL(page).href)
@@ -461,7 +461,7 @@ describe('pages opened from a shared folder load only themselves', () => {
     }
 
     setSensitiveHermesHome(hermesHome)
-    const { guest, load } = await openedAt(at('home', '.hermes', 'profiles', 'linked', 'attachments', 'uploaded.html'))
+    const { guest, load } = await openedAt(at('home', '.sana', 'profiles', 'linked', 'attachments', 'uploaded.html'))
 
     expect(await load(at('elsewhere', 'work', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })

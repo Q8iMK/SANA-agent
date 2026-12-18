@@ -18,7 +18,7 @@ _EXPORT_WORKER = "hermes-shared-metrics-flush"
 
 
 def _home_fixture(tmp_path, monkeypatch, loader=None):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes-home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes-home"))
     if loader is not None:
         monkeypatch.setattr(relay_runtime, "_load_nemo_relay", loader)
     monkeypatch.setattr(

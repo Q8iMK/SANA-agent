@@ -92,7 +92,7 @@ def _tui_save(db, fmt, out, *, host=False, profile=False):
             ComputeHost(stdout=wire, heartbeat_secs=0)._handle_control({"sid": sid, **frame})
         return json.loads(wire.getvalue())
 
-    launch = {"HERMES_HOME": str(out.parent / "launch")} if profile else {}
+    launch = {"SANA_HOME": str(out.parent / "launch")} if profile else {}
     with mock.patch.dict(server._sessions, {"tui-save": parent}), mock.patch.dict(os.environ, launch), \
             mock.patch.object(server, "_session_uses_compute_host", lambda s: host and s is parent), \
             mock.patch.object(server, "_send_compute_host_control", control):
@@ -105,7 +105,7 @@ def _tui_save(db, fmt, out, *, host=False, profile=False):
 
 @pytest.mark.parametrize("save", [_cli_save, _gateway_save], ids=["cli", "gateway"])
 def test_save_transcript_holds_display_history(tmp_path, monkeypatch, save):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     db = _compacted_store(tmp_path)
     try:
         text = save(db, "md", tmp_path / "saved.md")
@@ -127,7 +127,7 @@ def test_save_json_restores_compacted_history_as_archived(tmp_path, monkeypatch,
     from tests.fixtures.storage_read import transcript_rows
     from tests.fixtures.storage_seed import seed_messages
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     db = _compacted_store(tmp_path)
     # A model-only live row (a micro-compaction merge) is context, not display history: only the transfer
     # projection carries it, so the snapshot's ids pin that projection, not the display read.

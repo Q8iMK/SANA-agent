@@ -9,7 +9,7 @@ description: >-
   Registers two tools — inventory_where(term) answers "do I already have X?" across every
   section with a ready detail line, and inventory_summary() returns a one-line digest for
   session bootstrap. Both read a cached digest file ($INVENTORY_JSON, else
-  ~/.hermes/inventory.json); no live rescan per turn, no network, no writes. Credential
+  ~/.sana/inventory.json); no live rescan per turn, no network, no writes. Credential
   handling is references-only: the credential env-var names that config.yaml references are
   reported by name (a literal value in a key field is redacted, never emitted), and the
   credential file is never opened — no value is read, stored or

@@ -27,7 +27,7 @@ def _run_migration(hermes_home: Path, **env_overrides: str) -> subprocess.Comple
     env = os.environ.copy()
     env.update(
         {
-            "HERMES_HOME": str(hermes_home),
+            "SANA_HOME": str(hermes_home),
             "HERMES_SKIP_CHMOD": "1",
             "PYTHONPATH": str(REPO_ROOT),
         }
@@ -228,7 +228,7 @@ def test_docker_config_migrate_leaves_file_untouched_on_unreadable_config(
     import hermes_cli.config as cfg
     from hermes_cli.config_read_errors import FailedConfigRead
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     module = _load_script_module()
     config_path = tmp_path / "config.yaml"
     original = yaml.safe_dump({"_config_version": 40, "custom_setting": "preserved"})
@@ -242,7 +242,7 @@ def test_docker_config_migrate_leaves_file_untouched_on_unreadable_config(
 def test_docker_config_migrate_second_boot_preserves_env_byte_for_byte(tmp_path: Path) -> None:
     """Regression for #51579: booting ``gateway run`` twice (i.e. a host
     reboot under ``--restart unless-stopped``) must not strip or rewrite
-    ``$HERMES_HOME/.env``. The first boot migrates the stale config and bumps
+    ``$SANA_HOME/.env``. The first boot migrates the stale config and bumps
     ``_config_version``; the second boot must be a no-op that leaves ``.env``
     byte-identical to what the user supplied.
 

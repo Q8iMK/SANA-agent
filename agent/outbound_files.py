@@ -33,7 +33,7 @@ _SNIFF_BYTES = 512
 
 _IGNORE_FILES = (".gitignore", ".hermesignore")  # later file wins on conflict
 _VCS_DIRS = frozenset({".git", ".hg", ".svn"})
-_SKIP_DIRS = _VCS_DIRS | {"node_modules", "__pycache__", ".venv", "venv", ".hermes"}
+_SKIP_DIRS = _VCS_DIRS | {"node_modules", "__pycache__", ".venv", "venv", ".sana"}
 _SKIP_FILES = frozenset({".ds_store", "thumbs.db"})
 _CREDENTIAL_DIRS = tuple(tuple(d.split("/")) for d in HOME_CREDENTIAL_DIRS)
 _OPEN_FLAGS = os.O_RDONLY | sum(getattr(os, f, 0) for f in ("O_NOFOLLOW", "O_NONBLOCK", "O_CLOEXEC", "O_BINARY"))

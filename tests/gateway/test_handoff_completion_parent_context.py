@@ -141,7 +141,7 @@ def _profile_home(target, marker, config):
 @pytest.mark.platforms("linux")  # the daemon is stopped with SIGINT, which raises on Windows
 def test_handed_off_completion_turn_runs_as_the_parent(tmp_path):
     root = Path(__file__).resolve().parents[2]
-    # A custom root (``<root>/profiles/<name>``, as in Docker): ``$HOME/.hermes`` is the live system.
+    # A custom root (``<root>/profiles/<name>``, as in Docker): ``$HOME/.sana`` is the live system.
     user, work, home = tmp_path / 'user', tmp_path / 'work', tmp_path / 'state'
     secondary = home / 'profiles' / 'second'
     secondary.mkdir(parents=True, mode=0o700)
@@ -165,7 +165,7 @@ def test_handed_off_completion_turn_runs_as_the_parent(tmp_path):
     _profile_home(home, 'LAUNCH', config)
     _profile_home(secondary, 'SECOND', config)
     env = child_env()
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(root),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home), PYTHONPATH=str(root),
                XDG_CONFIG_HOME=str(user / '.config'), HERMES_GATEWAY_LOCK_DIR=str(tmp_path / 'locks'),
                OPENROUTER_API_KEY='loopback-only', OPENAI_API_KEY='loopback-only', PYTHONUNBUFFERED='1')
     out = {}
@@ -185,7 +185,7 @@ def test_handed_off_completion_turn_runs_as_the_parent(tmp_path):
         # Unbounded queue: rpc() reads only replies, and past max_queue (16) unread event frames the
         # client stops reading, misses the server's close frame and the exit waits its 10 s close_timeout.
         async with connect(desc['api_origin'].replace('http:', 'ws:') + '/api/ws',
-                           subprotocols=['hermes-gateway-v1', 'hermes-gateway-ticket.' + grant['ticket']],
+                           subprotocols=['sana-gateway-v1', 'sana-gateway-ticket.' + grant['ticket']],
                            max_queue=None) as ws:
             created = await rpc(ws, 'session.create', request_id='handoff-parent', source='cli',
                                 toolsets=['terminal', 'delegation'], cwd=str(work))

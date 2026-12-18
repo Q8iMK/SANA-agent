@@ -25,12 +25,12 @@ KEY_ENV = "ACME_RELAY_KEY"
 
 @pytest.fixture()
 def homes(tmp_path, monkeypatch):
-    """A throwaway HERMES_HOME whose named profile carries its own ``.env`` credential.
+    """A throwaway SANA_HOME whose named profile carries its own ``.env`` credential.
 
     The process env holds a DIFFERENT value for the same variable, so a scoped read is
     distinguishable from the dashboard home's unscoped one.
     """
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv(KEY_ENV, "dashboard-home-key")
     from hermes_cli import profiles as profiles_mod
     from hermes_cli.config import invalidate_env_cache

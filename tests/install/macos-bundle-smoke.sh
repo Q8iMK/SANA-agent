@@ -114,7 +114,7 @@ cd "$work"
 # cheapest command of that shape: only bytecode baked fresh into the payload keeps it out.
 pythons=("$root"/tools/python-*/bin/python3)
 ((${#pythons[@]} == 1)) || fail 'Expected exactly one bundled interpreter'
-/usr/bin/env -i HOME="$work/home" HERMES_HOME="$work/home" PATH=/usr/bin:/bin HERMES_RUNTIME_DIR="$root/tools" \
+/usr/bin/env -i HOME="$work/home" SANA_HOME="$work/home" PATH=/usr/bin:/bin HERMES_RUNTIME_DIR="$root/tools" \
   "${pythons[0]}" -I -B -c 'import os, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])

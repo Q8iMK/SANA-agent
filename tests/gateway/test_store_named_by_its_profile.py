@@ -22,7 +22,7 @@ def test_the_session_store_keeps_one_handle_per_profile_however_its_folder_is_sp
     real.mkdir()
     link = tmp_path / "link"
     link.symlink_to(real, target_is_directory=True)
-    monkeypatch.setenv("HERMES_HOME", str(link))
+    monkeypatch.setenv("SANA_HOME", str(link))
     store = SessionStore(tmp_path / "sessions", GatewayConfig())
     try:
         token = set_hermes_home_override(real.resolve())  # a profile turn's scope names the canonical folder

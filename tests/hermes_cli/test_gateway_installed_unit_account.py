@@ -33,7 +33,7 @@ pytestmark = pytest.mark.platforms("linux")  # system units are Linux-only
 ], ids=["canonical", "spaced-key-and-equals", "tab", "last-wins", "empty-resets", "comments", "continuation",
         "absent", "other-case", "no-equals", "quoted", "specifier"])
 def test_unit_service_user_reads_the_service_section_as_systemd_does(tmp_path, service_lines, expected):
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Unit]\nUser=unit-section-ignored\n[Service]\n" + service_lines
                     + "[Install]\nUser=install-section-ignored\n", encoding="utf-8")
 
@@ -44,7 +44,7 @@ def test_unit_service_user_reads_the_service_section_as_systemd_does(tmp_path, s
 
 
 def test_an_unreadable_unit_has_no_known_account(tmp_path, monkeypatch):
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\nUser=nobody\n", encoding="utf-8")
     real_read = Path.read_text
     monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: (_ for _ in ()).throw(PermissionError(13, "denied"))
@@ -86,7 +86,7 @@ def test_unit_lines_follow_systemds_comment_and_continuation_order(tmp_path, ser
     """Cross-checked with ``systemd-analyze verify`` (systemd 262) using an invalid name in place of
     nobody: it parsed User= in rows 1, 2, 3 and 5, absorbed it into Environment= in row 4, and read
     the continued value of row 6 as ``nobody  ExecStart=...``."""
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\n" + service_lines + "ExecStart=/usr/bin/true\n", encoding="utf-8")
 
     readable, user = unit_text.unit_service_user(unit)
@@ -111,7 +111,7 @@ def test_only_an_odd_final_backslash_continues_and_a_continuation_never_yields_r
     """``systemd-analyze verify`` (systemd 262, an invalid name in place of nobody) parsed the following
     ``User=`` after ``\\\\``, ``\\ `` and ``\\<tab>`` and swallowed it into Environment= after one or three
     backslashes. A swallowed ``User=`` leaves no account read, and a continuation could hide one: unknown."""
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text(f"[Service]\nEnvironment=A=1 {environment_end}\nUser=nobody\nExecStart=/usr/bin/true\n",
                     encoding="utf-8")
 
@@ -127,7 +127,7 @@ def test_only_an_odd_final_backslash_continues_and_a_continuation_never_yields_r
 def test_a_service_section_with_a_backslash_ended_line_and_no_user_is_not_roots(tmp_path, service_lines):
     """No ``User=`` is root only in a cleanly parsed ``[Service]``; one with any line ending in a backslash
     is unknown, so a disagreement with systemd's continuation rules can never select root."""
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Unit]\nDescription=x \\\n  y\n[Service]\n" + service_lines + "ExecStart=/usr/bin/true\n",
                     encoding="utf-8")
 
@@ -136,7 +136,7 @@ def test_a_service_section_with_a_backslash_ended_line_and_no_user_is_not_roots(
 
 
 def test_a_continuation_outside_the_service_section_keeps_the_root_default(tmp_path):
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Unit]\nDescription=x \\\n  y\n[Service]\nExecStart=/usr/bin/true\n", encoding="utf-8")
 
     assert unit_text.installed_unit_account(unit) == "root"
@@ -149,7 +149,7 @@ def test_a_continuation_outside_the_service_section_keeps_the_root_default(tmp_p
     "[Service]\nExecStart=/usr/bin/true\nUser=nobody\\",
 ], ids=["dangling-continuation", "continued-user-line", "dangling-user-line"])
 def test_a_continued_or_dangling_service_line_leaves_the_account_unknown(tmp_path, text):
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text(text, encoding="utf-8")
 
     assert unit_text.installed_unit_account(unit) is None
@@ -174,7 +174,7 @@ def test_a_dynamic_user_is_not_a_static_account(tmp_path, service_lines, expecte
     ``User: <unit name>`` (or the ``User=`` name) with ``DynamicUser: yes``. That account is allocated at
     start, or a static one of that name is used if it exists then, so neither root nor the named
     account is known to be the one the service runs as: unknown, never regenerated as static."""
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\n" + service_lines + "ExecStart=/usr/bin/true\n", encoding="utf-8")
 
     assert unit_text.installed_unit_account(unit) == expected
@@ -188,14 +188,14 @@ def _generated_root_unit(tmp_path, monkeypatch, extra: str = "") -> Path:
     monkeypatch.setattr(gw, "_systemd_watchdog_seconds", lambda home, uid: 30)
     text = gw.generate_systemd_unit(system=True, run_as_user="svc")
     text = text.replace("User=svc\nGroup=svc\n", "").replace("[Service]\n", "[Service]\n" + extra)
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text(text, encoding="utf-8")
     return unit
 
 
 # The last f98b5d00a49-era template (RestartMaxDelaySec=/RestartSteps=, no ExecStop=), without User=/Group=.
 _OLD_GENERATED_ROOT_UNIT = """[Unit]
-Description=Hermes Agent Gateway - Messaging Platform Integration
+Description=SANA Agent Gateway - Messaging Platform Integration
 After=network-online.target
 Wants=network-online.target
 StartLimitIntervalSec=0
@@ -203,13 +203,13 @@ StartLimitIntervalSec=0
 [Service]
 Type=simple
 ExecStart=/opt/venv/bin/python -m hermes_cli.main gateway run --replace
-WorkingDirectory=/root/.hermes
+WorkingDirectory=/root/.sana
 Environment="HOME=/root"
 Environment="USER=root"
 Environment="LOGNAME=root"
 Environment="PATH=/usr/bin:/bin"
 Environment="VIRTUAL_ENV=/opt/venv"
-Environment="HERMES_HOME=/root/.hermes"
+Environment="SANA_HOME=/root/.sana"
 Restart=always
 RestartSec=60
 RestartMaxDelaySec=300
@@ -252,7 +252,7 @@ def test_a_unit_without_user_carrying_keys_hermes_does_not_write_is_unknown(tmp_
 
 
 def test_a_static_user_is_kept_whatever_else_the_unit_carries(tmp_path):
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\nUser=nobody\nPrivateUsers=managed\nProtectSystem=strict\nExecStart=/usr/bin/true\n",
                     encoding="utf-8")
 
@@ -269,11 +269,11 @@ def test_the_allowlist_is_what_the_generator_writes():
 
 
 def test_a_default_named_unit_that_is_not_the_selected_one_gets_no_repair_command(tmp_path, monkeypatch, capsys):
-    """The exact unit path is checked before either repair form: a ``hermes-gateway.service`` elsewhere
+    """The exact unit path is checked before either repair form: a ``sana-gateway.service`` elsewhere
     than the one this process selects would be another unit after ``sudo``, so no command is printed."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "custom home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "custom home"))
     monkeypatch.setattr(gw, "_SYSTEM_UNIT_DIR", tmp_path / "selected")
-    other = tmp_path / "elsewhere" / "hermes-gateway.service"
+    other = tmp_path / "elsewhere" / "sana-gateway.service"
     other.parent.mkdir()
     other.write_text('[Service]\nUser="daemon"\n', encoding="utf-8")
     assert gw.get_systemd_unit_path(system=True) != other
@@ -286,14 +286,14 @@ def test_a_default_named_unit_that_is_not_the_selected_one_gets_no_repair_comman
 
 def test_repair_command_selects_the_refused_unit_after_sudo_clears_home(tmp_path, monkeypatch, capsys):
     selected = tmp_path / "custom home"
-    monkeypatch.setenv("HERMES_HOME", str(selected))
+    monkeypatch.setenv("SANA_HOME", str(selected))
     monkeypatch.setattr(gw, "_SYSTEM_UNIT_DIR", tmp_path)
     unit = gw.get_systemd_unit_path(system=True)
     unit.write_text('[Service]\nUser="daemon"\n', encoding="utf-8")
     assert gateway_service_writes.refuse_unknown_unit_account(unit)
     command = shlex.split(capsys.readouterr().out.split("\n  sudo ", 1)[1])
 
-    monkeypatch.delenv("HERMES_HOME")  # default sudo environment, before applying any explicit assignment
+    monkeypatch.delenv("SANA_HOME")  # default sudo environment, before applying any explicit assignment
     if command[0] == "env":
         key, value = command[1].split("=", 1)
         monkeypatch.setenv(key, value)
@@ -326,7 +326,7 @@ def test_a_numeric_user_line_stays_that_uid(tmp_path, monkeypatch, forward_uid):
 
     _nss(monkeypatch, tmp_path, forward_uid)
     monkeypatch.setattr(gw, "_systemd_watchdog_seconds", lambda home, uid: 30)
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text(gw.generate_systemd_unit(system=True, run_as_user="31415"), encoding="utf-8")
 
     assert "User=31415\n" in unit.read_text(encoding="utf-8")
@@ -381,7 +381,7 @@ def test_the_installed_unit_uid_needs_no_group_entry(tmp_path, monkeypatch):
     monkeypatch.setattr(pwd, "getpwnam", lambda n: pwd.struct_passwd(
         (n, "x", 31415, 31415, "", str(tmp_path), "/bin/false")) if n == "grpless-svc" else by_name(n))
     monkeypatch.setattr(grp, "getgrgid", lambda g: (_ for _ in ()).throw(KeyError(g)) if g == 31415 else by_gid(g))
-    unit = tmp_path / "hermes-gateway.service"
+    unit = tmp_path / "sana-gateway.service"
     unit.write_text("[Service]\nUser=grpless-svc\n", encoding="utf-8")
     monkeypatch.setattr(gw, "get_systemd_unit_path", lambda system=False: unit)
 

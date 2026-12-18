@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: "ACP Host Integration"
-description: "Use Hermes Agent inside ACP-compatible editors and collaboration platforms"
+description: "Use SANA Agent inside ACP-compatible editors and collaboration platforms"
 ---
 
 # ACP Host Integration
@@ -10,7 +10,7 @@ Python dependency commands on this page use a
 [PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
 After a dependency change, reactivate the checkout and restart Hermes.
 
-Hermes Agent can run as an ACP server, letting ACP-compatible hosts talk to
+SANA Agent can run as an ACP server, letting ACP-compatible hosts talk to
 Hermes over stdio. Editors can render:
 
 - chat messages
@@ -84,7 +84,7 @@ changing the server configuration. Commands and paths run on the gateway host.
 Install Hermes normally, then add the ACP extra from the install checkout:
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 This installs the `agent-client-protocol` dependency and enables:
@@ -147,7 +147,7 @@ for people and agents. Its `buzz-acp` harness connects Buzz channels to any ACP
 agent over stdio:
 
 ```text
-Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> Hermes Agent
+Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> SANA Agent
 ```
 
 This is a transport integration, not a second Hermes installation. The
@@ -221,7 +221,7 @@ Install the [ACP Client](https://marketplace.visualstudio.com/items?itemName=for
 To connect:
 
 1. Open the ACP Client panel from the Activity Bar.
-2. Select **Hermes Agent** from the built-in agent list.
+2. Select **SANA Agent** from the built-in agent list.
 3. Connect and start chatting.
 
 If you want to define Hermes manually, add it through VS Code settings under `acp.agents`:
@@ -229,7 +229,7 @@ If you want to define Hermes manually, add it through VS Code settings under `ac
 ```json
 {
   "acp.agents": {
-    "Hermes Agent": {
+    "SANA Agent": {
       "command": "hermes",
       "args": ["acp"]
     }
@@ -260,7 +260,7 @@ Configure Hermes as a custom agent server in Zed settings:
 
 Prerequisites:
 
-- Configure Hermes provider credentials first with `hermes model`, or set them in `~/.hermes/.env` / `~/.hermes/config.yaml`.
+- Configure Hermes provider credentials first with `sana model`, or set them in `~/.sana/.env` / `~/.sana/config.yaml`.
 
 ### JetBrains
 
@@ -268,7 +268,7 @@ Use an ACP-compatible plugin and point it at `hermes acp` or `hermes-acp`.
 
 ### Buzz Desktop
 
-[Buzz](https://github.com/block/buzz) ships Hermes Agent as a preset runtime.
+[Buzz](https://github.com/block/buzz) ships SANA Agent as a preset runtime.
 With Hermes installed the normal way, Buzz discovers it automatically —
 open **Settings → Runtimes** and Hermes appears under your runtimes.
 
@@ -280,7 +280,7 @@ command -v hermes-acp || command -v hermes
 ```
 
 Recent installs write both `hermes` and `hermes-acp` launchers into
-`~/.local/bin`; running `hermes update` adds the `hermes-acp` launcher to
+`~/.local/bin`; running `sana update` adds the `hermes-acp` launcher to
 older installs. As a manual fallback, configure Buzz's agent command as
 `hermes` with args `["acp"]`.
 
@@ -289,13 +289,13 @@ older installs. As a manual fallback, configure Buzz's agent command as
 Buzz Desktop (v0.5.1+) renders Hermes' full model menu in the agent's runtime
 settings. The list comes from Hermes itself over ACP: it shows every model
 from providers you have authenticated in Hermes (the same inventory behind
-`hermes model` and the `/model` command), so a model missing from the menu
+`sana model` and the `/model` command), so a model missing from the menu
 means its provider has no credentials configured on the Hermes side.
 
 Entry IDs take the form `provider:model` (e.g. `openrouter:z-ai/glm-5.1`), or
 `custom:<name>:<model>` for custom OpenAI-compatible endpoints defined in
 `config.yaml`. Picking a model applies to that agent's session; it does not
-change your Hermes-wide default — use `hermes model` for that.
+change your Hermes-wide default — use `sana model` for that.
 
 #### Keep Buzz agents owner-only
 
@@ -326,10 +326,10 @@ command from everyone else.
 
 ACP mode uses the same Hermes configuration as the CLI:
 
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/skills/`
-- `~/.hermes/state.db`
+- `~/.sana/.env`
+- `~/.sana/config.yaml`
+- `~/.sana/skills/`
+- `~/.sana/state.db`
 
 Provider resolution uses Hermes' normal runtime resolver, so ACP inherits the currently configured provider and credentials. Hermes also advertises a terminal auth method (`--setup`) for first-run ACP clients; this opens Hermes' interactive model/provider setup.
 
@@ -435,7 +435,7 @@ Check:
 
 - For manual/local development, verify the host command points to `hermes acp`.
 - Hermes is installed and on your PATH.
-- The ACP extra is installed (`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
+- The ACP extra is installed (`cd ~/.sana/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
 
 ### ACP starts but immediately errors
 
@@ -444,8 +444,8 @@ Try these checks:
 ```bash
 hermes acp --version
 hermes acp --check
-hermes doctor
-hermes status
+sana doctor
+sana status
 ```
 
 ### Missing credentials
@@ -453,10 +453,10 @@ hermes status
 ACP mode uses Hermes' existing provider setup. Configure credentials with:
 
 ```bash
-hermes model
+sana model
 ```
 
-or by editing `~/.hermes/.env`. The terminal auth flow (`hermes acp --setup`) can also trigger the interactive provider/model setup.
+or by editing `~/.sana/.env`. The terminal auth flow (`hermes acp --setup`) can also trigger the interactive provider/model setup.
 
 ## See also
 

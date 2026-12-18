@@ -14,11 +14,11 @@ import pytest
 
 @pytest.fixture
 def isolated_home(tmp_path, monkeypatch):
-    """Isolate HERMES_HOME + reset any module-level catalog cache per test."""
-    home = tmp_path / ".hermes"
+    """Isolate SANA_HOME + reset any module-level catalog cache per test."""
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     # Force a fresh catalog module state for each test.
     import importlib
@@ -264,11 +264,11 @@ class TestFallbackChain:
     PRIMARY = "https://hermes-assets.nousresearch.com/api/model-catalog.json"
     DOCS = "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json"
     NEW_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
+        "https://raw.githubusercontent.com/Q8iMK/SANA-agent"
         "/main/apps/docs/public/api/model-catalog.json"
     )
     LEGACY_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
+        "https://raw.githubusercontent.com/Q8iMK/SANA-agent"
         "/main/website/static/api/model-catalog.json"
     )
 
@@ -424,7 +424,7 @@ class TestDefaultModelFromCache:
 
 
 class TestSeedFromCheckout:
-    """``hermes update`` seeds the disk cache from the checkout's manifest: the
+    """``sana update`` seeds the disk cache from the checkout's manifest: the
     docs app's copy first, the legacy website/static copy for pre-relocation
     checkouts, and nothing when neither validates."""
 
@@ -513,7 +513,7 @@ class TestIntegrationWithModelsModule:
 
     def test_picker_nous_row_uses_curated_list(self, tmp_path, monkeypatch):
         """The /model picker surfaces the curated ``_PROVIDER_MODELS["nous"]``
-        list in curated order — matching the ``hermes model`` CLI — not the live
+        list in curated order — matching the ``sana model`` CLI — not the live
         ``/v1/models`` catalog or the manifest. Portal free/paid recommendations
         are unioned in when reachable; offline (as here, with the Portal calls
         stubbed out) it's exactly the curated list.
@@ -521,9 +521,9 @@ class TestIntegrationWithModelsModule:
         # We deliberately do NOT use the ``isolated_home`` fixture here:
         # that fixture monkeypatches ``Path.home`` to ``tmp_path``, which
         # trips the auth-store seat-belt in ``_auth_file_path()`` because
-        # ``HERMES_HOME / auth.json`` then resolves to the same path the
+        # ``SANA_HOME / auth.json`` then resolves to the same path the
         # seat-belt thinks is the "real" user store. Use the autouse
-        # ``_hermetic_environment`` HERMES_HOME directly instead.
+        # ``_hermetic_environment`` SANA_HOME directly instead.
         import importlib
         from hermes_cli import model_catalog
         from hermes_cli.models import get_curated_nous_model_ids
@@ -531,7 +531,7 @@ class TestIntegrationWithModelsModule:
         try:
             from hermes_cli.model_switch_providers import list_picker_providers
 
-            active_home = Path(os.environ["HERMES_HOME"])
+            active_home = Path(os.environ["SANA_HOME"])
             (active_home / "auth.json").write_text(
                 json.dumps(
                     {
@@ -579,7 +579,7 @@ class TestIntegrationWithModelsModule:
             from hermes_cli.model_switch import list_authenticated_providers
             from hermes_cli.model_switch_providers import list_picker_providers
 
-            active_home = Path(os.environ["HERMES_HOME"])
+            active_home = Path(os.environ["SANA_HOME"])
             (active_home / "auth.json").write_text(
                 json.dumps(
                     {
@@ -642,7 +642,7 @@ class TestIntegrationWithModelsModule:
 
 
 class TestSwrRefreshProfileScope:
-    """Two profile homes — A (process default) and B (routed via the HERMES_HOME ContextVar, as
+    """Two profile homes — A (process default) and B (routed via the SANA_HOME ContextVar, as
     tui_gateway ``_profile_scoped`` does). The off-thread stale-while-revalidate refresh spawned
     under B must write B's cache file, and A's in-flight refresh must not suppress B's."""
 

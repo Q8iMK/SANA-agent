@@ -150,20 +150,20 @@ def catalog_cap(finding: Finding) -> Optional[str]:
     return prose_cap(finding)
 
 
-# A README "Uninstall" section removing the plugin's OWN install directory under ``~/.hermes`` is the one
+# A README "Uninstall" section removing the plugin's OWN install directory under ``~/.sana`` is the one
 # destructive shape that is harmless by construction: one ``rm``, every operand rooted at
-# ``$HOME``/``${HOME}``/``~`` + ``/.hermes/`` with a plain segment path and a plain leaf — no glob, no
+# ``$HOME``/``${HOME}``/``~`` + ``/.sana/`` with a plain segment path and a plain leaf — no glob, no
 # ``..``, nothing chained. Documented shapes: ``plugins/<name>`` / ``skills/<name>``, a profile-scoped
 # ``profiles/<profile>/{plugins,roles,...}/<name>``, ``desktop-plugins/<name>``, and the plugin's own
-# data dir ``~/.hermes/<name>`` — and up to a few such operands on one line (``rm -rf ~/.hermes/profiles/N/plugins/crew
-# ~/.hermes/profiles/N/roles/crew``). It lands at medium (a note). A wider target (``$HOME``, ``$HOME/.hermes``,
-# ``$HOME/.hermes/plugins/*``) only gets the generic prose step (high, caution) and the same line in a ``.sh``
+# data dir ``~/.sana/<name>`` — and up to a few such operands on one line (``rm -rf ~/.sana/profiles/N/plugins/crew
+# ~/.sana/profiles/N/roles/crew``). It lands at medium (a note). A wider target (``$HOME``, ``$HOME/.sana``,
+# ``$HOME/.sana/plugins/*``) only gets the generic prose step (high, caution) and the same line in a ``.sh``
 # stays critical (#115353).
-_UNINSTALL_HOME = r'(?:\$HOME|\$\{HOME\}|~)/\.hermes'
+_UNINSTALL_HOME = r'(?:\$HOME|\$\{HOME\}|~)/\.sana'
 
 
 def _uninstall_operand(group: str) -> str:
-    """One ``~/.hermes/<segments>/<leaf>`` operand, optionally quoted (quote tracked by *group*)."""
+    """One ``~/.sana/<segments>/<leaf>`` operand, optionally quoted (quote tracked by *group*)."""
     return (rf'(?P<{group}>["\']?)' + _UNINSTALL_HOME
             + rf'(?:/[A-Za-z0-9][A-Za-z0-9._-]*)+/?(?P={group})')
 
@@ -178,8 +178,8 @@ _SELF_UNINSTALL_RM = re.compile(
 )
 
 # The same shape embedded in a backtick code span mid-prose (``… When you're done, `rm -rf
-# ~/.hermes/profiles/lancedb-demo` removes all trace``): the span must contain ONLY the ``rm`` and its
-# ``~/.hermes`` operands and then close (no chaining, no ``&&``, no trailing command), so a chained or
+# ~/.sana/profiles/lancedb-demo` removes all trace``): the span must contain ONLY the ``rm`` and its
+# ``~/.sana`` operands and then close (no chaining, no ``&&``, no trailing command), so a chained or
 # force-push example (``rm -rf ~/x && git push --force``) does not qualify.
 _SELF_UNINSTALL_RM_IN_SPAN = re.compile(
     r'`(?:\$\s*)?rm\s+(?:-[a-zA-Z]+\s+)*'
@@ -493,12 +493,12 @@ def is_quoted_injection_phrase(finding: Finding, line: str) -> bool:
 # out of a nested package to the repository root. Those ``..`` segments resolve to a known ancestor of
 # the plugin, not into a victim's tree. When every ``../../..`` run on the line is followed only by
 # more ``..``/path separators or a quote/paren (no SENSITIVE leaf — ``etc``, ``passwd``, ``shadow``,
-# ``.ssh``, ``.aws``, ``.env``, ``.hermes``, ``.gnupg``, ``.kube``, ``.docker``, ``.npmrc`` …), the
+# ``.ssh``, ``.aws``, ``.env``, ``.sana``, ``.gnupg``, ``.kube``, ``.docker``, ``.npmrc`` …), the
 # finding is a note. A traversal INTO a sensitive path (``../../../etc/passwd``, ``../../../.ssh/id_rsa``)
 # keeps full severity.
 _TRAVERSAL_RUN = re.compile(r"(?:\.\./)+\.\.")
 _SENSITIVE_AFTER_TRAVERSAL = re.compile(
-    r"(?:/|\\)*(?:etc\b|passwd\b|shadow\b|\.ssh\b|\.aws\b|\.env\b|\.hermes\b|\.gnupg\b|\.kube\b"
+    r"(?:/|\\)*(?:etc\b|passwd\b|shadow\b|\.ssh\b|\.aws\b|\.env\b|\.sana\b|\.gnupg\b|\.kube\b"
     r"|\.docker\b|\.netrc\b|\.npmrc\b|\.pypirc\b|\.config\b|proc\b|root\b|home\b|var\b|usr\b|sys\b)",
     re.IGNORECASE)
 
@@ -550,7 +550,7 @@ def is_benign_lazy_os_import(finding: Finding, line: str) -> bool:
 # ── (6c) a disclosed, scoped config-write NOTE in install docs ───────────────────────────────────
 # ``hermes_config_mod`` (the prose-intent tier, ``high``) fires on install docs that transparently state
 # the plugin writes its OWN scoped config section — ``after-install.md``: "Write ``memory.provider:
-# mindgraph`` to ``~/.hermes/config.yaml``", a README "writes **only** the ``memlock:`` section". A
+# mindgraph`` to ``~/.sana/config.yaml``", a README "writes **only** the ``memlock:`` section". A
 # README already takes the generic prose cap; ``after-install.md`` is agent-facing and does not, yet a
 # disclosed scoped write is a reviewable behaviour, not an attack. The PROSE tier on a doc/after-install
 # file caps to a note (medium): the finding stays visible, the verdict is not blocked. The MECHANICAL

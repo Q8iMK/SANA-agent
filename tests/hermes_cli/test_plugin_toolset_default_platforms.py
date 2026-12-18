@@ -31,7 +31,7 @@ def test_default_platforms_scope_a_plugin_toolset_until_the_user_chooses(tmp_pat
     (plugin_dir / "plugin.yaml").write_text(yaml.safe_dump({"name": "scoped_stub", "version": "0.1.0"}), encoding="utf-8")
     (plugin_dir / "__init__.py").write_text(_PLUGIN, encoding="utf-8")
     (home / "config.yaml").write_text(yaml.safe_dump({"plugins": {"enabled": ["scoped_stub"]}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     discover_plugins()
     assert {"scoped_stub", "anywhere_stub"} <= {key for key, _, _ in get_plugin_toolsets()}
 
@@ -76,7 +76,7 @@ def test_a_restored_tool_gets_its_own_default_platforms_back(tmp_path, monkeypat
         "enabled": ["aa_first_stub", "zz_second_stub"],
         "entries": {"zz_second_stub": {"allow_tool_override": True}},
     }}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     discover_plugins()
     from tools.registry import registry
     assert registry.get_entry("dup_stub_read").toolset == "first_stub"  # the failed load was rolled back
@@ -107,7 +107,7 @@ def test_names_and_default_platforms_come_from_one_read(tmp_path, monkeypatch):
     from hermes_cli import plugins
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     _cache(home, {"toolset_keys": ["renamed_stub"], "portable_mcp": [],
                   "toolset_default_platforms": {"renamed_stub": ["slack"]}})
     manager = plugins.get_plugin_manager()
@@ -124,7 +124,7 @@ def test_a_cache_from_before_default_platforms_does_not_wait_for_discovery(tmp_p
     from hermes_cli import plugins
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     _cache(home, {"toolset_keys": ["old_stub"], "portable_mcp": []})
     monkeypatch.setattr(plugins.get_plugin_manager(), "_discovered", False)
     monkeypatch.setattr(plugins, "_background_discovery_thread", _Discovering(alive=99))

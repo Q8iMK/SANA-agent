@@ -27,7 +27,7 @@ def _j(raw: str) -> dict:
 def _bind_local(monkeypatch, tmp_path):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
 
 
 def test_cell_can_follow_line_pages_without_skipping_or_looping(monkeypatch, tmp_path):
@@ -294,7 +294,7 @@ def test_read_views_tail_directory_unicode_retry_and_dedup_loop(tmp_path, monkey
     assert not r_found.get("error") and "appeared" in r_found["content"]
 
     # Char-budget truncation (multi-line & single-line clamping) via config.yaml.
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(exist_ok=True)
     (home / "config.yaml").write_text(json.dumps({"file_read_max_chars": 60}), encoding="utf-8")
     big_txt = tmp_path / "budget.txt"
@@ -320,11 +320,11 @@ def test_read_views_tail_directory_unicode_retry_and_dedup_loop(tmp_path, monkey
 
 def test_secret_file_read_redaction_and_source_policy(tmp_path, monkeypatch):
     _bind_local(monkeypatch, tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(exist_ok=True)
 
-    # Quoted YAML under HERMES_HOME masks secrets while keeping non-secret code examples;
-    # outside HERMES_HOME preserves plain examples.
+    # Quoted YAML under SANA_HOME masks secrets while keeping non-secret code examples;
+    # outside SANA_HOME preserves plain examples.
     secret_cfg = home / "config.yaml"
     synth = "3JcQ1UqZ8mNp4Rt6vWx2Yb9Ad0Ef7Gh5Ij2kS"
     secret_cfg.write_text(

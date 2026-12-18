@@ -3,7 +3,7 @@
 Two operator/agent-facing name lookups must stay inside the thing they name:
 
 * ``/memory`` and ``/skills`` ``approve|reject|diff <id>`` (#119997): the id names a record staged under
-  ``<HERMES_HOME>/pending/<subsystem>/``. A ``../`` or absolute id must not read, delete or apply any
+  ``<SANA_HOME>/pending/<subsystem>/``. A ``../`` or absolute id must not read, delete or apply any
   file outside that directory. Driven through the real ``tui_gateway`` stdio backend (``slash.exec``),
   after real staged writes: the fake model calls the ``memory`` and ``skill_manage`` tools with
   ``memory.write_approval`` / ``skills.write_approval`` on, so the store directories exist exactly as
@@ -11,7 +11,7 @@ Two operator/agent-facing name lookups must stay inside the thing they name:
 * ``skill_manage delete`` (#120528) must refuse a pinned skill and the essential ``hermes-agent`` skill
   whatever spelling names it: bare (``my-skill``) or categorized (``research/my-skill``). The pin is set
   with the real ``hermes curator pin`` CLI; the deletes are real tool calls in real agent turns on the
-  same backend (``hermes chat -q`` does not offer ``skill_manage``: one-shot runs hide it).
+  same backend (``sana chat -q`` does not offer ``skill_manage``: one-shot runs hide it).
 
 Every breach asserts on disk (victim bytes, skill dir, MEMORY.md) and on the command output.
 """
@@ -38,7 +38,7 @@ pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="POSIX absolute-
 _ISSUE_STORE = "#119997 pending id is used as a path: ../ or absolute ids reach files outside pending/<subsystem>/"
 _ISSUE_DELETE = "#120528 skill_manage delete skips the pin/essential guard for a category/name spelling"
 
-# scenario -> (slash command, where the victim lives). "home" victims are <HERMES_HOME>/auth.json spelled
+# scenario -> (slash command, where the victim lives). "home" victims are <SANA_HOME>/auth.json spelled
 # ``../../auth``; "outside" victims live outside the Hermes home and are spelled by absolute path.
 TRAVERSALS: dict[str, tuple[str, str]] = {
     "memory_reject_dotdot": ("memory reject", "home"),
@@ -127,7 +127,7 @@ def store(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Store]:
                                          "content": _skill_md(f"staged-skill-{i}", t)})
                for i, t in enumerate(skill_texts)]
     with FakeLLMServer([*script, Text("staged")], api_key=key) as srv:
-        H.write_home(home / ".hermes", srv.base_url, api_key=key, config=_STORE_CONFIG)
+        H.write_home(home / ".sana", srv.base_url, api_key=key, config=_STORE_CONFIG)
         b = TuiBackend(home, root / "tui.log")
         try:
             sid = b.ok("session.create", {})["session_id"]
@@ -135,7 +135,7 @@ def store(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Store]:
             staged = _tool_results(srv)
             assert len(staged) == 5 and all(r.get("staged") for r in staged), f"writes were not staged: {staged}"
             ids = [r["pending_id"] for r in staged]
-            s = Store(b, sid, home / ".hermes", outside, ids[:3], memory_texts, ids[3:], skill_texts)
+            s = Store(b, sid, home / ".sana", outside, ids[:3], memory_texts, ids[3:], skill_texts)
             assert s.pending_ids("memory") == set(ids[:3]) and s.pending_ids("skills") == set(ids[3:]), \
                 f"pending store on disk does not match the staged ids: {sorted((s.hermes_home / 'pending').rglob('*'))}"
             yield s
@@ -221,14 +221,14 @@ _DELETE_STEPS: tuple[tuple[str, str, str], ...] = (
 def deletes(tmp_path_factory: pytest.TempPathFactory) -> Iterator[DeleteRun]:
     root = tmp_path_factory.mktemp("deletes")
     home = root / "home"
-    skills = home / ".hermes" / "skills"
+    skills = home / ".sana" / "skills"
     for rel in ("research/my-skill", "research/free-skill", "research/spare-skill", "autonomous-ai-agents/hermes-agent"):
         (skills / rel).mkdir(parents=True)
         (skills / rel / "SKILL.md").write_text(_skill_md(rel.rsplit("/", 1)[1]), encoding="utf-8")
     key = H.canary("sk-delete")
     run = DeleteRun()
     with FakeLLMServer([], api_key=key) as srv:
-        H.write_home(home / ".hermes", srv.base_url, api_key=key)
+        H.write_home(home / ".sana", srv.base_url, api_key=key)
         pin = H.run_hermes(["curator", "pin", "my-skill"], home, timeout=90)
         assert pin.returncode == 0, f"hermes curator pin failed: {pin.stdout}\n{pin.stderr[-2000:]}"
         b = TuiBackend(home, root / "tui.log")

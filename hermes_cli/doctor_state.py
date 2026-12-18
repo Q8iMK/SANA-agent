@@ -1,4 +1,4 @@
-"""HERMES_HOME state checks for hermes doctor: directories, memory files, state.db health, skills hub, memory provider, profiles.
+"""SANA_HOME state checks for sana doctor: directories, memory files, state.db health, skills hub, memory provider, profiles.
 Split out of ``hermes_cli/doctor.py``, which re-exports every name so ``hermes_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ from storage_space import no_space_at
 def _doctor_memory_config(hermes_home: Path | None = None) -> dict:
     """Return the effective memory section used by doctor diagnostics."""
     from hermes_cli.config_backend import config_exists
-    from hermes_cli.doctor import HERMES_HOME
+    from hermes_cli.doctor import SANA_HOME
     try:
         from hermes_cli.config_effective import load_user_config_effective
-        config_path = (hermes_home if hermes_home is not None else HERMES_HOME) / "config.yaml"
+        config_path = (hermes_home if hermes_home is not None else SANA_HOME) / "config.yaml"
         if not config_exists(config_path):
             return {}
         section = load_user_config_effective(config_path).get("memory")
@@ -117,7 +117,7 @@ def check_legacy_desktop_checkout() -> None:
     """Report the unused legacy checkout under an embedded desktop install.
 
     Before the embedded runtime existed, the desktop app installed a git
-    checkout at $HERMES_HOME/hermes-agent. An embedded app never uses it,
+    checkout at $SANA_HOME/hermes-agent. An embedded app never uses it,
     so it sits on disk (1-2 GB of tree + venv). Doctor only REPORTS the
     checkout and its size — it never suggests a deletion command, and
     never deletes anything itself: a pristineness probe cannot prove no
@@ -134,9 +134,9 @@ def check_legacy_desktop_checkout() -> None:
     if sealed_steward(Path(PROJECT_ROOT)) != STEWARD_DESKTOP:
         return
 
-    from hermes_cli.doctor import HERMES_HOME, _DHH
+    from hermes_cli.doctor import SANA_HOME, _DHH
 
-    checkout = HERMES_HOME / "hermes-agent"
+    checkout = SANA_HOME / "hermes-agent"
     if not (checkout / ".git").exists():
         return
 
@@ -191,13 +191,13 @@ def check_legacy_desktop_checkout() -> None:
 
 @doctor_check()
 def _check_directory_structure(should_fix: bool, f: Finding) -> None:
-    """HERMES_HOME, expected subdirs, SOUL.md, and the enabled built-in memory files."""
+    """SANA_HOME, expected subdirs, SOUL.md, and the enabled built-in memory files."""
     try:
         check_legacy_desktop_checkout()
     except Exception:
         pass  # best-effort report; must never break the directory check
-    from hermes_cli.doctor import HERMES_HOME, _DHH
-    hermes_home = HERMES_HOME
+    from hermes_cli.doctor import SANA_HOME, _DHH
+    hermes_home = SANA_HOME
     ensure_dir(f, should_fix, hermes_home, f"{_DHH} directory exists", f"Created {_DHH} directory", f"{_DHH} not found")
     if no_space_at(hermes_home):
         # Every later finding (state.db "disk I/O error", an unwritable cron store) is this one condition.
@@ -222,7 +222,7 @@ def _check_directory_structure(should_fix: bool, f: Finding) -> None:
         check_warn(f"{_DHH}/SOUL.md not found", "(create it to give Hermes a custom personality)")
         if should_fix:
             soul_path.parent.mkdir(parents=True, exist_ok=True)
-            soul_path.write_text("# Hermes Agent Persona\n\n<!-- Edit this file to customize how Hermes communicates. -->\n\n"
+            soul_path.write_text("# SANA Agent Persona\n\n<!-- Edit this file to customize how Hermes communicates. -->\n\n"
                                  "You are Hermes, a helpful AI assistant.\n", encoding="utf-8")
             check_ok(f"Created {_DHH}/SOUL.md with basic template")
             f.fixed += 1
@@ -311,11 +311,11 @@ _STATE_DB_REPAIRS = {
     "fts": ("Repaired state.db FTS write health",
             "state.db FTS write-health repair did not recover automatically",
             "state.db FTS write corruption and auto-repair failed — restore from the backup copy beside state.db",
-            "state.db FTS write corruption — run 'hermes doctor --fix' (or 'hermes sessions repair') to rebuild the FTS index"),
+            "state.db FTS write corruption — run 'sana doctor --fix' (or 'hermes sessions repair') to rebuild the FTS index"),
     "schema": ("Repaired state.db schema ({count} sessions recovered)",
                "state.db schema repair did not recover automatically",
                "state.db schema malformed and auto-repair failed — restore from the backup copy beside state.db",
-               "state.db schema malformed — run 'hermes doctor --fix' (or 'hermes sessions repair') to recover hidden sessions"),
+               "state.db schema malformed — run 'sana doctor --fix' (or 'hermes sessions repair') to recover hidden sessions"),
 }
 _STATE_DB_STRUCTURAL_ISSUE = (
     "state.db structural corruption (canonical tables/indexes damaged, not the FTS index) — an FTS rebuild "
@@ -425,7 +425,7 @@ def _state_db_wal(f: Finding, should_fix: bool, state_db_path: Path) -> None:
             admin = open_store_admin(state_db_path)
             title = f"WAL file is large ({size // (1024*1024)} MB)"
             _SKIP = ("Large WAL file — cannot prove state.db is quiet (stop the profile's gateway first, then "
-                     "run 'hermes doctor --fix' to checkpoint)")
+                     "run 'sana doctor --fix' to checkpoint)")
             # Honest disjunction (gate C1): a True here means "held OR unprovable" — never assert a live
             # writer as fact.
             if admin.live_writer_holds():
@@ -437,7 +437,7 @@ def _state_db_wal(f: Finding, should_fix: bool, state_db_path: Path) -> None:
             check_warn(title, "(may indicate missed checkpoints)")
             if not should_fix:
                 return f.issues.append(
-                    "Large WAL file — stop the profile's gateway, then run 'hermes doctor --fix' to checkpoint")
+                    "Large WAL file — stop the profile's gateway, then run 'sana doctor --fix' to checkpoint")
             held = False
             try:
                 with admin.exclusive_repair_guard() as guard:
@@ -447,7 +447,7 @@ def _state_db_wal(f: Finding, should_fix: bool, state_db_path: Path) -> None:
                 if held:
                     raise
                 check_warn("WAL checkpoint skipped: could not take exclusive ownership of state.db",
-                           f"({guard_error}; stop the profile's gateway and re-run 'hermes doctor --fix')")
+                           f"({guard_error}; stop the profile's gateway and re-run 'sana doctor --fix')")
                 return f.issues.append(_SKIP)
             check_ok(f"WAL checkpoint performed ({size // 1024}K → {wal_size() // 1024}K)")
             f.fixed += 1
@@ -470,17 +470,17 @@ def _retired_wal_holders(f: Finding, state_db_path: Path, _DHH: str) -> bool:
     f.issues.append(f"state.db retired WAL generation held by {rendered}{host_gateway_note()} — stop the host "
                     f"gateway, dashboard and cron writers among them ('hermes {profile_cli_selector()}gateway "
                     "stop' stops the ONE host process serving every profile, quit the Desktop app), do not "
-                    "delete the WAL yourself, then rerun 'hermes doctor'")
+                    "delete the WAL yourself, then rerun 'sana doctor'")
     return True
 
 
 @doctor_check()
 def _check_state_db(should_fix: bool, f: Finding) -> None:
     """state.db session count, FTS write health, schema repair, stats snapshot, WAL size."""
-    from hermes_cli.doctor import HERMES_HOME, _DHH
+    from hermes_cli.doctor import SANA_HOME, _DHH
     from persistence.core.admin import AdminUnsupported
     from persistence_assembly import profile_scope, store_location
-    state_db_path = store_location(profile_scope(home=HERMES_HOME))
+    state_db_path = store_location(profile_scope(home=SANA_HOME))
     # Nothing to check on a backend without a store file or the physical admin capability.
     if state_db_path is None or isinstance(open_store_admin(state_db_path), AdminUnsupported):
         return
@@ -498,9 +498,9 @@ def _check_state_db(should_fix: bool, f: Finding) -> None:
 @doctor_check()
 def _check_cron_store(should_fix: bool, f: Finding) -> None:
     """The cron store accepts writes and its filesystem is not nearly full (jobs skip otherwise)."""
-    from hermes_cli.doctor import HERMES_HOME, _DHH
+    from hermes_cli.doctor import SANA_HOME, _DHH
     from cron.store_health import LOW_FREE_BYTES, free_bytes, probe_report
-    cron_dir = HERMES_HOME / "cron"
+    cron_dir = SANA_HOME / "cron"
     if (report := probe_report(cron_dir)) is not None:
         check_warn(f"{_DHH}/cron/ is NOT writable ({report['error']}) — scheduled cron jobs are being skipped")
         return f.issues.append(f"Cron store {report['store']} is not writable: {report['fix']}")
@@ -578,9 +578,9 @@ def _gh_authenticated() -> bool:
 
 @doctor_check()
 def _check_skills_hub(should_fix: bool, f: Finding) -> None:
-    from hermes_cli.doctor import HERMES_HOME, _DHH
-    hub_dir = HERMES_HOME / "skills" / ".hub"
-    if check_bool(hub_dir.exists(), "Skills Hub directory exists", ("Skills Hub directory not initialized", "(run: hermes skills list)")):
+    from hermes_cli.doctor import SANA_HOME, _DHH
+    hub_dir = SANA_HOME / "skills" / ".hub"
+    if check_bool(hub_dir.exists(), "Skills Hub directory exists", ("Skills Hub directory not initialized", "(run: sana skills list)")):
         lock_file = hub_dir / "lock.json"
         if lock_file.exists():
             with warn_on_error("Lock file", "(corrupted or unreadable)"):
@@ -621,16 +621,16 @@ def _memory_provider_generic(name: str) -> None:
 
 @doctor_check()
 def _check_memory_provider(should_fix: bool, f: Finding) -> None:
-    from hermes_cli.doctor import HERMES_HOME
+    from hermes_cli.doctor import SANA_HOME
     from agent.memory_provider import is_core_memory_provider
-    name = _doctor_memory_config(HERMES_HOME).get("provider", "")
+    name = _doctor_memory_config(SANA_HOME).get("provider", "")
     if is_core_memory_provider(name):
         check_ok("Built-in memory active", "(no external provider configured — this is fine)")
         return
     from plugins.memory import parked_provider_notice
     if parked_provider_notice(name):
         check_warn(f"{name} is turned off", "(plugins.disabled lists it, so built-in memory is used)")
-        f.manual_issues.append(f"Memory provider '{name}' is turned off — run: hermes plugins enable {name}")
+        f.manual_issues.append(f"Memory provider '{name}' is turned off — run: sana plugins enable {name}")
         return
     checker, missing_row, missing_issue, label = _MEMORY_PROVIDER_CHECKS.get(name, (None, None, None, name))
     try:
@@ -647,9 +647,9 @@ def _check_memory_provider(should_fix: bool, f: Finding) -> None:
 @doctor_check("")  # best-effort: an unreadable config is the config check's finding
 def _check_plugins_disabled_by_update(should_fix: bool, f: Finding) -> None:
     """Plugins an update turned off (pm.plugin_eviction): every later update retries them."""
-    from hermes_cli.doctor import HERMES_HOME
+    from hermes_cli.doctor import SANA_HOME
     from pm.plugins_state import RECORD, read_home_selection
-    plugins = (read_home_selection(HERMES_HOME) or {}).get("plugins") or {}
+    plugins = (read_home_selection(SANA_HOME) or {}).get("plugins") or {}
     record, disabled = plugins.get(RECORD), set(plugins.get("disabled") or ())
     entries = {name: entry for name, entry in record.items() if name in disabled} if isinstance(record, dict) else {}
     if not entries:
@@ -659,7 +659,7 @@ def _check_plugins_disabled_by_update(should_fix: bool, f: Finding) -> None:
         reason = entry.get("reason", "") if isinstance(entry, dict) else ""
         check_warn(f"{name} is off", f"({reason})" if reason else "")
         f.manual_issues.append(f"Plugin '{name}' was turned off by an update; a later update retries it, "
-                               f"or run: hermes plugins enable {name}")
+                               f"or run: sana plugins enable {name}")
 
 
 @doctor_check("")  # best-effort: an unreadable config is the config check's finding
@@ -674,8 +674,8 @@ def _check_plugins_in_both_lists(should_fix: bool, f: Finding) -> None:
     for name in both:
         check_warn(f"{name} will not load", "(plugins.disabled wins)")
         f.manual_issues.append(f"Plugin '{name}' is in both plugins.enabled and plugins.disabled, so it is off. "
-                               f"Turn it on with `hermes plugins enable {name}` (a memory provider also needs "
-                               f"memory.provider set), or keep it off with `hermes plugins disable {name}`")
+                               f"Turn it on with `sana plugins enable {name}` (a memory provider also needs "
+                               f"memory.provider set), or keep it off with `sana plugins disable {name}`")
 
 
 @doctor_check("")  # best-effort: profile enumeration must never break doctor
@@ -702,13 +702,13 @@ def _check_profiles(should_fix: bool, f: Finding) -> None:
             if not wrapper.is_file():
                 continue
             with warn_on_error(""):
-                _m = _re.search(r"hermes -p (\S+)", wrapper.read_text(encoding="utf-8-sig"))
+                _m = _re.search(r"sana -p (\S+)", wrapper.read_text(encoding="utf-8-sig"))
                 if _m and not profile_exists(_m.group(1)):
                     alias = wrapper.stem if _wrapper_path(wrapper.stem) == wrapper else wrapper.name
-                    fix = f"hermes profile alias {alias} --remove" if PROFILE_ID_RE.match(alias) else f"delete {wrapper}"
+                    fix = f"sana profile alias {alias} --remove" if PROFILE_ID_RE.match(alias) else f"delete {wrapper}"
                     check_warn(f"Orphan alias: {alias} → profile '{_m.group(1)}' no longer exists", f"(remove with: {fix})")
     # Same helper as the multiplex migration preflight, so doctor names the duplicates that make
-    # `hermes gateway migrate --multiplex` refuse (and made pre-multiplex standalone gateways race).
+    # `sana gateway migrate --multiplex` refuse (and made pre-multiplex standalone gateways race).
     from hermes_cli.gateway_migrate import duplicate_credential_findings
     for line in duplicate_credential_findings():
         check_warn("Duplicate platform credential across profiles", f"({line})")

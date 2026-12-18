@@ -28,7 +28,7 @@ def _valid_marker(tmp_path: Path) -> Path:
         "schema": 1,
         "deployment_kind": "image",
         "manager": "docker",
-        "image": "nousresearch/hermes-agent",
+        "image": "Q8iMK/SANA-agent",
         "version": "1.0.0",
         "revision": "a" * 40,
     }))
@@ -202,7 +202,7 @@ def test_admission_keeps_a_sealed_installs_guidance_for_a_launcher_named_state(t
 
 
 def test_refusal_receipt_written_as_refused(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     import hermes_cli.update_receipt as ur
 
     monkeypatch.setattr(ur, "_receipt_dir", lambda: tmp_path / "receipts")
@@ -211,7 +211,7 @@ def test_refusal_receipt_written_as_refused(tmp_path, monkeypatch):
         UpdateRefusal(
             code="image-marker",
             message="msg",
-            update_command="docker pull nousresearch/hermes-agent:latest",
+            update_command="docker pull Q8iMK/SANA-agent:latest",
         )
     )
     receipts = list((tmp_path / "receipts").glob("*.json"))
@@ -243,7 +243,7 @@ def _sealed_tree(tmp_path: Path, distribution: str) -> Path:
 def test_admission_source_checkout_on_termux_host_refuses_with_apt_hint(tmp_path, monkeypatch):
     """A git checkout is normally admitted, but not on a Termux host: the
     lock has no Android wheels, so a source sync would build sdists on the
-    phone. The refusal must point at the APT package, never `hermes update`."""
+    phone. The refusal must point at the APT package, never `sana update`."""
     import hermes_cli.image_provenance as ip
 
     monkeypatch.setattr(ip, "IMAGE_PROVENANCE_PATH", tmp_path / "absent.json")
@@ -254,7 +254,7 @@ def test_admission_source_checkout_on_termux_host_refuses_with_apt_hint(tmp_path
     assert refusal is not None and refusal.code == "apt-termux"
     assert "pkg install hermes-agent" in refusal.message
     assert refusal.update_command == "pkg install hermes-agent"
-    assert "hermes update" not in refusal.update_command
+    assert "sana update" not in refusal.update_command
     monkeypatch.setenv("PREFIX", "/usr")
     assert evaluate_update_admission(tmp_path) is None, "the same checkout off Termux stays updatable"
 
@@ -262,7 +262,7 @@ def test_admission_source_checkout_on_termux_host_refuses_with_apt_hint(tmp_path
 def test_admission_apt_termux_refuses_with_pkg_upgrade(tmp_path, monkeypatch):
     """A sealed apt-termux tree (no .git) is refused by the steward gate:
     the package manager owns the code tree, so remediation is pkg upgrade
-    — never `hermes update`."""
+    — never `sana update`."""
     import hermes_cli.image_provenance as ip
 
     monkeypatch.setattr(ip, "IMAGE_PROVENANCE_PATH", tmp_path / "absent.json")

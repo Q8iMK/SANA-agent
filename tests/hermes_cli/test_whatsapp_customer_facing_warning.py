@@ -15,10 +15,10 @@ _DOCS_ANCHOR = "whatsapp/#customer-facing-bot"
 
 @pytest.fixture
 def isolated_home(tmp_path, monkeypatch):
-    hermes = tmp_path / "home" / ".hermes"
+    hermes = tmp_path / "home" / ".sana"
     hermes.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
-    monkeypatch.setenv("HERMES_HOME", str(hermes))
+    monkeypatch.setenv("SANA_HOME", str(hermes))
     for key in list(os.environ):
         if key.startswith("WHATSAPP_"):
             monkeypatch.delenv(key, raising=False)

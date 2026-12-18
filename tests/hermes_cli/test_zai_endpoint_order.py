@@ -22,7 +22,7 @@ class _Resp:
 def zai_home(tmp_path, monkeypatch):
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in ("GLM_API_KEY", "ZAI_API_KEY", "Z_AI_API_KEY", "GLM_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     import hermes_cli.auth_zai_kimi as zai_kimi

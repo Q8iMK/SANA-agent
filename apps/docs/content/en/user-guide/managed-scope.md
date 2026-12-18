@@ -13,7 +13,7 @@ shared API base URL, or `security.redact_secrets: true` across every user on a
 machine.
 
 When a managed scope is present, the values it specifies win over the user's
-`~/.hermes/config.yaml`, `~/.hermes/.env`, and even the shell environment — for
+`~/.sana/config.yaml`, `~/.sana/.env`, and even the shell environment — for
 exactly the keys it pins. Everything else stays fully user-controlled.
 
 :::note[Different from a package-manager–locked install]
@@ -30,8 +30,8 @@ Linux and macOS (native Windows has no default; see below):
 
 ```text
 /etc/hermes/
-├── config.yaml     # managed config layer (wins over ~/.hermes/config.yaml)
-└── .env            # managed env layer (wins over ~/.hermes/.env + shell)
+├── config.yaml     # managed config layer (wins over ~/.sana/config.yaml)
+└── .env            # managed env layer (wins over ~/.sana/.env + shell)
 ```
 
 The directory and files are owned by `root` (directory mode `0755`, files
@@ -47,12 +47,12 @@ the feature.
 
 The location can be relocated with the `HERMES_MANAGED_DIR` environment variable
 (for containers or non-`/etc` deployments). This is a deployment/bootstrap path
-knob — like `HERMES_HOME` — set by the same administrator who owns the managed
+knob — like `SANA_HOME` — set by the same administrator who owns the managed
 files. Hermes ignores the variable (in any letter case) in every `.env`, secret
 source and top-level `config.yaml` key, and logs a warning when it skips one: set
 it in the launch environment (service unit `Environment=`, container image), not
-in `~/.hermes/.env`. On NixOS, `services.hermes-agent.environment` is written to
-`$HERMES_HOME/.env`, so it can't carry this variable: use
+in `~/.sana/.env`. On NixOS, `services.hermes-agent.environment` is written to
+`$SANA_HOME/.env`, so it can't carry this variable: use
 `systemd.services.hermes-agent.environment` (and
 `systemd.services.hermes-backend.environment` when the backend runs),
 `environment.variables` for interactive shells, or, in container mode, an `--env`
@@ -90,7 +90,7 @@ name takes precedence when Windows builds that user's environment.
 A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory
 they control, defeating it. In a real deployment this variable should be fixed
 by the administrator (e.g. baked into the service unit / container image), not
-left user-settable. `hermes doctor` reports the *resolved* managed directory so
+left user-settable. `sana doctor` reports the *resolved* managed directory so
 a redirect is visible.
 :::
 
@@ -101,7 +101,7 @@ For the keys a managed layer specifies, the order is (highest wins):
 | Tier | config.yaml | .env |
 |---|---|---|
 | 1 | `<managed directory>/config.yaml` (managed) | `<managed directory>/.env` (managed) |
-| 2 | `~/.hermes/config.yaml` (user) | `~/.hermes/.env` (user) |
+| 2 | `~/.sana/config.yaml` (user) | `~/.sana/.env` (user) |
 | 3 | built-in defaults | pre-existing shell environment |
 
 Merging is **leaf-level**: pinning `model.default` does not freeze the rest of
@@ -130,19 +130,19 @@ that pin the read error still stops Hermes.
 ## Seeing what's managed
 
 ```bash
-hermes config        # shows a header naming the managed source + the pinned keys
-hermes doctor        # reports the resolved managed dir + pinned key counts
+sana config        # shows a header naming the managed source + the pinned keys
+sana doctor        # reports the resolved managed dir + pinned key counts
 ```
 
 If you try to change a managed value, Hermes refuses and names the source:
 
 ```bash
-$ hermes config set model.default my/model
+$ sana config set model.default my/model
 Cannot set 'model.default': it is managed by your administrator
 (/etc/hermes/config.yaml) and cannot be changed.
 ```
 
-The same applies to managed secrets — `hermes config set` / setup will not write
+The same applies to managed secrets — `sana config set` / setup will not write
 a user value for an env key pinned by the managed `.env`.
 
 ## Setting up a managed scope (administrators)
@@ -169,7 +169,7 @@ sudo chmod 0644 /etc/hermes/config.yaml /etc/hermes/.env
 
 Changes take effect on the next Hermes start (a malformed managed file is logged
 loudly and ignored — it never blocks startup, but the admin should check
-`hermes doctor` to confirm the policy is being applied).
+`sana doctor` to confirm the policy is being applied).
 
 ## Security model and limitations (v1)
 

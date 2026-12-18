@@ -214,7 +214,7 @@ async def test_busy_change_updates_only_routed_profile(tmp_path, monkeypatch):
         "display:\n  busy_input_mode: interrupt\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
 
     runner = _runner(default_mode="interrupt")
     profile_home = tmp_path / "research"
@@ -469,11 +469,11 @@ async def test_primary_adapter_busy_origin_uses_routed_privacy(
     from hermes_constants import get_hermes_home_override
     from run_agent import AIAgent
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     secondary = home / "profiles" / "research"
     secondary.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr("gateway.run._hermes_home", home)
     monkeypatch.setenv("HERMES_GATEWAY_BUSY_ACK_ENABLED", "false")
     for directory, privacy in ((home, not secondary_privacy), (secondary, secondary_privacy)):

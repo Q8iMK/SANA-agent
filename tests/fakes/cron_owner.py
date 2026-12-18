@@ -18,7 +18,7 @@ from tests.gateway.fixtures.storage_handles import close_storage_handles, storag
 def cron_owner(home, monkeypatch):
     """The owner of the profile at *home*, over ``home/state.db``."""
     home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     (home / 'config.yaml').write_text('model: test-model\n', encoding='utf-8')
     monkeypatch.setattr(run, '_load_gateway_config', lambda: {'model': {}, 'platform_toolsets': {'cli': []}})
     persistence = storage_handle(home)

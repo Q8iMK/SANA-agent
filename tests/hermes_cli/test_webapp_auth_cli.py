@@ -33,12 +33,12 @@ def _reg_args(**overrides) -> argparse.Namespace:
 
 @pytest.fixture()
 def reg_env(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME + fake Nous Portal (no network) for ``hermes webapp register`` tests."""
+    """Isolated SANA_HOME + fake Nous Portal (no network) for ``hermes webapp register`` tests."""
     from hermes_cli import auth, dashboard_register
 
     root = tmp_path / "hermes-home"
     root.mkdir(mode=0o700)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
     monkeypatch.delenv("HERMES_DASHBOARD_OAUTH_CLIENT_ID", raising=False)
     monkeypatch.delenv("HERMES_DASHBOARD_PUBLIC_URL", raising=False)
@@ -116,7 +116,7 @@ class TestWebappRegisterDefaults:
         assert "agent:webapp-1" in out
         assert "https://my.example.test/auth/callback" in out
         assert "plain HTTP" not in out
-        assert "hermes dashboard" not in out
+        assert "sana dashboard" not in out
 
     @pytest.mark.parametrize(
         ("host", "port", "expected_cb"),
@@ -189,7 +189,7 @@ class TestWebappRegisterModes:
         assert "Cleared webapp.public_url" in out
         assert "plain HTTP" in out
         assert "gateway restart" in out
-        assert "hermes dashboard" not in out
+        assert "sana dashboard" not in out
 
     def test_lan_preserves_existing_specific_host_ip(self, reg_env):
         (reg_env.root / "config.yaml").write_text(
@@ -404,14 +404,14 @@ class TestWebappRegisterLifecycleAndSecurity:
         assert webapp_access.cmd_webapp_register(_reg_args()) == 1
         out = capsys.readouterr().out
         assert "not logged into Nous Portal" in out
-        assert "hermes setup" in out
+        assert "sana setup" in out
 
     def test_named_profile_targets_multiplexed_gateway_home(self, reg_env, monkeypatch):
         (reg_env.root / "config.yaml").write_text("model: default\n", encoding="utf-8")
         profile = reg_env.root / "profiles" / "work"
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("model: work\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(profile))
+        monkeypatch.setenv("SANA_HOME", str(profile))
 
         assert webapp_access.cmd_webapp_register(_reg_args(public_url="https://work.example.test")) == 0
         # Multiplexed profile writes to the default gateway home, leaving profile config untouched.
@@ -430,7 +430,7 @@ class TestWebappRegisterLifecycleAndSecurity:
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("model: work\n", encoding="utf-8")
         (profile / ".env").write_text("HERMES_DASHBOARD_PORTAL_URL=https://profile.portal.test\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(profile))
+        monkeypatch.setenv("SANA_HOME", str(profile))
         monkeypatch.delenv("HERMES_DASHBOARD_PORTAL_URL", raising=False)
 
         observed: list[tuple[str, Path, str]] = []
@@ -452,14 +452,14 @@ class TestWebappRegisterLifecycleAndSecurity:
             ("token", reg_env.root.resolve(), "https://gateway.portal.test"),
         ]
         assert reg_env.requests[-1]["portal"] == "https://gateway.portal.test"
-        # Caller profile's HERMES_HOME must be restored after registration.
+        # Caller profile's SANA_HOME must be restored after registration.
         assert get_hermes_home().resolve() == profile.resolve()
 
     def test_standalone_profile_targets_own_home(self, reg_env, monkeypatch):
         profile = reg_env.root / "profiles" / "solo"
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("gateway:\n  standalone: true\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(profile))
+        monkeypatch.setenv("SANA_HOME", str(profile))
 
         assert webapp_access.cmd_webapp_register(_reg_args(lan=True)) == 0
         assert _read_registration(profile)["callback"] == "http://192.168.1.42:9120/auth/callback"
@@ -468,7 +468,7 @@ class TestWebappRegisterLifecycleAndSecurity:
 
     def test_deleted_profile_is_refused(self, reg_env, monkeypatch, capsys):
         ghost = reg_env.root / "profiles" / "ghost"
-        monkeypatch.setenv("HERMES_HOME", str(ghost))
+        monkeypatch.setenv("SANA_HOME", str(ghost))
         assert webapp_access.cmd_webapp_register(_reg_args()) == 1
         assert reg_env.requests == []
         assert "Error:" in capsys.readouterr().err
@@ -507,7 +507,7 @@ class TestWebappRegisterLifecycleAndSecurity:
 
 
 # ---------------------------------------------------------------------------
-# hermes webapp password (and backward-compat hermes dashboard password)
+# hermes webapp password (and backward-compat sana dashboard password)
 # ---------------------------------------------------------------------------
 
 
@@ -518,7 +518,7 @@ class TestWebappPassword:
         home = tmp_path / f"home-{command}"
         home.mkdir(mode=0o700)
         (home / "config.yaml").write_text("model: x\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
         monkeypatch.setattr("hermes_cli.config.is_managed", lambda: False)
         monkeypatch.setattr("hermes_cli.web_server_port_holder.running_gateway", lambda: None)
@@ -544,8 +544,8 @@ class TestWebappPassword:
         assert secret_pw not in out
         assert "Webapp sign-in set for user 'ops'" in out
         assert "hermes webapp --host 0.0.0.0" in out
-        assert "hermes gateway restart" in out
-        assert "hermes dashboard" not in out
+        assert "sana gateway restart" in out
+        assert "sana dashboard" not in out
 
     def test_dashboard_password_keeps_backward_compatible_wording(self, tmp_path, monkeypatch, capsys):
         secret_pw = "throwaway-dash-pw-942"
@@ -553,17 +553,17 @@ class TestWebappPassword:
         out = capsys.readouterr().out
         assert secret_pw not in out
         assert "Dashboard sign-in set for user 'ops'" in out
-        assert "A gateway or hermes dashboard / hermes serve started from now on uses it." in out
+        assert "A gateway or sana dashboard / hermes serve started from now on uses it." in out
 
     def test_webapp_password_profile_scope_names_webapp_password(self, tmp_path, monkeypatch):
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".sana"
         profile = root / "profiles" / "work"
         profile.mkdir(parents=True)
         monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
         monkeypatch.setattr("hermes_cli.gateway._profile_arg", lambda _h: "--profile work")
         lines = dashboard_password._profile_scope_lines(profile, command_name="webapp")
         joined = "\n".join(lines)
-        assert "hermes -p default webapp password." in joined
+        assert "sana -p default webapp password." in joined
         assert "dashboard password" not in joined
 
 
@@ -676,7 +676,7 @@ class TestAuthHintMessages:
         monkeypatch.setattr(web_server.app.state, "listener_public_url", "", raising=False)
         webapp_msg = web_server._no_auth_provider_message("0.0.0.0")
         assert "--insecure" not in webapp_msg
-        assert "hermes dashboard register" not in webapp_msg
+        assert "sana dashboard register" not in webapp_msg
         assert "hermes webapp password" in webapp_msg
         assert "hermes webapp register" in webapp_msg
         assert "dashboard.basic_auth" in webapp_msg
@@ -695,4 +695,4 @@ class TestAuthHintMessages:
         assert note is not None
         assert "hermes webapp register" in note
         assert "hermes webapp password" in note
-        assert "hermes dashboard password" not in note
+        assert "sana dashboard password" not in note

@@ -323,7 +323,7 @@ class TestFamilyRouting:
         from plugins.video_gen.fal import FALVideoGenProvider, FAL_FAMILIES, DEFAULT_MODEL
 
         order = ["explicit", "video_gen", "env", "fal"]
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         monkeypatch.delenv("FAL_VIDEO_MODEL", raising=False)
         # Every lower-priority source holds a valid, different family: an unknown pick must not fall through to it.
         lower = {src: "wan-3.0" for src in order[order.index(source) + 1:]}

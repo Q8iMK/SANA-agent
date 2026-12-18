@@ -54,7 +54,7 @@ def _user_deny_detail(pattern: str, even: str) -> str:
     from approval import floors
     if pattern == floors._POLICY_UNVERIFIED_DESCRIPTION:
         return (f"the approvals.deny rules could not be read (config.yaml is unreadable, has a formatting error, or its "
-                f"approvals section is malformed): every command is blocked {even} until it is fixed (`hermes config check`)")
+                f"approvals section is malformed): every command is blocked {even} until it is fixed (`sana config check`)")
     return f"matches a user-defined approvals.deny rule in config.yaml (blocked {even})"
 
 

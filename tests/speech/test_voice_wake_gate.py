@@ -45,10 +45,10 @@ def test_name_only_still_accepted():
 
 def test_two_word_bot_name_preferred():
     ok, text = apply_wake_gate(
-        "Hermes Agent check disk",
+        "SANA Agent check disk",
         policy="true",
         human_count=1,
-        names=["Hermes Agent", "Hermes"],
+        names=["SANA Agent", "Hermes"],
     )
     assert ok is True
     assert text == "check disk"
@@ -74,13 +74,13 @@ def test_wake_gate_active_counts():
 
 
 def test_normalize_caps_at_two_words_and_dedupes():
-    assert normalize_wake_names(["  Hermes Agent bot ", "hermes agent", "Hermes"]) == [
-        "Hermes Agent",
+    assert normalize_wake_names(["  SANA Agent bot ", "hermes agent", "Hermes"]) == [
+        "SANA Agent",
         "Hermes",
     ]
 
 
 def test_default_wake_names_includes_hermes_and_bot():
-    names = default_wake_names("Hermes Agent")
-    assert "Hermes Agent" in names
+    names = default_wake_names("SANA Agent")
+    assert "SANA Agent" in names
     assert "Hermes" in names

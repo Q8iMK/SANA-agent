@@ -7,52 +7,52 @@ description: "Connect the Hermes Mobile app to your self-hosted Hermes gateway o
 
 # Hermes Mobile
 
-The **Hermes Mobile** app connects directly to the same **Hermes gateway** (`hermes gateway`, Webapp listener on default port `9120`) that powers the **Hermes Desktop** app, the browser Webapp, CLI, TUI, and your messaging channels — sharing the same sessions, memory, skills, and routines.
+The **Hermes Mobile** app connects directly to the same **Hermes gateway** (`sana gateway`, Webapp listener on default port `9120`) that powers the **SANA Desktop** app, the browser Webapp, CLI, TUI, and your messaging channels — sharing the same sessions, memory, skills, and routines.
 
 :::tip[Want a turnkey setup without self-hosting?]
-If you don't want to self-host, configure a tunnel, or keep a computer awake as a background service, **[Hermes Cloud](https://portal.nousresearch.com/cloud)** in Nous Portal gives you a turnkey one-click managed Hermes instance you can connect to directly from the **Hermes Mobile** app, the **Hermes Desktop** app, and browsers.
+If you don't want to self-host, configure a tunnel, or keep a computer awake as a background service, **[Hermes Cloud](https://portal.nousresearch.com/cloud)** in Nous Portal gives you a turnkey one-click managed Hermes instance you can connect to directly from the **Hermes Mobile** app, the **SANA Desktop** app, and browsers.
 :::
 
 ## 1. Update Hermes on your host machine
 
-Update Hermes directly inside the **Hermes Desktop** app, or run `hermes update` from a terminal:
+Update Hermes directly inside the **SANA Desktop** app, or run `sana update` from a terminal:
 
 ```bash
-hermes update
+sana update
 ```
 
 On default installs, updating to the latest Hermes automatically installs and enables the official **Hermes Mobile** connector plugin (`hermes-mobile-app-connector`), which handles device pairing and end-to-end encrypted push notification previews. Automatic installs are skipped if `security.allow_lazy_installs` is disabled, if you previously disabled or removed the plugin, or if the catalog download failed — you can check or install it manually before pairing notifications in Step 6:
 
 ```bash
-hermes plugins list
+sana plugins list
 # If missing or disabled:
-hermes plugins install hermes-mobile-app-connector
-hermes plugins enable hermes-mobile-app-connector
-hermes gateway restart --detach
+sana plugins install hermes-mobile-app-connector
+sana plugins enable hermes-mobile-app-connector
+sana gateway restart --detach
 ```
 
 ## 2. Make sure the gateway runs in the background
 
 Your phone connects to the **Hermes gateway** running on your host machine. Recent Hermes installs offer to set up the background gateway automatically, so check if it is already running first:
 
-- **In the Hermes Desktop app:** Open **Settings → System → Startup** and make sure **Run Hermes in the background at login** is turned on.
+- **In the SANA Desktop app:** Open **Settings → System → Startup** and make sure **Run Hermes in the background at login** is turned on.
 - **From the CLI:** Check whether the gateway service is already installed and active:
 
   ```bash
-  hermes gateway status
+  sana gateway status
   ```
 
   Look for an enabled, active running service (on Linux systemd, `enabled` and `active (running)`). If no gateway service is installed yet, install and start it:
 
   ```bash
-  hermes gateway install
-  hermes gateway start
+  sana gateway install
+  sana gateway start
   ```
 
 **Platform notes:**
 
-- **Linux (systemd):** `hermes gateway install` tries `loginctl enable-linger <user>` without `sudo` first so the user service survives logout and starts at boot. Only if your system denies non-root lingering (or `loginctl` fails) do you need to run `sudo loginctl enable-linger $USER` manually.
-- **macOS (launchd):** Installs a LaunchAgent (`~/Library/LaunchAgents/ai.hermes.gateway.plist`) that starts automatically when you sign in.
+- **Linux (systemd):** `sana gateway install` tries `loginctl enable-linger <user>` without `sudo` first so the user service survives logout and starts at boot. Only if your system denies non-root lingering (or `loginctl` fails) do you need to run `sudo loginctl enable-linger $USER` manually.
+- **macOS (launchd):** Installs a LaunchAgent (`~/Library/LaunchAgents/ai.sana.gateway.plist`) that starts automatically when you sign in.
 - **Windows (Task Scheduler):** Installs a Scheduled Task triggered **at login, not at boot**. After a reboot, sign in to your Windows account so the gateway starts.
 
 ## 3. Set up a private HTTPS tunnel (Tailscale Serve or Cloudflare Tunnel)
@@ -90,7 +90,7 @@ Enabling Tailscale HTTPS certificates publishes your `*.ts.net` hostname in publ
 
 ### Option B: Cloudflare Tunnel (recommended — no VPN app on your phone)
 
-Cloudflare Tunnel reaches your host over an outbound connection from `cloudflared` (no open router ports and no VPN app required on your phone) and also gives you remote browser and Hermes Desktop access to the same `https://<your-hostname>` URL with no extra setup.
+Cloudflare Tunnel reaches your host over an outbound connection from `cloudflared` (no open router ports and no VPN app required on your phone) and also gives you remote browser and SANA Desktop access to the same `https://<your-hostname>` URL with no extra setup.
 
 **Prerequisites:** a free Cloudflare account and a domain on Cloudflare DNS. *(If you don't own a domain, use **Option A: Tailscale Serve** above for a free `.ts.net` hostname.)*
 
@@ -99,14 +99,14 @@ Cloudflare Tunnel reaches your host over an outbound connection from `cloudflare
 3. On the tunnel's **Routes** tab, select **Add route** → **Published application**, pick your subdomain (`https://<your-hostname>`), set **Service URL** to `http://127.0.0.1:9120` (keeping `webapp.host: 127.0.0.1` when `cloudflared` runs on the same machine), and select **Add route**.
 4. Keep two gotchas in mind:
    - **Use a named tunnel, not a quick tunnel (`cloudflared tunnel --url …`):** quick-tunnel `trycloudflare.com` URLs rotate on every restart and break your registered Nous Portal OAuth callback.
-   - **Do not layer Cloudflare Access in front of this route:** Hermes Mobile and Hermes Desktop need direct access to the Webapp's Nous Portal OAuth gate without an extra Cloudflare Access login wall in front.
-5. If `cloudflared` runs on **another machine or container** on your LAN rather than on the same host over `127.0.0.1`, bind the Webapp to a reachable interface and add the proxy's IP or dedicated subnet to `dashboard.trusted_proxies` in `~/.hermes/config.yaml` (see [Public URL and trusted proxies](./features/webapp-auth.md#public-url-and-trusted-proxies)).
+   - **Do not layer Cloudflare Access in front of this route:** Hermes Mobile and SANA Desktop need direct access to the Webapp's Nous Portal OAuth gate without an extra Cloudflare Access login wall in front.
+5. If `cloudflared` runs on **another machine or container** on your LAN rather than on the same host over `127.0.0.1`, bind the Webapp to a reachable interface and add the proxy's IP or dedicated subnet to `dashboard.trusted_proxies` in `~/.sana/config.yaml` (see [Public URL and trusted proxies](./features/webapp-auth.md#public-url-and-trusted-proxies)).
 
 ## 4. Enable Nous Portal OAuth and Web access
 
-Authenticate with **Nous Portal OAuth** (strongly recommended over basic username/password auth) and register the `https://` URL from Step 3 either in **Hermes Desktop** or from the **CLI**:
+Authenticate with **Nous Portal OAuth** (strongly recommended over basic username/password auth) and register the `https://` URL from Step 3 either in **SANA Desktop** or from the **CLI**:
 
-- **In the Hermes Desktop app:**
+- **In the SANA Desktop app:**
   1. Open **Settings → Providers** (`Accounts` tab) and sign in to **Nous Portal** (confirm it shows **Connected**).
   2. Open **Settings → Machines → Web access**, select **My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
   3. Hermes registers the Nous OAuth client automatically and displays **Running** (*"Served through your URL."*).
@@ -117,7 +117,7 @@ Authenticate with **Nous Portal OAuth** (strongly recommended over basic usernam
   hermes auth add nous
   hermes webapp register --public-url https://<your-hostname>
   hermes webapp --host 127.0.0.1 --port 9120 --no-open
-  hermes gateway restart --detach   # reload public_url & OAuth registration if the Webapp was already running on 9120
+  sana gateway restart --detach   # reload public_url & OAuth registration if the Webapp was already running on 9120
   hermes webapp --status
   ```
 
@@ -156,10 +156,10 @@ Once connected, pair your phone with the `hermes-mobile-app-connector` plugin fo
 If your phone can't connect later, check these first:
 
 - **Tailscale is connected on your phone:** Open the Tailscale app, confirm the VPN toggle is on, and verify your host peer appears online.
-- **Your host computer is awake and logged in:** Keep **Run Hermes in the background at login** enabled in **Settings → System → Startup** (macOS LaunchAgents and Windows Task Scheduler tasks start at login; on Linux check `hermes gateway status` to confirm systemd linger is active).
-- **Web access still shows Running / Serving:** Confirm **Settings → Machines → Web access** shows **Running** in Hermes Desktop, or run `hermes webapp --status` on the host and verify it prints `Serving at http://127.0.0.1:9120`. If it prints `Unavailable` or `The gateway is not running`, address the printed reason and run `hermes gateway restart`.
+- **Your host computer is awake and logged in:** Keep **Run Hermes in the background at login** enabled in **Settings → System → Startup** (macOS LaunchAgents and Windows Task Scheduler tasks start at login; on Linux check `sana gateway status` to confirm systemd linger is active).
+- **Web access still shows Running / Serving:** Confirm **Settings → Machines → Web access** shows **Running** in SANA Desktop, or run `hermes webapp --status` on the host and verify it prints `Serving at http://127.0.0.1:9120`. If it prints `Unavailable` or `The gateway is not running`, address the printed reason and run `sana gateway restart`.
 - **URL rejected or won't connect:** Make sure you entered `https://<your-hostname>` with **no `:9120` port** — Tailscale Serve and Cloudflare Tunnel both terminate HTTPS on standard port 443.
-- **Notification pairing fails or connector plugin is missing:** Run `hermes plugins list` on your host to confirm `hermes-mobile-app-connector` is installed and enabled. If it was skipped (`security.allow_lazy_installs: false`, previously disabled/removed, or an earlier download failure), run `hermes plugins install hermes-mobile-app-connector && hermes plugins enable hermes-mobile-app-connector && hermes gateway restart --detach`, then retry **Set up notifications** in the mobile app.
+- **Notification pairing fails or connector plugin is missing:** Run `sana plugins list` on your host to confirm `hermes-mobile-app-connector` is installed and enabled. If it was skipped (`security.allow_lazy_installs: false`, previously disabled/removed, or an earlier download failure), run `sana plugins install hermes-mobile-app-connector && sana plugins enable hermes-mobile-app-connector && sana gateway restart --detach`, then retry **Set up notifications** in the mobile app.
 
 For other sign-in providers (such as self-hosted OIDC or deployment session tokens) and reverse-proxy details, see [Webapp Authentication](./features/webapp-auth.md). Basic username/password auth is discouraged and should only be used as an offline/isolated LAN fallback.
 
@@ -169,8 +169,8 @@ For other sign-in providers (such as self-hosted OIDC or deployment session toke
 
 Install the app published by **Nous Research**:
 
-- **iOS / iPadOS (Hermes Agent by Nous Research):** [App Store](https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627)
-- **Android (Hermes Agent by Nous Research):** [Google Play](https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile)
+- **iOS / iPadOS (SANA Agent by Nous Research):** [App Store](https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627)
+- **Android (SANA Agent by Nous Research):** [Google Play](https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile)
 - **Overview page:** [hermesagent.com/mobile](https://hermesagent.com/mobile)
 
 Only sign in or enter API keys in apps published by **Nous Research**. If you entered credentials in an unofficial app, revoke those keys at [portal.nousresearch.com](https://portal.nousresearch.com) and update any reused passwords.
@@ -183,7 +183,7 @@ Only sign in or enter API keys in apps published by **Nous Research**. If you en
 
 If your phone runs an older OS version, use the web app at [portal.nousresearch.com](https://portal.nousresearch.com).
 
-### Do I need a subscription to use Hermes Mobile with a self-hosted Hermes Agent?
+### Do I need a subscription to use Hermes Mobile with a self-hosted SANA Agent?
 
 No. You do not need a Nous Cloud subscription to connect Hermes Mobile to your own self-hosted gateway. Choose **Connect to a Self-Hosted Server** on the welcome screen and follow Steps 1–6 above. In-app subscriptions and credit packs are only for [Hermes Cloud](https://portal.nousresearch.com/cloud) instances and Portal credits.
 

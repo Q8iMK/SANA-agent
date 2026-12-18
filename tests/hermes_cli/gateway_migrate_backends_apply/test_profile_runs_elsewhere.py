@@ -1,6 +1,6 @@
 """The backend migration and a profile a plugin runs elsewhere.
 
-``hermes gateway migrate --backends --apply`` moves a home from the old ``hermes dashboard`` /
+``sana gateway migrate --backends --apply`` moves a home from the old ``sana dashboard`` /
 ``hermes serve`` backend to the gateway: it writes ``.env`` and ``config.yaml``, installs and starts the
 gateway service and stops the old backend. For a profile a plugin runs elsewhere
 (``hermes_cli.profiles_run_elsewhere``) the gateway it would start exits 78, and the home's files are
@@ -154,7 +154,7 @@ def _record(home, kind: str) -> None:
 
 
 def _command(monkeypatch, home, **flags):
-    """``hermes gateway migrate --backends`` with *flags*, through ``cmd_backends`` on a fresh fake host of
+    """``sana gateway migrate --backends`` with *flags*, through ``cmd_backends`` on a fresh fake host of
     *home*. Returns the exit code and that host."""
     from hermes_cli import gateway_migrate_backends_lock as run_lock
     host = FakeHost(home)

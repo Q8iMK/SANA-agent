@@ -1,6 +1,6 @@
 # Secrets
 
-Hermes can pull API keys from external secret managers at process startup instead of storing them in `~/.hermes/.env`. The bootstrap token for the secret manager lives in `.env`; every other provider key (OpenAI, Anthropic, OpenRouter, etc.) can stay in the manager and rotate centrally.
+Hermes can pull API keys from external secret managers at process startup instead of storing them in `~/.sana/.env`. The bootstrap token for the secret manager lives in `.env`; every other provider key (OpenAI, Anthropic, OpenRouter, etc.) can stay in the manager and rotate centrally.
 
 Supported:
 
@@ -26,7 +26,7 @@ secrets:
     project_id: "..."
 ```
 
-Every credential injected by a source is labelled with its origin — setup flows and `hermes model` show `(from Bitwarden)` next to detected keys so you always know where a value came from.
+Every credential injected by a source is labelled with its origin — setup flows and `sana model` show `(from Bitwarden)` next to detected keys so you always know where a value came from.
 
 ## Agents and shared vaults [#profiles-and-shared-vaults]
 
@@ -43,13 +43,13 @@ Two orchestrator-level knobs make one shared vault safe across [agents](../profi
 
 Both apply to every source — bundled and plugin — because they live in the orchestrator, not the backends.
 
-One more shared-vault caveat: when several agents share a single Bitwarden **machine account**, their gateways can start together and Bitwarden rate-limits the burst with `429 Too Many Requests`. Hermes treats that as transient: it retries after the delay the server suggests (up to two retries) and, if they are exhausted, falls back to the last successful fetch when one is cached — the plaintext disk cache by default (when `cache_ttl_seconds` is above 0), or, with `encrypted_cache.enabled: true`, the encrypted cache when it is younger than a positive `encrypted_cache.max_stale_seconds` (see the [Bitwarden page](bitwarden.md)). With no usable cached copy the fetch still fails and the agent starts without those secrets. If bursts are frequent, stagger the gateway restarts (`hermes -p <profile> gateway restart`) or give each agent its own machine account.
+One more shared-vault caveat: when several agents share a single Bitwarden **machine account**, their gateways can start together and Bitwarden rate-limits the burst with `429 Too Many Requests`. Hermes treats that as transient: it retries after the delay the server suggests (up to two retries) and, if they are exhausted, falls back to the last successful fetch when one is cached — the plaintext disk cache by default (when `cache_ttl_seconds` is above 0), or, with `encrypted_cache.enabled: true`, the encrypted cache when it is younger than a positive `encrypted_cache.max_stale_seconds` (see the [Bitwarden page](bitwarden.md)). With no usable cached copy the fetch still fails and the agent starts without those secrets. If bursts are frequent, stagger the gateway restarts (`sana -p <profile> gateway restart`) or give each agent its own machine account.
 
 ## Secrets in child processes
 
 Terminal commands, `execute_code` sandboxes and [`no_agent` cron scripts](../features/cron.md#giving-a-script-a-credential) run with a sanitized environment. Hermes strips its own credentials by default. To pass a supported variable that would otherwise be filtered out, declare it in `terminal.env_passthrough` or a loaded skill's `required_environment_variables`.
 
-The local terminal filters variables by name, not by source. A value from `.env` or a secret source under an unfiltered name can reach local commands without a declaration. This filtering is not containment (see [SECURITY.md](https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md) §2.3). Docker and SSH don't inherit arbitrary host variables by default. Docker also has a separate `terminal.docker_forward_env` list. See [Environment Variable Passthrough](../security.md#environment-variable-passthrough) for the rules by backend.
+The local terminal filters variables by name, not by source. A value from `.env` or a secret source under an unfiltered name can reach local commands without a declaration. This filtering is not containment (see [SECURITY.md](https://github.com/Q8iMK/SANA-agent/blob/main/SECURITY.md) §2.3). Docker and SSH don't inherit arbitrary host variables by default. Docker also has a separate `terminal.docker_forward_env` list. See [Environment Variable Passthrough](../security.md#environment-variable-passthrough) for the rules by backend.
 
 A declared variable is forwarded with the **owning agent's** value — from that agent's `.env` or its secret sources — even when the agent is served by a multi-agent gateway or the Desktop/dashboard backend and its secrets never entered the process environment. An agent's declared value never reaches another agent's children, and the launch agent's `.env` credentials are dropped from children that run for a served agent. Standard passthrough refuses provider credentials.
 

@@ -1,6 +1,6 @@
 """The backend migration never moves an agent Hermes Cloud runs.
 
-The Cloud Portal talks to the agent's own ``hermes dashboard`` and stamps every agent it runs with
+The Cloud Portal talks to the agent's own ``sana dashboard`` and stamps every agent it runs with
 ``HERMES_HOSTING=nous_cloud``. The plan every entry point builds (``--apply`` in all its forms, the dry run,
 the dashboard's routes, the update's dry run) lists the backend it found as one that is not moved here, with
 one sentence and no step to follow by hand. ``--restore`` and ``--status`` do not build that plan.
@@ -130,7 +130,7 @@ def test_format_plan_omits_steps_heading_when_steps_are_empty_regardless_of_stri
     assert "Manual migration withheld." in withheld_out
     assert "Steps" not in withheld_out, withheld_out
 
-    manual_plan = BackendPlan(home=str(home), unsupported=[(item, "Move by hand.", ["hermes gateway restart"])])
+    manual_plan = BackendPlan(home=str(home), unsupported=[(item, "Move by hand.", ["sana gateway restart"])])
     manual_out = "\n".join(format_plan(manual_plan, dry_run=True))
     assert "Steps, in this order (one command per line):" in manual_out
-    assert "      hermes gateway restart" in manual_out
+    assert "      sana gateway restart" in manual_out

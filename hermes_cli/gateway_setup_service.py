@@ -20,7 +20,7 @@ SERVICE_INSTALL_QUESTION = (
 SERVICE_LABEL = "Run Hermes in the background at login"
 SERVICE_DESCRIPTION = "Routines and phone connections work without opening Hermes."
 _NO_SERVICE_NOTE = ("Hermes won't run in the background: open Hermes after you log in to use routines and "
-                    "phone connections. Turn it on anytime: hermes gateway install")
+                    "phone connections. Turn it on anytime: sana gateway install")
 
 
 def record_service_choice(choice: str, config: dict | None = None) -> None:
@@ -95,10 +95,10 @@ def with_service_choice(cmd_gateway):
             if still_on is True:
                 print(
                     "✓ Gateway service choice saved as declined; your existing login service stays on "
-                    "(turn it off with: hermes gateway uninstall --keep-running)."
+                    "(turn it off with: sana gateway uninstall --keep-running)."
                 )
             elif still_on is False:
-                print("✓ Gateway service declined. Install it any time: hermes gateway install")
+                print("✓ Gateway service declined. Install it any time: sana gateway install")
             return
         keep_running = args.gateway_command == "uninstall" and getattr(args, "keep_running", False)
         target_system: bool | None = None
@@ -226,11 +226,11 @@ def ensure_gateway_service(context: str = "setup", *, interactive: bool = False,
     from hermes_constants import is_container
 
     if is_container():
-        gw.print_info("Run hermes gateway run as the container main process; use a Docker restart policy for persistence.")
+        gw.print_info("Run sana gateway run as the container main process; use a Docker restart policy for persistence.")
         return False
     supports_systemd = gw.supports_systemd_services()
     if not (supports_systemd or gw.is_macos() or gw.is_windows()):
-        gw.print_info("No supported service manager found. Run: hermes gateway run")
+        gw.print_info("No supported service manager found. Run: sana gateway run")
         return False
     try:
         if gw._is_service_running():
@@ -241,7 +241,7 @@ def ensure_gateway_service(context: str = "setup", *, interactive: bool = False,
             if context == "import" or not wants_service_install(
                 interactive=interactive, install=install, config=config
             ):
-                gw.print_info("No service installed. Run: hermes gateway run")
+                gw.print_info("No service installed. Run: sana gateway run")
                 gw.print_info(_NO_SERVICE_NOTE)
                 return False
             if supports_systemd and gw.has_conflicting_systemd_units():
@@ -256,7 +256,7 @@ def ensure_gateway_service(context: str = "setup", *, interactive: bool = False,
                 gw._gw_windows().install(force=False, start_now=True, start_on_login=True, offer_elevation=False)
             # Installers can refuse without raising (e.g. temporary-home guard).
             if not gw._is_service_installed():
-                gw.print_warning("Gateway service install did not complete. Retry: hermes gateway install")
+                gw.print_warning("Gateway service install did not complete. Retry: sana gateway install")
                 return False
             record_service_choice("install", config)
         if supports_systemd:
@@ -274,13 +274,13 @@ def ensure_gateway_service(context: str = "setup", *, interactive: bool = False,
         gw.print_warning(f"Gateway service needs root for this scope: {exc}")
         gw._print_system_scope_remediation("start")
     except SystemExit:
-        gw.print_warning("Gateway service install did not complete. Retry: hermes gateway install")
+        gw.print_warning("Gateway service install did not complete. Retry: sana gateway install")
     except Exception as exc:
         # Setup/import boundary: a service-manager failure of any kind degrades to the printed
         # manual retry (False); it never aborts the setup wizard or a restore.
         logger.debug("gateway service setup failed", exc_info=True)
         gw.print_warning(f"Gateway service setup failed: {exc}")
-        gw.print_info("You can retry manually: hermes gateway install")
+        gw.print_info("You can retry manually: sana gateway install")
     return False
 
 
@@ -332,7 +332,7 @@ def _expand_choice_from_dotenv(raw: dict) -> dict:
 
 def _recorded_choice():
     """Effective ``gateway.service_install_choice``: config.yaml, ``${VAR}`` expansion and the
-    managed overlay, read without creating anything under HERMES_HOME (no dirs, no backups).
+    managed overlay, read without creating anything under SANA_HOME (no dirs, no backups).
     Raises on unreadable or invalid config so callers never mistake a read error for ``None``."""
     from hermes_cli.config import _expand_env_vars, get_config_path
     from hermes_cli.config_backend import config_exists, read_config_doc
@@ -354,7 +354,7 @@ def _requests_install_options(args) -> bool:
 
 
 def install_after_setup(args) -> bool:
-    """``hermes gateway install --if-missing``, the installers' step after setup: setup's one
+    """``sana gateway install --if-missing``, the installers' step after setup: setup's one
     consent question (default Yes), never a second install path. A recorded decline installs
     nothing; an unanswered question is asked once, with or without a connected platform; a container or a host without a service manager gets
     setup's guidance. True hands an install the user spelled out with options to the explicit
@@ -372,7 +372,7 @@ def install_after_setup(args) -> bool:
         )
         return False
     if choice == "decline":
-        gw.print_info("Gateway service skipped (declined in setup). Install it any time: hermes gateway install")
+        gw.print_info("Gateway service skipped (declined in setup). Install it any time: sana gateway install")
         return False
     if gw._is_service_installed():
         # --start-on-login re-enables a unit left installed but disabled (plain ``gateway install``
@@ -393,7 +393,7 @@ def install_after_setup(args) -> bool:
         # host that cannot run a login service gets guidance and exit 0, never a failed install.
         unavailable = service_unavailable_reason()
         if unavailable is not None:
-            gw.print_info(f"Gateway service not installed ({unavailable}). Run in the foreground: hermes gateway run")
+            gw.print_info(f"Gateway service not installed ({unavailable}). Run in the foreground: sana gateway run")
             return False
         return True
     if ensure_gateway_service(context="setup", interactive=True):
@@ -437,7 +437,7 @@ def service_unavailable_reason() -> str | None:
 
 
 def service_status() -> dict:
-    """``hermes gateway service-status --json``: read-only; never starts or installs anything."""
+    """``sana gateway service-status --json``: read-only; never starts or installs anything."""
     from hermes_cli import gateway as gw
     from hermes_cli.config import is_managed
 
@@ -469,9 +469,9 @@ def _wizard_install_service(backend: str) -> None:
             if result.state == "ready":
                 gw.print_success("Gateway runtime ready; no service was installed.")
             else:
-                gw.print_info(f"Gateway runtime: {result.state} ({result.reason_code or 'pending'}). Check: hermes gateway status")
+                gw.print_info(f"Gateway runtime: {result.state} ({result.reason_code or 'pending'}). Check: sana gateway status")
         else:
-            gw.print_info("Run later: hermes gateway run. Install later: hermes gateway install")
+            gw.print_info("Run later: sana gateway run. Install later: sana gateway install")
         return
     try:
         scope, did_install = None, True
@@ -482,11 +482,11 @@ def _wizard_install_service(backend: str) -> None:
         else:
             gw._gw_windows().install(force=False, start_now=start_now, start_on_login=True)
         if not did_install or not gw._is_service_installed():
-            gw.print_warning("Gateway service install did not complete. Retry: hermes gateway install")
+            gw.print_warning("Gateway service install did not complete. Retry: sana gateway install")
             return
         record_service_choice("install")
         if start_now and backend != "windows":
             gw._setup_service_action("start", failed_label="Start failed", system=scope == "system")
     except (subprocess.CalledProcessError, SystemExit) as exc:
         gw.print_error(f"Install failed: {exc}")
-        gw.print_info("You can try manually: hermes gateway install")
+        gw.print_info("You can try manually: sana gateway install")

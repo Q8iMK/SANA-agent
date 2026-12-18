@@ -290,7 +290,7 @@ import textwrap
 
 
 def _managed_home(tmp_path, *, legacy_soul=False):
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(exist_ok=True)
     d = home / "profiles" / "researcher"
     d.mkdir(parents=True, exist_ok=True)
@@ -474,7 +474,7 @@ def test_cleanup_bot_relay_artifacts_sweeps_stale_plaintext(tmp_path, monkeypatc
     import os as _os
     import time as _time
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     target = {"profile": "scout", "handle": "scout", "connection_id": "cloud-1",
               "connection_label": "", "title": "", "description": ""}
     stale_env = bot_relay.enqueue_envelope(
@@ -500,7 +500,7 @@ def test_cleanup_bot_relay_artifacts_sweeps_stale_plaintext(tmp_path, monkeypatc
 
 
 def test_cleanup_bot_relay_artifacts_missing_dir_is_zero(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "nope"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "nope"))
     assert bot_relay.cleanup_bot_relay_artifacts() == 0
 
 
@@ -792,7 +792,7 @@ def test_delivery_env_carries_only_the_given_author(monkeypatch):
 
 def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, monkeypatch):
     """A relayed DM into the launch profile spawns with the launch home and its secrets, even after a
-    host mirrors another home into HERMES_HOME; a bound scope or home override still wins."""
+    host mirrors another home into SANA_HOME; a bound scope or home override still wins."""
     from agent.secret_scope import reset_secret_scope, set_multiplex_active, set_secret_scope
     from hermes_constants import reset_hermes_home_override, set_hermes_home_override
 
@@ -800,13 +800,13 @@ def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, mon
     launch.mkdir()
     mirrored.mkdir()
     (launch / ".env").write_text("OPENROUTER_API_KEY=sk-launch\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     set_multiplex_active(True)  # pins the launch home
-    monkeypatch.setenv("HERMES_HOME", str(mirrored))
+    monkeypatch.setenv("SANA_HOME", str(mirrored))
 
     env = bot_relay.delivery_env(None, None)
-    assert env["HERMES_HOME"] == str(launch)
+    assert env["SANA_HOME"] == str(launch)
     assert env["OPENROUTER_API_KEY"] == "sk-launch"
 
     token = set_secret_scope({"OPENROUTER_API_KEY": "sk-bound"})
@@ -819,7 +819,7 @@ def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, mon
     home_token = set_hermes_home_override(str(mirrored))
     try:
         env = bot_relay.delivery_env(None, None)
-        assert (env["HERMES_HOME"], env["OPENROUTER_API_KEY"]) == (str(mirrored), "sk-override")
+        assert (env["SANA_HOME"], env["OPENROUTER_API_KEY"]) == (str(mirrored), "sk-override")
     finally:
         reset_hermes_home_override(home_token)
 
@@ -827,7 +827,7 @@ def test_delivery_env_under_multiplex_names_the_pinned_launch_home(tmp_path, mon
 def test_delivery_env_single_profile_host_passes_the_process_env_through(tmp_path, monkeypatch):
     """Without multiplex nothing is pinned or overlaid: the child sees the process env as before."""
     (tmp_path / ".env").write_text("OPENROUTER_API_KEY=from-dotenv\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("OPENROUTER_API_KEY", "from-shell")
 
     assert bot_relay.delivery_env(None, None)["OPENROUTER_API_KEY"] == "from-shell"

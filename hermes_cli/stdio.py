@@ -105,7 +105,7 @@ def _augment_path_with_known_tools() -> None:
         return
 
     # Kept in sync with the PATH entries scripts/install.ps1 adds to User scope. The venv Scripts
-    # dir hosts hermes.exe + pip console scripts; WinGet\Links is where ``winget install`` drops
+    # dir hosts sana.exe + pip console scripts; WinGet\Links is where ``winget install`` drops
     # CLI shims (ripgrep lands there as rg.exe).
     candidate_dirs = [
         os.path.join(local_appdata, "hermes", "git", "cmd"),

@@ -105,7 +105,7 @@ export type OnboardingFlow =
       currentModel: string
       label: string
       providerSlug: string
-      // The pair came from the config a `saved_model` command (`hermes model`) just wrote: Begin
+      // The pair came from the config a `saved_model` command (`sana model`) just wrote: Begin
       // must not write it back (#161244).
       savedModel?: boolean
       saving: boolean
@@ -369,7 +369,7 @@ export function settleLocalRuntimeNotice(runtime: RuntimeReadinessResult) {
 // The Webapp has no Local models pane (the flag is Electron-only), so there the way forward it can
 // offer is another model, and the sentence must not send the user to a pane they cannot open.
 const WEBAPP_LOCAL_RUNTIME_DOWN =
-  "The local model server isn't serving. Start it from the Hermes desktop app or `hermes model` in a terminal, or choose another model."
+  "The local model server isn't serving. Start it from the Hermes desktop app or `sana model` in a terminal, or choose another model."
 
 // Desktop has the pane, so its notice names it next to the button that opens it.
 const DESKTOP_LOCAL_RUNTIME_DOWN =
@@ -438,7 +438,7 @@ interface ModelDefaults {
   label?: string
 }
 
-/** The provider/model the config names now, verbatim (a `hermes model` run just saved it), plus the
+/** The provider/model the config names now, verbatim (a `sana model` run just saved it), plus the
  *  saved provider's display name from its `is_current` catalog row, or null. */
 async function fetchSavedModel(profile?: ProfileScope): Promise<ModelDefaults | null> {
   try {
@@ -508,7 +508,7 @@ async function fetchProviderDefaultModel(
   }
 
   // Prefer the backend's recommended default — it mirrors the curation
-  // `hermes model` does (for Nous it honors the user's free/paid tier, so a
+  // `sana model` does (for Nous it honors the user's free/paid tier, so a
   // free user gets a free model rather than a paid default like opus). Fall
   // back to the first curated model if the endpoint can't resolve one.
   let defaultModel = String(models[0])
@@ -993,7 +993,7 @@ export async function refreshOnboarding(ctx: OnboardingContext, stillWanted?: ()
         kind: 'info',
         title: 'Runtime not ready',
         message:
-          'Hermes Desktop could not verify the running backend on startup. Some features may be unavailable until the gateway is reachable.'
+          'SANA Desktop could not verify the running backend on startup. Some features may be unavailable until the gateway is reachable.'
       })
     }
 

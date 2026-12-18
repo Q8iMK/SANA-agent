@@ -25,7 +25,7 @@ from hermes_cli.config_store import ConfigLayer, ConfigStore
 def isolated_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
     monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
     ConfigStore.clear_all_caches()
@@ -217,7 +217,7 @@ def test_patch_keys_worker_and_root_isolation(tmp_path, monkeypatch):
     named = tmp_path / "named"
     root.mkdir()
     named.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(named))
+    monkeypatch.setenv("SANA_HOME", str(named))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     monkeypatch.setattr(safe_worker_policy, "worker_config_snapshot", lambda: {"model": {"default": "frozen"}})
 
@@ -362,7 +362,7 @@ def test_patch_keys_cross_process_concurrent_writers_never_drop_keys(isolated_ho
     repo_root = str(Path(__file__).resolve().parents[2])
     env = {
         **os.environ,
-        "HERMES_HOME": str(isolated_home),
+        "SANA_HOME": str(isolated_home),
         "PYTHONPATH": repo_root + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else ""),
     }
     p1 = subprocess.Popen([sys.executable, "-c", script, "proc_a"], env=env)

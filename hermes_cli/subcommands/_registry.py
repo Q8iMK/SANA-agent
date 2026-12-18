@@ -3,7 +3,7 @@
 Each entry pairs canonical command names/aliases with one explicit typed
 registration function ``(subparsers, parser, handlers) -> None`` that lazily
 imports only its own subcommand module. Registration order is the exact
-``hermes --help`` order; plugin CLI commands attach immediately after
+``sana --help`` order; plugin CLI commands attach immediately after
 ``plugins`` during full parser builds.
 """
 

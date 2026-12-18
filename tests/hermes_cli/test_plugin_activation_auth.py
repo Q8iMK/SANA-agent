@@ -39,7 +39,7 @@ def backend(tmp_path, monkeypatch):
             "    (get_hermes_home() / 'activation-marker').write_text('loaded', encoding='utf-8')\n",
             encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     token = secrets.token_urlsafe(32)
     monkeypatch.setattr(web_server, "_SESSION_TOKEN", token)
@@ -158,7 +158,7 @@ def test_plugin_load_failure_is_visible_after_successful_gateway_reload(backend,
     assert str(root) not in str(response) + str(result) + hint
     # A bundled platform stays deferred (no activation summary) on purpose: not a failed load.
     assert plugins_activation.notify_serve_backend("telegram", root) == {"ok": True, "activation": None}
-    # Nor is a deliberately disabled plugin (``hermes plugins update`` reports activation either way):
+    # Nor is a deliberately disabled plugin (``sana plugins update`` reports activation either way):
     # its placeholder carries the reason in ``.error``, but nothing was loaded, so nothing failed.
     (root / "config.yaml").write_text(
         "plugins:\n  enabled: [activation-probe]\n  disabled: [activation-probe]\n", encoding="utf-8")
@@ -196,5 +196,5 @@ def test_backend_failure_is_visible_independently_of_gateway_reload(
     assert "backend" in hint and expected in hint
     assert "nothing of this plugin needs" not in hint
     if not gateway_reloaded:
-        assert "hermes gateway restart" in hint
+        assert "sana gateway restart" in hint
     assert token not in str(result) + hint + caplog.text

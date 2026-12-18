@@ -18,7 +18,7 @@ from tests.tools._child_env_fixtures import child_env, observe_terminal
 from terminal_backends import local
 
 SUPERVISED_GATEWAY_ENV = {
-    "HERMES_LAUNCHD_LABEL": "ai.hermes.gateway",
+    "HERMES_LAUNCHD_LABEL": "ai.sana.gateway",
     "XPC_SERVICE_NAME": "0",
     "HERMES_GATEWAY_EXTERNAL_SUPERVISOR": "1",
     "NOTIFY_SOCKET": "/run/user/1000/systemd/notify",
@@ -42,13 +42,13 @@ def _reads_as_unsupervised(env):
 def test_child_env_factories_drop_the_supervised_gateways_identity(build):
     parent = {**os.environ, **SUPERVISED_GATEWAY_ENV}
     # Control: the gateway itself still resolves its launchd job and the restart route.
-    assert launchd_job_label(parent) == "ai.hermes.gateway" and is_gateway_supervisor_process(parent)
+    assert launchd_job_label(parent) == "ai.sana.gateway" and is_gateway_supervisor_process(parent)
 
     child = build(parent)
 
     assert _reads_as_unsupervised(child)
     assert not set(OWNER_ONLY) & set(child)
-    # XPC_SERVICE_NAME is launchd's own per-process stamp ("0" below the wrapper); `hermes update`
+    # XPC_SERVICE_NAME is launchd's own per-process stamp ("0" below the wrapper); `sana update`
     # compares it to decide whether it runs inside a job, so it passes through untouched.
     assert child["XPC_SERVICE_NAME"] == "0"
 
@@ -72,17 +72,17 @@ def test_external_supervisor_gateways_tool_child_cli_stays_on_the_gateways_profi
     """Losing the supervisor claim must not unpin the agent's own `hermes ...` commands (#74872)."""
     from hermes_cli import main as cli_main
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "work").mkdir(parents=True)
     (root / "profiles" / "work" / "config.yaml").write_text("{}\n")
     (root / "active_profile").write_text("work\n")
     monkeypatch.setattr(sys, "argv", ["hermes", "cron", "list"])
 
     def child_cli_home(parent_extra):
-        child = local.build_subprocess_env({**os.environ, "HERMES_HOME": str(root), **parent_extra})
+        child = local.build_subprocess_env({**os.environ, "SANA_HOME": str(root), **parent_extra})
         with patch.dict(os.environ, child, clear=True):
             cli_main._apply_profile_override()
-            return child, os.environ["HERMES_HOME"]
+            return child, os.environ["SANA_HOME"]
 
     # Control: an unpinned root-home CLI follows the sticky profile.
     assert child_cli_home({})[1] == str(root / "profiles" / "work")

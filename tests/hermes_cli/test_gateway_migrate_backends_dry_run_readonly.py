@@ -1,6 +1,6 @@
-"""``hermes gateway migrate --backends --apply --dry-run [--json]`` run for real changes nothing on the host.
+"""``sana gateway migrate --backends --apply --dry-run [--json]`` run for real changes nothing on the host.
 
-A scratch account (``HOME``, a ``HERMES_HOME`` inside it, optionally a hand-written systemd user unit file
+A scratch account (``HOME``, a ``SANA_HOME`` inside it, optionally a hand-written systemd user unit file
 under ``~/.config/systemd/user``) and a real old backend: ``hermes serve`` started by hand in that home. The
 CLI runs as a child process, as a user types it. The snapshot is taken right before the first dry run, once
 the backend is up and has answered ``GET /api/health`` without creating an install ID,
@@ -35,7 +35,7 @@ _UNIT = """[Unit]
 Description=Hermes backend (written by hand from the docs)
 
 [Service]
-ExecStart=%h/.local/bin/hermes serve --host 127.0.0.1 --port 9119
+ExecStart=%h/.local/bin/sana serve --host 127.0.0.1 --port 9119
 Restart=always
 
 [Install]
@@ -101,7 +101,7 @@ def _hermes(env, *argv: str) -> subprocess.CompletedProcess:
 @pytest.fixture(params=[False, True], ids=["serve-by-hand", "plus-a-user-unit-file"])
 def scratch(tmp_path, request):
     user = tmp_path / "user"
-    # Not the account's default home: a host's own unpinned dashboard unit (one that sets no HERMES_HOME)
+    # Not the account's default home: a host's own unpinned dashboard unit (one that sets no SANA_HOME)
     # counts as a backend of the default home, and this test must see only its own scratch backend.
     home = user / "hermes-home"
     home.mkdir(parents=True, mode=0o700)
@@ -146,7 +146,7 @@ def test_the_dry_run_changes_no_file_unit_config_or_process(scratch):
     assert f"--port {port}" in report.stdout
     born, answer = get_process_start_time(old.pid), _status(port)
     assert born is not None and answer is not None and answer.get("ok")
-    home = Path(env["HERMES_HOME"])
+    home = Path(env["SANA_HOME"])
     # CLI startup can already have minted install_id. Preserve its observed state, not an assumed one.
     (home / "gateway.pid").write_text('{"pid":0}', encoding="utf-8")
     before = _snapshot(user)

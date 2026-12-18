@@ -82,7 +82,7 @@ _HOP_BY_HOP = frozenset({"connection", "keep-alive", "proxy-authenticate", "prox
 #: cookies, browser origin). The agent's key and the verified pass holder replace them.
 _DROP_REQUEST = _HOP_BY_HOP | frozenset({
     "host", "cookie", "authorization", "origin", "referer", "forwarded", "x-real-ip",
-    "x-hermes-session-token", "x-hermes-gateway-ticket", "x-hermes-window-ticket"})
+    "x-hermes-session-token", "x-sana-gateway-ticket", "x-hermes-window-ticket"})
 #: The api_server's memory scope, which it keeps for key holders: only a control pass, which has
 #: key-holder parity, may set it or see it.
 _CONTROL_ONLY = frozenset({"x-hermes-session-key"})

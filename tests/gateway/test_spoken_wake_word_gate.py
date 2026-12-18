@@ -60,7 +60,7 @@ def _voice_note():
     (None, "hermes, what is on today", False),  # off by default: no STT for unaddressed notes
 ], ids=["wake-word", "no-wake-word", "not-opted-in"])
 async def test_telegram_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path, monkeypatch, opt_in, spoken, admitted):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     transcribe, calls = _stt(spoken)
     adapter = _telegram(opt_in)
     msg = _voice_note()
@@ -100,7 +100,7 @@ async def test_telegram_spoken_gate_omits_mount_from_retry_logs(tmp_path, monkey
 
 @pytest.mark.asyncio
 async def test_telegram_spoken_gate_reads_mounted_voice_note(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     adapter = _telegram(True)
     adapter.config.extra["local_bot_api_root"] = str(tmp_path)
     (tmp_path / "voice").mkdir()
@@ -145,7 +145,7 @@ async def test_the_turn_reuses_the_gate_transcript(tmp_path):
 @pytest.mark.parametrize("spoken,admitted", [("hermes, what is on today", True), ("lunch?", False)])
 async def test_whatsapp_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path, monkeypatch, spoken, admitted):
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     clip = tmp_path / "cache" / "audio" / "aud_1.ogg"
     clip.parent.mkdir(parents=True)
     clip.write_bytes(OGG)
@@ -175,7 +175,7 @@ async def test_whatsapp_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path,
 async def test_photon_group_voice_note_wakes_on_the_spoken_wake_word(tmp_path, monkeypatch, spoken, admitted):
     import base64
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -200,7 +200,7 @@ async def test_photon_grouped_voice_payload_matches_spoken_wake_word(tmp_path, m
     transcribed, and a rejected envelope leaves none of its cached files behind."""
     import base64
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -227,7 +227,7 @@ async def test_bluebubbles_group_voice_memo_wakes_on_the_spoken_wake_word(tmp_pa
     import asyncio
     import json
     from plugins.platforms.bluebubbles.adapter import BlueBubblesAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     adapter = BlueBubblesAdapter(PlatformConfig(enabled=True, extra={
         "server_url": "http://localhost:1234", "password": "secret", "require_mention": True,
         "mention_patterns": PATTERNS, "voice_mention_patterns": True, "send_read_receipts": False}))
@@ -258,7 +258,7 @@ async def test_a_bluebubbles_memo_from_an_unauthorized_sender_is_never_fetched_o
     import asyncio
     import json
     from plugins.platforms.bluebubbles.adapter import BlueBubblesAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     adapter = BlueBubblesAdapter(PlatformConfig(enabled=True, extra={
         "server_url": "http://localhost:1234", "password": "secret", "require_mention": True,
         "mention_patterns": PATTERNS, "voice_mention_patterns": True, "send_read_receipts": False}))
@@ -285,7 +285,7 @@ async def test_disabled_stt_never_transcribes_at_the_gate_even_with_local_fallba
     """``stt.enabled: false`` is not a provider failure: the local fallback must not run either."""
     import re
     from gateway.platforms.helpers import spoken_mention_clips
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("stt:\n  enabled: false\n")
     clip = tmp_path / "gate.ogg"
     clip.write_bytes(OGG)
@@ -309,7 +309,7 @@ async def test_telegram_gate_transcribes_in_the_routed_profile(tmp_path, monkeyp
     for home, enabled in ((launch, "false"), (routed, "true")):
         home.mkdir()
         (home / "config.yaml").write_text(f"stt:\n  enabled: {enabled}\n")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     entered = []
 
     @contextlib.asynccontextmanager
@@ -342,7 +342,7 @@ async def test_photon_voice_backlog_rejects_newest_and_recovers_on_cancel(tmp_pa
     import json
     from plugins.platforms.photon import adapter as photon
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = photon.PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -398,7 +398,7 @@ async def test_photon_gate_stt_never_holds_the_inbound_reader(tmp_path, monkeypa
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -436,7 +436,7 @@ async def test_the_gate_honours_the_runners_stt_setting(tmp_path, monkeypatch):
     (``GatewayConfig.stt_enabled``); the gate reads that same value, so the note is never sent to STT."""
     import re
     from gateway.platforms.helpers import spoken_mention_clips
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     clip = tmp_path / "gate.ogg"
     clip.write_bytes(OGG)
     adapter = SimpleNamespace(gateway_runner=SimpleNamespace(config=SimpleNamespace(stt_enabled=False)))
@@ -534,7 +534,7 @@ async def test_photon_caf_attachment_voice_note_wakes_on_the_spoken_wake_word(tm
     them as voice exactly as normalisation does."""
     import base64
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -559,7 +559,7 @@ async def test_photon_document_first_envelope_still_sends_its_spoken_audio_to_st
     import base64
     from gateway.run_inbound import GatewayInboundMixin
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -588,7 +588,7 @@ async def test_a_group_control_command_never_waits_on_an_earlier_voice_check(tmp
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -630,7 +630,7 @@ async def test_a_busy_session_sends_only_the_admitted_envelopes_audio_to_stt(tmp
     import base64
     from gateway.run_inbound_transcription import GatewayInboundTranscriptionMixin
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -660,7 +660,7 @@ async def test_a_session_command_keeps_its_place_behind_an_earlier_voice_note(tm
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -697,7 +697,7 @@ async def test_a_photon_caf_sent_as_octet_stream_is_transcribed_as_the_voice_it_
     import base64
     from gateway.run_inbound import GatewayInboundMixin
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -726,7 +726,7 @@ async def test_a_threaded_reply_stop_never_waits_on_an_earlier_voice_check(tmp_p
     import json
     import threading
     from plugins.platforms.photon.adapter import PhotonAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("PHOTON_PROJECT_ID", "p")
     monkeypatch.setenv("PHOTON_PROJECT_SECRET", "s")
     adapter = PhotonAdapter(PlatformConfig(enabled=True, token="", extra={
@@ -765,7 +765,7 @@ async def test_a_bluebubbles_memo_beside_a_file_sends_only_its_audio_to_stt_and_
     import json
     from gateway.run_inbound import GatewayInboundMixin
     from plugins.platforms.bluebubbles.adapter import BlueBubblesAdapter
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     adapter = BlueBubblesAdapter(PlatformConfig(enabled=True, extra={
         "server_url": "http://localhost:1234", "password": "secret", "require_mention": True,
         "mention_patterns": PATTERNS, "voice_mention_patterns": True, "send_read_receipts": False}))

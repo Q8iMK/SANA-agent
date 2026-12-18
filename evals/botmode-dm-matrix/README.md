@@ -1,7 +1,7 @@
 # Bot Mode native delivery matrix
 
 Production Electron/preload/backend/tool execution; loopback scripted inference only.
-Scratch HOME, HERMES_HOME, Python facade and CLI shims; no user profiles or credentials.
+Scratch HOME, SANA_HOME, Python facade and CLI shims; no user profiles or credentials.
 Run from the repository root after installing the pnpm workspace dependencies and building Desktop:
 
 ```sh

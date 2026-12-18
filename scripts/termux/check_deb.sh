@@ -13,5 +13,5 @@ export PYTHONPATH="$root/app"
 "$root/venv/bin/python" "$ctmp/validate_installed.py"
 # Reinstall exercises maintainer-script idempotence without changing user state.
 dpkg --force-not-root --force-script-chrootless --install "$ctmp/pkg.deb"
-[ "$(readlink "$PREFIX/bin/hermes")" = ../lib/hermes-agent/bin/hermes ]
+[ "$(readlink "$PREFIX/bin/sana")" = ../lib/hermes-agent/bin/sana ]
 printf 'DEB_INSTALL_AND_REINSTALL_OK\n'

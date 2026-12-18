@@ -128,7 +128,7 @@ CODEX_RATE_LIMITED_CODE = "codex_rate_limited"
 MODEL_RATE_LIMITED_CODE = "model_rate_limited"
 # An external-process provider's CLI is not installed, or every pooled login is signed out: the refusal's
 # sentence names the CLI's own install or sign-in step, so every surface shows it as worded (no "/login",
-# no trailing `hermes model`). Only reached when no fallback provider answered instead.
+# no trailing `sana model`). Only reached when no fallback provider answered instead.
 CLI_LOGIN_REFUSAL_CODES = frozenset({"missing_external_process_cli", "pool_signed_out"})
 
 

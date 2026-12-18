@@ -28,8 +28,8 @@ def _agent(url, reasoning):
 @pytest.mark.parametrize("config,voice_effort", [("", "none"), ('auxiliary:\n  voice_chat:\n    reasoning_effort: ""\n', None)])
 def test_alternating_voice_text_keeps_request_settings(tmp_path, monkeypatch, reasoning, config, voice_effort):
     with FakeLLMServer([Text("answer") for _ in range(5)]) as server:
-        home = write_hermes_home(tmp_path / ".hermes", server.base_url, extra_config=config)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        home = write_hermes_home(tmp_path / ".sana", server.base_url, extra_config=config)
+        monkeypatch.setenv("SANA_HOME", str(home))
         agent = _agent(server.base_url, reasoning)
         history = None
         for voice in (False, True, False, True, False):
@@ -54,8 +54,8 @@ def test_alternating_voice_text_keeps_request_settings(tmp_path, monkeypatch, re
     ("claude-opus-5-5", None),                     # mandatory thinking: the lowest level instead
 ])
 def test_default_voice_turns_anthropic_thinking_off_then_restores(tmp_path, monkeypatch, model, voice_thinking):
-    home = write_hermes_home(tmp_path / ".hermes", "http://127.0.0.1:9/v1")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = write_hermes_home(tmp_path / ".sana", "http://127.0.0.1:9/v1")
+    monkeypatch.setenv("SANA_HOME", str(home))
     # Exercise the real merged defaults and voice route, then the native wire builder.
     assert load_config_readonly()["auxiliary"]["voice_chat"]
     agent = SimpleNamespace(

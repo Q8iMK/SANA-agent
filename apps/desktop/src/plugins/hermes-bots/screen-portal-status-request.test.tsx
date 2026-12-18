@@ -52,7 +52,7 @@ const otherRemoteBot: RosterRow = { name: 'ops', sourceScoped: true, connectionI
 
 const running: DisplayStatus = {
   profile: 'ops',
-  profile_key: '/home/hermes/.hermes',
+  profile_key: '/home/hermes/.sana',
   supported: true,
   installed: true,
   missing: [],

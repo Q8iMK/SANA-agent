@@ -2,12 +2,12 @@
 sidebar_position: 12
 sidebar_label: "内置插件"
 title: "内置插件"
-description: "随 Hermes Agent 附带并通过生命周期 hook 自动运行的插件——disk-cleanup 等"
+description: "随 SANA Agent 附带并通过生命周期 hook 自动运行的插件——disk-cleanup 等"
 ---
 
 # 内置插件
 
-Hermes 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`，与用户安装在 `~/.hermes/plugins/` 中的插件一同自动加载。它们使用与第三方插件相同的插件接口——hook、工具、斜杠命令——只是在仓库内维护。
+Hermes 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`，与用户安装在 `~/.sana/plugins/` 中的插件一同自动加载。它们使用与第三方插件相同的插件接口——hook、工具、斜杠命令——只是在仓库内维护。
 
 请参阅 [插件](./plugins.md) 页面了解通用插件系统，以及 [构建 Hermes 插件](../../developer-guide/plugins/index.md) 了解如何编写自己的插件。
 
@@ -16,8 +16,8 @@ Hermes 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`
 `PluginManager` 按顺序扫描四个来源：
 
 1. **内置（Bundled）** — `<repo>/plugins/<name>/`（本页所记录的内容）
-2. **用户（User）** — `~/.hermes/plugins/<name>/`
-3. **项目（Project）** — `./.hermes/plugins/<name>/`（需要 `HERMES_ENABLE_PROJECT_PLUGINS=1`）
+2. **用户（User）** — `~/.sana/plugins/<name>/`
+3. **项目（Project）** — `./.sana/plugins/<name>/`（需要 `HERMES_ENABLE_PROJECT_PLUGINS=1`）
 4. **Pip 入口点（Entry points）** — `hermes_agent.plugins`
 
 名称冲突时，后面的来源优先——名为 `disk-cleanup` 的用户插件会替换内置版本。
@@ -26,13 +26,13 @@ Hermes 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`
 
 ## 内置插件默认不启用
 
-内置插件随附时处于禁用状态。发现机制会找到它们（它们会出现在 `hermes plugins list` 和交互式 `hermes plugins` UI 中），但在你明确启用之前不会加载：
+内置插件随附时处于禁用状态。发现机制会找到它们（它们会出现在 `sana plugins list` 和交互式 `sana plugins` UI 中），但在你明确启用之前不会加载：
 
 ```bash
-hermes plugins enable disk-cleanup
+sana plugins enable disk-cleanup
 ```
 
-或通过 `~/.hermes/config.yaml`：
+或通过 `~/.sana/config.yaml`：
 
 ```yaml
 plugins:
@@ -45,13 +45,13 @@ plugins:
 要再次关闭内置插件：
 
 ```bash
-hermes plugins disable disk-cleanup
+sana plugins disable disk-cleanup
 # 或：从 config.yaml 的 plugins.enabled 中移除它
 ```
 
 ## 当前附带的插件
 
-仓库在 `plugins/` 下附带了以下内置插件。所有插件均需手动启用——通过 `hermes plugins enable <name>` 启用。
+仓库在 `plugins/` 下附带了以下内置插件。所有插件均需手动启用——通过 `sana plugins enable <name>` 启用。
 
 | 插件 | 类型 | 用途 |
 |---|---|---|
@@ -62,7 +62,7 @@ hermes plugins disable disk-cleanup
 | `hermes-achievements` | 仪表盘标签页 | Steam 风格的可收集徽章，根据你真实的 Hermes 会话历史生成 |
 | `kanban/dashboard` | 仪表盘标签页 | 多智能体调度器的看板（Kanban）UI——任务、评论、扇出、切换看板。参见 [Kanban 多智能体](./kanban.md)。 |
 
-内存提供者（`plugins/memory/*`）和上下文引擎（`plugins/context_engine/*`）在 [内存提供者](./memory-providers.md) 中单独列出——它们分别通过 `hermes memory` 和 `hermes plugins` 管理。以下是两个长期运行的基于 hook 的插件的详细说明。
+内存提供者（`plugins/memory/*`）和上下文引擎（`plugins/context_engine/*`）在 [内存提供者](./memory-providers.md) 中单独列出——它们分别通过 `hermes memory` 和 `sana plugins` 管理。以下是两个长期运行的基于 hook 的插件的详细说明。
 
 ### disk-cleanup
 
@@ -72,7 +72,7 @@ hermes plugins disable disk-cleanup
 
 | Hook | 行为 |
 |---|---|
-| `post_tool_call` | 当 `write_file` / `terminal` / `patch` 在 `HERMES_HOME` 或 `/tmp/hermes-*` 内创建匹配 `test_*`、`tmp_*` 或 `*.test.*` 的文件时，静默追踪为 `test` / `temp` / `cron-output`。 |
+| `post_tool_call` | 当 `write_file` / `terminal` / `patch` 在 `SANA_HOME` 或 `/tmp/hermes-*` 内创建匹配 `test_*`、`tmp_*` 或 `*.test.*` 的文件时，静默追踪为 `test` / `temp` / `cron-output`。 |
 | `on_session_end` | 如果本轮中有任何测试文件被自动追踪，则执行安全的 `quick` 清理并记录一行摘要。否则保持静默。 |
 
 **删除规则：**
@@ -82,7 +82,7 @@ hermes plugins disable disk-cleanup
 | `test` | 每次会话结束 | 从不 |
 | `temp` | 追踪后超过 7 天 | 从不 |
 | `cron-output` | 追踪后超过 14 天 | 从不 |
-| HERMES_HOME 下的空目录 | 始终 | 从不 |
+| SANA_HOME 下的空目录 | 始终 | 从不 |
 | `research` | 超过 30 天，且超出最新 10 个 | 始终（仅 deep 模式） |
 | `chrome-profile` | 追踪后超过 14 天 | 始终（仅 deep 模式） |
 | 超过 500 MB 的文件 | 从不自动删除 | 始终（仅 deep 模式） |
@@ -98,7 +98,7 @@ hermes plugins disable disk-cleanup
 /disk-cleanup forget <path>              # 停止追踪（不删除）
 ```
 
-**状态** — 所有内容存储在 `$HERMES_HOME/disk-cleanup/`：
+**状态** — 所有内容存储在 `$SANA_HOME/disk-cleanup/`：
 
 | 文件 | 内容 |
 |---|---|
@@ -106,11 +106,11 @@ hermes plugins disable disk-cleanup
 | `tracked.json.bak` | 上述文件的原子写入备份 |
 | `cleanup.log` | 每次追踪 / 跳过 / 拒绝 / 删除操作的仅追加审计日志 |
 
-**安全性** — 清理操作仅涉及 `HERMES_HOME` 或 `/tmp/hermes-*` 下的路径。Windows 挂载点（`/mnt/c/...`）会被拒绝。已知的顶级状态目录（`logs/`、`memories/`、`sessions/`、`cron/`、`cache/`、`skills/`、`plugins/`、`disk-cleanup/` 本身）即使为空也不会被删除——全新安装不会在第一次会话结束时被清空。
+**安全性** — 清理操作仅涉及 `SANA_HOME` 或 `/tmp/hermes-*` 下的路径。Windows 挂载点（`/mnt/c/...`）会被拒绝。已知的顶级状态目录（`logs/`、`memories/`、`sessions/`、`cron/`、`cache/`、`skills/`、`plugins/`、`disk-cleanup/` 本身）即使为空也不会被删除——全新安装不会在第一次会话结束时被清空。
 
-**启用：** `hermes plugins enable disk-cleanup`（或在 `hermes plugins` 中勾选复选框）。
+**启用：** `sana plugins enable disk-cleanup`（或在 `sana plugins` 中勾选复选框）。
 
-**再次禁用：** `hermes plugins disable disk-cleanup`。
+**再次禁用：** `sana plugins disable disk-cleanup`。
 
 ### Langfuse（已移至插件目录）
 
@@ -118,10 +118,10 @@ Langfuse 追踪不再随 Hermes 内置，而是作为官方目录插件 [`langfu
 hook、`HERMES_LANGFUSE_*` 环境变量和捕获模式保持不变：
 
 ```bash
-hermes plugins install langfuse
+sana plugins install langfuse
 ```
 
-已启用 `observability/langfuse` 的智能体会在 `hermes update`（或更新后的首次启动）时自动安装并启用该插件，
+已启用 `observability/langfuse` 的智能体会在 `sana update`（或更新后的首次启动）时自动安装并启用该插件，
 继续向同一个 Langfuse 项目发送 trace。安装、调优和捕获模式见[插件 README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse)。
 
 ### Google Meet 与 Teams 会议流水线（已移至插件目录）
@@ -132,17 +132,17 @@ Google Meet 参与者和 Microsoft Teams 会议流水线不再随 Hermes 内置�
 两者仍需手动选择启用——只安装你需要的那个：
 
 ```bash
-hermes plugins install google-meet --enable      # meet_join / meet_status / meet_transcript / meet_leave / meet_say
-hermes plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议摘要
+sana plugins install google-meet --enable      # meet_join / meet_status / meet_transcript / meet_leave / meet_say
+sana plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议摘要
 ```
 
-已启用 `google_meet` 或 `teams_pipeline` 的智能体会在 `hermes update`（或下一次 agent / gateway 启动）时
+已启用 `google_meet` 或 `teams_pipeline` 的智能体会在 `sana update`（或下一次 agent / gateway 启动）时
 自动安装并启用对应插件。旧名称在 `plugins.enabled` / `plugins.disabled` 中继续作为别名生效。
 工具名称、`google_meet` 工具集、`hermes meet` 和 `hermes teams-pipeline` 命令、`HERMES_MEET_*` 与
 `MSGRAPH_*` 环境变量、`platforms.teams.extra.meeting_pipeline` 配置以及已存储的数据
 （`workspace/meetings/`、`teams_pipeline_store.json`）均保持不变。
 
-`hermes-agent[google-meet]` extra 已移除：`hermes plugins install google-meet --enable` 会自行安装 Playwright 和
+`hermes-agent[google-meet]` extra 已移除：`sana plugins install google-meet --enable` 会自行安装 Playwright 和
 `websockets`，`hermes meet install` 仍负责安装 Chromium 和音频工具。
 [Microsoft Graph webhook 适配器](../messaging/msgraph-webhook.md)和 [Teams](../messaging/teams.md) 聊天平台仍保留在核心中；
 流水线设置参见 [Teams 会议](../messaging/teams-meetings.md)。
@@ -153,10 +153,10 @@ hermes plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议
 
 **工作原理：**
 
-- 在仪表盘后端扫描你的整个 `~/.hermes/state.db` 会话历史
+- 在仪表盘后端扫描你的整个 `~/.sana/state.db` 会话历史
 - 每个会话的统计数据按 `(started_at, last_active)` 指纹缓存，因此后续扫描只重新分析新增或变更的会话
 - 首次扫描在后台线程中运行——即使数据库有数千个会话，仪表盘也不会阻塞等待
-- 解锁状态持久化到 `$HERMES_HOME/plugins/hermes-achievements/state.json`
+- 解锁状态持久化到 `$SANA_HOME/plugins/hermes-achievements/state.json`
 
 **等级进阶：** 铜 → 银 → 金 → 钻石 → 奥林匹斯。每张卡片都有"计算方式"部分，列出所追踪的确切指标。
 
@@ -179,7 +179,7 @@ hermes plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议
 | `POST /rescan` | 手动同步重新扫描（阻塞；在用户点击重新扫描按钮时使用） |
 | `POST /reset-state` | 清除解锁历史和缓存快照 |
 
-**状态文件** — 位于 `$HERMES_HOME/plugins/hermes-achievements/`：
+**状态文件** — 位于 `$SANA_HOME/plugins/hermes-achievements/`：
 
 | 文件 | 内容 |
 |---|---|
@@ -194,16 +194,16 @@ hermes plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议
 - 热重扫描对每个 `started_at` + `last_active` 指纹与检查点匹配的会话复用每会话统计——即使在大型历史记录上也能在几秒内完成。
 - 内存快照 TTL 为 120 秒；过期请求立即提供旧快照并触发后台刷新。不会因为 TTL 过期就让你等待加载动画。
 
-**启用：** 无需启用——`hermes-achievements` 是一个仅限仪表盘的插件（无生命周期 hook，无模型可见工具）。它在 `hermes dashboard` 首次启动时自动注册为标签页。`plugins.enabled` 配置仅控制生命周期/工具插件；仪表盘插件完全通过其 `dashboard/manifest.json` 发现。
+**启用：** 无需启用——`hermes-achievements` 是一个仅限仪表盘的插件（无生命周期 hook，无模型可见工具）。它在 `sana dashboard` 首次启动时自动注册为标签页。`plugins.enabled` 配置仅控制生命周期/工具插件；仪表盘插件完全通过其 `dashboard/manifest.json` 发现。
 
-**退出：** 删除或重命名 `plugins/hermes-achievements/dashboard/manifest.json`，或在 `~/.hermes/plugins/hermes-achievements/` 中用同名用户插件覆盖它（该插件不包含仪表盘）。`$HERMES_HOME/plugins/hermes-achievements/` 下的插件状态文件会保留——重新安装后你的解锁历史依然存在。
+**退出：** 删除或重命名 `plugins/hermes-achievements/dashboard/manifest.json`，或在 `~/.sana/plugins/hermes-achievements/` 中用同名用户插件覆盖它（该插件不包含仪表盘）。`$SANA_HOME/plugins/hermes-achievements/` 下的插件状态文件会保留——重新安装后你的解锁历史依然存在。
 
 ## 添加内置插件
 
 内置插件的编写方式与其他 Hermes 插件完全相同——参见 [构建 Hermes 插件](../../developer-guide/plugins/index.md)。唯一的区别是：
 
-- 目录位于 `<repo>/plugins/<name>/`，而非 `~/.hermes/plugins/<name>/`
-- 在 `hermes plugins list` 中，manifest 来源显示为 `bundled`
+- 目录位于 `<repo>/plugins/<name>/`，而非 `~/.sana/plugins/<name>/`
+- 在 `sana plugins list` 中，manifest 来源显示为 `bundled`
 - 同名用户插件会覆盖内置版本
 
 以下情况适合将插件纳入内置：

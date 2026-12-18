@@ -22,7 +22,7 @@ def test_long_flag_runs_still_reach_the_target():
 from approval.detection.patterns import detect_dangerous_command
 run = "--opt val --flag=x -q - " * 58
 cases = {
-    f"hermes {run}gateway restart": "stop/restart hermes gateway (kills running agents)",
+    f"hermes {run}gateway restart": "stop/restart sana gateway (kills running agents)",
     f"docker {run}-H ssh://prod ps": "docker with remote daemon redirect (-H/--host)",
     f"docker {run}--context=prod ps": "docker with daemon redirect (--context: alternate daemon)",
     f"podman {run}--url tcp://prod ps": "podman with remote daemon redirect (--url/--connection/--identity)",
@@ -38,7 +38,7 @@ for command, description in cases.items():
 def test_nonmatching_flag_runs_finish():
     _run('''
 from approval.detection.patterns import detect_dangerous_command
-for prefix in ("rclone lsf $HOME/.hermes --recursive --files-only", "hermes", "docker",
+for prefix in ("rclone lsf $HOME/.sana --recursive --files-only", "hermes", "docker",
                "docker compose", "podman"):
     for run in ("--exclude " * 58, "--opt val " * 58, "--opt=val " * 58, "--opt" + " " * 100 + "val "):
         assert detect_dangerous_command(f"{prefix} {run}ps 2>/dev/null")[0] is False, prefix
@@ -61,7 +61,7 @@ cases = {
     "podman --log-level  debug --url tcp://prod ps": True,
     "docker compose --project-name  demo down": True,
     "docker compose --project-name demo  down": True,
-    "hermes --config  x.yaml gateway restart": True,
+    "sana --config  x.yaml gateway restart": True,
 }
 for command, dangerous in cases.items():
     assert detect_dangerous_command(command)[0] is dangerous, command

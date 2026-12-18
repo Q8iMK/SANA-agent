@@ -1,7 +1,7 @@
-"""``hermes gateway migrate --backends``: a report, changing no service, of the serve/dashboard
+"""``sana gateway migrate --backends``: a report, changing no service, of the serve/dashboard
 background services on this machine and their current ownership.
 
-Hermes never installs a ``hermes serve`` / ``hermes dashboard`` service itself, so every one found
+Hermes never installs a ``hermes serve`` / ``sana dashboard`` service itself, so every one found
 here was set up by someone else: a systemd unit copied from the docs, a hand-written launchd plist,
 the Nix ``hermes-backend`` unit (NixOS and Home Manager), the Docker image's s6 ``dashboard``
 longrun or the Compose ``dashboard`` sidecar, a Desktop SSH ``serve`` backend, or a process started
@@ -17,8 +17,8 @@ queries. The spawn
 ledger is deliberately not read, because reading a corrupt ledger quarantines (renames) it.
 
 Normal Hermes startup still runs first, exactly as for any other ``hermes`` command (e.g.
-``hermes gateway migrate --dry-run``): it creates the ``HERMES_HOME`` layout and a default
-``SOUL.md`` when missing, records the install under ``HERMES_HOME/installs/<id>/``, opens
+``sana gateway migrate --dry-run``): it creates the ``SANA_HOME`` layout and a default
+``SOUL.md`` when missing, records the install under ``SANA_HOME/installs/<id>/``, opens
 ``logs/agent.log`` / ``logs/errors.log`` and prunes ``cache/scratch``.
 """
 
@@ -110,12 +110,12 @@ def _unit_properties(unit: str, scope: Optional[str]) -> dict[str, str]:
 
 
 def _env_home(environment: str) -> Optional[str]:
-    """``HERMES_HOME`` from a ``systemctl show -p Environment`` value, or None."""
+    """``SANA_HOME`` from a ``systemctl show -p Environment`` value, or None."""
     try:
         tokens = shlex.split(environment)
     except ValueError:
         tokens = environment.split()
-    return next((t.split("=", 1)[1] for t in tokens if t.startswith("HERMES_HOME=")), None)
+    return next((t.split("=", 1)[1] for t in tokens if t.startswith("SANA_HOME=")), None)
 
 
 def _nix_managed(path: Optional[str]) -> bool:
@@ -146,7 +146,7 @@ def _on_macos() -> bool:
 
 
 def _launchd_plists() -> dict[str, tuple[str, Optional[str], list[str]]]:
-    """``label -> (plist path, EnvironmentVariables.HERMES_HOME, ProgramArguments)`` across the
+    """``label -> (plist path, EnvironmentVariables.SANA_HOME, ProgramArguments)`` across the
     launchd plist dirs (read-only)."""
     import plistlib
     from xml.parsers.expat import ExpatError
@@ -166,7 +166,7 @@ def _launchd_plists() -> dict[str, tuple[str, Optional[str], list[str]]]:
                 continue
             if isinstance(data, dict) and (label := str(data.get("Label") or "").strip()):
                 env, args = data.get("EnvironmentVariables"), data.get("ProgramArguments")
-                home = env.get("HERMES_HOME") if isinstance(env, dict) else None
+                home = env.get("SANA_HOME") if isinstance(env, dict) else None
                 found.setdefault(label, (str(plist_path), str(home) if home else None,
                                          [str(a) for a in args] if isinstance(args, list) else []))
     return found
@@ -230,8 +230,8 @@ def _running_backends() -> list[tuple[int, str]]:
         return []
     recover = os_family() == "darwin"  # only macOS ``ps`` loses the launcher's argv boundaries
     found = []
-    # This process is listed too when it is a backend itself: a `hermes dashboard` that runs the scan for
-    # its own pages is the backend being asked about. The CLI's own row (`hermes gateway migrate ...`)
+    # This process is listed too when it is a backend itself: a `sana dashboard` that runs the scan for
+    # its own pages is the backend being asked about. The CLI's own row (`sana gateway migrate ...`)
     # never matches, so the report lists exactly what it listed before.
     for pid, cmd in rows:
         if _hermes_holder_subcommand(cmd) in ("serve", "dashboard"):
@@ -241,7 +241,7 @@ def _running_backends() -> list[tuple[int, str]]:
             found.append((pid, shlex.join(exact)))
     if _windows_without_wmic():
         from hermes_cli.gateway_migrate_backends_windows import drop_launchers
-        found = drop_launchers(found)  # hermes.exe runs the backend as a child with the same argv
+        found = drop_launchers(found)  # sana.exe runs the backend as a child with the same argv
     return found
 
 
@@ -344,7 +344,7 @@ def _finish(item: BackendItem, own_home: str) -> BackendItem:
             # The backend a plugin runs for a profile can be a process of this machine, found like any other.
             item.notes.append(elsewhere.backend_note())
     if item.supervisor in ("systemd", "nix-systemd") and item.unit and not _is_serve_or_dashboard_unit(item.unit):
-        item.notes.append("`hermes update`'s systemd unit pass matches only hermes-gateway*/hermes-serve*/"
+        item.notes.append("`sana update`'s systemd unit pass matches only sana-gateway*/hermes-serve*/"
                           f"hermes-dashboard* names, so it does not list {item.unit}.")
     if item.state == "disabled":
         item.notes.append("The unit is disabled: it does not start at boot.")
@@ -404,7 +404,7 @@ def _display_argv(argv: list[str]) -> str:
 def format_report(items: list[BackendItem], *, hint: bool = True) -> list[str]:
     lines = ["Serve/dashboard background services (report only; nothing was changed)", ""]
     if not items:
-        return lines + ["  No running or enabled hermes serve / hermes dashboard backend found."]
+        return lines + ["  No running or enabled hermes serve / sana dashboard backend found."]
     for item in items:
         head = f"PID {item.pid}" if item.pid else "not running"
         where = f" {item.unit}" if item.unit else ""
@@ -419,7 +419,7 @@ def format_report(items: list[BackendItem], *, hint: bool = True) -> list[str]:
         if item.state:
             lines.append(f"    state:   {item.state}")
         if item.hermes_home:
-            mine = " (this HERMES_HOME)" if item.this_home else ""
+            mine = " (this SANA_HOME)" if item.this_home else ""
             lines.append(f"    home:    {item.hermes_home}{mine}")
         lines.append(f"    report:  {item.not_applied}")
         lines.extend(f"    note:    {n}" for n in item.notes)

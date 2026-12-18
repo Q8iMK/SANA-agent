@@ -28,7 +28,7 @@ def _make_plist(tmp_path: Path, name: str = "local.hermes-dashboard.plist") -> P
         "Label": "local.hermes-dashboard",
         "RunAtLoad": True,
         "KeepAlive": True,
-        "ProgramArguments": ["/Users/u/.local/bin/hermes", "dashboard", "--no-open", "--host", "0.0.0.0"],
+        "ProgramArguments": ["/Users/u/.local/bin/sana", "dashboard", "--no-open", "--host", "0.0.0.0"],
     }))
     return path
 
@@ -86,7 +86,7 @@ def _failed_system_launchdaemon_manifest(home: Path, plist_path: str = _SYSTEM_P
         },
         "files_after_apply": {"config.yaml": cfg_after_digest, ".env": env_after_digest},
         "gateway": {"installed": False, "enabled": False, "active": False, "kind": "launchd",
-                    "unit": "ai.hermes.gateway"},
+                    "unit": "ai.sana.gateway"},
         "linger": None,
         "old_backend": {
             "supervisor": "launchd",
@@ -141,7 +141,7 @@ def test_manual_rollback_steps_close_guidance_pins_non_standard_root(home, monke
     assert engine.cmd_apply(host, _args()) == engine.EXIT_ROLLBACK_INCOMPLETE
 
     steps = engine.status_payload(host)["manual_steps"]
-    assert steps[0].startswith("HERMES_HOME=") and "gateway stop" in steps[0]
+    assert steps[0].startswith("SANA_HOME=") and "gateway stop" in steps[0]
     closing = steps[-1]
     assert closing.startswith("# ")
     assert "--restore" not in closing
@@ -165,7 +165,7 @@ def test_manual_rollback_steps_for_pre_stop_failure_still_include_close_guidance
     assert not any("systemctl" in s for s in steps)
     closing = steps[-1]
     assert closing.startswith("# ")
-    assert "hermes -p default gateway migrate --backends --restore" in closing
+    assert "sana -p default gateway migrate --backends --restore" in closing
     assert str(engine.manifest_path(home)) in closing
 
 

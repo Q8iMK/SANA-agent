@@ -18,7 +18,7 @@ def test_review_reasoning_tracks_voice_without_changing_session(tmp_path, monkey
             extra += ("    provider: custom\n    model: voice-model\n"
                       f"    base_url: {server.base_url}\n    api_key: sk-test-voice\n")
         home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=extra)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         parent = AIAgent(model="fake-model", provider="custom", base_url=server.base_url,
                          api_key="sk-test-main", quiet_mode=True, skip_context_files=True,
                          skip_memory=True, enabled_toolsets=["memory"],
@@ -90,7 +90,7 @@ def test_scheduled_review_keeps_effort_after_next_turn(tmp_path, monkeypatch, de
 
     with FakeLLMServer(default_text="done") as server:
         home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=_VOICE_OFF)
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         parent = AIAgent(model="fake-model", provider="custom", base_url=server.base_url,
                          api_key="sk-test-main", quiet_mode=True, skip_context_files=True,
                          skip_memory=True, enabled_toolsets=["memory"],
@@ -137,7 +137,7 @@ def test_scheduled_review_keeps_effort_after_next_turn(tmp_path, monkeypatch, de
 
 def _voice_parent(server, tmp_path, monkeypatch):
     home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=_VOICE_OFF)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return AIAgent(model="fake-model", provider="custom", base_url=server.base_url, api_key="sk-test-main",
                    quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"],
                    reasoning_config={"enabled": True, "effort": "high"})
@@ -253,7 +253,7 @@ def test_review_resends_the_turns_last_accepted_reasoning(tmp_path, monkeypatch,
     with FakeLLMServer(script) as server:
         home = write_hermes_home(tmp_path / "home", server.base_url, extra_config=(
             "auxiliary:\n  voice_chat:\n    reasoning_effort: " + ('""' if inherit else "high") + "\n"))
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         parent = AIAgent(model="fake-model", provider="custom", base_url=server.base_url, api_key="sk-test-main",
                          quiet_mode=True, skip_context_files=True, skip_memory=True, enabled_toolsets=["memory"],
                          reasoning_config=dict(session))

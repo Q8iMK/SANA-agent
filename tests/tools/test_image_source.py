@@ -25,7 +25,7 @@ CORRUPT_PNG = base64.b64decode(
 
 
 def _reload(monkeypatch, hermes_home: Path):
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     import tools.image_source as isrc
     importlib.reload(isrc)
     return isrc
@@ -219,7 +219,7 @@ class TestNonLocalBackendConfinement:
 
     @pytest.mark.asyncio
     async def test_desktop_upload_images_dir_host_read(self, tmp_path, monkeypatch):
-        """Desktop/clipboard uploads under ``HERMES_HOME/images`` are host-read.
+        """Desktop/clipboard uploads under ``SANA_HOME/images`` are host-read.
 
         Regression for #69575: uploads land in the flat top-level ``images/``
         dir (not ``cache/images``). Under a sandbox backend the vision resolver

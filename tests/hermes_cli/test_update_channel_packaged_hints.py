@@ -1,6 +1,6 @@
 """Behavior-contract tests for packaged Desktop channel refusal hints.
 
-Verifies `set_install_channel` and `hermes update --set-channel` output,
+Verifies `set_install_channel` and `sana update --set-channel` output,
 exit code 2, refusal prefix preservation, and zero `config.yaml` mutation
 across bundled Desktop Stable, Microsoft Store Stable, Canary, custom
 channel-build (preview, stable-branded, missing-identity, malformed),
@@ -22,9 +22,9 @@ from hermes_cli.update_channel import default_channel, set_install_channel
 
 
 def _hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -79,7 +79,7 @@ class TestPackagedChannelRefusalHints:
 
         message = str(exc.value)
         assert message.startswith("channels don't apply here; updates are owned by desktop-app\n")
-        assert "Hermes Agent Canary" in message
+        assert "SANA Agent Canary" in message
         assert "hermes-canary" in message
         assert "nightly preview builds" in message
         assert "https://hermes-assets.nousresearch.com/releases/canary/index.html" in message
@@ -154,7 +154,7 @@ class TestPackagedChannelRefusalHints:
         assert message.startswith("channels don't apply here; updates are owned by desktop-app\n")
         assert "Canary" in message
         assert "nightly preview builds" in message
-        assert "Hermes Agent Canary" in message
+        assert "SANA Agent Canary" in message
         assert "hermes-canary" in message
         assert "macOS/Windows" in message
         assert "Linux" in message
@@ -223,12 +223,12 @@ class TestPackagedChannelRefusalHints:
                     "channel": "r2-stable-rehearsal",
                     "identity": {
                         "token": "fedcba9876543210",
-                        "displayName": "Hermes Agent",
-                        "appId": "com.nousresearch.hermes-bundled",
+                        "displayName": "SANA Agent",
+                        "appId": "com.q8imk.sana-bundled",
                         "appNamePascal": "HermesBundled",
                         "artifactNamePascal": "HermesBundled",
                         "cliName": "hermes",
-                        "windowsExecutableName": "Hermes Agent",
+                        "windowsExecutableName": "SANA Agent",
                         "msixAppIdWithOrg": "NousResearch.HermesBundled",
                     },
                 },
@@ -585,7 +585,7 @@ class TestPackagedChannelRefusalHints:
 
 
 class TestPackagedChannelRefusalCLI:
-    """CLI preflight refusal path for `hermes update --set-channel` on packaged installs."""
+    """CLI preflight refusal path for `sana update --set-channel` on packaged installs."""
 
     @pytest.fixture(autouse=True)
     def _isolate_cli_preflight(self, monkeypatch, tmp_path):

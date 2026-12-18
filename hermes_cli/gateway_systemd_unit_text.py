@@ -70,7 +70,7 @@ Type={systemd_type}
 WorkingDirectory={u.working_dir}
 {env_lines}{u.extra_env}Environment="PATH={u.path}"
 
-Environment="HERMES_HOME={u.hermes_home}"
+Environment="SANA_HOME={u.hermes_home}"
 Environment="HERMES_SUPERVISED_CHILD=1"
 {u.bundled_env}Restart=always
 RestartSec=5
@@ -98,13 +98,13 @@ def repair_command_prefix(unit_path: Path) -> str | None:
 
     if unit_path != gw.get_systemd_unit_path(system=True):
         return None
-    if unit_path.name == "hermes-gateway.service":
+    if unit_path.name == "sana-gateway.service":
         return "sudo"
-    return shlex.join(("sudo", "env", f"HERMES_HOME={gw.get_hermes_home().resolve()}"))
+    return shlex.join(("sudo", "env", f"SANA_HOME={gw.get_hermes_home().resolve()}"))
 
 
 def repair_command(unit_path: Path, *args: str) -> str | None:
-    """``hermes gateway <args>`` as root for *unit_path* (``repair_command_prefix``); None when this
+    """``sana gateway <args>`` as root for *unit_path* (``repair_command_prefix``); None when this
     process does not select that unit."""
     prefix = repair_command_prefix(unit_path)
     return None if prefix is None else f"{prefix} {shlex.join(('hermes', 'gateway', *args))}"

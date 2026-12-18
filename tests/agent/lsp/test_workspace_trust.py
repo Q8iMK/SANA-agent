@@ -27,8 +27,8 @@ def _write(path, text: str = ""):
 
 
 def _hermes_side_tree(tmp_path, monkeypatch) -> str:
-    """``<HERMES_HOME>/lsp/node_modules`` with a JS TypeScript SDK and Vue 2.x; returns a launcher inside it."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    """``<SANA_HOME>/lsp/node_modules`` with a JS TypeScript SDK and Vue 2.x; returns a launcher inside it."""
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.delenv("VIRTUAL_ENV", raising=False)
     staging = tmp_path / "home" / "lsp" / "node_modules"
     _write(staging / "typescript" / "lib" / "typescript.js")
@@ -156,7 +156,7 @@ def test_only_operator_workspaces_and_listed_directories_are_trusted(tmp_path, m
         assert ("rust-analyzer", str(root)) not in handed
         assert shell_linted(root) == 0, root
 
-    # The workspace a surface points the session at is the operator's too (hermes -w, a Desktop project)...
+    # The workspace a surface points the session at is the operator's too (sana -w, a Desktop project)...
     monkeypatch.setenv("TERMINAL_CWD", str(sibling))
     assert shell_linted(sibling) == 2
     # ...but not one the model scheduled: a cron job's workdir or a kanban task's workspace...

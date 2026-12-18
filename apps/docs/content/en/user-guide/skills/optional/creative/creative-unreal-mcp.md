@@ -14,10 +14,10 @@ Automate Unreal Engine editor scenes, actors, and renders.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/creative/unreal-mcp` |
+| Source | Optional — install with `sana skills install official/creative/unreal-mcp` |
 | Path | `optional-skills/creative/unreal-mcp` |
 | Version | `1.0.0` |
-| Author | Hermes Agent |
+| Author | SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `unreal`, `unreal-engine`, `ue5`, `3d`, `mcp`, `scenes`, `cinematics`, `lighting`, `gamedev` |
@@ -84,7 +84,7 @@ writes the `mcp_servers.unreal-engine` HTTP entry and probes the live server
 for its tools. Run it while the editor + server are up so the probe sees the
 real surface. If the
 user changed port/path in Editor Preferences, edit the `url` in
-`~/.hermes/config.yaml` under `mcp_servers.unreal-engine` to match.
+`~/.sana/config.yaml` under `mcp_servers.unreal-engine` to match.
 
 Do NOT use `ModelContextProtocol.GenerateClientConfig` for Hermes — that
 writes `.mcp.json`-style files for Claude Code/Cursor/etc. Hermes connects
@@ -242,7 +242,7 @@ Load on demand; keep SKILL.md-level rules in mind throughout.
   hangs indefinitely, tell the user to check the editor for a dialog.
 - **Timeouts on long operations.** Hermes' per-call default is 120 s; asset
   imports, big level saves, and renders can exceed it. Raise
-  `mcp_servers.unreal-engine.timeout` in `~/.hermes/config.yaml` for
+  `mcp_servers.unreal-engine.timeout` in `~/.sana/config.yaml` for
   render/import-heavy sessions.
 - **Stale tool schemas.** After authoring/hot-reloading toolsets or enabling
   a plugin, run `ModelContextProtocol.RefreshTools` in the editor console

@@ -540,7 +540,7 @@ def test_a_home_registered_on_the_dashboards_client_gets_its_own_at_the_next_sta
 
 
 def test_dashboard_register_leaves_web_access_and_its_client_alone(portal):
-    """``hermes dashboard register`` updates the dashboard's own client only: Web Access's client,
+    """``sana dashboard register`` updates the dashboard's own client only: Web Access's client,
     its record and its next Start (which asks the Portal nothing for an unchanged callback) are
     untouched."""
     import argparse
@@ -706,7 +706,7 @@ def test_a_disabled_nous_plugin_keeps_nous_sign_in_off_the_webapp(portal, gatewa
 
 
 def test_a_webapp_without_a_web_access_client_signs_in_with_the_configured_one(portal, gateway_listeners, monkeypatch):
-    """A Webapp whose Nous sign-in was set up by hand (``hermes dashboard register`` for its address,
+    """A Webapp whose Nous sign-in was set up by hand (``sana dashboard register`` for its address,
     no Web Access Start) keeps signing in with ``HERMES_DASHBOARD_OAUTH_CLIENT_ID``."""
     import asyncio
 

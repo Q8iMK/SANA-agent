@@ -103,14 +103,14 @@ def test_host_terminal_resolver_applies_selected_profile_home_and_config(
         encoding="utf-8",
     )
     monkeypatch.setenv("HOME", str(current / "home"))
-    monkeypatch.setenv("HERMES_HOME", str(current))
+    monkeypatch.setenv("SANA_HOME", str(current))
     monkeypatch.setenv("HERMES_REAL_HOME", str(real_home))
     monkeypatch.setenv("TERMINAL_HOME_MODE", "profile")
     monkeypatch.setenv("OPENAI_API_KEY", "current-profile-secret")
 
     _argv, _cwd, env, _shell_name = web_host_terminal.resolve_argv(home=target)
 
-    assert env["HERMES_HOME"] == str(target)
+    assert env["SANA_HOME"] == str(target)
     assert env["HOME"] == str(target / "home")
     assert env["TERMINAL_HOME_MODE"] == "profile"
     assert "OPENAI_API_KEY" not in env

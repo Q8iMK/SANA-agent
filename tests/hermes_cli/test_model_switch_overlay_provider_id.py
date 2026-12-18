@@ -40,7 +40,7 @@ def _switch(provider):
 
 
 def test_switching_to_an_overlay_provider_saves_its_own_id(overlay_provider):
-    (Path(os.environ["HERMES_HOME"]) / ".env").write_text("ZZ_COPILOT_TOKEN=test-token\n")
+    (Path(os.environ["SANA_HOME"]) / ".env").write_text("ZZ_COPILOT_TOKEN=test-token\n")
     from hermes_cli.model_switch import model_selection_config_updates
 
     for requested in (overlay_provider, "zz-github-copilot"):

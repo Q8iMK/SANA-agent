@@ -15,7 +15,7 @@ both through the production code into ``tests/fixtures/prompt_surface/``, which 
     python scripts/ci/prompt_surface.py render            # regenerate the committed snapshot
     python scripts/ci/prompt_surface.py diff BASE HEAD --output FILE   # Markdown summary
 
-``render`` runs in a throwaway ``HERMES_HOME`` (stock config, bundled skills synced) with the clock,
+``render`` runs in a throwaway ``SANA_HOME`` (stock config, bundled skills synced) with the clock,
 host OS, network, tool availability and machine paths pinned, so a laptop and the CI runner produce
 the same bytes. ``diff`` is stdlib-only: the PR job runs it on two snapshot directories.
 """
@@ -122,13 +122,13 @@ class _ImportFailures(logging.Handler):
 def _scrub(text: str, home: Path) -> str:
     import platform as _platform
     for raw, token in sorted({
-        str(home / ".hermes"): "<HERMES_HOME>",
+        str(home / ".sana"): "<SANA_HOME>",
         str(home): "<HOME>",
         f"{_platform.system()} ({_platform.release()})": "<HOST_OS>",
     }.items(), key=lambda kv: -len(kv[0])):
         text = text.replace(raw, token)
     # A scrubbed path's tail uses the host separator; render it POSIX so every host matches.
-    return re.sub(r"<(?:HERMES_HOME|HOME)>[^\s\"'`]*", lambda m: m.group(0).replace("\\", "/"), text)
+    return re.sub(r"<(?:SANA_HOME|HOME)>[^\s\"'`]*", lambda m: m.group(0).replace("\\", "/"), text)
 
 
 def _scrub_obj(obj, home: Path):
@@ -230,7 +230,7 @@ def render(out: Path) -> int:
         home.mkdir()
         staging = Path(tmp) / "out"
         env = {
-            "PATH": os.environ.get("PATH", ""), "HOME": str(home), "HERMES_HOME": str(home / ".hermes"),
+            "PATH": os.environ.get("PATH", ""), "HOME": str(home), "SANA_HOME": str(home / ".sana"),
             "TZ": "UTC", "LANG": "C.UTF-8", "PYTHONHASHSEED": "0", "PYTHONPATH": str(ROOT),
             "TMPDIR": tmp, "PYTHONDONTWRITEBYTECODE": "1",
             # Windows resolves ``Path.home()`` from USERPROFILE, never HOME.

@@ -3,7 +3,7 @@ title: ImageGen
 repo: https://github.com/phdigital01/imagegen-hermes
 sha: cd4c21f141e48e73301fdcbf4b3a8d118b410464
 description: >-
-  Image studio for Hermes Desktop: generate, compose from references, edit and
+  Image studio for SANA Desktop: generate, compose from references, edit and
   upscale across FAL, Nous Portal, Magnific, Vertex AI, the Hermes image providers and a local
   image server of your own, with
   a guided prompt builder, campaign grids, a gallery and a local monthly budget.

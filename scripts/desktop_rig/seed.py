@@ -32,8 +32,8 @@ telemetry:
 
 
 def home_dirs(root: Path) -> dict[str, Path]:
-    """The per-process isolation dirs: HOME, HERMES_HOME, XDG config/state/runtime, gateway locks."""
-    dirs = {"home": root / "home", "hermes_home": root / "home" / ".hermes", "xdg_config": root / "xdg",
+    """The per-process isolation dirs: HOME, SANA_HOME, XDG config/state/runtime, gateway locks."""
+    dirs = {"home": root / "home", "hermes_home": root / "home" / ".sana", "xdg_config": root / "xdg",
             "xdg_state": root / "state", "xdg_runtime": root / "run", "locks": root / "locks"}
     for path in dirs.values():
         path.mkdir(parents=True, exist_ok=True)
@@ -43,7 +43,7 @@ def home_dirs(root: Path) -> dict[str, Path]:
 
 def isolated_env(dirs: dict[str, Path], runtime_dir: Path) -> dict[str, str]:
     return {
-        "HOME": str(dirs["home"]), "HERMES_HOME": str(dirs["hermes_home"]),
+        "HOME": str(dirs["home"]), "SANA_HOME": str(dirs["hermes_home"]),
         "XDG_CONFIG_HOME": str(dirs["xdg_config"]), "XDG_STATE_HOME": str(dirs["xdg_state"]),
         "XDG_RUNTIME_DIR": str(dirs["xdg_runtime"]), "HERMES_GATEWAY_LOCK_DIR": str(dirs["locks"]),
         # PM's tool store stays the real one: a fake home must not re-download node/uv/python.
@@ -73,8 +73,8 @@ def seed_app_user_data(user_data: Path, machines: list[dict], size: tuple[int, i
 def link_install_record(hermes_home: Path, tree: Path) -> None:
     """Point the fake home at *tree*'s own PM install record.
 
-    Desktop's "Desktop app" row runs ``<tree>/.hermes/bin/hermes --version`` with the app's
-    HERMES_HOME, and the launcher looks up ``<HERMES_HOME>/installs/<key>`` for the committed
+    Desktop's "Desktop app" row runs ``<tree>/.sana/bin/sana --version`` with the app's
+    SANA_HOME, and the launcher looks up ``<SANA_HOME>/installs/<key>`` for the committed
     env; a fake home has none, so the launcher exits ("no dependency environment is committed")
     and the row reads "Version unavailable". The record is the tree's own (the rig activated it),
     never another checkout's.

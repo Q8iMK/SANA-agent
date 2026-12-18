@@ -145,7 +145,7 @@ const status: DisplayStatus = {
   missing: [],
   pid: 42,
   profile: 'default',
-  profile_key: '/synthetic/agent/.hermes',
+  profile_key: '/synthetic/agent/.sana',
   running: true,
   socket: '/synthetic/runtime/rfb.sock',
   supported: true

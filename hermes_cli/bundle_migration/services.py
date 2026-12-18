@@ -27,11 +27,11 @@ from hermes_cli.bundle_migration.launchers import (
 from hermes_cli.bundle_migration.models import SourceServiceRef
 
 _WIN_SET_ENV_RE = re.compile(
-    r"""^\s*(?:set\s+)?"?HERMES_HOME\s*=\s*([^"\r\n]+)"?\s*$""",
+    r"""^\s*(?:set\s+)?"?SANA_HOME\s*=\s*([^"\r\n]+)"?\s*$""",
     re.IGNORECASE | re.MULTILINE,
 )
 _WIN_VBS_ENV_RE = re.compile(
-    r"""HERMES_HOME["']?\s*\)\s*=\s*"((?:""|[^"\r\n])+)" """,
+    r"""SANA_HOME["']?\s*\)\s*=\s*"((?:""|[^"\r\n])+)" """,
     re.IGNORECASE | re.VERBOSE,
 )
 _WIN_VBS_TARGET_RE = re.compile(
@@ -98,7 +98,7 @@ def _service_account_home(platform: str) -> Path:
 def _native_default_home(platform: str | None = None) -> Path:
     """Platform-native default Hermes home matching ``hermes_constants.account_default_hermes_home``."""
     plat = platform or sys.platform
-    suffix = os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
+    suffix = os.environ.get("SANA_DATA_DIR_SUFFIX", "")
     if plat == "win32":
         local_appdata = os.environ.get("LOCALAPPDATA", "").strip()
         if local_appdata:
@@ -106,7 +106,7 @@ def _native_default_home(platform: str | None = None) -> Path:
         userprofile = os.environ.get("USERPROFILE", "").strip()
         base = Path(userprofile) if userprofile else _service_account_home("win32")
         return base / "AppData" / "Local" / ("hermes" + suffix)
-    return _service_account_home(plat) / (".hermes" + suffix)
+    return _service_account_home(plat) / (".sana" + suffix)
 
 
 def _windows_startup_dir() -> Path | None:
@@ -142,7 +142,7 @@ def _service_belongs_to_home(service_home: Path | None, hermes_home: Path, *, pl
     allowed = _allowed_home_keys(hermes_home)
     if service_home is not None:
         return _norm_path_key(service_home) in allowed
-    # When a service omits HERMES_HOME, the OS launches it against the account's native default root.
+    # When a service omits SANA_HOME, the OS launches it against the account's native default root.
     return _norm_path_key(_native_default_home(platform)) in allowed
 
 
@@ -179,7 +179,7 @@ def _parse_windows_startup_target(text: str) -> str | None:
 
 
 def _home_from_gateway_service_path(raw_launcher: str) -> Path | None:
-    """Infer the owning ``HERMES_HOME`` from ``<home>/gateway-service/<launcher>.{vbs,cmd}``."""
+    """Infer the owning ``SANA_HOME`` from ``<home>/gateway-service/<launcher>.{vbs,cmd}``."""
     if "\\" in raw_launcher or re.match(r"^[A-Za-z]:[/\\]", raw_launcher):
         win_p = PureWindowsPath(raw_launcher)
         if win_p.parent.name.lower() == "gateway-service" and str(win_p.parent.parent):
@@ -354,7 +354,7 @@ def _find_foreign_systemd_service(
     else:
         xdg = os.environ.get("XDG_CONFIG_HOME", "").strip()
         unit_dir = (Path(xdg) if xdg else _service_account_home("linux") / ".config") / "systemd" / "user"
-    unit_path = unit_dir / (f"hermes-gateway-{suffix}.service" if suffix else "hermes-gateway.service")
+    unit_path = unit_dir / (f"sana-gateway-{suffix}.service" if suffix else "sana-gateway.service")
     if not (unit_path.exists() or unit_path.is_symlink()):
         return None
     try:
@@ -369,7 +369,7 @@ def _find_foreign_launchd_service(suffix: str, *, expected_key: str) -> tuple[Pa
         _service_account_home("darwin")
         / "Library"
         / "LaunchAgents"
-        / (f"ai.hermes.gateway-{suffix}.plist" if suffix else "ai.hermes.gateway.plist")
+        / (f"ai.sana.gateway-{suffix}.plist" if suffix else "ai.sana.gateway.plist")
     )
     if not (plist_path.exists() or plist_path.is_symlink()):
         return None
@@ -436,7 +436,7 @@ def find_foreign_target_service(
 
 
 def _parse_systemd_hermes_home(unit_text: str) -> Path | None:
-    """Extract ``HERMES_HOME`` (or ``$HOME/.hermes``) declared in a systemd unit file."""
+    """Extract ``SANA_HOME`` (or ``$HOME/.sana``) declared in a systemd unit file."""
     found_home: str | None = None
     for raw_line in unit_text.splitlines():
         line = raw_line.strip()
@@ -454,12 +454,12 @@ def _parse_systemd_hermes_home(unit_text: str) -> Path | None:
                 continue
             key, val = item.split("=", 1)
             val = val.strip()
-            if key == "HERMES_HOME" and val:
+            if key == "SANA_HOME" and val:
                 return Path(os.path.expanduser(val))
             if key == "HOME" and val and found_home is None:
                 found_home = val
     if found_home:
-        return Path(os.path.expanduser(found_home)) / ".hermes"
+        return Path(os.path.expanduser(found_home)) / ".sana"
     return None
 
 
@@ -467,12 +467,12 @@ def _parse_launchd_hermes_home(data: dict) -> Path | None:
     env_vars = data.get("EnvironmentVariables")
     if not isinstance(env_vars, dict):
         return None
-    raw_hh = env_vars.get("HERMES_HOME")
+    raw_hh = env_vars.get("SANA_HOME")
     if isinstance(raw_hh, str) and raw_hh.strip():
         return Path(os.path.expanduser(raw_hh.strip()))
     raw_home = env_vars.get("HOME")
     if isinstance(raw_home, str) and raw_home.strip():
-        return Path(os.path.expanduser(raw_home.strip())) / ".hermes"
+        return Path(os.path.expanduser(raw_home.strip())) / ".sana"
     return None
 
 
@@ -562,7 +562,7 @@ def _discover_systemd_services(
         if not unit_dir.is_dir():
             continue
         try:
-            entries = sorted(unit_dir.glob("hermes-gateway*.service"))
+            entries = sorted(unit_dir.glob("sana-gateway*.service"))
         except OSError:
             continue
         for unit_path in entries:
@@ -582,7 +582,7 @@ def _discover_systemd_services(
             if not _service_belongs_to_home(service_home, hermes_home):
                 has_foreign = True
                 continue
-            profile = _resolve_service_profile(service_home, hermes_home, unit_path.name, ("hermes-gateway",))
+            profile = _resolve_service_profile(service_home, hermes_home, unit_path.name, ("sana-gateway",))
             found.append(
                 SourceServiceRef(
                     kind=kind,  # type: ignore[arg-type]
@@ -750,10 +750,10 @@ def _discover_launchd_services(
         if not _service_belongs_to_home(service_home, hermes_home):
             has_foreign = True
             continue
-        is_gateway = label.startswith(("ai.hermes.gateway", "io.nousresearch.hermes-agent.gateway"))
+        is_gateway = label.startswith(("ai.sana.gateway", "io.nousresearch.hermes-agent.gateway"))
         if is_gateway:
             profile = _resolve_service_profile(
-                service_home, hermes_home, label, ("ai.hermes.gateway", "io.nousresearch.hermes-agent.gateway")
+                service_home, hermes_home, label, ("ai.sana.gateway", "io.nousresearch.hermes-agent.gateway")
             )
             found.append(
                 SourceServiceRef(

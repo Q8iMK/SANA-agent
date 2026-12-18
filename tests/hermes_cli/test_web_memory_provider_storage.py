@@ -229,7 +229,7 @@ def test_a_parked_provider_says_plugins_disabled_turned_it_off(client):
     assert resp.status_code == 503
     detail = resp.json()["detail"]
     assert "plugins.disabled" in detail, detail
-    assert f"`hermes -p default plugins enable ownprov` with HERMES_HOME set to {get_hermes_home()}." in detail, detail
+    assert f"`sana -p default plugins enable ownprov` with SANA_HOME set to {get_hermes_home()}." in detail, detail
     assert "external memory is off" in detail, detail
 
 
@@ -267,7 +267,7 @@ def test_a_secondary_profile_panel_names_that_profile_and_its_refused_save_chang
 
     assert got.status_code == put.status_code == 503, (got.text, put.text)
     for detail in (got.json()["detail"], put.json()["detail"]):
-        assert f"`hermes plugins enable ownprov` with HERMES_HOME set to {work_home}." in detail, detail
+        assert f"`sana plugins enable ownprov` with SANA_HOME set to {work_home}." in detail, detail
         assert "external memory is off" not in detail, detail
     assert (work_home / "config.yaml").read_bytes() == work_config  # no switch to ownprov
     assert (work_home / "ownprov.json").read_text(encoding="utf-8") == "{}"
@@ -278,7 +278,7 @@ def test_a_secondary_profile_panel_names_that_profile_and_its_refused_save_chang
 
 
 _NATIVE, _NATIVE_WORK, _CUSTOM, _CUSTOM_WORK, _LOOSE = (
-    ".hermes", ".hermes/profiles/work", "custom", "custom/profiles/work", ".hermes/loose-home")
+    ".sana", ".sana/profiles/work", "custom", "custom/profiles/work", ".sana/loose-home")
 
 
 def run_enable_command_case(tmp_path, monkeypatch, inspected, launch, shell, sticky):
@@ -302,7 +302,7 @@ def run_enable_command_case(tmp_path, monkeypatch, inspected, launch, shell, sti
     if sticky:
         for root in (_NATIVE, _CUSTOM):
             (tmp_path / root / "active_profile").write_text(f"{sticky}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / launch))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / launch))
     token = set_hermes_home_override(tmp_path / inspected)
     try:
         notice = parked_provider_notice("ownprov")
@@ -311,13 +311,13 @@ def run_enable_command_case(tmp_path, monkeypatch, inspected, launch, shell, sti
     assert "external memory is off" in notice, notice
     before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
 
-    # A shell somewhere else follows the notice: its own HERMES_HOME (or none), with HERMES_HOME set when told to.
+    # A shell somewhere else follows the notice: its own SANA_HOME (or none), with SANA_HOME set when told to.
     repo = Path(__file__).resolve().parents[2]
     env = hermes_child_env(lambda k: not k.startswith("HERMES_"))
-    env.update(HOME=str(tmp_path), PYTHONPATH=str(repo), **({"HERMES_HOME": str(tmp_path / shell)} if shell else {}))
-    told = re.search(r"with HERMES_HOME set to (.+)\.$", notice)
+    env.update(HOME=str(tmp_path), PYTHONPATH=str(repo), **({"SANA_HOME": str(tmp_path / shell)} if shell else {}))
+    told = re.search(r"with SANA_HOME set to (.+)\.$", notice)
     if told:
-        env["HERMES_HOME"] = told.group(1)
+        env["SANA_HOME"] = told.group(1)
     command = re.search(r"`hermes (.+?)`", notice).group(1).split()
     run = subprocess.run([sys.executable, "-m", "tests.hermes_cli.parked_provider_cli", *command], cwd=repo, env=env,
                          capture_output=True, text=True, timeout=120, check=False)

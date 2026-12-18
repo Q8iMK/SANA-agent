@@ -97,14 +97,14 @@ export const deRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        'Ändere Einstellungen unter Einstellungen oder bearbeite config.yaml mit `hermes config edit` auf dem verbundenen Rechner.',
+        'Ändere Einstellungen unter Einstellungen oder bearbeite config.yaml mit `sana config edit` auf dem verbundenen Rechner.',
       saveLegacyRefused:
         'Nicht gespeichert: Hermes auf diesem Rechner kann keine geschwärzte, benannte oder Nicht-JSON-Kopie exportieren. Aktualisiere Hermes oder führe /save ohne Optionen aus, um rohes JSON auf dem verbundenen Rechner zu schreiben.',
       savedOnHost: (path: string) => `Auf dem verbundenen Rechner gespeichert: ${path}`,
       exportRemote:
-        '/export packt einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `hermes profile export` auf dem verbundenen Rechner aus.',
+        '/export packt einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `sana profile export` auf dem verbundenen Rechner aus.',
       importRemote:
-        '/import installiert einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `hermes profile import <archive>` auf dem verbundenen Rechner aus.',
+        '/import installiert einen Agenten auf dem verbundenen Rechner, und das ist nicht dieser Rechner. Führe `sana profile import <archive>` auf dem verbundenen Rechner aus.',
       historyHermes: 'Agent',
       checkpointsDisabled:
         'Checkpoints sind für diesen Chat nicht aktiviert (checkpoints.enabled in config.yaml setzen).',
@@ -555,7 +555,7 @@ export const deRedesign: RedesignOverlay = {
     failedImport: 'Agent konnte nicht importiert werden',
     failedExport: 'Agent konnte nicht exportiert werden',
     exportNeedsHost: name =>
-      `Der Browser kann kein Agentenarchiv speichern. Führe auf dem Rechner mit Hermes aus: hermes profile export ${name}`,
+      `Der Browser kann kein Agentenarchiv speichern. Führe auf dem Rechner mit Hermes aus: sana profile export ${name}`,
     allProfiles: 'Alle Agenten',
     showAllProfiles: 'Alle Agenten anzeigen',
     manageProfiles: 'Agenten verwalten…',
@@ -770,7 +770,7 @@ export const deRedesign: RedesignOverlay = {
     setupChoiceDesc:
       'Verbinden Sie diese App mit einem Rechner, auf dem Hermes bereits läuft, oder installieren Sie Hermes lokal auf diesem Computer.',
     remoteSetupDesc:
-      'Geben Sie die URL Ihres Rechners ein. Hermes Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
+      'Geben Sie die URL Ihres Rechners ein. SANA Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
     remoteUrlTitle: 'Rechner-URL',
     remoteUrlDesc:
       'Verwenden Sie die Basis-URL von Hermes auf dem Rechner, bei Remote-Rechnern einschließlich https://.',
@@ -879,7 +879,7 @@ export const deRedesign: RedesignOverlay = {
         'Die Freigabe ist abgelaufen — der Befehl wurde nicht ausgeführt. Bitten Sie den Agenten, es erneut zu versuchen, oder erhöhen Sie das Limit unter Einstellungen → Sicherheit → Freigabe-Timeout.',
       allowSession: 'Für diesen Chat erlauben',
       alwaysDescription: pattern =>
-        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.hermes/config.yaml). Der Agent fragt bei solchen Befehlen nicht mehr nach – weder in diesem noch in zukünftigen Chats.`
+        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.sana/config.yaml). Der Agent fragt bei solchen Befehlen nicht mehr nach – weder in diesem noch in zukünftigen Chats.`
     },
     clarify: {
       gatewayDisconnected: 'Hermes ist nicht verbunden'
@@ -986,7 +986,7 @@ export const deRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'Hermes auf diesem Rechner benötigt ein Update für die Einrichtung ohne Chat. Führen Sie auf dem Rechner hermes update aus, starten Sie Hermes neu und versuchen Sie es erneut. Ihre Chats bleiben unverändert.'
+        'Hermes auf diesem Rechner benötigt ein Update für die Einrichtung ohne Chat. Führen Sie auf dem Rechner sana update aus, starten Sie Hermes neu und versuchen Sie es erneut. Ihre Chats bleiben unverändert.'
     },
     intro: {
       greeting: 'Hallo, ich bin Ihr Agent.'

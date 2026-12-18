@@ -1,10 +1,10 @@
-"""Regression tests for _apply_profile_override HERMES_HOME guard (issue #22502).
+"""Regression tests for _apply_profile_override SANA_HOME guard (issue #22502).
 
-When HERMES_HOME is set to the hermes root (e.g. systemd hardcodes
-HERMES_HOME=/root/.hermes), _apply_profile_override must still read
-active_profile and update HERMES_HOME to the profile directory.
+When SANA_HOME is set to the hermes root (e.g. systemd hardcodes
+SANA_HOME=/root/.sana), _apply_profile_override must still read
+active_profile and update SANA_HOME to the profile directory.
 
-When HERMES_HOME is already a profile directory (.../profiles/<name>),
+When SANA_HOME is already a profile directory (.../profiles/<name>),
 _apply_profile_override must trust it and return without re-reading
 active_profile (child-process inheritance contract).
 """
@@ -21,7 +21,7 @@ from tests.fixtures.child_env import hermes_child_env
 
 @pytest.fixture(autouse=True)
 def _platform_home(tmp_path, monkeypatch):
-    monkeypatch.setattr("hermes_constants._get_platform_default_hermes_home", lambda: tmp_path / ".hermes")
+    monkeypatch.setattr("hermes_constants._get_platform_default_hermes_home", lambda: tmp_path / ".sana")
 
 
 def _run_apply_profile_override(
@@ -31,10 +31,10 @@ def _run_apply_profile_override(
 ):
     """Run _apply_profile_override in isolation.
 
-    Returns the value of os.environ["HERMES_HOME"] after the call,
+    Returns the value of os.environ["SANA_HOME"] after the call,
     or None if unset.
     """
-    hermes_root = tmp_path / ".hermes"
+    hermes_root = tmp_path / ".sana"
     hermes_root.mkdir(parents=True, exist_ok=True)
 
     if active_profile is not None:
@@ -47,9 +47,9 @@ def _run_apply_profile_override(
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     if hermes_home is not None:
-        monkeypatch.setenv("HERMES_HOME", hermes_home)
+        monkeypatch.setenv("SANA_HOME", hermes_home)
     else:
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("SANA_HOME", raising=False)
 
     monkeypatch.setattr(sys, "argv", argv or ["hermes", "gateway", "start"])
 
@@ -69,7 +69,7 @@ def _run_apply_profile_override(
     from hermes_cli.main import _apply_profile_override
     _apply_profile_override()
 
-    return os.environ.get("HERMES_HOME")
+    return os.environ.get("SANA_HOME")
 
 
 @pytest.mark.parametrize("argv", [
@@ -126,7 +126,7 @@ def test_broken_profile_lookup_ignored_when_no_profile_requested(
 def test_missing_sticky_profile_allows_recovery_commands(
     tmp_path, monkeypatch, capsys, argv, exported_home,
 ):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     result = _run_apply_profile_override(
         tmp_path, monkeypatch, hermes_home=str(root) if exported_home else None,
         active_profile="ray",
@@ -158,32 +158,32 @@ def test_missing_profile_still_blocks_other_or_explicit_commands(
 ):
     with pytest.raises(SystemExit) as exc:
         _run_apply_profile_override(
-            tmp_path, monkeypatch, hermes_home=str(tmp_path / ".hermes"),
+            tmp_path, monkeypatch, hermes_home=str(tmp_path / ".sana"),
             active_profile="ray", create_active_profile=False, argv=argv,
         )
     assert exc.value.code == 1
-    assert ("hermes profile use default" in capsys.readouterr().err) is expect_hint
+    assert ("sana profile use default" in capsys.readouterr().err) is expect_hint
 
 
 class TestApplyProfileOverrideHermesHomeGuard:
     """Regression guard for issue #22502.
 
-    Verifies that HERMES_HOME pointing to the hermes root does NOT suppress
-    the active_profile check, while HERMES_HOME already pointing to a
+    Verifies that SANA_HOME pointing to the hermes root does NOT suppress
+    the active_profile check, while SANA_HOME already pointing to a
     profile directory IS trusted as-is.
     """
 
     def test_hermes_home_at_root_with_active_profile_is_redirected(
         self, tmp_path, monkeypatch
     ):
-        """HERMES_HOME=/root/.hermes + active_profile=coder must redirect
-        HERMES_HOME to .../profiles/coder.
+        """SANA_HOME=/root/.sana + active_profile=coder must redirect
+        SANA_HOME to .../profiles/coder.
 
-        Bug scenario from #22502: systemd sets HERMES_HOME to the hermes root
-        and the user switches to a profile via `hermes profile use`.
+        Bug scenario from #22502: systemd sets SANA_HOME to the hermes root
+        and the user switches to a profile via `sana profile use`.
         Before the fix, the guard returned early and active_profile was ignored.
         """
-        hermes_root = tmp_path / ".hermes"
+        hermes_root = tmp_path / ".sana"
         hermes_root.mkdir(parents=True, exist_ok=True)
 
         result = _run_apply_profile_override(
@@ -193,18 +193,18 @@ class TestApplyProfileOverrideHermesHomeGuard:
             active_profile="coder",
         )
 
-        assert result is not None, "HERMES_HOME must be set after profile redirect"
+        assert result is not None, "SANA_HOME must be set after profile redirect"
         assert "profiles" in result, (
-            f"Expected HERMES_HOME to point into profiles/ dir, got: {result!r}"
+            f"Expected SANA_HOME to point into profiles/ dir, got: {result!r}"
         )
         assert result.endswith("coder"), (
-            f"Expected HERMES_HOME to end with 'coder', got: {result!r}"
+            f"Expected SANA_HOME to end with 'coder', got: {result!r}"
         )
 
     @pytest.mark.parametrize("custom_root", [False, True])
     def test_profile_home_spelled_with_dotdot_is_trusted_as_is(self, tmp_path, monkeypatch, custom_root):
         """<root>/profiles/x/../w is the profile w: the root's sticky active_profile does not re-home it."""
-        root = tmp_path / "deployment" if custom_root else tmp_path / ".hermes"
+        root = tmp_path / "deployment" if custom_root else tmp_path / ".sana"
         for name in ("x", "w", "coder"):
             (root / "profiles" / name).mkdir(parents=True)
             (root / "profiles" / name / "config.yaml").write_text("{}\n", encoding="utf-8")
@@ -224,15 +224,15 @@ class TestApplyProfileOverrideHermesHomeGuard:
         """sudo elias ... should resolve `-p elias` under SUDO_USER, not root."""
         root_home = tmp_path / "root"
         user_home = tmp_path / "home" / "hermes"
-        profile_dir = user_home / ".hermes" / "profiles" / "elias"
+        profile_dir = user_home / ".sana" / "profiles" / "elias"
         profile_dir.mkdir(parents=True, exist_ok=True)
         (profile_dir / "config.yaml").write_text(
             "{}\n", encoding="utf-8")  # identity marker: a bare dir does not resolve
-        (root_home / ".hermes").mkdir(parents=True, exist_ok=True)
+        (root_home / ".sana").mkdir(parents=True, exist_ok=True)
 
         monkeypatch.setattr(Path, "home", lambda: root_home)
         monkeypatch.setenv("SUDO_USER", "hermes")
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("SANA_HOME", raising=False)
         monkeypatch.setattr(os, "geteuid", lambda: 0, raising=False)
         monkeypatch.setattr(sys, "argv", ["hermes", "-p", "elias", "gateway", "install", "--system"])
 
@@ -243,10 +243,10 @@ class TestApplyProfileOverrideHermesHomeGuard:
         from hermes_cli.main import _apply_profile_override, _resolve_sudo_user_profile_env
         _apply_profile_override()
 
-        assert os.environ.get("HERMES_HOME") == str(profile_dir)
+        assert os.environ.get("SANA_HOME") == str(profile_dir)
         assert sys.argv == ["hermes", "gateway", "install", "--system"]
         # Same identity gate as ``-p`` without sudo: a marker-less shell is not a profile.
-        (user_home / ".hermes" / "profiles" / "ghost" / "cron").mkdir(parents=True)
+        (user_home / ".sana" / "profiles" / "ghost" / "cron").mkdir(parents=True)
         assert _resolve_sudo_user_profile_env("ghost") is None
 
 
@@ -256,7 +256,7 @@ class TestSupervisedChildIgnoresStickyProfile:
     """The reserved default gateway s6 slot must not follow active_profile.
 
     Inside the Docker s6 image the ``gateway-default`` service slot runs a
-    bare ``hermes gateway run`` (no ``-p``) to mean "the root HERMES_HOME
+    bare ``sana gateway run`` (no ``-p``) to mean "the root SANA_HOME
     profile". The run-script exports ``HERMES_S6_SUPERVISED_CHILD=1``.
     Without a guard, ``_apply_profile_override`` would read the sticky
     ``active_profile`` file (set by e.g. the dashboard profile switcher) and
@@ -268,7 +268,7 @@ class TestSupervisedChildIgnoresStickyProfile:
     def test_non_supervised_run_still_follows_active_profile(
         self, tmp_path, monkeypatch
     ):
-        """Without the sentinel, a normal `hermes gateway run` still honors
+        """Without the sentinel, a normal `sana gateway run` still honors
         active_profile — the guard is scoped strictly to supervised children."""
         result = _run_apply_profile_override(
             tmp_path,
@@ -285,7 +285,7 @@ class TestSupervisedChildIgnoresStickyProfile:
         """A supervised named-profile slot passes ``-p <name>`` explicitly;
         that must still resolve (the sentinel guard only skips the sticky
         active_profile fallback, never an explicit flag)."""
-        hermes_root = tmp_path / ".hermes"
+        hermes_root = tmp_path / ".sana"
         hermes_root.mkdir(parents=True, exist_ok=True)
         (hermes_root / "active_profile").write_text("briefer", encoding="utf-8")
         for name in ("briefer", "coder"):
@@ -294,14 +294,14 @@ class TestSupervisedChildIgnoresStickyProfile:
                 "{}\n", encoding="utf-8")  # identity marker
 
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
-        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.delenv("SANA_HOME", raising=False)
         monkeypatch.setenv("HERMES_S6_SUPERVISED_CHILD", "1")
         monkeypatch.setattr(sys, "argv", ["hermes", "-p", "coder", "gateway", "run"])
 
         from hermes_cli.main import _apply_profile_override
         _apply_profile_override()
 
-        result = os.environ.get("HERMES_HOME")
+        result = os.environ.get("SANA_HOME")
         assert result is not None
         assert result.endswith("coder")
 
@@ -311,7 +311,7 @@ class TestGeneralizedSupervisorMarkers:
     """Regression tests for issue #74872.
 
     A systemd/launchd/Scheduled-Task supervised gateway launch pins its
-    profile identity via the unit's HERMES_HOME (root home for the default
+    profile identity via the unit's SANA_HOME (root home for the default
     profile). It must NEVER follow the sticky ``active_profile`` file —
     otherwise the default-profile gateway silently assumes another profile's
     identity (logs + Telegram bot token) and double-polls that profile's
@@ -321,14 +321,14 @@ class TestGeneralizedSupervisorMarkers:
     """
 
     def _root_home(self, tmp_path):
-        hermes_root = tmp_path / ".hermes"
+        hermes_root = tmp_path / ".sana"
         hermes_root.mkdir(parents=True, exist_ok=True)
         return hermes_root
 
     def test_supervised_child_marker_skips_active_profile(
         self, tmp_path, monkeypatch
     ):
-        """HERMES_SUPERVISED_CHILD=1 + root HERMES_HOME must keep the
+        """HERMES_SUPERVISED_CHILD=1 + root SANA_HOME must keep the
         default profile's home even when active_profile names another
         profile (the #74872 identity-assumption vector)."""
         hermes_root = self._root_home(tmp_path)
@@ -413,7 +413,7 @@ class TestGeneralizedSupervisorMarkers:
     ):
         """The generated systemd unit must carry the marker so fresh installs
         are protected without relying on the INVOCATION_ID heuristic."""
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
         (tmp_path / "home").mkdir()
         from hermes_cli.gateway import generate_systemd_unit
 
@@ -423,7 +423,7 @@ class TestGeneralizedSupervisorMarkers:
     def test_generated_launchd_plist_exports_supervised_marker(
         self, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
         (tmp_path / "home").mkdir()
         from hermes_cli.gateway import generate_launchd_plist
 
@@ -440,7 +440,7 @@ class TestS6ContainerGatewayRun:
         self, tmp_path, monkeypatch
     ):
         monkeypatch.setattr("hermes_cli.service_manager._s6_running", lambda: True)
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".sana"
         result = _run_apply_profile_override(
             tmp_path, monkeypatch, hermes_home=str(root), active_profile="coder",
             argv=["hermes", "gateway", "run"],
@@ -451,7 +451,7 @@ class TestS6ContainerGatewayRun:
         self, tmp_path, monkeypatch
     ):
         monkeypatch.setattr("hermes_cli.service_manager._s6_running", lambda: True)
-        root = tmp_path / ".hermes"
+        root = tmp_path / ".sana"
         for argv in (["hermes", "gateway", "run", "--no-supervise"], ["hermes", "chat"]):
             result = _run_apply_profile_override(
                 tmp_path, monkeypatch, hermes_home=str(root), active_profile="coder", argv=argv,
@@ -464,12 +464,12 @@ def test_module_entry_keeps_an_explicit_default_profile_over_the_sticky_one(tmp_
     home while active_profile names another profile: a second import of the module must not re-read
     the stripped argv and fall to the sticky profile."""
     import subprocess
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "work").mkdir(parents=True)
     (root / "profiles" / "work" / "config.yaml").write_text("{}\n", encoding="utf-8")
     (root / "active_profile").write_text("work\n", encoding="utf-8")
     env = hermes_child_env(lambda k: not k.startswith("HERMES_"))
-    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), HERMES_HOME=str(root),
+    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path), SANA_HOME=str(root),
                PYTHONPATH=str(Path(__file__).resolve().parents[2]))
 
     out = subprocess.run([sys.executable, "-m", "hermes_cli.main", "--profile", "default", "config", "path"],

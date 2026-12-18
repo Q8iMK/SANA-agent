@@ -11,7 +11,7 @@ Refs #145171 (EP-2, EP-3). A standalone ``hermes serve`` with ``dashboard.sessio
 The control cell proves the same observables for a turn the gateway's own ``/api/ws`` admits. The
 ``legacy`` cell proves the opt-out (``dashboard.sessions: legacy``) still runs the turn in serve's own
 process, and an old Desktop shell's own pool backend keeps the in-process dispatcher. Real processes: a
-``hermes gateway run`` and a ``hermes serve`` in one hermetic home, a loopback model that holds the
+``sana gateway run`` and a ``hermes serve`` in one hermetic home, a loopback model that holds the
 turn open (so "mid-turn" is deterministic) and names the process that called it. Boot failures and
 timeouts fail loudly; they are never mistaken for a gap.
 """
@@ -222,7 +222,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
         grant = _control(hermes_home, "session-ticket", {"profile_id": str(hermes_home.resolve()),
                                                          "instance_id": desc["instance_id"], "purpose": "interactive"})
         url = desc["api_origin"].replace("http:", "ws:") + "/api/ws"
-        with connect(url, subprotocols=["hermes-gateway-v1", "hermes-gateway-ticket." + grant["ticket"]],
+        with connect(url, subprotocols=["sana-gateway-v1", "sana-gateway-ticket." + grant["ticket"]],
                      open_timeout=60, max_size=None) as gws:
             sid = _rpc(gws, 1, "session.create", {"request_id": "control", "source": "cli"})["session_id"]
             _rpc(gws, 2, "prompt.submit", {"session_id": sid, "text": "control turn", "input_id": "control-0"})

@@ -24,7 +24,7 @@ async def probe():
     from agent.subagents.batch import _resolve_async_wake_sid
     import gateway.session_context as sc
 
-    store = open_persistence(profile_scope(home=Path(os.environ["HERMES_HOME"])), eager=True)
+    store = open_persistence(profile_scope(home=Path(os.environ["SANA_HOME"])), eager=True)
     store.sessions.create(NewSession(session_id="parent", source="api_server"))
     store.messages.append("parent", NewMessage(role="user", content="request"))
     store.messages.append("parent", NewMessage(role="assistant", content="acknowledged"))

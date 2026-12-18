@@ -229,7 +229,7 @@ class ConfigStore:
     """Layered read surface for one profile home's ``config.yaml``.
 
     - :meth:`active` follows the process/context active profile dynamically (honouring
-      ``HERMES_HOME`` overrides, ``--ignore-user-config``, and safe-worker frozen snapshots).
+      ``SANA_HOME`` overrides, ``--ignore-user-config``, and safe-worker frozen snapshots).
     - :meth:`for_home` / :meth:`for_path` bind a specific profile home or file path; expanded
       layers (``EFFECTIVE`` / ``MERGED``) bind that home's profile scope so ``${VAR}`` references
       resolve against the target profile's own ``.env`` rather than the caller's secrets.

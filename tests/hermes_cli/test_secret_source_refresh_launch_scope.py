@@ -32,7 +32,7 @@ def launch_home(tmp_path, monkeypatch):
     import agent.secret_sources.registry as reg
     from hermes_cli import env_loader
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     plugin_dir = home / "plugins" / "fixture-secret-source"
     plugin_dir.mkdir(parents=True)
     (plugin_dir / "plugin.yaml").write_text("name: fixture-secret-source\nversion: 0.1.0\n", encoding="utf-8")
@@ -44,7 +44,7 @@ def launch_home(tmp_path, monkeypatch):
         "plugins:\n  enabled: [fixture-secret-source]\n"
         "secrets:\n  fixturevault:\n    enabled: true\n",
         encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for key in ("TELEGRAM_ALLOWED_USERS", "GATEWAY_ALLOW_ALL_USERS", "GATEWAY_ALLOWED_USERS", "VAULT_ONLY_KEY"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("SYSTEMD_ONLY_TOKEN", "env-only")  # e.g. systemd Environment=, no .env line
@@ -684,7 +684,7 @@ def test_a_refresh_for_one_home_never_replaces_another_homes_installed_scope(lau
 
 @pytest.mark.require_symlinks
 def test_an_unstamped_scope_on_a_pinned_host_belongs_to_the_pinned_home(tmp_path, monkeypatch):
-    """A host that pins its launch home and mirrors the served profile into HERMES_HOME (Hermes
+    """A host that pins its launch home and mirrors the served profile into SANA_HOME (Hermes
     WebUI): an unstamped scope is the pinned launch home's, so the mirrored profile's refresh must
     not replace it, and a symlinked spelling of the pinned home still owns it."""
     from agent import secret_scope
@@ -697,7 +697,7 @@ def test_an_unstamped_scope_on_a_pinned_host_belongs_to_the_pinned_home(tmp_path
     link = tmp_path / "launch-link"
     link.symlink_to(launch, target_is_directory=True)
     pin_process_hermes_home(launch)
-    monkeypatch.setenv("HERMES_HOME", str(ops))  # the mirror
+    monkeypatch.setenv("SANA_HOME", str(ops))  # the mirror
     token = secret_scope.set_secret_scope({"LAUNCH_KEY": "l"})
     try:
         assert secret_scope.refresh_installed_secret_scope(ops) is False

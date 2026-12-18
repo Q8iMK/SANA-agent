@@ -4,7 +4,7 @@ sha: "b048fdbce4e4f9241ca6e325f544db02c5107bce"
 version: "0.1.0"
 title: "Tmux Watch"
 description: >-
-  Hermes Desktop pane and status-bar chip showing live tmux sessions on any
+  SANA Desktop pane and status-bar chip showing live tmux sessions on any
   number of SSH-reachable hosts, with real ANSI colour and an active / idle /
   possibly-stuck signal per session. Built to watch coding agents (Claude Code,
   Codex, Hermes) on remote dev boxes without attaching. Disclosure: the backend

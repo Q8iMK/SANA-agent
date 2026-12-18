@@ -21,13 +21,13 @@ from tests.hermes_cli.test_webapp_socket_tickets import _SESSION, serve_webapp
 @pytest.fixture
 def fs_workspace(tmp_path, monkeypatch):
     user = tmp_path / "user"
-    home = user / ".hermes"
+    home = user / ".sana"
     home.mkdir(parents=True)
     work = user / "workspace"
     work.mkdir()
     monkeypatch.setattr(Path, "home", lambda: user)
     monkeypatch.setenv("HOME", str(user))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_DASHBOARD_FILES_ROOT", raising=False)
     monkeypatch.delenv("HERMES_WRITE_SAFE_ROOT", raising=False)
     monkeypatch.setattr(file_routes, "_fs_backend", lambda profile=None: None)
@@ -850,8 +850,8 @@ def test_ssh_workspace_rename_executes_real_policy_and_atomic_script(tmp_path):
     assert innocent.exists()
     assert not (remote_home / ".zshrc").exists()
 
-    # 3. Protected Hermes state under ~/.hermes and ~/.hermes/profiles/<name> is refused.
-    hermes_db = remote_home / ".hermes" / "state.db"
+    # 3. Protected Hermes state under ~/.sana and ~/.sana/profiles/<name> is refused.
+    hermes_db = remote_home / ".sana" / "state.db"
     hermes_db.parent.mkdir(parents=True)
     hermes_db.write_text("sqlite")
     with pytest.raises(ssh_workspace_fs.SshWorkspaceFsError) as db_err:
@@ -859,7 +859,7 @@ def test_ssh_workspace_rename_executes_real_policy_and_atomic_script(tmp_path):
     assert db_err.value.code == "EACCES"
     assert hermes_db.exists()
 
-    prof_db = remote_home / ".hermes" / "profiles" / "work" / "state.db"
+    prof_db = remote_home / ".sana" / "profiles" / "work" / "state.db"
     prof_db.parent.mkdir(parents=True)
     prof_db.write_text("sqlite-work")
     with pytest.raises(ssh_workspace_fs.SshWorkspaceFsError) as prof_db_err:

@@ -11,7 +11,7 @@
  *
  * Real entry point: the packaged app the install built, launched with the
  * install's environment and no HERMES_DESKTOP_HERMES_ROOT override, so the app
- * resolves the backend the way it does for a user ($HERMES_HOME/hermes-agent).
+ * resolves the backend the way it does for a user ($SANA_HOME/hermes-agent).
  */
 
 import * as fs from 'node:fs'
@@ -122,7 +122,7 @@ test('a healthy local install opens straight to chat on every launch: no setup c
           })
           .toEqual([])
         const stopped = stopInstallGateway(facts)
-        expect(stopped.code, `hermes gateway stop\n${stopped.output}`).toBe(0)
+        expect(stopped.code, `sana gateway stop\n${stopped.output}`).toBe(0)
         await expect
           .poll(() => installProcesses(facts).map(p => `${p.pid} ${p.cmdline.slice(0, 160)}`), {
             timeout: 30_000,

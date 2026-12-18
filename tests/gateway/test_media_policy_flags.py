@@ -15,10 +15,10 @@ from hermes_constants import reset_hermes_home_override, set_hermes_home_overrid
 
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     routed = launch / "profiles" / "b"
     routed.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     for var in ("HERMES_MEDIA_DELIVERY_STRICT", "HERMES_MEDIA_TRUST_RECENT_FILES"):
         monkeypatch.delenv(var, raising=False)
     return launch, routed
@@ -103,7 +103,7 @@ def test_unknown_config_value_takes_the_restrictive_reading(homes, stored):
 
 @pytest.mark.parametrize("stored,expected", [('"true"', True), ('"false"', False), ("'off'", False)])
 def test_value_an_older_config_set_stored_keeps_its_meaning(homes, stored, expected):
-    """Before the CLI coerced shell-quoted booleans, ``hermes config set gateway.strict '"true"'``
+    """Before the CLI coerced shell-quoted booleans, ``sana config set gateway.strict '"true"'``
     stored the quotes in the string, and the old bool() reading turned strict ON. After the upgrade
     the stored word must still decide both flags, on the routed path and through the bridge."""
     launch, routed = homes
@@ -121,7 +121,7 @@ def test_value_an_older_config_set_stored_keeps_its_meaning(homes, stored, expec
 
 @pytest.mark.parametrize("cfg", [{}, {"strict": None, "trust_recent_files": None}])
 def test_unset_config_keeps_the_knob_default(homes, cfg):
-    """Unset or an explicit null (``hermes config set gateway.strict null``) keeps the knob default;
+    """Unset or an explicit null (``sana config set gateway.strict null``) keeps the knob default;
     ``{}`` alone never reaches the None branch, because the defaults merge fills it in."""
     _, routed = homes
     from gateway import media_policy

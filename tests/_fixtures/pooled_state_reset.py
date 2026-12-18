@@ -155,7 +155,7 @@ def _reset_web_server() -> None:
     if da is not None and callable(getattr(da, "clear_providers", None)):
         da.clear_providers()
     # /api/status's 10 s topology cache is keyed by collector, not by home: a file's status read
-    # would otherwise answer the next file's, scanned under the previous file's HERMES_HOME.
+    # would otherwise answer the next file's, scanned under the previous file's SANA_HOME.
     wsg = sys.modules.get("hermes_cli.web_server_gateway")
     if wsg is not None:
         wsg._TOPOLOGY_CACHE.update(ts=0.0, data=None, fn=None)
@@ -493,7 +493,7 @@ def _reset_process_registry() -> None:
 
 
 def _reset_update_attempt() -> None:
-    """End the ``hermes update`` attempt a test left armed past its commit point.
+    """End the ``sana update`` attempt a test left armed past its commit point.
 
     ``cmd_update`` keeps its commit-point state for the process; the next attempt clears it at
     its start. In a shared worker, a test that only drives the fleet restart would otherwise

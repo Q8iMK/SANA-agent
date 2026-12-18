@@ -13,7 +13,7 @@ docs_url: https://developers.juicer.io/mcp-server
 readme: true
 platforms: []
 known_issues:
-  - "The package's mcp.json cannot complete sign-in, because Agent Plugins v1 has no OAuth field. Add mcp_servers.juicer to ~/.hermes/config.yaml with url https://api.juicer.io/mcp, auth: oauth and trust: untrusted, then run `hermes mcp login juicer` and `hermes mcp test juicer`, and start a new session or run /reload-mcp. A config.yaml entry replaces the package's, so keep trust: untrusted in it."
+  - "The package's mcp.json cannot complete sign-in, because Agent Plugins v1 has no OAuth field. Add mcp_servers.juicer to ~/.sana/config.yaml with url https://api.juicer.io/mcp, auth: oauth and trust: untrusted, then run `hermes mcp login juicer` and `hermes mcp test juicer`, and start a new session or run /reload-mcp. A config.yaml entry replaces the package's, so keep trust: untrusted in it."
   - "Publishing tools post to your real social accounts, and data lookups spend Juicer credits. Hermes asks before each of these calls."
 capabilities:
   provides_tools: []

@@ -27,7 +27,7 @@ PROFILE = "custom:qwen-local"
 
 def _write_config(tmp_path: Path, model_block: str) -> None:
     """Install a synthetic config.yaml for this test's isolated Hermes home."""
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         "providers:\n"
@@ -94,7 +94,7 @@ def test_responses_reads_the_declaration_of_the_endpoint_it_calls(tmp_path):
     """Two named endpoints serving the same model id declare different lists; each request keeps its own."""
     from agent.transports.codex import _resolve_reasoning
 
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     home.mkdir(parents=True, exist_ok=True)
     (home / "config.yaml").write_text(
         "providers:\n"

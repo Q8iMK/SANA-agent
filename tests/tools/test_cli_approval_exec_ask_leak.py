@@ -242,7 +242,7 @@ print("EXEC_ASK=" + repr(os.environ.get("HERMES_EXEC_ASK")))
             text=True,
             env={
                 **os.environ,
-                "HERMES_HOME": str(hermes_home),
+                "SANA_HOME": str(hermes_home),
             },
             timeout=60,
             check=False,

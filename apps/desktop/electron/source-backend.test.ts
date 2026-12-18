@@ -82,7 +82,7 @@ test.skipIf(process.platform === 'win32')(
     Object.assign(env, {
       HOME: home,
       USERPROFILE: home,
-      HERMES_HOME: path.join(home, '.hermes'),
+      SANA_HOME: path.join(home, '.sana'),
       HERMES_RUNTIME_DIR: path.join(temp, 'tools'),
       HERMES_DISABLE_LAZY_INSTALLS: '1',
       XDG_CONFIG_HOME: path.join(temp, 'config'),
@@ -138,7 +138,7 @@ test.skipIf(process.platform === 'win32')(
         }
 
         const backend: SourceBackend | null = await resolveSourceInstallationBackend(fixture.root, SERVE_ARGS, {
-          hermesHome: env.HERMES_HOME,
+          hermesHome: env.SANA_HOME,
           env
         })
 
@@ -202,7 +202,7 @@ test.skipIf(process.platform === 'win32')(
 
       fs.unlinkSync(fixture.launcher)
       assert.equal(
-        await resolveSourceInstallationBackend(fixture.root, SERVE_ARGS, { hermesHome: env.HERMES_HOME, env }),
+        await resolveSourceInstallationBackend(fixture.root, SERVE_ARGS, { hermesHome: env.SANA_HOME, env }),
         null,
         'a missing PM command must not fall back to the stale venv'
       )

@@ -52,7 +52,7 @@ from plugins.platforms.discord.adapter import DiscordAdapter
 async def test_send_rejects_whitespace_and_records_failed_final_reply(
     caplog, monkeypatch, tmp_path
 ):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("DISCORD_MISSED_MESSAGE_BACKFILL", "true")
     adapter = DiscordAdapter(PlatformConfig(enabled=True, token="***"))
     channel = SimpleNamespace(send=AsyncMock())
@@ -536,7 +536,7 @@ async def test_handoff_direct_create_requests_public_thread(tmp_path, monkeypatc
     """
     import discord
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     adapter = DiscordAdapter(PlatformConfig(enabled=True, token="***"))
     create_thread = AsyncMock(return_value=SimpleNamespace(id=9001))
     parent = SimpleNamespace(create_thread=create_thread)

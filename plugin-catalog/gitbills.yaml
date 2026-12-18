@@ -15,7 +15,7 @@ platforms: []
 known_issues:
   - "The guardrail catches honest mistakes and is no sandbox against an agent that means to get around it. It reads the command, not the shell: it follows cd, bash -c, eval, $(...), env, timeout and privilege wrappers, but not shell aliases or functions, scripts run from a file, or a gh alias, and it reads at most 8 pull requests of one command."
   - "The guardrail checks at most 256 KB of one file's diff and no binary file, logs instead of blocking a change too large to finish in 6 s, and fails open when git is missing or slow or the folder is no git checkout (the title, body and command are still checked). With a container or SSH terminal backend the change is usually out of its sight."
-  - "`agents: maintainers_only` in AGENTS.md blocks every agent pull request, because a maintainer cannot be told offline; turn the guardrail off with `hermes config set plugins.entries.gitbills.settings.preflight_guard false`."
+  - "`agents: maintainers_only` in AGENTS.md blocks every agent pull request, because a maintainer cannot be told offline; turn the guardrail off with `sana config set plugins.entries.gitbills.settings.preflight_guard false`."
   - "On Windows, while git lists untracked files (only when the same command runs git add, and for gitbills_preflight without a base) it may still follow a nested .git file in an untracked folder to a network share."
   - "gitbills_policy (given a repo), gitbills_triage and gitbills_standing use GitHub without credentials: 60 requests an hour per IP address, and 10 searches a minute. Standing counts public pull requests; it is context for a reviewer, never a verdict on a person."
 capabilities:

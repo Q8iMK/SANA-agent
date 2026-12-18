@@ -60,7 +60,7 @@ def fake_kind(tmp_path, monkeypatch):
     monkeypatch.setattr(plugins.config_backends, "__path__", [*plugins.config_backends.__path__, str(root)])
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv(cb.BACKEND_ENV, raising=False)
     monkeypatch.delenv("FAKE_P21_PLANE", raising=False)
     monkeypatch.setattr(cb, "_BOOTSTRAPPED", False)

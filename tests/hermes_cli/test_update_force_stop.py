@@ -1,4 +1,4 @@
-"""``hermes update --force`` stops the update's gateways at once instead of draining them."""
+"""``sana update --force`` stops the update's gateways at once instead of draining them."""
 
 import json
 import signal
@@ -75,9 +75,9 @@ def test_force_kills_the_unit_when_its_stop_job_outlives_the_gateway(monkeypatch
     monkeypatch.setattr(posix_pause, "_stop_at_once", lambda entry: released.wait(10))
     monkeypatch.setattr(force_stop, "_kill", lambda entry: (kills.append(entry["unit"]), released.set()))
     gone = {"pid": 2 ** 22 + 7, "home": str(tmp_path), "ct": None, "kind": "systemd", "scope": "user",
-            "unit": "hermes-gateway.service"}
+            "unit": "sana-gateway.service"}
     force_stop.force_stop_gateways({}, [gone])
-    assert kills == ["hermes-gateway.service"]
+    assert kills == ["sana-gateway.service"]
 
 
 def _sleeper() -> subprocess.Popen:
@@ -123,9 +123,9 @@ def test_an_unsettled_force_stop_aborts_before_the_checkout_moves(monkeypatch, t
     it, so the commit point refuses (no swap), nothing is resumed now, and the record stays owed."""
     import threading
     from hermes_cli import update_pause_record as pause_record
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     released = threading.Event()
-    unit = {"kind": "systemd", "scope": "user", "unit": "hermes-gateway.service", "pid": 2 ** 22 + 9,
+    unit = {"kind": "systemd", "scope": "user", "unit": "sana-gateway.service", "pid": 2 ** 22 + 9,
             "home": str(tmp_path), "cgroup": None}
     monkeypatch.setattr(posix_pause, "_discover_systemd", lambda: [dict(unit)])
     monkeypatch.setattr(posix_pause, "_discover_launchd", list)
@@ -144,11 +144,11 @@ def test_an_unsettled_force_stop_aborts_before_the_checkout_moves(monkeypatch, t
         refused = posix_pause.pause_at_commit_point()
     finally:
         released.set()
-    assert refused and "hermes-gateway.service" in refused, f"no refusal naming the unit: {refused!r}"
+    assert refused and "sana-gateway.service" in refused, f"no refusal naming the unit: {refused!r}"
     assert not token["resume_needed"], "this process would start the unit behind its stop job at exit"
     owed = pause_record.read()
     assert owed and owed["token"]["resume_needed"], "the stopped unit is no longer owed a restart"
-    assert [u["unit"] for u in owed["token"]["posix_units"]] == ["hermes-gateway.service"]
+    assert [u["unit"] for u in owed["token"]["posix_units"]] == ["sana-gateway.service"]
 
 
 def test_the_sweep_never_touches_a_process_another_interpreter_recorded(monkeypatch, tmp_path, no_record):
@@ -203,12 +203,12 @@ def test_recovery_never_starts_a_unit_whose_force_stop_is_still_running(monkeypa
     next launch's recovery holds the unit (still owed) instead of queueing a start behind it."""
     from hermes_cli import update_cmd_fleet_unit_budget as budget
     from hermes_cli import update_pause_record as pause_record
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    unit = {"kind": "systemd", "scope": "user", "unit": "hermes-gateway.service", "pid": 2 ** 22 + 11,
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
+    unit = {"kind": "systemd", "scope": "user", "unit": "sana-gateway.service", "pid": 2 ** 22 + 11,
             "home": str(tmp_path), "ct": None}
     token = pause_record.record_pause({**posix_pause._empty_token(), "resume_needed": True,
                                        "posix_units": [unit], "identities": {}}, None, [])
-    posix_pause._abort_unsettled(token, "systemd's stop job for hermes-gateway.service is still stopping")
+    posix_pause._abort_unsettled(token, "systemd's stop job for sana-gateway.service is still stopping")
     body = pause_record.read()
     pause_record._atomic_write(pause_record.record_path(), {**body, "owner": pause_record.UNOWNED})  # updater exited
     monkeypatch.setattr(budget, "unit_job_state",
@@ -217,4 +217,4 @@ def test_recovery_never_starts_a_unit_whose_force_stop_is_still_running(monkeypa
     pause_record.recover(["status"])
     [claim] = pause_record._claims(pause_record.record_path())
     owed = pause_record.read(claim)["token"]
-    assert [u["unit"] for u in owed["posix_units"]] == ["hermes-gateway.service"], "the unit's restart was dropped"
+    assert [u["unit"] for u in owed["posix_units"]] == ["sana-gateway.service"], "the unit's restart was dropped"

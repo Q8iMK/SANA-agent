@@ -47,7 +47,7 @@ function readJson(file) {
 }
 
 // Each harness keeps its own work-root layout: shas.json + hermes-home on
-// windows-e2e.ps1, shas.env + home/.hermes on macos-desktop-e2e.sh, and
+// windows-e2e.ps1, shas.env + home/.sana on macos-desktop-e2e.sh, and
 // known-failure-state.json + proof/update-evidence on windows-bundled-e2e.ps1.
 const WORK_ROOTS = {
   windows: root => ({
@@ -64,7 +64,7 @@ const WORK_ROOTS = {
     return {
       platform: 'macos',
       state: { old: env.OLD_SHA, current: env.TARGET_SHA, old_ref: env.OLD_REF },
-      logs: { bootstrap: readOptional(path.join(root, 'home', '.hermes', 'logs', 'bootstrap-installer.log')) },
+      logs: { bootstrap: readOptional(path.join(root, 'home', '.sana', 'logs', 'bootstrap-installer.log')) },
     }
   },
   // The signed-package leg: the harness rotates %TEMP%\hermes-relaunch-waiter.log before the

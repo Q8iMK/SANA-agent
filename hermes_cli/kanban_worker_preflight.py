@@ -150,4 +150,4 @@ def missing_model_detail(profile, home):
     from pathlib import Path
     root = profile_root_for_env_home(str(home), Path(home))
     return (f"No model configured for profile {profile}; pin one on this card with `hermes kanban set-model`, "
-            f"or run `hermes -p {profile} model` with HERMES_HOME={root}")
+            f"or run `sana -p {profile} model` with SANA_HOME={root}")

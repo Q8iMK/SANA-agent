@@ -68,7 +68,7 @@ def _run_helper(script: str, home: Path, env_extra: dict[str, str], out: Path) -
     # parallel workers (for example turning schtasks CP437 bytes into CP936 mojibake
     # in test_gateway_windows.py).
     result = subprocess.run(['powershell', '-NoProfile', '-Command', f"$out = '{out}'; " + script],
-                            env={**os.environ, 'HERMES_HOME': str(home), **env_extra},
+                            env={**os.environ, 'SANA_HOME': str(home), **env_extra},
                             capture_output=True, timeout=120, check=False,
                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     assert result.returncode == 0, (result.stdout + result.stderr).decode('utf-8', 'replace')
@@ -128,7 +128,7 @@ def test_legacy_version_identity_check_matches_a_non_ascii_install(tmp_path: Pat
     install = tmp_path / PROFILE / 'hermes-agent'
     launcher = publish_fixture_launcher(install, CLI)
     # Earlier PM installers published only to user-bin: move (not copy) the
-    # launcher out of .hermes\bin so Get-HermesRuntimeCommand takes the
+    # launcher out of .sana\bin so Get-HermesRuntimeCommand takes the
     # legacy branch. Its body still reports the checkout it was minted from.
     home = tmp_path / 'profile'
     userbin = home / 'bin'

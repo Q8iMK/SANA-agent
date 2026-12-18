@@ -1,4 +1,4 @@
-"""Tests for Codex auth — tokens stored in Hermes auth store (~/.hermes/auth.json)."""
+"""Tests for Codex auth — tokens stored in Hermes auth store (~/.sana/auth.json)."""
 
 import base64
 import json
@@ -41,7 +41,7 @@ def _setup_hermes_auth(hermes_home: Path, *, access_token: str = "access", refre
 def test_resolve_codex_runtime_credentials_missing_access_token(tmp_path, monkeypatch):
     hermes_home = tmp_path / "hermes"
     _setup_hermes_auth(hermes_home, access_token="")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "missing-codex"))
 
     with pytest.raises(AuthError) as exc:
@@ -80,7 +80,7 @@ def test_resolve_codex_runtime_credentials_falls_back_to_pool_when_singleton_emp
         },
     }
     (hermes_home / "auth.json").write_text(json.dumps(auth_store))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     resolved = resolve_codex_runtime_credentials()
     assert resolved["api_key"] == "pool-fallback-token"
@@ -130,7 +130,7 @@ def test_save_codex_tokens_syncs_credential_pool(tmp_path, monkeypatch):
             ],
         },
     }))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     _save_codex_tokens({"access_token": "new-at", "refresh_token": "new-rt"},
                        last_refresh="2026-05-27T00:00:00Z")
@@ -227,7 +227,7 @@ def test_save_codex_tokens_syncs_manual_device_code_entries(tmp_path, monkeypatc
             ],
         },
     }))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     _save_codex_tokens({"access_token": "fresh-at", "refresh_token": "fresh-rt"},
                        last_refresh="2026-05-28T00:00:00Z")
@@ -300,7 +300,7 @@ def test_save_codex_tokens_clears_error_markers_only_on_refreshed_entries(tmp_pa
             ],
         },
     }))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     _save_codex_tokens(
         {"access_token": "fresh-at", "refresh_token": "fresh-rt"},
@@ -333,7 +333,7 @@ def test_codex_tokens_not_written_to_shared_file(tmp_path, monkeypatch):
     codex_home.mkdir(parents=True, exist_ok=True)
 
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(codex_home))
 
     _save_codex_tokens({"access_token": "hermes-at", "refresh_token": "hermes-rt"})
@@ -349,7 +349,7 @@ def test_codex_tokens_not_written_to_shared_file(tmp_path, monkeypatch):
 def test_resolve_returns_hermes_auth_store_source(tmp_path, monkeypatch):
     hermes_home = tmp_path / "hermes"
     _setup_hermes_auth(hermes_home)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
 
     creds = resolve_codex_runtime_credentials()
     assert creds["source"] == "hermes-auth-store"
@@ -450,7 +450,7 @@ def test_pool_only_force_refresh_rotates_the_pool_entry(tmp_path, monkeypatch):
             "source": "device_code", "access_token": "pool-revoked", "refresh_token": "pool-refresh",
             "last_status": "ok", "auth_type": "oauth"}]},
     }))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     hints = []
 
     class Pool:
@@ -520,7 +520,7 @@ def test_terminal_singleton_refresh_failure_uses_healthy_pool_row(tmp_path, monk
         "providers": _codex_singleton_state(dead, "rejected" + "-rt"),
         "credential_pool": {"openai-codex": [mirror, healthy]},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     sent = _deny_singleton_refresh(monkeypatch, relogin=True)
 
@@ -550,7 +550,7 @@ def test_terminal_singleton_refresh_failure_refreshes_an_expired_survivor(tmp_pa
         "providers": _codex_singleton_state(dead, "rejected" + "-rt"),
         "credential_pool": {"openai-codex": [survivor]},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     _deny_singleton_refresh(monkeypatch, relogin=True)
     hints = []
@@ -579,7 +579,7 @@ def test_terminal_singleton_refresh_failure_skips_a_rejected_survivor(tmp_path, 
         "providers": _codex_singleton_state(_expired_codex_jwt(), "rejected" + "-rt"),
         "credential_pool": {"openai-codex": rows},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     monkeypatch.setattr("hermes_cli.auth_codex._TERMINALLY_REJECTED_CODEX_GRANTS", set(), raising=False)
     sent = []
@@ -612,7 +612,7 @@ def test_transient_singleton_refresh_failure_does_not_use_pool(tmp_path, monkeyp
         "providers": _codex_singleton_state(_expired_codex_jwt(), "still" + "-valid" + "-rt"),
         "credential_pool": {"openai-codex": [healthy]},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     _deny_singleton_refresh(monkeypatch, relogin=False)
 
@@ -633,7 +633,7 @@ def test_read_only_pool_resolution_skips_a_revoked_row(tmp_path, monkeypatch):
     healthy = _codex_pool_row("healthy", "manual:device_code", "healthy" + "-token", "healthy" + "-rt")
     (hermes_home / "auth.json").write_text(json.dumps({
         "version": 1, "credential_pool": {"openai-codex": [revoked, healthy]}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
 
     assert resolve_codex_runtime_credentials(read_only=True)["api_key"] == "healthy" + "-token"

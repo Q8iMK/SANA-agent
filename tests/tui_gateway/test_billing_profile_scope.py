@@ -51,7 +51,7 @@ def runtime(request, tmp_path, monkeypatch):
     secondary = launch / "profiles" / "secondary"
     _home(launch, "launch", expired=request.param)
     _home(secondary, "secondary", expired=request.param)
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-auth"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
 

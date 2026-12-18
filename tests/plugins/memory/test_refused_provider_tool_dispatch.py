@@ -73,7 +73,7 @@ def homes(tmp_path, monkeypatch):
     shared_dir.mkdir()
     (shared_dir / "sharedmem_singleton.py").write_text(_SHARED_MODULE, encoding="utf-8")
     monkeypatch.syspath_prepend(str(shared_dir))
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     alpha, beta = root / "profiles" / "alpha", root / "profiles" / "beta"
     for home in (alpha, beta):
         plugin_dir = home / "plugins" / "sharedmem"
@@ -82,7 +82,7 @@ def homes(tmp_path, monkeypatch):
         (plugin_dir / "__init__.py").write_text(
             "# MemoryProvider\nfrom sharedmem_singleton import register\n", encoding="utf-8")
         (home / "config.yaml").write_text("memory:\n  provider: sharedmem\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     from agent.secret_scope import reset_multiplex_context, set_multiplex_context
     from hermes_cli.plugins import _reset_plugin_managers_for_tests
     _reset_plugin_managers_for_tests()

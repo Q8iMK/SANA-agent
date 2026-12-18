@@ -44,7 +44,7 @@ def test_shortfall_boundary_off_switch_and_fail_open(tmp_path, monkeypatch):
     assert (short.free_bytes, short.checkout_bytes, short.floor_bytes, short.need_bytes) == (need - 1, 1500, floor, need)
     assert short.path == str(repo)  # .worktrees does not exist yet: its nearest existing parent
     assert "hermes worktree prune --emergency" in worktree_space.shortfall_message(short)
-    assert "hermes config set worktree_min_free_gb 0" in worktree_space.shortfall_message(short)
+    assert "sana config set worktree_min_free_gb 0" in worktree_space.shortfall_message(short)
 
     free["bytes"] = need
     assert worktree_space.worktree_space_shortfall(str(repo)) is None

@@ -5,7 +5,7 @@ version: "0.8.2"
 requires_hermes: ">=0.23.0"
 title: DuoTask
 description: >-
-  DuoTask: do your task, together. A task companion for Hermes Desktop. Everything is your one long-running
+  DuoTask: do your task, together. A task companion for SANA Desktop. Everything is your one long-running
   conversation with DuoTask, where you ask what is going on and hand it new work. Tasks: every recent chat with
   a status (Working, Needs input, Ready for review, Waiting on someone, Stopped, Done) and an AI plan card
   (goal, steps, what it waits on), plus an Overview / Chat panel to reply, open the chat or mark it done. Agent
@@ -48,7 +48,7 @@ capabilities:
   provides_middleware: []
   requires_env: []
 known_issues:
-  - "Automatic follow-ups run from the Desktop page's timer, so Hermes Desktop has to be open for them. The morning brief is a Hermes routine and does not."
+  - "Automatic follow-ups run from the Desktop page's timer, so SANA Desktop has to be open for them. The morning brief is a Hermes routine and does not."
   - "Working is read from live events for chats this window can see; for other chats it is a guess from the transcript (a fresh last step that is not a final reply)."
   - "Plan cards spend one llm.oneshot call per changed chat (at most 24 per refresh); turn them off in DuoTask's Settings."
   - "Reads the current profile's chats only."

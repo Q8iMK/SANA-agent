@@ -7,7 +7,7 @@
     "config-settings-configyaml": "config-配置项configyaml"
   },
   "/developer-guide/gateway-internals": {
-    "hermes-gateway-attach": null,
+    "sana-gateway-attach": null,
     "multiplexed-profiles": null
   },
   "/developer-guide/plugins": {

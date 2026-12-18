@@ -12,7 +12,7 @@ requires_hermes: ">=0.21.1"
 docs_url: https://github.com/labyrinth-analytics/loredocs?tab=readme-ov-file#loredocs
 readme: true
 known_issues:
-  - "With some models, long multi-line tool calls (for example a large vault_add_doc body) fail with \"tool_call 'calls' is not valid JSON\" (Hermes #119640). Workaround: set tools.tool_search.enabled to \"off\" in ~/.hermes/config.yaml."
+  - "With some models, long multi-line tool calls (for example a large vault_add_doc body) fail with \"tool_call 'calls' is not valid JSON\" (Hermes #119640). Workaround: set tools.tool_search.enabled to \"off\" in ~/.sana/config.yaml."
 capabilities:
   provides_tools: []
   provides_hooks: []

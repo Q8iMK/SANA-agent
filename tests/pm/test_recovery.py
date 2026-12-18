@@ -140,7 +140,7 @@ def test_desktop_preflight_syncs_restored_provider_before_gateway_start(tmp_path
     selection = "memory:\n  provider: example\n"
     config.write_text(selection, encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(paths, "repo_root", lambda: core)
@@ -253,7 +253,7 @@ def test_repair_restores_recorded_plugin_dependencies_without_config(tmp_path, m
     assert uv, "recovery integration requires real uv"
     core, plugin = recovery_graph
     monkeypatch.setattr(paths, "repo_root", lambda: core)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setattr("pm._uv._toolchain", lambda **kwargs: (Path(uv), Path(sys.executable)))
     monkeypatch.setattr(engine, "lazy_installs_allowed", lambda: True)
     monkeypatch.setattr(workspace, "enabled_member_dirs", lambda: [plugin])
@@ -343,7 +343,7 @@ def test_uncertain_profile_selection_skips_sync_but_not_admission_or_recorded_re
     active_config.write_text("plugins:\n  enabled: []\n", encoding="utf-8")
     sibling_config = sibling / "config.yaml"
     sibling_config.write_text("plugins:\n  enabled: [worker-deps]\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(paths, "repo_root", lambda: core)
     monkeypatch.setattr("pm._uv._toolchain", lambda **kwargs: (Path(uv), Path(sys.executable)))
     monkeypatch.setattr(engine, "lazy_installs_allowed", lambda: True)

@@ -245,7 +245,7 @@ describe('MessageTextContent filesystem markdown images', () => {
 
   it.each([
     ['file URL', '![Desktop capture](file:///tmp/screenshot.png)', 'Desktop capture', '/tmp/screenshot.png'],
-    ['home tilde path', '![Home capture](~/.hermes/cache/images/shot.png)', 'Home capture', '~/.hermes/cache/images/shot.png'],
+    ['home tilde path', '![Home capture](~/.sana/cache/images/shot.png)', 'Home capture', '~/.sana/cache/images/shot.png'],
     ['Windows backslash path', '![Win capture](C:\\Users\\demo\\shot.png)', 'Win capture', 'C:\\Users\\demo\\shot.png'],
     ['Windows forward-slash path', '![Win slash](C:/Users/demo/shot.png)', 'Win slash', 'C:/Users/demo/shot.png'],
     [

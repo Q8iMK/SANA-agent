@@ -18,7 +18,7 @@ def home_client(monkeypatch, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.delenv("HERMES_DASHBOARD_FILES_ROOT", raising=False)
-    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("SANA_HOME", raising=False)
     monkeypatch.setenv("HOME", str(home))
     previous = getattr(web_server.app.state, "auth_required", None)
     web_server.app.state.auth_required = False

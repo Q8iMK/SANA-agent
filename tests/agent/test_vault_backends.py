@@ -60,7 +60,7 @@ def fake_bw(tmp_path, monkeypatch):
     exe.write_text(_FAKE_BW, encoding="utf-8")
     exe.chmod(exe.stat().st_mode | stat.S_IXUSR)
     log = tmp_path / "bw.log"  # the backend runs bw with an allowlisted env, so the fake logs beside itself
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     unlock_mod.lock()
     yield exe, log
     unlock_mod.lock()
@@ -137,9 +137,9 @@ def test_unlock_uses_vendor_passwordenv_contract_then_fill_routes_by_prefix(fake
     assert all(c["BW_SESSION"] == "SESSION-TOKEN-123" for c in calls if c["argv"][0] != "unlock")
     assert "HERMES_BW_MASTER" not in os.environ, "master password env var is child-only"
 
-    # Tokens are profile-scoped: another HERMES_HOME sees the manager locked and cannot lock ours.
+    # Tokens are profile-scoped: another SANA_HOME sees the manager locked and cannot lock ours.
     other = str(exe.parent / "other-profile")
-    with patch.dict(os.environ, {"HERMES_HOME": other}):
+    with patch.dict(os.environ, {"SANA_HOME": other}):
         assert not backend.is_unlocked()
         unlock_mod.lock("bitwarden")
     assert backend.is_unlocked()

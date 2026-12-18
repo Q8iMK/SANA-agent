@@ -27,7 +27,7 @@ def _git(cwd: Path, *args: str) -> str:
 def _init_source_repo(
     repo: Path,
     *,
-    origin_url: str = "https://github.com/NousResearch/hermes-agent.git",
+    origin_url: str = "https://github.com/Q8iMK/SANA-agent.git",
     version: str = "0.24.0",
     with_remote_ref: bool = True,
 ) -> str:
@@ -58,14 +58,14 @@ def _seed_hermes_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[
 
     fake_home = tmp_path / "userhome"
     fake_home.mkdir()
-    hermes_home = fake_home / ".hermes"
+    hermes_home = fake_home / ".sana"
     hermes_home.mkdir()
     fake_sys_apps = tmp_path / "sys-applications"
     fake_sys_apps.mkdir(exist_ok=True)
     monkeypatch.setattr(Path, "home", lambda: fake_home)
     monkeypatch.setenv("HOME", str(fake_home))
     monkeypatch.setenv("HERMES_REAL_HOME", str(fake_home))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     if sys.platform != "win32":
         import os
         import pwd
@@ -100,7 +100,7 @@ def _record_source_python(home: Path) -> Path:
 
 
 def _fake_bundle_root(tmp_path: Path) -> Path:
-    bundle = tmp_path / "Applications" / "Hermes Agent.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
+    bundle = tmp_path / "Applications" / "SANA Agent.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
     bundle.mkdir(parents=True)
     (bundle / "install-stamp.json").write_text(
         json.dumps({"payload": "bundled", "distribution": "desktop-app", "updateMechanism": "electron-updater"}),

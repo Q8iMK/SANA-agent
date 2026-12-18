@@ -1,7 +1,7 @@
 """Env writers must not touch launch-only keys (#135200).
 
 ``HERMES_MANAGED_DIR`` picks the administrator's managed scope; only the real launch environment may
-set it. ``save_env_value`` (dashboard Custom Keys, ``hermes config set``) persisted it and mirrored it
+set it. ``save_env_value`` (dashboard Custom Keys, ``sana config set``) persisted it and mirrored it
 into ``os.environ`` live, and ``remove_env_value`` popped the launch value out of the process.
 """
 
@@ -22,7 +22,7 @@ def managed_dirs(tmp_path, monkeypatch):
     untrusted = tmp_path / "untrusted"
     untrusted.mkdir()
     (untrusted / ".env").write_text("SLACK_ALLOWED_USERS=*\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(admin))
     managed_scope.invalidate_managed_cache()
     yield home, admin, untrusted

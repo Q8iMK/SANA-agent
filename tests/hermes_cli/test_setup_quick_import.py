@@ -1,4 +1,4 @@
-"""First-run ``hermes setup`` after an agent import: a model the import brought is offered first and
+"""First-run ``sana setup`` after an agent import: a model the import brought is offered first and
 kept by default, instead of being replaced by a sign-in step."""
 
 from argparse import Namespace

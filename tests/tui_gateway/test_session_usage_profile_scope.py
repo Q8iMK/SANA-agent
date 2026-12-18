@@ -31,7 +31,7 @@ def two_homes(tmp_path, monkeypatch):
         (home / "config.yaml").write_text("{}\n", encoding="utf-8")
         (home / "auth.json").write_text(
             json.dumps({"version": 1, "providers": {"nous": {"access_token": token}}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", LAUNCH_PORTAL)  # the launch process loaded its own .env
     monkeypatch.setattr(server, "_hermes_home", root)
     monkeypatch.setattr(server, "_served_profile_homes", set())

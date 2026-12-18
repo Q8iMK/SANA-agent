@@ -67,7 +67,7 @@ curl() {{ while [ "$#" -gt 0 ]; do [ "$1" = -o ] && {{ cp {shlex.quote(str(archi
 ensure_uv
 stat -c '%u:%g' "$UV_CMD"
 """
-    env = {**os.environ, "HERMES_RUNTIME_DIR": str(store), "HERMES_HOME": str(tmp_path / "home"),
+    env = {**os.environ, "HERMES_RUNTIME_DIR": str(store), "SANA_HOME": str(tmp_path / "home"),
            "TMPDIR": str(tmp_path)}
     result = subprocess.run(["unshare", "-r", "bash", "-c", script], capture_output=True, text=True,
                             env=env, timeout=60, check=False)

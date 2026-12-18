@@ -27,7 +27,7 @@ def cloud_agent(tmp_path, monkeypatch):
 
     home = tmp_path / "cloud"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     seen = {"chunks": 0, "tokens": []}
     app = FastAPI()
     app.include_router(routes.router)
@@ -146,9 +146,9 @@ def test_the_backup_a_transfer_sends_carries_every_job_paused(tmp_path, monkeypa
     from cron import jobs as cron_jobs
     from hermes_cli.cloud_agents import transfer
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     (home / "profiles" / "work").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text("model: {}\n")
     for store in (home, home / "profiles" / "work"):
         with cron_jobs.use_cron_store(store):
@@ -179,8 +179,8 @@ def test_a_restore_that_may_finish_on_a_second_run_lists_only_its_skipped_files_
     from hermes_cli.cloud_agents.transfer import failure_text
 
     home = tmp_path / "cloud"
-    (home / ".hermes").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+    (home / ".sana").mkdir(parents=True)
+    monkeypatch.setenv("SANA_HOME", str(home / ".sana"))
     monkeypatch.setattr(Path, "home", lambda: home)
     provider = install_memory_provider(tmp_path / "source", ".probemem") / "__init__.py"
     archive = tmp_path / "transfer.zip"
@@ -202,15 +202,15 @@ _RETRY_FINISHES = ("Run it again: this run installed memory provider plugins, an
 
 
 @pytest.mark.parametrize("closing, retry_finishes", [
-    (["  hermes -p default import --force -- /b.zip", "Run the same import again; it may restore them."], True),
-    (["  hermes -p default import --force -- /b.zip",
+    (["  sana -p default import --force -- /b.zip", "Run the same import again; it may restore them."], True),
+    (["  sana -p default import --force -- /b.zip",
       "Fix the cause for the other 1, then run the same import again; it may restore the 1 left out for now."], False),
     (["Import incomplete: 2 file(s) were not restored (see Warnings above). Fix the cause and re-run the import."],
      False),
     (["Run the same import again; it may restore them.",
       "Import incomplete: 2 file(s) were not restored (see Warnings above). Fix the cause and re-run the import."],
      False),
-    (["  hermes -p default import --force -- /b.zip", "Run the same import again; it may restore them.", "", ""], True),
+    (["  sana -p default import --force -- /b.zip", "Run the same import again; it may restore them.", "", ""], True),
 ], ids=["only-files-a-second-run-restores", "other-problems-too", "no-second-run", "the-line-before-the-last",
         "trailing-blank-lines"])
 def test_a_failed_transfer_says_a_retry_finishes_it_only_when_nothing_else_went_wrong(closing, retry_finishes):

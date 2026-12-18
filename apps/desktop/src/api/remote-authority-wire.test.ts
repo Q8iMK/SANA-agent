@@ -34,7 +34,7 @@ test('a public authority dial negotiates before create, submit and model mutatio
           error = { code: 4001, message: 'invalid_params' }
         } else {
           result = { session_id: 's', stored_session_id: 's', revision: 1, execution_generation: 2,
-            info: { desktop_protocol: 'hermes-gateway-v1', profile_name: 'worker' } }
+            info: { desktop_protocol: 'sana-gateway-v1', profile_name: 'worker' } }
         }
       } else if (frame.method === 'prompt.submit') {
         result = { admission_id: 'admitted', status: 'queued', ref: { session_id: 's', profile_id: '/profiles/worker' } }

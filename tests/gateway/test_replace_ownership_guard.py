@@ -1,10 +1,10 @@
 """Tests for issue #89315 — ``--replace`` must never signal a gateway it
-cannot prove belongs to this HERMES_HOME.
+cannot prove belongs to this SANA_HOME.
 
 Design contract (v3, after andrexibiza's second review): ownership is decided
 by the persisted identity record ALONE — exact ``_same_hermes_home`` equality
 bound to the live target by exact PID + start-time. A readable live argv
-carries no HERMES_HOME, so it can never prove home ownership; it only feeds a
+carries no SANA_HOME, so it can never prove home ownership; it only feeds a
 token-exact CONSISTENCY check that refuses explicit contradictions.
 
 Pinned surfaces:
@@ -38,18 +38,18 @@ import pytest
 
 @pytest.fixture()
 def profile_env(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME mirroring tests/hermes_cli/test_profiles.py."""
+    """Isolated SANA_HOME mirroring tests/hermes_cli/test_profiles.py."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    default_home = tmp_path / ".hermes"
+    default_home = tmp_path / ".sana"
     default_home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     return tmp_home if (tmp_home := default_home) else default_home
 
 
 def _record(pid=424242, start=111222333, home=None, argv=None):
     return {
         "pid": pid,
-        "kind": "hermes-gateway",
+        "kind": "sana-gateway",
         "argv": argv or ["python", "-m", "hermes_cli.main", "gateway", "run"],
         "start_time": start,
         "hermes_home": home,
@@ -63,11 +63,11 @@ class TestRecordAuthority:
         with (
             patch(
                 "gateway.status._read_pid_record",
-                return_value=_record(home=str(profile_env / ".hermes")),
+                return_value=_record(home=str(profile_env / ".sana")),
             ),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_start_time",
@@ -76,7 +76,7 @@ class TestRecordAuthority:
             patch("gateway.status._read_process_cmdline", return_value=None),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes",
+                return_value=profile_env / ".sana",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is False
@@ -90,12 +90,12 @@ class TestRecordAuthority:
             patch(
                 "gateway.status._read_pid_record",
                 return_value=_record(
-                    home="/home/other/.hermes/profiles/timothy"
+                    home="/home/other/.sana/profiles/timothy"
                 ),
             ),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_start_time",
@@ -104,7 +104,7 @@ class TestRecordAuthority:
             patch("gateway.status._read_process_cmdline", return_value=None),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes" / "profiles" / "tim",
+                return_value=profile_env / ".sana" / "profiles" / "tim",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is True
@@ -117,11 +117,11 @@ class TestRecordAuthority:
             patch("gateway.status._read_pid_record", return_value=None),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes",
+                return_value=profile_env / ".sana",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is True
@@ -140,7 +140,7 @@ class TestRecordAuthority:
             ),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_start_time",
@@ -148,7 +148,7 @@ class TestRecordAuthority:
             ),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes",
+                return_value=profile_env / ".sana",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is True
@@ -160,11 +160,11 @@ class TestRecordAuthority:
         with (
             patch(
                 "gateway.status._read_pid_record",
-                return_value=_record(pid=999999, home=str(profile_env / ".hermes")),
+                return_value=_record(pid=999999, home=str(profile_env / ".sana")),
             ),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_start_time",
@@ -172,7 +172,7 @@ class TestRecordAuthority:
             ),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes",
+                return_value=profile_env / ".sana",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is True
@@ -185,11 +185,11 @@ class TestRecordAuthority:
         with (
             patch(
                 "gateway.status._read_pid_record",
-                return_value=_record(start=1, home=str(profile_env / ".hermes")),
+                return_value=_record(start=1, home=str(profile_env / ".sana")),
             ),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_start_time",
@@ -197,7 +197,7 @@ class TestRecordAuthority:
             ),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes",
+                return_value=profile_env / ".sana",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is True
@@ -222,7 +222,7 @@ class TestArgvConsistencyCheck:
             _looks_like_profile_conflict_from_cmdline as conflict,
         )
 
-        tim_home = Path("/home/x/.hermes/profiles/tim")
+        tim_home = Path("/home/x/.sana/profiles/tim")
         # Foreign target advertising timothy — NOT ours.
         assert (
             conflict("python -m hermes_cli.main --profile timothy gateway run", tim_home)
@@ -239,22 +239,22 @@ class TestArgvConsistencyCheck:
         )
 
     def test_explicit_home_flag_exact_compare(self, profile_env):
-        """HERMES_HOME= on the argv compares path-exactly, not by prefix."""
+        """SANA_HOME= on the argv compares path-exactly, not by prefix."""
         from gateway.run import (
             _looks_like_profile_conflict_from_cmdline as conflict,
         )
 
-        tim_home = Path("/home/x/.hermes/profiles/tim")
+        tim_home = Path("/home/x/.sana/profiles/tim")
         assert (
             conflict(
-                "python -m hermes_cli.main HERMES_HOME=/home/x/.hermes/profiles/timothy gateway run",
+                "python -m hermes_cli.main SANA_HOME=/home/x/.sana/profiles/timothy gateway run",
                 tim_home,
             )
             is True
         )
         assert (
             conflict(
-                "python -m hermes_cli.main --hermes-home /home/x/.hermes/profiles/tim/ gateway run",
+                "python -m hermes_cli.main --hermes-home /home/x/.sana/profiles/tim/ gateway run",
                 tim_home,
             )
             is False  # trailing slash normalizes away
@@ -265,7 +265,7 @@ class TestArgvConsistencyCheck:
             _looks_like_profile_conflict_from_cmdline as conflict,
         )
 
-        root = Path("/home/x/.hermes")
+        root = Path("/home/x/.sana")
         assert conflict("python -m x --profile sam run", root) is True
         assert conflict("python -m x -p sam run", root) is True
         assert conflict("python -m x run", root) is False
@@ -280,11 +280,11 @@ class TestArgvConsistencyCheck:
         with (
             patch(
                 "gateway.status._read_pid_record",
-                return_value=_record(home=str(profile_env / ".hermes")),
+                return_value=_record(home=str(profile_env / ".sana")),
             ),
             patch(
                 "gateway.status._get_pid_path",
-                return_value=profile_env / ".hermes" / "gateway.pid",
+                return_value=profile_env / ".sana" / "gateway.pid",
             ),
             patch(
                 "gateway.status._get_process_start_time",
@@ -296,7 +296,7 @@ class TestArgvConsistencyCheck:
             ),
             patch(
                 "gateway.status._get_process_hermes_home",
-                return_value=profile_env / ".hermes",
+                return_value=profile_env / ".sana",
             ),
         ):
             assert _replace_target_belongs_to_other_profile(424242) is True
@@ -510,7 +510,7 @@ class TestStampDurability:
         repo_root = str(Path(__file__).resolve().parents[2])
         child = tmp_path / "refusal_child.py"
         child.write_text(_CHILD_SCRIPT.replace("@@REPO@@", repo_root), encoding="utf-8")
-        env = {**os.environ, "HERMES_HOME": str(home)}
+        env = {**os.environ, "SANA_HOME": str(home)}
 
         proc = subprocess.run(
             [sys.executable, str(child)],

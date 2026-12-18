@@ -23,7 +23,7 @@ SUFFIX = "\n\nPlugin appendix."
 
 async def _classic_receipt(tmp_path, monkeypatch, *, failed=False):
     """Real admission, agent and shaping; only the provider is a loopback fixture."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("gateway.run._hermes_home", tmp_path)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-fake-e2e")
     plugins._reset_plugin_managers_for_tests()

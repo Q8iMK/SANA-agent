@@ -292,7 +292,7 @@ def _send_only_pconfig(entry, pconfig):
 
 def _not_configured_error(platform_name, platform, entry):
     """Name the resolved home and what each credential source held, so the user edits the file this
-    process actually read (a hardcoded ``~/.hermes`` does not exist on a Windows or profile home)."""
+    process actually read (a hardcoded ``~/.sana`` does not exist on a Windows or profile home)."""
     from gateway.config import _getenv
     from gateway.config_env import _ENV_ENABLE_CREDENTIALS
     from hermes_constants import get_hermes_home
@@ -323,7 +323,7 @@ def _not_configured_error(platform_name, platform, entry):
            f"{config_path} ({config_state}), environment ({env_state}), "
            f"external secret sources ({_secret_sources_state(user_config)}).")
     # The gateway can hold a token only in its own process environment; a fresh CLI cannot see it. A
-    # gateway started from the default root (the reporter's shell had HERMES_HOME=<root>/profiles/<p>)
+    # gateway started from the default root (the reporter's shell had SANA_HOME=<root>/profiles/<p>)
     # never reads this profile's .env at all.
     try:
         from gateway.status import read_runtime_status, runtime_status_pid_is_live
@@ -367,7 +367,7 @@ def _home_chat_id(config, platform, platform_name):
     home_env = _HOME_CHANNEL_ENV_OVERRIDES.get(platform_name, f"{platform_name.upper()}_HOME_CHANNEL")
     return None, None, (f"No home channel set for {platform_name} to determine where to send the message. "
                   f"Either specify a channel directly with '{platform_name}:CHANNEL_NAME', "
-                  f"or set a home channel via: hermes config set {home_env} <channel_id>")
+                  f"or set a home channel via: sana config set {home_env} <channel_id>")
 
 
 def _slack_dm_chat_id(pconfig, chat_id):

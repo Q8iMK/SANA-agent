@@ -14,7 +14,7 @@ def test_check_only_exit_status_tracks_probe_verdict(tmp_path, monkeypatch):
     db_path = tmp_path / "state.db"
     with open_persistence(profile_scope(home=tmp_path)) as store:
         store.ready()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     args = argparse.Namespace(check_only=True, no_backup=False)
 
     assert not sessions_cmd._cmd_repair(args)

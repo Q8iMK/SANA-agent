@@ -1,12 +1,12 @@
 ---
 sidebar_position: 16
 title: "xAI Grok OAuth（SuperGrok / X Premium+）"
-description: "使用 SuperGrok 或 X Premium+ 订阅登录，在 Hermes Agent 中使用 Grok 模型——无需 API 密钥"
+description: "使用 SuperGrok 或 X Premium+ 订阅登录，在 SANA Agent 中使用 Grok 模型——无需 API 密钥"
 ---
 
 # xAI Grok OAuth（SuperGrok / X Premium+）
 
-Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 xAI Grok，认证服务器为 [accounts.x.ai](https://accounts.x.ai)，支持 **SuperGrok 订阅**（[grok.com](https://x.ai/grok)）或 **X Premium+ 订阅**（已关联的 X 账号）。无需 `XAI_API_KEY`——登录一次后，Hermes 会在后台自动刷新会话。
+SANA Agent 通过基于浏览器的 OAuth 登录流程支持 xAI Grok，认证服务器为 [accounts.x.ai](https://accounts.x.ai)，支持 **SuperGrok 订阅**（[grok.com](https://x.ai/grok)）或 **X Premium+ 订阅**（已关联的 X 账号）。无需 `XAI_API_KEY`——登录一次后，Hermes 会在后台自动刷新会话。
 
 当你使用拥有 Premium+ 的 X 账号登录时，xAI 会自动将订阅状态关联到你的 xAI 会话，因此 OAuth 流程与直接 SuperGrok 订阅者的体验完全相同。
 
@@ -31,19 +31,19 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 xAI Grok，认证
 ## 前提条件
 
 - Python 3.9+
-- 已安装 Hermes Agent
+- 已安装 SANA Agent
 - 你的 xAI 账号拥有有效的 **SuperGrok** 订阅，**或**你登录所用的 X 账号拥有 **X Premium+** 订阅（xAI 会自动关联订阅）
 - 任意可打开打印出的验证 URL 的浏览器
 
 :::warning[xAI 可能按套餐限制 OAuth API 访问]
-xAI 的后端对 OAuth API 接口维护自己的白名单，已有记录显示即使应用内订阅处于激活状态，标准 SuperGrok 订阅者也会收到 `HTTP 403`（见 issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)）。如果浏览器中 OAuth 登录成功但推理返回 403，请设置 `XAI_API_KEY` 并切换到 API 密钥路径（`provider: xai`）——该接口目前不受相同限制。
+xAI 的后端对 OAuth API 接口维护自己的白名单，已有记录显示即使应用内订阅处于激活状态，标准 SuperGrok 订阅者也会收到 `HTTP 403`（见 issue [#26847](https://github.com/Q8iMK/SANA-agent/issues/26847)）。如果浏览器中 OAuth 登录成功但推理返回 403，请设置 `XAI_API_KEY` 并切换到 API 密钥路径（`provider: xai`）——该接口目前不受相同限制。
 :::
 
 ## 快速开始
 
 ```bash
 # 启动 provider 和模型选择器
-hermes model
+sana model
 # → 从 provider 列表中选择 "xAI Grok OAuth (SuperGrok / X Premium+)"
 # → Hermes 打开或打印 accounts.x.ai 验证 URL
 # → 如有提示，输入显示的代码，然后在浏览器中批准访问
@@ -53,7 +53,7 @@ hermes model
 hermes
 ```
 
-首次登录后，凭据存储在 `~/.hermes/auth.json` 中，并在过期前自动刷新。
+首次登录后，凭据存储在 `~/.sana/auth.json` 中，并在过期前自动刷新。
 
 ## 手动登录
 
@@ -78,13 +78,13 @@ Web 仪表盘和桌面应用使用相同的设备代码流程：显示验证 URL
 
 1. Hermes 向 `auth.x.ai` 请求设备代码。
 2. 你打开验证 URL，登录，如有提示则输入显示的代码，并批准访问。
-3. Hermes 轮询 xAI 直到批准，然后将 token 保存到 `~/.hermes/auth.json`。
+3. Hermes 轮询 xAI 直到批准，然后将 token 保存到 `~/.sana/auth.json`。
 4. 此后，Hermes 在后台刷新 access token——你将保持登录状态，直到执行 `hermes auth logout xai-oauth` 或在 xAI 账号设置中撤销访问。
 
 ## 检查登录状态
 
 ```bash
-hermes doctor
+sana doctor
 ```
 
 `◆ Auth Providers` 部分将显示每个 provider 的当前状态，包括 `xai-oauth`。
@@ -92,7 +92,7 @@ hermes doctor
 ## 切换模型
 
 ```bash
-hermes model
+sana model
 # → 选择 "xAI Grok OAuth (SuperGrok / X Premium+)"
 # → 从模型列表中选择（grok-4.6 固定在顶部）
 ```
@@ -100,13 +100,13 @@ hermes model
 或直接设置模型：
 
 ```bash
-hermes config set model.default grok-4.6
-hermes config set model.provider xai-oauth
+sana config set model.default grok-4.6
+sana config set model.provider xai-oauth
 ```
 
 ## 配置参考
 
-登录后，`~/.hermes/config.yaml` 将包含：
+登录后，`~/.sana/config.yaml` 将包含：
 
 ```yaml
 model:
@@ -120,10 +120,10 @@ model:
 以下所有别名均解析为 `xai-oauth`：
 
 ```bash
-hermes chat --provider xai-oauth        # 规范名称
-hermes chat --provider grok-oauth       # 别名
-hermes chat --provider x-ai-oauth       # 别名
-hermes chat --provider xai-grok-oauth   # 别名
+sana chat --provider xai-oauth        # 规范名称
+sana chat --provider grok-oauth       # 别名
+sana chat --provider x-ai-oauth       # 别名
+sana chat --provider xai-grok-oauth   # 别名
 ```
 
 ## 直连 xAI 工具（TTS / 图像 / 视频 / 转录 / X 搜索）
@@ -175,7 +175,7 @@ hermes tools
 |----------|--------|
 | `XAI_BASE_URL` | 覆盖默认的 `https://api.x.ai/v1` 端点（极少需要）。 |
 
-要将 xAI 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: xai-oauth`（使用 `hermes setup` 进行引导配置），或在单次调用时传入 `--provider xai-oauth`。
+要将 xAI 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: xai-oauth`（使用 `sana setup` 进行引导配置），或在单次调用时传入 `--provider xai-oauth`。
 
 ## 故障排查
 
@@ -191,7 +191,7 @@ Hermes 在每次会话前刷新 token，并在收到 401 时响应式地再次�
 
 设备代码批准有有限的过期窗口（xAI 在设备代码响应中设置 `expires_in`，通常为数十分钟量级）。如果你未在时限内批准登录，Hermes 会抛出超时错误。
 
-**修复方法：** 重新运行 `hermes auth add xai-oauth`（或 `hermes model`）。流程重新开始。
+**修复方法：** 重新运行 `hermes auth add xai-oauth`（或 `sana model`）。流程重新开始。
 
 ### 从远程服务器登录
 
@@ -207,13 +207,13 @@ hermes auth add xai-oauth --no-browser
 
 浏览器中 OAuth 完成，token 已保存，但推理或 token 刷新返回 `HTTP 403`，消息类似于 *"The caller does not have permission to execute the specified operation"*。
 
-这**不是** token 过期问题——重新运行 `hermes model` 不会改变结果。xAI 的后端已被观察到将 OAuth API 访问限制在特定 SuperGrok 套餐，即使应用内订阅处于激活状态（issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)）。
+这**不是** token 过期问题——重新运行 `sana model` 不会改变结果。xAI 的后端已被观察到将 OAuth API 访问限制在特定 SuperGrok 套餐，即使应用内订阅处于激活状态（issue [#26847](https://github.com/Q8iMK/SANA-agent/issues/26847)）。
 
 **修复方法：** 设置 `XAI_API_KEY` 并切换到 API 密钥路径：
 
 ```bash
 export XAI_API_KEY=xai-...
-hermes config set model.provider xai
+sana config set model.provider xai
 ```
 
 或在 [x.ai/grok](https://x.ai/grok) 升级订阅（如果必须使用 OAuth 路径）。
@@ -222,7 +222,7 @@ hermes config set model.provider xai
 
 auth 存储中没有 `xai-oauth` 条目，也未设置 `XAI_API_KEY`。你尚未登录，或凭据文件已被删除。
 
-**修复方法：** 运行 `hermes model` 并选择 xAI Grok OAuth provider，或运行 `hermes auth add xai-oauth`。
+**修复方法：** 运行 `sana model` 并选择 xAI Grok OAuth provider，或运行 `hermes auth add xai-oauth`。
 
 ## 退出登录
 

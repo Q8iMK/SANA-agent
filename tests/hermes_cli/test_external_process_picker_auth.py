@@ -18,7 +18,7 @@ def picker_profile(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "profile"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text("model:\n  provider: picker-acp\n  default: acme-model\n")
     credential = tmp_path / "credential"
     executable = tmp_path / ("acme.exe" if os.name == "nt" else "acme")

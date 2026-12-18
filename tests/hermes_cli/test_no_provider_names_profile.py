@@ -18,7 +18,7 @@ from gateway.run_turn_runner import _resolution_failure_reply
 from hermes_cli.auth import AuthError, get_active_provider, resolve_provider
 
 FIX = ("Profile 'eve' has no model provider set. Provider selection is per profile: run "
-       "`hermes -p eve model` or set model.provider in {home}/config.yaml.")
+       "`sana -p eve model` or set model.provider in {home}/config.yaml.")
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def bare_profile_under_working_root(tmp_path, monkeypatch):
     """Root: an active provider with a pooled key. Profile 'eve': nothing of its own.
 
     Returns the expected fix sentence for this host's rendering of the profile home."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile = root / "profiles" / "eve"
     profile.mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  provider: deepseek\n  default: m\n")
@@ -35,7 +35,7 @@ def bare_profile_under_working_root(tmp_path, monkeypatch):
                       "source": "manual", "access_token": "sk-root"}]}}))
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)  # Windows follows USERPROFILE, not HOME
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     monkeypatch.setattr("agent.bedrock_adapter.has_aws_credentials", lambda **_kw: False)
     from hermes_constants import display_hermes_home
     home = display_hermes_home()

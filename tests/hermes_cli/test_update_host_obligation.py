@@ -1,7 +1,7 @@
 """The update→restart obligation is HOST-scoped, and one update restarts the host gateway once.
 
-Multiplex-only (Teknium ruling): exactly one ``hermes gateway run`` per host serves every
-profile. The obligation used to live in ONE profile's ``HERMES_HOME``, so ``hermes -p coder
+Multiplex-only (Teknium ruling): exactly one ``sana gateway run`` per host serves every
+profile. The obligation used to live in ONE profile's ``SANA_HOME``, so ``sana -p coder
 update`` armed and cleared coder's copy while restarting the SHARED process; no other profile
 could see that obligation, and every profile that ran the catch-up killed the same gateway
 again. These tests pin the host-scoped contract:
@@ -38,7 +38,7 @@ def _units_belong_to_this_update(monkeypatch):
 
 @pytest.fixture
 def two_profiles(tmp_path, monkeypatch):
-    """Two profile HERMES_HOMEs behind ONE host state dir — the real multiplex topology."""
+    """Two profile SANA_HOMEs behind ONE host state dir — the real multiplex topology."""
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "gateway-locks"))
     homes = {}
     for name in ("coder", "writer"):
@@ -49,7 +49,7 @@ def two_profiles(tmp_path, monkeypatch):
 
 
 def _enter(monkeypatch, home) -> None:
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
 
 def _arm(profile_runtime: str) -> None:
@@ -111,15 +111,15 @@ def test_leftover_per_profile_units_restart_their_one_host_process_once(monkeypa
 
     failed: list = []
     fleet._restart_systemd_gateway_units_best_effort(
-        failed, _listing(["hermes-gateway.service", "hermes-gateway-coder.service", "hermes-gateway-writer.service"]))
+        failed, _listing(["sana-gateway.service", "sana-gateway-coder.service", "sana-gateway-writer.service"]))
 
-    assert restarted == ["hermes-gateway"]
+    assert restarted == ["sana-gateway"]
     assert failed == []
 
 
 def test_units_with_distinct_live_pids_are_each_restarted(monkeypatch):
     """Control: genuinely separate processes are still separate restart targets."""
-    pids = {"hermes-gateway": 1, "hermes-gateway-coder": 2}
+    pids = {"sana-gateway": 1, "sana-gateway-coder": 2}
     monkeypatch.setattr(fleet, "_unit_main_pid", lambda scope_cmd, svc: pids[svc], raising=False)
     restarted: list[str] = []
     monkeypatch.setattr(
@@ -129,9 +129,9 @@ def test_units_with_distinct_live_pids_are_each_restarted(monkeypatch):
     monkeypatch.setattr(fleet, "_SYSTEMD_SCOPES", (("user", ["systemctl", "--user"]),))
 
     fleet._restart_systemd_gateway_units_best_effort(
-        [], _listing(["hermes-gateway.service", "hermes-gateway-coder.service"]))
+        [], _listing(["sana-gateway.service", "sana-gateway-coder.service"]))
 
-    assert sorted(restarted) == ["hermes-gateway", "hermes-gateway-coder"]
+    assert sorted(restarted) == ["sana-gateway", "sana-gateway-coder"]
 
 
 def _host_record(tmp_path, monkeypatch, profiles: list[str]) -> None:
@@ -185,7 +185,7 @@ def test_recovery_keeps_separate_processes_separate(tmp_path, monkeypatch):
 def test_unwritable_host_state_dir_still_arms_the_obligation(two_profiles, no_live_fleet, monkeypatch, tmp_path):
     """An unwritable host state dir must never silently disarm the update→restart obligation.
 
-    The host record moved out of ``$HERMES_HOME`` (writable by construction) into the host state
+    The host record moved out of ``$SANA_HOME`` (writable by construction) into the host state
     dir, which a read-only mount or a container UID mismatch can make unwritable. Losing the
     obligation there is the #117275 outage shape: an interrupted update leaves stale code running
     with no warning and no catch-up restart.
@@ -227,7 +227,7 @@ def test_unwritable_host_state_dir_never_hides_the_debt_from_another_profile(two
 def test_one_installs_completed_restart_never_erases_another_installs_debt(tmp_path):
     """Two installations of one OS user share the host state dir. Install B arming its own pull and
     then completing its restart must leave install A's debt standing; each install arms, reads and
-    clears from its own process, the way two checkouts' ``hermes update`` runs do (review S3)."""
+    clears from its own process, the way two checkouts' ``sana update`` runs do (review S3)."""
     import shutil
     import subprocess
     import sys

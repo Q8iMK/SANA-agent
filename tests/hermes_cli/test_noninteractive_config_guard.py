@@ -25,7 +25,7 @@ def _args(**overrides) -> Namespace:
 
 @pytest.fixture(autouse=True)
 def _isolated_config_env(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
     yield
     os.environ.pop("HERMES_IGNORE_USER_CONFIG", None)

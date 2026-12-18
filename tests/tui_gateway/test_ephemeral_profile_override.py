@@ -1,10 +1,10 @@
-"""Regression tests: profile HERMES_HOME override in ephemeral agent threads (#50233).
+"""Regression tests: profile SANA_HOME override in ephemeral agent threads (#50233).
 
 Why: normal prompt turns bind ``session['profile_home']`` via
 ``set_hermes_home_override`` before ``run_conversation`` so the turn runs against
 the correct profile home. The two ephemeral RPC paths — ``prompt.background`` and
 ``preview.restart`` — spawn a fresh ``AIAgent`` on a NEW thread, and the
-``HERMES_HOME`` ContextVar set on the session-create thread does NOT propagate to
+``SANA_HOME`` ContextVar set on the session-create thread does NOT propagate to
 those threads. Without an explicit re-bind, a background/preview-restart turn under
 a non-default profile would run against the wrong home. This module locks in:
 
@@ -27,7 +27,7 @@ import pytest
 from tui_gateway import server as srv
 from hermes_constants import get_hermes_home
 
-PROFILE_HOME = "/home/user/.hermes/profiles/work"
+PROFILE_HOME = "/home/user/.sana/profiles/work"
 
 class _InlineThread:
     """Drop-in for ``threading.Thread`` that runs the target synchronously.

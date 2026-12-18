@@ -21,8 +21,8 @@ Text it reads: ``*.md``, ``*.mdx``, ``*.txt`` whole; ``*.yaml``/``*.yml``/``*.ya
    an import statement that parses as Python and starts its line. ``from providers like Daloopa`` is English:
    it does not parse, so it stays. A bare word alone (backticked or not) is never rewritten.
 
-Left alone, and counted as ``skip-*``: a path behind any ``/`` (``~/.hermes/cron/``, ``$HERMES_HOME/...``,
-``./x``); bare directories that also name HERMES_HOME dirs or other projects' dirs (``tools/``, ``cron/``), and a
+Left alone, and counted as ``skip-*``: a path behind any ``/`` (``~/.sana/cron/``, ``$SANA_HOME/...``,
+``./x``); bare directories that also name SANA_HOME dirs or other projects' dirs (``tools/``, ``cron/``), and a
 glob that takes every file of one (``cron/*``, ``plugins/**``); a glob that also matches a file that stayed,
 or whose files were renamed or went to different folders (``tools/*.py`` when three files left ``tools/``);
 a name whose root is a moved *file* that other projects share (``utils.x``, ``cli.x``); config keys
@@ -67,7 +67,7 @@ EXCLUDED = (
     "optional-skills/mlops/**", "skills/mlops/**", "locales/**", "contributors/**",
     "scripts/move/**", "tests/scripts/test_move_*", "node_modules/**", "**/node_modules/**",
 )
-#: Root names that also mean something else (HERMES_HOME dirs, MCP methods, other projects' packages).
+#: Root names that also mean something else (SANA_HOME dirs, MCP methods, other projects' packages).
 #: A bare ``name/`` or ``name.attr`` on one of them is by hand; it needs a second segment that is a module.
 AMBIGUOUS_ROOTS = frozenset({
     "agent", "tools", "plugins", "cron", "gateway", "providers", "skills", "cli", "utils", "config",

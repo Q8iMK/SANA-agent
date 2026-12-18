@@ -26,7 +26,7 @@ def connects(monkeypatch):
 def launch(monkeypatch, tmp_path):
     home = tmp_path / "launch"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(server, "_hermes_home", str(home))
     monkeypatch.setattr(server, "_db", None)
     monkeypatch.setattr(server, "_db_error", None)

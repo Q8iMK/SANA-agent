@@ -18,7 +18,7 @@ def home(tmp_path, monkeypatch):
     from tests.fixtures.storage_seed import seed_messages, seed_session
     h = tmp_path / "home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     with open_persistence(profile_scope(home=h)) as store:
         seed_session(store, "recent", "cli")
         seed_messages(store, "recent", {"role": "user", "content": "hi"})

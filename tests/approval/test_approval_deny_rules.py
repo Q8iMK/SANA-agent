@@ -372,7 +372,7 @@ class TestDenyOrdering:
 class TestDenyRulesSurviveUnreadableConfig:
     """#165098: a config.yaml the loader cannot read or parse, with no last-known-good to fall back
     to, made the loader serve defaults, so every ``approvals.deny`` rule silently read as absent.
-    Drives the real loader against a real file in a temp HERMES_HOME, under yolo."""
+    Drives the real loader against a real file in a temp SANA_HOME, under yolo."""
 
     DENY = 'approvals:\n  deny:\n    - "./scripts/deploy.sh*"\n'
     TYPO = "model: [unclosed\n"
@@ -382,7 +382,7 @@ class TestDenyRulesSurviveUnreadableConfig:
         import hermes_cli.config as hc
         home = tmp_path / "hermes"
         home.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.setattr(mod, "_YOLO_MODE_FROZEN", True)
         hc._LOAD_CONFIG_CACHE.clear()
         hc._LAST_EXPANDED_CONFIG_BY_PATH.clear()

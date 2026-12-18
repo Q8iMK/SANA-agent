@@ -3,7 +3,7 @@
 Catalogs are flat dotted-key mappings resolved through layers, top first:
 
 1. plugin language packs (``PluginContext.register_locale``; last registered wins) — ``agent.i18n_layers``
-2. the user overlay ``$HERMES_HOME/locales/<lang>.yaml`` of the current profile home
+2. the user overlay ``$SANA_HOME/locales/<lang>.yaml`` of the current profile home
 3. the bundled ``locales/<lang>.yaml``
 4. the same chain for ``en``
 5. the bare key
@@ -132,7 +132,7 @@ def language_surfaces(home: str | None = None) -> dict[str, tuple[str, ...]]:
 
 def resolve_language_id(value: Any, home: str | None = None) -> str | None:
     """Canonical supported id for a user-supplied value (code, alias, regional tag), or ``None`` when no
-    layer supplies it — the validation ``hermes config set display.language`` runs."""
+    layer supplies it — the validation ``sana config set display.language`` runs."""
     key = i18n_layers.normalize_language_id(value)
     if not key:
         return None

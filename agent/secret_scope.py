@@ -46,7 +46,7 @@ def set_multiplex_active(active: bool) -> None:
     Activation also pins the launch home for routed-profile decisions
     (``hermes_constants.pin_process_hermes_home``) unless an embedding host already pinned one:
     from here on "is this task routed" compares the override against the home the process was
-    launched with, not against whatever a host later mirrors into ``os.environ["HERMES_HOME"]``.
+    launched with, not against whatever a host later mirrors into ``os.environ["SANA_HOME"]``.
     Deactivation releases only the pin activation itself created — a transient toggle
     (``gateway_migrate._multiplex_read_mode``, a cron worker restoring the caller's mode) must not
     drop the host's explicit pin (#119242)."""
@@ -84,11 +84,11 @@ def is_multiplex_active() -> bool:
 
 def serves_routed_profile() -> bool:
     """True when the current task runs for a profile other than the process's own: always under
-    multiplexing, else when a HERMES_HOME override names another home (dashboard/desktop backend,
+    multiplexing, else when a SANA_HOME override names another home (dashboard/desktop backend,
     per-profile cron ticker) or a secret scope stamped with a foreign home is bound. The MCP
     registry scope and the check_fn cache key both follow this predicate so a served profile's
     view never aliases the launch profile's (#111151). A host that mirrors the turn's profile into
-    ``HERMES_HOME`` pins its own home with ``hermes_constants.pin_process_hermes_home`` so the
+    ``SANA_HOME`` pins its own home with ``hermes_constants.pin_process_hermes_home`` so the
     mirror cannot flip this predicate."""
     if is_multiplex_active():
         return True
@@ -101,14 +101,14 @@ def serves_routed_profile() -> bool:
 
 
 def override_names_routed_home() -> bool:
-    """True when a HERMES_HOME override names a home other than the process's launch home."""
+    """True when a SANA_HOME override names a home other than the process's launch home."""
     from hermes_constants import get_hermes_home_override, get_routing_process_hermes_home, hermes_home_key
     override = get_hermes_home_override()
     return override is not None and hermes_home_key(override) != hermes_home_key(get_routing_process_hermes_home())
 
 
 def override_home_secret(name: str) -> Optional[str]:
-    """*name* as the HERMES_HOME override's own scope would hold it (its ``.env``, secret sources,
+    """*name* as the SANA_HOME override's own scope would hold it (its ``.env``, secret sources,
     managed ``.env`` last), for a read that runs under that override with no scope bound; None when
     that profile does not hold it, never the launch profile's ``os.environ`` value."""
     from hermes_constants import get_hermes_home_override, hermes_home_key
@@ -182,7 +182,7 @@ class UnscopedSecretError(RuntimeError):
         what = f"this profile's {secret_name}" if secret_name else "this profile's API key"
         super().__init__(
             f"Hermes could not read {what} (an internal profile-scoping bug on the multiplexed "
-            "gateway, not your configuration). Run `hermes gateway restart`; if it keeps happening, "
+            "gateway, not your configuration). Run `sana gateway restart`; if it keeps happening, "
             "report it with `hermes debug share`."
         )
         self.secret_name = secret_name
@@ -197,7 +197,7 @@ def set_secret_scope(secrets: Optional[Mapping[str, str]], *, profile_home: Opti
 
     ``profile_home`` stamps the home the mapping was built for so
     ``serves_routed_profile`` detects a foreign-home scope even when the binder
-    deliberately skips the HERMES_HOME override.
+    deliberately skips the SANA_HOME override.
 
     Legacy setter: new code binds a scope (``agent.runtime_scope.bind_profile_scope``). With a
     scope bound, a mapping for another profile (``profile_home``; unstamped means the process

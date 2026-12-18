@@ -17,13 +17,13 @@ import pytest
 
 @pytest.fixture
 def hermes_env(tmp_path, monkeypatch):
-    """Isolate HERMES_HOME for each test so jobs/scripts don't leak."""
-    home = tmp_path / ".hermes"
+    """Isolate SANA_HOME for each test so jobs/scripts don't leak."""
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "scripts").mkdir()
     (home / "cron").mkdir()
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     # Reload modules that cache get_hermes_home() at import time.
     import importlib
@@ -48,7 +48,7 @@ def test_create_job_no_agent_requires_script(hermes_env):
 
 
 def test_script_must_be_a_file_under_scripts_dir_not_a_shell_command(hermes_env):
-    """``script`` names a file under HERMES_HOME/scripts/. A command line (``echo hi``) is
+    """``script`` names a file under SANA_HOME/scripts/. A command line (``echo hi``) is
     refused at creation instead of firing every tick as "Script not found" delivered as the
     payload; a real file whose name contains a space is still a path."""
     from cron.jobs import create_job, update_job
@@ -250,7 +250,7 @@ def test_run_job_script_nul_path_fails_cleanly(hermes_env):
 @pytest.mark.parametrize(
     "error",
     [
-        "Script timed out after 900s: /home/u/.hermes/scripts/nightly.sh",
+        "Script timed out after 900s: /home/u/.sana/scripts/nightly.sh",
         "Script failed: curl returned 429 from api.example.com",
         "Script failed: gpg authentication failed for key",
         "Script failed: ReadTimeout contacting localhost",

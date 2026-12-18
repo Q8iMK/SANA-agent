@@ -715,7 +715,7 @@ export async function fetchRegistrySessionRows(
         return
       }
 
-      // SSH, remote, and cloud hosts share one HERMES_HOME across their
+      // SSH, remote, and cloud hosts share one SANA_HOME across their
       // profile descriptors. Read the aggregate once through the first
       // connected backend and preserve the profile labels returned by it.
       const shared = source.backends[0]

@@ -39,7 +39,7 @@ export const enRedesign: RedesignOverlay = {
     },
     guide: {
       upgradeRequired:
-        'Hermes on this machine needs an update for chatless setup. On that machine, run hermes update, restart Hermes, then retry. Your chats are unchanged.'
+        'Hermes on this machine needs an update for chatless setup. On that machine, run sana update, restart Hermes, then retry. Your chats are unchanged.'
     }
   },
   connectors: {
@@ -137,15 +137,15 @@ export const enRedesign: RedesignOverlay = {
     },
     desktopCommands: {
       configFooter:
-        'Change settings in Settings, or edit config.yaml with `hermes config edit` on the machine running Hermes.',
+        'Change settings in Settings, or edit config.yaml with `sana config edit` on the machine running Hermes.',
       historyHermes: 'Agent',
       saveLegacyRefused:
         'Not saved: Hermes on this machine cannot export a redacted, named or non-JSON copy. Update Hermes, or run /save with no options to write raw JSON on that machine.',
       savedOnHost: path => `Saved on the machine running Hermes: ${path}`,
       exportRemote:
-        '/export packages an agent from the machine running Hermes, which is not this computer. Run `hermes profile export` on that machine.',
+        '/export packages an agent from the machine running Hermes, which is not this computer. Run `sana profile export` on that machine.',
       importRemote:
-        '/import installs an agent on the machine running Hermes, which is not this computer. Run `hermes profile import <archive>` on that machine.',
+        '/import installs an agent on the machine running Hermes, which is not this computer. Run `sana profile import <archive>` on that machine.',
       checkpointsDisabled: 'Checkpoints are not enabled for this chat (set checkpoints.enabled in config.yaml).',
       backupUsage: 'usage: /backup export [agent] | /backup import — /backup snapshot runs in the terminal'
     }
@@ -227,7 +227,7 @@ export const enRedesign: RedesignOverlay = {
         'One file with everything: every agent, settings, memory, skills, routines, chat history and keys. Keep it private.',
       replaces: ['Memory', 'Persona', 'Skills', 'Conversations', 'Routines', 'Settings', 'API keys and logins'],
       gatewayDown: agent =>
-        `The files arrived, but ${agent} did not start again, so its bots and routines are not running. Restart it from the Hermes Cloud portal, or run \`hermes gateway start\` on it.`,
+        `The files arrived, but ${agent} did not start again, so its bots and routines are not running. Restart it from the Hermes Cloud portal, or run \`sana gateway start\` on it.`,
       routinesPaused: (count, agent) =>
         `${count} ${count === 1 ? 'routine' : 'routines'} came over paused on ${agent}, so each still runs only here. When you're ready, move them on the Routines page: pause here, resume there.`
     },
@@ -316,7 +316,7 @@ export const enRedesign: RedesignOverlay = {
       loading: 'Loading machine settings...',
       unavailableTitle: 'Machine settings unavailable',
       webappHostDesc:
-        "The Webapp always runs on the machine that serves it. The saved connections below are this machine's list, shared with the Hermes Desktop app; other machines are reached through this one.",
+        "The Webapp always runs on the machine that serves it. The saved connections below are this machine's list, shared with the SANA Desktop app; other machines are reached through this one.",
       webappOauthPaste: {
         description:
           'If the sign-in tab ended on an address that would not load (this browser is not on the machine running Hermes), paste that address here.'
@@ -586,7 +586,7 @@ export const enRedesign: RedesignOverlay = {
     failedImport: 'Failed to import agent',
     failedExport: 'Failed to export agent',
     exportNeedsHost: name =>
-      `The browser can't save an agent archive. On the machine running Hermes, run: hermes profile export ${name}`,
+      `The browser can't save an agent archive. On the machine running Hermes, run: sana profile export ${name}`,
     allProfiles: 'All agents',
     showAllProfiles: 'Show all agents',
     manageProfiles: 'Manage agents…',
@@ -799,7 +799,7 @@ export const enRedesign: RedesignOverlay = {
     setupChoiceDesc:
       'Connect this app to a machine already running Hermes, or install Hermes locally on this computer.',
     setupChoiceDescLocal: 'Install Hermes on this computer, or connect to a machine already running Hermes.',
-    remoteSetupDesc: 'Enter your machine URL. Hermes Desktop will detect whether it needs a token or browser sign-in.',
+    remoteSetupDesc: 'Enter your machine URL. SANA Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Machine URL',
     remoteUrlDesc: 'Use the base URL of Hermes on the machine, including https:// when remote.',
     probing: 'Detecting machine authentication...',
@@ -910,7 +910,7 @@ export const enRedesign: RedesignOverlay = {
       timedOutSystemLine:
         'Approval timed out — the command was not run. Ask the agent to try again, or raise the limit in Settings → Safety → Approval timeout.',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.hermes/config.yaml). The agent won’t ask again for commands like this — in this chat or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.sana/config.yaml). The agent won’t ask again for commands like this — in this chat or any future one.`,
       allowSession: 'Allow for this chat'
     },
     themePicker: {

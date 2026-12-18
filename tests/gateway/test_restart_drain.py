@@ -507,7 +507,7 @@ async def test_run_restart_excluded_from_stop_cancel_loop():
 @pytest.mark.asyncio
 async def test_restart_from_served_profile_chat_restarts_the_host_gateway(monkeypatch, tmp_path):
     """A /restart handled inside a served profile's runtime scope restarts the HOST gateway: the
-    detached watcher relaunches `hermes gateway restart` under the launch home (under a named
+    detached watcher relaunches `sana gateway restart` under the launch home (under a named
     profile's home it exits 78 and nothing comes back), and stop() - which flushes pending
     messages under get_hermes_home() - runs outside the requester's profile scope."""
     from agent.secret_scope import current_secret_scope
@@ -540,7 +540,7 @@ async def test_restart_from_served_profile_chat_restarts_the_host_gateway(monkey
         assert runner.request_restart(detached=True, via_service=False) is True
     await runner._restart_task
 
-    assert [env.get("HERMES_HOME") for env in watcher_envs] == [str(launch_home)]
+    assert [env.get("SANA_HOME") for env in watcher_envs] == [str(launch_home)]
     assert seen == {"stop_home": launch_home, "stop_secret_scope": None}
 
 
@@ -552,7 +552,7 @@ async def test_windows_detached_restart_scrubs_gateway_marker(monkeypatch, tmp_p
     this runs on the Windows CI job instead."""
     runner, _adapter = make_restart_runner()
     popen_calls = []
-    hermes_bin = tmp_path / "hermes.exe"
+    hermes_bin = tmp_path / "sana.exe"
     hermes_bin.touch()
 
     monkeypatch.setattr(gateway_run, "_resolve_hermes_bin", lambda: [str(hermes_bin)])
@@ -662,7 +662,7 @@ async def test_posix_detached_restart_logs_helper_output_and_exit_status(monkeyp
     """The detached restart helper runs after the gateway exits, so a failed
     respawn used to vanish into /dev/null: the user was told the gateway is
     restarting and it stayed down. Its stderr and exit status must land in
-    <HERMES_HOME>/logs/detached-restart.log (#152714)."""
+    <SANA_HOME>/logs/detached-restart.log (#152714)."""
     import shlex
 
     runner, _adapter = make_restart_runner()
@@ -674,7 +674,7 @@ async def test_posix_detached_restart_logs_helper_output_and_exit_status(monkeyp
 
     monkeypatch.setattr(gateway_run, "_resolve_hermes_bin", lambda: [str(hermes_bin)])
     monkeypatch.setattr(gateway_run.os, "getpid", lambda: 321)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     def fake_popen(cmd, **kwargs):
         popen_calls.append((cmd, kwargs))
@@ -742,7 +742,7 @@ async def test_drain_suppress_skips_home_channel_keeps_session_ping(tmp_path, mo
     from gateway.config import HomeChannel, Platform
     import gateway.drain_control as dc
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
     runner, adapter = make_restart_runner()
     # A home channel distinct from the active session's chat.
@@ -791,7 +791,7 @@ def _live_agent(idle_seconds: float = 1.0) -> MagicMock:
 async def test_request_restart_skips_wait_when_only_wedged_turns(monkeypatch):
     """A turn idle past agent.gateway_timeout must not defer the restart.
 
-    Regression: a WhatsApp turn wedged for 30+ min pinned `hermes update`
+    Regression: a WhatsApp turn wedged for 30+ min pinned `sana update`
     in "draining" for the full restart_after_turn_timeout cap — the
     after-turn wait counted the wedged agent as active work even though
     the inactivity watchdog had already declared it dead (Aug 2026).
@@ -867,13 +867,13 @@ def test_wedged_agent_count_ignores_sentinels_and_bad_summaries(monkeypatch):
 async def test_request_restart_skips_wait_for_cron_run_past_inflight_allowance(monkeypatch, tmp_path):
     """A cron run older than the scheduler's stale-inflight allowance is wedged: the restart proceeds.
 
-    #115469 Defect B: a no-agent job whose delivery hung pinned ``hermes update`` in "draining" for the
+    #115469 Defect B: a no-agent job whose delivery hung pinned ``sana update`` in "draining" for the
     full ``restart_after_turn_timeout`` because ``_wedged_agent_count`` only ever looked at chat agents,
     so the cron unit was structurally un-skippable ("0 wedged and excluded").
     """
     import cron.scheduler as sched
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("HERMES_AGENT_TIMEOUT", raising=False)
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     runner, _adapter = make_restart_runner()
@@ -898,7 +898,7 @@ def test_wedged_cron_allowance_honours_young_runs_and_job_interval(monkeypatch, 
     """Control: a run inside ``max(2 * interval, cron.inflight_max_minutes)`` is live work, not wedged."""
     import cron.scheduler as sched
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", lambda: [{"id": "six-hourly-job", "schedule": {"kind": "interval", "minutes": 360}}])
     runner, _adapter = make_restart_runner()
     assert sched.try_register_running_job("six-hourly-job")
@@ -919,7 +919,7 @@ def test_wedged_cron_check_parses_jobs_once_per_run(monkeypatch, tmp_path):
     must be resolved once per in-flight run, not by a full jobs.json parse per job per tick."""
     import cron.scheduler as sched
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     loads = []
     monkeypatch.setattr("cron.jobs.load_jobs", lambda: loads.append(1) or [
         {"id": jid, "schedule": {"kind": "interval", "minutes": 360}} for jid in ("job-a", "job-b", "job-c")])
@@ -951,7 +951,7 @@ async def test_request_restart_skips_wait_for_scope_isolated_cron_worker(monkeyp
     """
     import cron.scheduler as sched
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     runner, _adapter = make_restart_runner()
     runner.stop = AsyncMock()
@@ -985,7 +985,7 @@ async def test_request_restart_still_waits_for_worker_without_its_own_scope(monk
     """
     import cron.scheduler as sched
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("cron.jobs.load_jobs", list)
     runner, _adapter = make_restart_runner()
     runner._restart_after_turn_timeout = 300.0
@@ -1007,7 +1007,7 @@ async def test_request_restart_still_waits_for_worker_without_its_own_scope(monk
 def _register_in_profile(monkeypatch, sched, home, job_id):
     """Claim ``job_id`` in-flight under profile ``home`` (the multiplexed ticker binds it per tick)."""
     home.mkdir(exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     assert sched.try_register_running_job(job_id)
 
 
@@ -1111,7 +1111,7 @@ async def test_an_update_pause_adopts_a_waiting_restart_instead_of_reporting_it_
     home = tmp_path / "boot"
     home.mkdir(mode=0o700)
     home = home.resolve()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     runner, _adapter = make_restart_runner()
     runner.session_runtime_descriptor = {"runtime_protocol": 1, "state": "ready", "instance_id": "i-1",
                                          "authority_epoch": 1, "served_profiles": []}

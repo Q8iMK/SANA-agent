@@ -18,7 +18,7 @@ import sys
 logger = logging.getLogger("gateway.run")
 
 # Windows has no bash/setsid chain: a tiny detached Python watcher waits for the gateway PID to
-# exit (bounded), then spawns ``hermes gateway restart``.
+# exit (bounded), then spawns ``sana gateway restart``.
 _WINDOWS_RESTART_WATCHER = """
 import os, subprocess, sys, time
 from hermes_cli._subprocess_compat import windows_detach_flags_without_breakaway
@@ -87,7 +87,7 @@ def windows_restart_plan(hermes_cmd, *, python: str | None = None,
 
     The respawn argv is rebuilt from the live checkout (never from the deleted package), and it
     always points at an interpreter that exists. A bare launcher command (an installer's
-    ``hermes.exe``) is kept only when that file is still there.
+    ``sana.exe``) is kept only when that file is still there.
     """
     from hermes_cli._launchers import live_restart_runtime, runtime_command
     from hermes_cli._startup_fast import project_root_str
@@ -160,7 +160,7 @@ def spawn_windows_restart_watcher(hermes_cmd, current_pid: int, restart_after_s:
 
     watcher_python = plan.watcher_python
     # Console python (NOT pythonw.exe) under CREATE_NO_WINDOW: the watcher owns one hidden console its
-    # `hermes gateway restart` child inherits; a console-less watcher makes every descendant allocate a
+    # `sana gateway restart` child inherits; a console-less watcher makes every descendant allocate a
     # visible conhost (#54220/#56747).
     watcher_argv = runtime_command(Path(plan.project_root),
         [str(current_pid), str(restart_after_s), *plan.command, "gateway", "restart"],
@@ -196,6 +196,6 @@ def restart_abort_message(command_name: str = "hermes") -> str:
     return (
         "⚠️ /restart was not started: this install can no longer find a working copy of Hermes "
         "to relaunch itself with — the app was probably updated or moved while the gateway kept "
-        "running. The gateway is still up and serving. Reopen Hermes Desktop, or run "
+        "running. The gateway is still up and serving. Reopen SANA Desktop, or run "
         f"`{command_name} gateway restart` from a terminal."
     )

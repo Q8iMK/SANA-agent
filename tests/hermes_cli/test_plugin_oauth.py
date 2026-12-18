@@ -1,6 +1,6 @@
 """Plugin-declared OAuth clients: Hermes signs in, stores and refreshes the grant; plugin code never holds a token.
 
-A real plugin directory under the test HERMES_HOME declares ``oauth:``. ``FakeIdP`` plays the authorization
+A real plugin directory under the test SANA_HOME declares ``oauth:``. ``FakeIdP`` plays the authorization
 server (PKCE, rotating refresh tokens) and a loopback stub plays the API the bearer is meant for.
 """
 
@@ -69,7 +69,7 @@ class _Api:
 
 
 def _home() -> Path:
-    return Path(os.environ["HERMES_HOME"])
+    return Path(os.environ["SANA_HOME"])
 
 
 def _entry(idp: FakeIdP, **overrides) -> dict:
@@ -458,7 +458,7 @@ def test_partial_consent_saves_nothing_and_names_what_is_missing(idp):
 def test_grant_belongs_to_one_profile(idp, api, monkeypatch, tmp_path):
     allowed, _ = api
     _signed_in(idp)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "other-profile"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "other-profile"))
     with pytest.raises(ppr.ProviderNotSignedIn):
         _plugin(oauth=[_entry(idp)]).call("google", allowed.url)
     assert allowed.seen == []

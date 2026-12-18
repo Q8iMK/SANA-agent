@@ -12,7 +12,7 @@ _GITHUB_ENV = ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_
 
 
 def _summary_with_path(tmp_path, monkeypatch, capsys, bin_dir) -> str:
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     for key in _GITHUB_ENV:
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("PATH", str(bin_dir))  # only the fake gh (or nothing) is resolvable

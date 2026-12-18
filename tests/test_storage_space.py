@@ -20,7 +20,7 @@ _Usage = namedtuple("_Usage", "total used free")
 def reserve(tmp_path, monkeypatch):
     root = tmp_path / "hermes-root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return root / ".disk_reserve"
 
 
@@ -113,9 +113,9 @@ def test_the_reserve_stays_with_its_root_out_of_backups_and_clones(tmp_path, mon
     from hermes_cli.profiles import create_profile
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     (root / "config.yaml").write_text("model: test\n", encoding="utf-8")
     ensure_reserve(1)
     assert (root / ".disk_reserve").exists()

@@ -40,7 +40,7 @@ def _setup_env(tmp_path: Path, monkeypatch, entries_ref: list, live_ref: list):
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-ensure-1")
     monkeypatch.setattr(default_plugins, "default_entries", lambda: list(entries_ref))
     monkeypatch.setattr(pc, "fetch_live_catalog", lambda **kwargs: live_ref[0])
@@ -324,10 +324,10 @@ def test_profile_provision_runs_foreground_ensure_for_new_home(tmp_path, monkeyp
     from hermes_cli import profiles
     from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n", encoding="utf-8")
     monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": []})
@@ -349,10 +349,10 @@ def test_profile_provision_timeout_warns_and_leaves_the_child_running(tmp_path, 
     from hermes_cli import profiles
     from hermes_cli.profile_provision import ProfileCreateRequest, provision_profile
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "PROFILE_CREATE_ENSURE_TIMEOUT", 0.05)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n", encoding="utf-8")
@@ -396,7 +396,7 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
     repo = Path(__file__).resolve().parents[2]
     env = {k: v for k, v in os.environ.items() if not k.startswith("HERMES_")}
     # The ensure must run (and settle), not skip under the suite's no-fetch rule.
-    env.update(HERMES_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=str(repo), HERMES_DISABLE_LAZY_INSTALLS="0")
+    env.update(SANA_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=str(repo), HERMES_DISABLE_LAZY_INSTALLS="0")
 
     # First run reads fresh local cache and writes settled marker.
     p1 = subprocess.run(
@@ -436,7 +436,7 @@ def test_fast_settled_hit_invalidates_when_live_cache_file_changes(tmp_path, mon
     cache = home / "cache"
     cache.mkdir(parents=True)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-fast-1")
     monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home])
     monkeypatch.setattr(pc, "get_catalog_dir", lambda: tmp_path / "empty-in-tree")
@@ -467,7 +467,7 @@ def test_fast_settled_hit_invalidates_when_live_cache_file_changes(tmp_path, mon
     # Live cache file changes to add a second default -> _fast_settled_hit returns False -> installs it.
     monkeypatch.undo()
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-fast-1")
     monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home])
     monkeypatch.setattr(pc, "get_catalog_dir", lambda: tmp_path / "empty-in-tree")
@@ -521,7 +521,7 @@ def test_ensure_offline_with_expired_stale_cache_fails_open_without_installing(t
     cache = home / "cache"
     cache.mkdir(parents=True)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-stale-offline")
     monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home])
     monkeypatch.setattr(pc, "get_catalog_dir", lambda: tmp_path / "empty-in-tree")
@@ -569,7 +569,7 @@ def _settled_on_a_stale_catalog(tmp_path, monkeypatch, capsys) -> tuple[Path, Pa
     cache = home / "cache"
     cache.mkdir(parents=True)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-stale-settled")
     monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home])
     monkeypatch.setattr(pc, "get_catalog_dir", lambda: tmp_path / "empty-in-tree")

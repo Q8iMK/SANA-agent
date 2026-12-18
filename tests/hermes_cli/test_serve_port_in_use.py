@@ -81,7 +81,7 @@ def test_addr_in_use_error_classification():
 
 
 # ---------------------------------------------------------------------------
-# E2E: real start_server in a subprocess (temp HERMES_HOME)
+# E2E: real start_server in a subprocess (temp SANA_HOME)
 # ---------------------------------------------------------------------------
 
 
@@ -90,7 +90,7 @@ def _spawn_serve(port: int, tmp_path: Path, merge_stderr: bool = True) -> subpro
     home.mkdir(exist_ok=True)
     env = dict(os.environ)
     env.update(
-        HERMES_HOME=str(home),
+        SANA_HOME=str(home),
         HERMES_SERVE_HEADLESS="1",
         PYTHONUNBUFFERED="1",
     )
@@ -241,7 +241,7 @@ def test_headless_serve_announces_both_ready_tokens(tmp_path):
     """#60772 — a headless ``serve`` must announce BOTH ready tokens.
 
     The packaged Desktop artifact can be older than the Python backend (the
-    CLI-only ``hermes update`` path does not rebuild the packaged app). Its
+    CLI-only ``sana update`` path does not rebuild the packaged app). Its
     readiness parser may still match only the legacy ``HERMES_DASHBOARD_READY``
     line; a backend that announces only ``HERMES_BACKEND_READY`` then boots
     healthily and gets killed after the port-announcement timeout — the exact

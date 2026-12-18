@@ -1,4 +1,4 @@
-"""#151375: before the commit point and the drain, a non-root ``hermes update`` leaves running its own
+"""#151375: before the commit point and the drain, a non-root ``sana update`` leaves running its own
 system unit whose ``ExecStart`` differs from the generated one."""
 import getpass
 from types import SimpleNamespace
@@ -9,7 +9,7 @@ from hermes_cli import gateway as gateway_mod
 from hermes_cli import update_cmd_fleet as fleet
 from hermes_cli.update_cmd_stale_survivors import signal_stale_fleet_survivors, stale_system_unit_home
 
-LEGACY_EXEC = "ExecStart=/home/u/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace"
+LEGACY_EXEC = "ExecStart=/home/u/.sana/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace"
 MAIN_PID = 4321
 
 
@@ -54,7 +54,7 @@ def test_stale_exec_start_is_left_running_and_reported(tmp_path, monkeypatch, ca
         tmp_path, monkeypatch, lambda line: LEGACY_EXEC if line.startswith("ExecStart=") else line)
 
     assert (out.restarted_services, out.failed_or_stale_units, mutating, drained) == ([], [svc], [], [])
-    assert f"sudo env HERMES_HOME={tmp_path / 'hermes-home'} hermes gateway restart --system" in capsys.readouterr().out
+    assert f"sudo env SANA_HOME={tmp_path / 'hermes-home'} sana gateway restart --system" in capsys.readouterr().out
     assert out.left_running_units == {svc}
 
 
@@ -84,8 +84,8 @@ def test_comparison_failure_before_the_unit_read_restarts_as_before(monkeypatch,
 
     monkeypatch.setattr(gateway_mod, "get_service_name", unreadable_service_name)
 
-    assert stale_system_unit_home("hermes-gateway", "system") is None
-    assert "Could not compare hermes-gateway" in caplog.text
+    assert stale_system_unit_home("sana-gateway", "system") is None
+    assert "Could not compare sana-gateway" in caplog.text
 
 
 @pytest.mark.platforms("linux")
@@ -116,8 +116,8 @@ def test_left_running_unit_gets_no_generic_systemctl_restart_advice(monkeypatch,
     from hermes_cli import gateway
 
     def restart_units(restarted, failed, _scoped, _budget, _pending, left_running):
-        failed.extend(["hermes-gateway", "hermes-gateway"])  # a failed user unit, then the system one
-        left_running.add("hermes-gateway")
+        failed.extend(["sana-gateway", "sana-gateway"])  # a failed user unit, then the system one
+        left_running.add("sana-gateway")
 
     monkeypatch.setattr(gateway, "find_gateway_pids", lambda **kw: [MAIN_PID])
     monkeypatch.setattr(fleet, "_scoped_manual_gateway_pids", lambda pids, **kw: list(pids))
@@ -132,9 +132,9 @@ def test_left_running_unit_gets_no_generic_systemctl_restart_advice(monkeypatch,
     restart = fleet._restart_gateway_fleet_after_update(SimpleNamespace(runtimes=[]), gateway_mode=False)
 
     assert (restart.failed_or_stale_units, restart.unrestarted_units, restart.incomplete) == (
-        ["hermes-gateway", "hermes-gateway"], ["hermes-gateway"], True)
+        ["sana-gateway", "sana-gateway"], ["sana-gateway"], True)
     capsys.readouterr()
     fleet._warn_incomplete_gateway_fleet_restart(restart.unrestarted_units, restart.left_running_units)
     advice = capsys.readouterr().out
     assert "systemctl --user restart <unit>" in advice  # the failed user twin keeps its advice
-    assert "# system-scope (not hermes-gateway: use the root command above)" in advice
+    assert "# system-scope (not sana-gateway: use the root command above)" in advice

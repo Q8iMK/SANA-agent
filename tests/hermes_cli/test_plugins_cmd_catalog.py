@@ -1,4 +1,4 @@
-"""Catalog-aware ``hermes plugins`` surface (hermes_cli/plugins_cmd_catalog.py): a bare catalog name installs
+"""Catalog-aware ``sana plugins`` surface (hermes_cli/plugins_cmd_catalog.py): a bare catalog name installs
 the PINNED sha and records provenance; the kill list blocks every install path (CLI needs an explicit
 bypass, dashboard/TUI have none); ``update`` re-pins instead of pulling. Real git, file:// repos."""
 
@@ -46,7 +46,7 @@ def world(client, tmp_path, monkeypatch):
     home = tmp_path / "home"
     plugins_dir = home / "plugins"
     plugins_dir.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(pc, "_plugins_dir", lambda: plugins_dir)
     monkeypatch.setattr(pc, "_scan_on_install_enabled", lambda: False)
     monkeypatch.setattr(pc, "_console", lambda: type("C", (), {"print": lambda *a, **k: None})())
@@ -87,7 +87,7 @@ def world(client, tmp_path, monkeypatch):
 
     monkeypatch.setattr(pc_cat, "load_catalog", lambda catalog_dir=None: _entries())
     monkeypatch.setattr(pc_cat, "fetch_live_catalog", lambda **_: None)  # in-tree only, no network
-    # ...and that shipped catalog is the newer one: its pin moves after the install, as `hermes update` moves it.
+    # ...and that shipped catalog is the newer one: its pin moves after the install, as `sana update` moves it.
     monkeypatch.setattr(pc_cat, "in_tree_catalog_time", lambda: time.time() + 60)
     monkeypatch.setattr(pc_cat, "load_removed_list", lambda catalog_dir=None: list(state["removed"]))
     return {"repo": repo, "sha1": sha1, "sha2": sha2, "plugins_dir": plugins_dir, "state": state}
@@ -480,7 +480,7 @@ def test_enable_of_a_recalled_plugin_installed_with_allow_removed_still_works(wo
 
 @pytest.mark.parametrize("exempt", [False, True])
 def test_plugins_picker_refuses_to_turn_on_a_recalled_plugin(world, tmp_path, monkeypatch, capsys, exempt):
-    """The bare `hermes plugins` picker saves ticked rows through admission, not `_set_plugin_enabled`, so it
+    """The bare `sana plugins` picker saves ticked rows through admission, not `_set_plugin_enabled`, so it
     checks the kill list itself before admission (real cmd_toggle, text fallback); --allow-removed still exempts."""
     _recall_after_install(world, tmp_path, monkeypatch)
     if exempt:

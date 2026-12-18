@@ -233,7 +233,7 @@ for a in xfce4-screensaver light-locker xfce4-power-manager xfce-polkit \
 done
 # The Browser launcher's Exec= line binds the bot's user-data-dir by absolute path. The panel layout is
 # seeded once (the human may have rearranged it), but this one line is ours and must follow the profile:
-# after `hermes profile rename` the old path would open a browser with an empty, unshared cookie jar.
+# after `sana profile rename` the old path would open a browser with an empty, unshared cookie jar.
 L="$XDG_CONFIG_HOME/xfce4/panel"
 # Profiles seeded before the marker existed have the launcher but no `.hermes-browser-launcher`; recover
 # it from our own Browser entry (hermes.desktop is ours by name) so their Exec= follows a rename too.
@@ -317,7 +317,7 @@ if [[ -n "${HERMES_BD_IDLE_CMD:-}" ]]; then
       sleeper=
       kill -0 "$$" 2>/dev/null || exit 0
       eval "set -- $HERMES_BD_IDLE_CMD"
-      HERMES_HOME="$HERMES_BD_HOME" "$@" "$$" >"$out" &
+      SANA_HOME="$HERMES_BD_HOME" "$@" "$$" >"$out" &
       if wait "$!"; then delay=$(<"$out"); else delay=300; fi  # broken check: retry slowly
       [[ -n "$delay" ]] || exit 0  # it stopped the screen
     done

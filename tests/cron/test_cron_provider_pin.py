@@ -8,7 +8,7 @@ Contract:
     onto the job as an ordinary per-job pin; ``pinned=False`` releases both.
 
 These tests exercise the full run_job path (real imports, mocked AIAgent +
-resolve_runtime_provider against a temp HERMES_HOME) and the job-store pin helpers.
+resolve_runtime_provider against a temp SANA_HOME) and the job-store pin helpers.
 """
 
 import asyncio
@@ -232,7 +232,7 @@ class TestRuntimeResolutionTargetModel:
 
 class TestPinnedCustomRouteReplays:
     """A pin taken on a route that resolves to the bare ``custom`` class must replay that route
-    at fire time (#109765, #158383): the real job store and resolver, under the test HERMES_HOME."""
+    at fire time (#109765, #158383): the real job store and resolver, under the test SANA_HOME."""
 
     URL = "http://127.0.0.1:18434/v1"
 
@@ -244,7 +244,7 @@ class TestPinnedCustomRouteReplays:
 
         for name in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "HERMES_INFERENCE_PROVIDER"):
             monkeypatch.delenv(name, raising=False)
-        (Path(os.environ["HERMES_HOME"]) / "config.yaml").write_text(json.dumps(cfg))
+        (Path(os.environ["SANA_HOME"]) / "config.yaml").write_text(json.dumps(cfg))
         job = jobs.create_job(prompt="ping", schedule="every 1 hour", pinned=True)
         saved = next(j for j in jobs.load_jobs() if j["id"] == job["id"])
         runtime, _model = _resolve_job_runtime(saved, saved["id"], _load_cron_job_config(saved, saved["id"], ""))

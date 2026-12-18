@@ -2,8 +2,8 @@
 
 ``agent: fast`` / ``true`` / ``90`` / ``[max_turns]`` all died inside
 ``dict(config.get("agent") or {})`` with a raw ValueError/TypeError, taking
-down every config-loading command — including ``hermes config show`` and
-``hermes status``, the two a user needs to fix it. The malformed section is
+down every config-loading command — including ``sana config show`` and
+``sana status``, the two a user needs to fix it. The malformed section is
 now ignored with a warning naming the key and the value's type, and the
 agent defaults apply.
 """
@@ -23,7 +23,7 @@ from hermes_cli.config import load_config
 @pytest.fixture()
 def isolated_home(tmp_path, monkeypatch):
     home = str(tmp_path)
-    monkeypatch.setenv("HERMES_HOME", home)
+    monkeypatch.setenv("SANA_HOME", home)
     config_module._LOAD_CONFIG_CACHE.clear()
     config_module._RAW_CONFIG_CACHE.clear()
     yield home

@@ -14,7 +14,7 @@ from hermes_cli import fallback_check as fc
 _KEY = "sk-fbcheck" + "K" * 30
 
 
-# tests/conftest.py already points HERMES_HOME at a per-test dir and blanks credential env vars.
+# tests/conftest.py already points SANA_HOME at a per-test dir and blanks credential env vars.
 def _config(chain):
     from hermes_constants import get_hermes_home
     data = {"custom_providers": [{"name": "local-oai", "base_url": "http://127.0.0.1:9/v1", "api_key": _KEY}],

@@ -159,7 +159,7 @@ def test_sealed_payload_installs_llamacpp_into_writable_store_on_demand(tmp_path
 
         monkeypatch.setattr(Path, "home", lambda: home)
         monkeypatch.setenv("HOME", str(home))
-        monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+        monkeypatch.setenv("SANA_HOME", str(home / ".sana"))
         monkeypatch.setenv("HERMES_RUNTIME_DIR", str(shipped))
         monkeypatch.delenv("TERMUX_VERSION", raising=False)
         monkeypatch.setattr(paths, "lockfile_path", lambda: lock.path)

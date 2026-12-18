@@ -79,7 +79,7 @@ def payload_tree(tmp_path: Path):
         "import os, sys\n"
         "def main():\n"
         "    import hermes_cli, stubdep\n"
-        "    assert sys.argv[0].lower().endswith('hermes.exe'), sys.argv[0]\n"
+        "    assert sys.argv[0].lower().endswith('sana.exe'), sys.argv[0]\n"
         "    assert sys.argv[1:] == ['--version'], sys.argv\n"
         "    print('OK', os.environ.get('PYTHONHOME'))\n"
         "    return 7\n",
@@ -117,14 +117,14 @@ def _render_wrapper(tmp_path: Path) -> Path:
 def test_mint_writes_exactly_one_named_exe_per_spec(payload_tree, tmp_path):
     wrapper = _render_wrapper(tmp_path)
     out = _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "hermes_cli.main", "func": "main"}])
-    assert out == ["hermes.exe"] or out == [str(payload_tree["bin"] / "hermes.exe")]
-    assert sorted(p.name for p in payload_tree["bin"].iterdir()) == ["hermes.exe"], "no versioned twin may remain"
+    assert out == ["sana.exe"] or out == [str(payload_tree["bin"] / "sana.exe")]
+    assert sorted(p.name for p in payload_tree["bin"].iterdir()) == ["sana.exe"], "no versioned twin may remain"
 
 
 def test_minted_launcher_shebang_carries_the_launcher_dir_placeholder(payload_tree, tmp_path):
     wrapper = _render_wrapper(tmp_path)
     _mint(payload_tree["bin"], wrapper, [{"name": "hermes", "module": "hermes_cli.main", "func": "main"}])
-    exe = payload_tree["bin"] / "hermes.exe"
+    exe = payload_tree["bin"] / "sana.exe"
     blob = exe.read_bytes()
     shebang = blob[blob.rfind(b"#!"):]
     assert shebang.startswith(b"#!<launcher_dir>\\..\\tools\\py-1\\python.exe\n"), shebang[:60]
@@ -139,7 +139,7 @@ def test_minted_launcher_runs_relocated_and_forwards_exit_code(payload_tree, tmp
     # the install lands.
     moved = payload_tree["tmp"] / "moved-install"
     shutil.move(str(payload_tree["root"]), str(moved))
-    exe = moved / "bin" / "hermes.exe"
+    exe = moved / "bin" / "sana.exe"
 
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONPYCACHEPREFIX")}
     env["LOCALAPPDATA"] = str(payload_tree["tmp"] / "lad")

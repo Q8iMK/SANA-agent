@@ -31,7 +31,7 @@ const make = () =>
 beforeEach(() => {
   scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-plugin-files-')))
   userData = path.join(scratch, 'userData')
-  hermesHome = path.join(scratch, 'home', '.hermes')
+  hermesHome = path.join(scratch, 'home', '.sana')
   vault = path.join(scratch, 'home', 'Vault')
   fs.mkdirSync(userData, { recursive: true })
   fs.mkdirSync(hermesHome, { recursive: true })
@@ -131,12 +131,12 @@ describe('grants', () => {
 
 describe('path containment', () => {
   it.each([
-    ['parent traversal', '../.hermes/.env'],
-    ['nested traversal', 'notes/../../.hermes/.env'],
-    ['backslash traversal', 'notes\\..\\..\\.hermes\\.env'],
+    ['parent traversal', '../.sana/.env'],
+    ['nested traversal', 'notes/../../.sana/.env'],
+    ['backslash traversal', 'notes\\..\\..\\.sana\\.env'],
     ['an absolute POSIX path', '/etc/passwd'],
     ['an absolute path into the Hermes home', ''],
-    ['a Windows drive path', 'C:\\Users\\me\\.hermes\\.env'],
+    ['a Windows drive path', 'C:\\Users\\me\\.sana\\.env'],
     ['a UNC path', '\\\\server\\share\\x'],
     ['a NUL byte', 'notes/a.md\0.png']
   ])('refuses %s', async (label, rel) => {
@@ -401,7 +401,7 @@ describe('caps and shapes', () => {
 
 describe('protected roots', () => {
   it('an op inside a granted folder never reaches a protected root nested under it', async () => {
-    // A grant made before HERMES_HOME moved inside it must not become a door into the new home.
+    // A grant made before SANA_HOME moved inside it must not become a door into the new home.
     const id = await grantVault()
     const nestedHome = path.join(vault, 'hermes')
     fs.mkdirSync(nestedHome)

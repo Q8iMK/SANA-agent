@@ -1,6 +1,6 @@
 """Regression tests for CLI gateway run exit behavior.
 
-``hermes gateway run`` enters through hermes_cli.gateway, not gateway.run.main().
+``sana gateway run`` enters through hermes_cli.gateway, not gateway.run.main().
 After graceful teardown it must use the same hard-exit backstop as gateway.run.main()
 so Python finalization does not wait on non-daemon worker threads (for example
 in-flight cron ThreadPoolExecutor jobs) and delay service-managed restarts.
@@ -79,7 +79,7 @@ def test_run_gateway_hard_exits_after_keyboard_interrupt(monkeypatch):
 
 
 def test_run_gateway_exit_is_bounded_when_a_worker_outlives_teardown(monkeypatch):
-    """``hermes gateway run`` must not linger in asyncio.run's executor join after teardown (#165416)."""
+    """``sana gateway run`` must not linger in asyncio.run's executor join after teardown (#165416)."""
     import threading
 
     import gateway.run as gateway_run

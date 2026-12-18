@@ -27,7 +27,7 @@ from tests.ci import _gha_expr as gha
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW_PATH = ROOT / ".github/workflows/docker-preview.yml"
-REPOSITORY = "NousResearch/hermes-agent"
+REPOSITORY = "Q8iMK/SANA-agent"
 PR = 1234
 HEAD_SHA = "1a2b3c4" + "deadbeef" * 4 + "d"
 WORKFLOW_SHA = "f" * 40
@@ -558,7 +558,7 @@ PREFILTER_AND_GATE = {
     "/Preview": (True, "ignored"),
     "/PREVIEW": (True, "ignored"),
     "https://example.com/preview/x": (False, "ignored"),
-    "see https://github.com/NousResearch/hermes-agent/pull/1/preview": (False, "ignored"),
+    "see https://github.com/Q8iMK/SANA-agent/pull/1/preview": (False, "ignored"),
     f"see /preview {HEAD_SHA}": (False, "ignored"),
     "please /preview": (False, "ignored"),
     "/preview\n": (False, "ignored"),
@@ -689,9 +689,9 @@ def test_the_image_is_built_offline_into_an_oci_archive_with_the_trusted_labels(
         "org.opencontainers.image.revision": HEAD_SHA,
         "org.opencontainers.image.source": "https://github.com/" + REPOSITORY,
         "org.opencontainers.image.version": "0.23.3+2.g1a2b3c4",
-        "com.nousresearch.hermes-agent.preview.pr": str(PR),
-        "com.nousresearch.hermes-agent.preview.variant": variant,
-        "com.nousresearch.hermes-agent.preview.base": "0.23.3",
+        "com.q8imk.sana-agent.preview.pr": str(PR),
+        "com.q8imk.sana-agent.preview.variant": variant,
+        "com.q8imk.sana-agent.preview.base": "0.23.3",
     }
     # Exactly this argv: no --allow, --network, --secret, --ssh, --build-context, cache, --push, --load.
     assert build_argv(variant, tmp_path) == [
@@ -805,8 +805,8 @@ RETIRED_IN_PREVIEW = re.compile(
     r"labeled|'preview-image'|preview-image([^-s]|$)|preview-publish-approval|docker-preview-cleanup"
     r"|azurecr|hermesagentpreviews|\bACR_|PREVIEW_AUTH_|(?<![\w-])preview-auth(?![\w-])"
     r"|(?<![\w-])preview-publish(?![\w-])", re.IGNORECASE)
-# Docker Hub's lowercase image name; the GitHub repository NousResearch/hermes-agent is fine.
-DOCKER_HUB_IMAGE = re.compile(r"nousresearch/hermes-agent")
+# Docker Hub's lowercase image name; the GitHub repository Q8iMK/SANA-agent is fine.
+DOCKER_HUB_IMAGE = re.compile(r"Q8iMK/SANA-agent")
 
 
 def test_the_preview_workflow_names_no_retired_mechanism_and_the_image_only_in_comments():

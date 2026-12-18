@@ -18,7 +18,7 @@
  *     is proven from the dependency's installed files, not assumed. The main
  *     entry the archive's own package.json names must be present.
  *  2. Boot to first chat: the PACKAGED binary (release/linux-unpacked/<exe>,
- *     `app.isPackaged` asserted) with a sandboxed HOME/HERMES_HOME and only
+ *     `app.isPackaged` asserted) with a sandboxed HOME/SANA_HOME and only
  *     the LLM faked (scripted loopback provider) completes a first turn: the
  *     reply is rendered, persisted (state.db + REST), and passes the core
  *     transcript oracle. The packaged app is pointed at THIS checkout's

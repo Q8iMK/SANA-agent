@@ -445,7 +445,7 @@ describe('agent Overview · Advanced Workspace row', () => {
             onClose={vi.fn()}
             onOpenChat={vi.fn()}
             owner={owner}
-            profile={{ name: 'research', path: '/home/u/.hermes/profiles/research' } as never}
+            profile={{ name: 'research', path: '/home/u/.sana/profiles/research' } as never}
           />
         </MemoryRouter>
       </QueryClientProvider>

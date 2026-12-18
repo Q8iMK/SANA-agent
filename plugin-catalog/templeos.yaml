@@ -12,14 +12,14 @@ description: >-
   reset, snapshot, restore and doctor the VM), templeos_screen (PNG look, serial
   or on-screen text, wait for idle, frame hash, operator lore), templeos_input
   (type, keys, click, move, HolyC) and templeos_files (list, pull and push files
-  over COM1). The Hermes Desktop pane shows the same screen in Watch, Shared or
+  over COM1). The SANA Desktop pane shows the same screen in Watch, Shared or
   Take control mode; when you take control, agent input pauses until you hand
   back. The pane's animated Terry companion is on by default and can be hidden
   or turned off. Bundled skill: templeos:templeos-operator. It is for TempleOS
   and HolyC enthusiasts, retro-OS tinkering, and watching an agent work a real
   640×480 OS beside you. To start, on Linux x86_64 with Hermes 0.23.0 or newer,
   install QEMU (for example sudo apt install qemu-system-x86 qemu-utils), then
-  run hermes plugins install templeos --enable and hermes plugins doctor
+  run sana plugins install templeos --enable and sana plugins doctor
   templeos; doctor fetches the default ISO and disk image from their official
   release and checks their SHA-256. Open the TempleOS pane and ask Hermes to start the VM and print a
   HolyC hello world. KVM is used when /dev/kvm can be opened (usually the kvm

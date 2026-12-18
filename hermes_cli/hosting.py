@@ -11,7 +11,7 @@ _AGENT_PREFIX = "agent:"
 
 
 def hosted_by_nous_cloud() -> bool:
-    """Is this an agent the Hermes Cloud Portal runs? The Portal talks to the agent's own ``hermes dashboard``
+    """Is this an agent the Hermes Cloud Portal runs? The Portal talks to the agent's own ``sana dashboard``
     process, so nothing moves that dashboard to the gateway or changes where its sessions live by default.
     Read the way ``shared_metrics_install.install_hosting`` reads it (trimmed, any case), without that
     module's imports."""
@@ -47,6 +47,6 @@ def own_cloud_machine_id() -> Optional[str]:
 def on_hermes_cloud_machine() -> bool:
     """Is this install running ON a Hermes Cloud machine (stamped ``HERMES_HOSTING=nous_cloud``, or
     provisioned with its own machine id)? Machine env only, never config, so it is safe to ask while
-    Remote Config is still loading this profile's config. A self-hosted ``hermes dashboard register``
+    Remote Config is still loading this profile's config. A self-hosted ``sana dashboard register``
     also writes an ``agent:`` client id, so the login scope asks :func:`hosted_by_nous_cloud` instead."""
     return hosted_by_nous_cloud() or _stamped_machine_id() is not None

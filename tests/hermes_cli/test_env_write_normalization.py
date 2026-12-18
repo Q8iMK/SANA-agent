@@ -14,7 +14,7 @@ def test_save_env_value_drops_only_what_each_value_cannot_hold(tmp_path):
     ssh_path = "C:\\Users\\张三\\.ssh\\id_ed25519"
     expected = {"OPENAI_API_KEY": "sk-livekeynext", "TERMINAL_SSH_KEY": ssh_path, "HERMES_SIGNAL_NAME": "Jörg",
                 "MCP_HEADER_TEMPLATE": "name\tvalue", "SEARXNG_URL": "http://localhost:8888"}
-    with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}, clear=False):
+    with patch.dict(os.environ, {"SANA_HOME": str(tmp_path)}, clear=False):
         for key in expected:
             os.environ.pop(key, None)
         save_env_value("OPENAI_API_KEY", "sk-\x00live\tkey\x7f\nnextʋ\r")
@@ -33,7 +33,7 @@ def test_bitwarden_token_rotation_publishes_the_saved_value(tmp_path, monkeypatc
     bw_cfg = {"enabled": True, "access_token_env": "BWS_ACCESS_TOKEN", "project_id": "", "server_url": ""}
     monkeypatch.setattr(secrets_cli, "load_config", lambda: {"secrets": {"bitwarden": bw_cfg}})
     monkeypatch.setattr(secrets_cli.bw, "clear_caches", lambda: None)
-    with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}, clear=False):
+    with patch.dict(os.environ, {"SANA_HOME": str(tmp_path)}, clear=False):
         os.environ.pop("BWS_ACCESS_TOKEN", None)
         assert secrets_cli.cmd_token(Namespace(access_token="0.ab\x7fcd", no_verify=True)) == 0
         assert os.environ["BWS_ACCESS_TOKEN"] == load_env()["BWS_ACCESS_TOKEN"] == "0.abcd"

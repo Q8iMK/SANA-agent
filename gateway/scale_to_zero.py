@@ -189,7 +189,7 @@ def gateway_is_idle(runner) -> bool:
 
 
 def dashboard_client_heartbeat_path(hermes_home: Optional[os.PathLike | str] = None):
-    """Path of the dashboard-client liveness marker under the process's own HERMES_HOME.
+    """Path of the dashboard-client liveness marker under the process's own SANA_HOME.
 
     One marker per process, never per profile scope: the gateway's idle watcher reads it with no
     override, so a socket served in a secondary profile's scope must stamp the same file."""

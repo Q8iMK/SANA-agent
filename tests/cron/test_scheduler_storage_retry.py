@@ -42,7 +42,7 @@ _EXTRA_FIRE = {"fire_claim": {"at": "2026-01-01T00:00:00+00:00", "by": "m:1", "e
 def test_run_job_flags_only_a_pre_tool_locked_turn(tmp_path, tally, script, fields, flagged):
     job = {"id": "storage-busy-job", "name": "test", "prompt": "hello", "model": "test-model"}
     if script:
-        # The monitor source resolves under the run's profile home (patched below), the pre-run script under HERMES_HOME.
+        # The monitor source resolves under the run's profile home (patched below), the pre-run script under SANA_HOME.
         scripts = (tmp_path if fields.get("monitor") else get_hermes_home()) / "scripts"
         scripts.mkdir(parents=True, exist_ok=True)
         (scripts / script).write_text("#!/bin/sh\necho ready\n")
@@ -92,7 +92,7 @@ def test_run_job_flags_only_a_pre_tool_locked_turn(tmp_path, tally, script, fiel
 def test_storage_busy_run_is_rerun_on_a_short_bounded_ladder(tmp_path, monkeypatch):
     """The bookkeeping tail turns the flag into a 1-then-5-minute re-run, then gives the
     job back to its own schedule."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(sched, "finish_execution", lambda *_a, **_kw: None)
     job_id = create_job("daily research brief", "every 24h")["id"]
     now = datetime.now(UTC)

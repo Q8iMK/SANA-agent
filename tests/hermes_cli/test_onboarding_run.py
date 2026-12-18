@@ -16,10 +16,10 @@ from tests.fixtures.storage_seed import seed_messages, seed_session
 
 @pytest.fixture
 def root(tmp_path, monkeypatch) -> Path:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -30,9 +30,9 @@ def _add_chat(home: Path) -> None:
 
 
 def _launch_under(monkeypatch, root: Path, name: str) -> Path:
-    """A pooled backend launched under ``-p <name>``: HERMES_HOME is the profile's home."""
+    """A pooled backend launched under ``-p <name>``: SANA_HOME is the profile's home."""
     home = profiles.create_profile(name, no_alias=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     assert onboarding_run.get_default_hermes_root() == root
     return home
 
@@ -169,12 +169,12 @@ def test_named_profile_root_creation_sends_browser_notice_to_root(root, monkeypa
     work = root / "profiles" / "work"
     work.mkdir(parents=True)
     (root / ".env").write_text("AGENT_BROWSER_PROFILE=rel-profile\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(work))
+    monkeypatch.setenv("SANA_HOME", str(work))
 
     onboarding_run.set_run(True)
 
     assert claim_kept_notices() == []
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     notices = claim_kept_notices()
     assert len(notices) == 1
     assert "browser.user_data_dir" in notices[0]

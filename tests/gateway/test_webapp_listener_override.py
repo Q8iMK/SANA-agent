@@ -67,7 +67,7 @@ def test_parse_listen_address_rejects_malformed_or_disallowed_values(bad):
 def test_cli_listen_override_without_mutating_config_and_ignores_env(tmp_path, monkeypatch):
     cfg_text = "webapp:\n  enabled: false\n  host: 127.0.0.1\n  port: 9120\n"
     home = _home(tmp_path, cfg_text)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     # HERMES_GATEWAY_LISTEN is not supported; config.yaml / --listen govern instead.
     monkeypatch.setenv("HERMES_GATEWAY_LISTEN", "127.0.0.1:9119")
 
@@ -87,13 +87,13 @@ def test_listen_override_keeps_explicit_webapp_public_url_and_falls_back_when_un
         "webapp:\n  enabled: false\n  public_url: https://webapp.example.net\n"
         "dashboard:\n  public_url: https://dash.example.net\n"
     ))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     _, _, mount, _ = webapp.listener_plan(home, listen="127.0.0.1:9119")
     assert mount is not None and mount.public_url == "https://webapp.example.net"
     assert run_api._listener_public_url(mount) == "https://webapp.example.net"
 
     home2 = _home(tmp_path / "fallback", "dashboard:\n  public_url: https://dash.example.net\n")
-    monkeypatch.setenv("HERMES_HOME", str(home2))
+    monkeypatch.setenv("SANA_HOME", str(home2))
     _, _, mount2, _ = webapp.listener_plan(home2, listen="127.0.0.1:9119")
     assert mount2 is not None and mount2.public_url is None
     assert run_api._listener_public_url(mount2) is None
@@ -151,7 +151,7 @@ def test_loopback_listen_accepts_provisioned_session_token_and_blocks_unauthenti
         monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", f"file:{tok_file}")
     else:
         monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", provisioned)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     port = _free_port()
     dist = tmp_path / "missing-dist-webapp"
@@ -230,7 +230,7 @@ def test_live_listen_override_falls_back_to_dashboard_public_url(tmp_path, monke
         "dashboard": {"public_url": "https://dash.example.net"},
     }))
     token = "listen-fallback-public-url-session-token-012345"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", token)
     monkeypatch.setattr(session_token_plugin, "_load_session_token_auth_section", dict)
     clear_providers()
@@ -290,7 +290,7 @@ def test_loopback_provisioned_token_mints_redeemable_socket_and_file_tickets(tmp
     sample.write_bytes(b"provisioned-ticket-payload")
 
     provisioned = "loopback-provisioned-ticket-token-0123456789"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_DASHBOARD_SESSION_TOKEN", provisioned)
     monkeypatch.setenv("HERMES_DASHBOARD_FILES_ROOT", str(files_root))
 

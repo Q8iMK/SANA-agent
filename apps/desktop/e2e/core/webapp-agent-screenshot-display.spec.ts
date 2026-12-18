@@ -91,7 +91,7 @@ function seedScreenshotSession(
     '',
     `![Browser capture](file://${browserShot})`,
     '',
-    '![Home cache capture](~/.hermes/cache/images/desktop-shot.png)',
+    '![Home cache capture](~/.sana/cache/images/desktop-shot.png)',
     '',
     `![Spaced capture](<${spacedShot}>)`
   ].join('\n')

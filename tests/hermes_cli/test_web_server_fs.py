@@ -320,8 +320,8 @@ def test_ssh_requested_credential_store_checked_as_normalized(client, monkeypatc
 
 
 @pytest.mark.parametrize("endpoint", ["/api/fs/read-text", "/api/fs/read-data-url"])
-@pytest.mark.parametrize("resolved", ["/srv/repos/.env", "/home/dev/.hermes/auth.json",
-                                      "/home/dev/.hermes/mcp-tokens/github.json"])
+@pytest.mark.parametrize("resolved", ["/srv/repos/.env", "/home/dev/.sana/auth.json",
+                                      "/home/dev/.sana/mcp-tokens/github.json"])
 def test_fs_readers_reject_sensitive_resolved_ssh_path_before_reading(client, monkeypatch, endpoint, resolved):
     """An SSH profile's previews refuse what download refuses, judged on the path the SSH machine
     resolves (a harmless-looking link to a credential file included), before any byte is read."""
@@ -466,12 +466,12 @@ def test_a_browser_download_reads_the_ssh_workspace_file_it_listed(client, monke
 
     # The Webapp: the browser's file routes (download tickets) exist only there.
     monkeypatch.setattr(web_server.app.state, "ui_surface", "webapp", raising=False)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     profile = home / "profiles" / "remote-dev"
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_DASHBOARD_FILES_ROOT", raising=False)
     same_path = tmp_path / "srv" / "report.txt"
     same_path.parent.mkdir()
@@ -677,7 +677,7 @@ def test_fs_default_cwd_answers_each_profile_with_its_own_start_folder(client, m
         f"terminal:\n  cwd: {work_project.as_posix()}\n", encoding="utf-8")
     (plain_home / "config.yaml").write_text("terminal:\n  cwd: .\n", encoding="utf-8")
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: default_home)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     # What the gateway's startup leaves in its own environment for its own profile.
     monkeypatch.setenv("TERMINAL_CWD", str(default_project))
     monkeypatch.delenv("TERMINAL_ENV", raising=False)
@@ -1083,12 +1083,12 @@ class _NotOnTheSshMachine:
 
 def _ssh_profiles(tmp_path, monkeypatch):
     """A default home and a named profile ``remote-dev``, both with an SSH machine as workspace."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     profile = home / "profiles" / "remote-dev"
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_DASHBOARD_FILES_ROOT", raising=False)
     workspace = _NotOnTheSshMachine()
     monkeypatch.setattr(file_routes, "_fs_backend", lambda profile=None: workspace)
@@ -1581,7 +1581,7 @@ def test_fs_download_profile_uses_that_profiles_sandbox(client, monkeypatch, tmp
         (home / "config.yaml").write_text(
             "terminal:\n  backend: docker\n  container_persistent: true\n", encoding="utf-8")
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: default_home)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     monkeypatch.delenv("TERMINAL_SANDBOX_DIR", raising=False)
     monkeypatch.delenv("TERMINAL_DOCKER_VOLUMES", raising=False)
     monkeypatch.setenv("TERMINAL_ENV", "docker")
@@ -1625,7 +1625,7 @@ def _two_profile_homes(monkeypatch, tmp_path, *, active_backend, work_backend):
         (home / "config.yaml").write_text(
             f"terminal:\n  backend: {backend}\n  container_persistent: false\n", encoding="utf-8")
     monkeypatch.setattr(profiles, "_get_default_hermes_home", lambda: default_home)
-    monkeypatch.setenv("HERMES_HOME", str(default_home))
+    monkeypatch.setenv("SANA_HOME", str(default_home))
     monkeypatch.setenv("TERMINAL_ENV", active_backend)
     monkeypatch.delenv("TERMINAL_DOCKER_VOLUMES", raising=False)
     return default_home, work_home

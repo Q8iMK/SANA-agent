@@ -19,7 +19,7 @@ A, B = "sk-or-v1-synthetic-A", "sk-or-v1-synthetic-B"
 @pytest.fixture
 def calls(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profile"))
     monkeypatch.setenv("OPENAI_API_KEY", A)
     for name in ("OPENAI_BASE_URL", "OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL"):
         monkeypatch.delenv(name, raising=False)

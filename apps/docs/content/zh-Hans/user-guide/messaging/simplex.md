@@ -5,7 +5,7 @@
 ## 前提条件
 
 - 已安装并以守护进程方式运行的 **simplex-chat** CLI
-- Python 包 **websockets**（`hermes pm repair`）
+- Python 包 **websockets**（`sana pm repair`）
 
 ## 安装 simplex-chat
 
@@ -32,14 +32,14 @@ simplex-chat -p 5225
 ### 通过设置向导
 
 ```bash
-hermes gateway setup
+sana gateway setup
 ```
 
 选择 **SimpleX Chat** 并按提示操作。
 
 ### 通过环境变量
 
-将以下内容添加到 `~/.hermes/.env`：
+将以下内容添加到 `~/.sana/.env`：
 
 ```
 SIMPLEX_WS_URL=ws://127.0.0.1:5225
@@ -93,6 +93,6 @@ send_message(target="simplex:<contact-id>", message="Done!")
 
 **"Cannot reach daemon"** — 确保 `simplex-chat -p 5225` 正在运行，且端口与 `SIMPLEX_WS_URL` 一致。
 
-**"websockets not installed"** — 运行 `hermes pm repair`。
+**"websockets not installed"** — 运行 `sana pm repair`。
 
 **消息未收到** — 检查该联系人的 ID 是否已加入 `SIMPLEX_ALLOWED_USERS`，或通过 DM 配对方式批准该联系人。

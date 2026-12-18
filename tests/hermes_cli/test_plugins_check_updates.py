@@ -468,7 +468,7 @@ def test_pip_entry_point_without_distribution_is_unknown_not_guessed():
 def warm_catalog(tmp_path, monkeypatch):
     from hermes_cli import plugin_catalog as catalog, plugins_cmd, plugins_updates
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(catalog, "get_catalog_dir", lambda: tmp_path / "empty")
     monkeypatch.setattr(catalog, "_live_fetch_failed_until", 0.0)
     monkeypatch.setattr(plugins_updates, "check_pip_plugins", lambda **kw: [])

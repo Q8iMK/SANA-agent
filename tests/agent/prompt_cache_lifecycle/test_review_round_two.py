@@ -75,7 +75,7 @@ def test_a_managed_local_models_unload_is_counted_from_when_its_reply_finished(m
 
 
 def test_a_malformed_route_store_entry_is_dropped_never_raised(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "cache" / "prompt_cache_routes.json"
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({
@@ -98,7 +98,7 @@ def test_a_malformed_route_store_entry_is_dropped_never_raised(tmp_path, monkeyp
 
 
 def test_two_local_servers_on_one_host_learn_separately(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for session in ("a", "b"):  # llama.cpp on :8080 never reads back, twice
         routes.observe(provider="custom", base_url="http://127.0.0.1:8080/v1", model="qwen", explicit=False,
                        read=0, write=0, gap_s=10, tier_s=1800, now=1e6, session_id=session)

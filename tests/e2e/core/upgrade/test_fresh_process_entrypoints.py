@@ -1,6 +1,6 @@
 """C6: every shipped module and every entrypoint works in a FRESH process after an update.
 
-The ``hermes update`` failure class this guards (issue_classes.md C6): after the pull every
+The ``sana update`` failure class this guards (issue_classes.md C6): after the pull every
 command dies with ``ImportError: cannot import name 'file_signature'`` (#111942, #111943,
 #112522, #114616), a module-level ``NameError``/circular import only shows up in a clean
 interpreter, or the restart phase of a pre-hand-off updater imports new code into a stale
@@ -120,7 +120,7 @@ _POST_PURGE_IMPORTS = (
     "hermes_cli.gateway_migrate", "hermes_cli.profiles", "hermes_cli.backup", "hermes_cli.model_catalog",
     "hermes_cli.plugin_compat", "agent.curator", "tools.skills_sync", "tools.browser_tool",
 )
-# What the pre-hand-off ``hermes update`` process had imported before the pull.
+# What the pre-hand-off ``sana update`` process had imported before the pull.
 _OLD_UPDATER_GRAPH = ("hermes_cli.main", "hermes_cli.update_cmd", "hermes_cli.config", "hermes_cli.gateway")
 
 _READY_RE = re.compile(r"^HERMES_(?:BACKEND|DASHBOARD)_READY port=(\d+)", re.MULTILINE)  # electron/backend-ready.ts
@@ -778,32 +778,32 @@ def test_service_manager_fence_allows_only_local_readonly_systemctl_probes(tmp_p
     allowed = [
         "systemctl --user list-unit-files --no-legend --no-pager --plain hermes-serve* hermes-dashboard* hermes-backend*",
         "systemctl list-unit-files --no-legend --no-pager --plain hermes-serve* hermes-dashboard* hermes-backend*",
-        "systemctl --user list-units hermes-gateway-f1a93186 --plain --no-legend --no-pager",
-        "systemctl list-units hermes-gateway-f1a93186 --plain --no-legend --no-pager",
+        "systemctl --user list-units sana-gateway-f1a93186 --plain --no-legend --no-pager",
+        "systemctl list-units sana-gateway-f1a93186 --plain --no-legend --no-pager",
         "systemctl --user show hermes-dashboard.service --no-pager --property=FragmentPath --property=Environment",
-        "systemctl --user show hermes-gateway -pMainPID --value",
-        "systemctl --user show hermes-gateway -PMainPID",
+        "systemctl --user show sana-gateway -pMainPID --value",
+        "systemctl --user show sana-gateway -PMainPID",
         "systemctl --user show-environment",
-        "systemctl --user is-active hermes-gateway",
+        "systemctl --user is-active sana-gateway",
         "systemctl is-enabled hermes-dashboard.service",
         "systemctl is-system-running",
     ]
     rejected = [
-        "systemctl --user restart hermes-gateway",
-        "systemctl --user stop hermes-gateway",
-        "systemctl --user start hermes-gateway",
-        "systemctl --user reload hermes-gateway",
-        "systemctl --user enable --now hermes-gateway",
-        "systemctl --user disable hermes-gateway",
+        "systemctl --user restart sana-gateway",
+        "systemctl --user stop sana-gateway",
+        "systemctl --user start sana-gateway",
+        "systemctl --user reload sana-gateway",
+        "systemctl --user enable --now sana-gateway",
+        "systemctl --user disable sana-gateway",
         "systemctl --user daemon-reload",
-        "systemctl --user kill hermes-gateway",
-        "systemctl --user reset-failed hermes-gateway",
-        "systemctl --user set-property hermes-gateway CPUQuota=10%",
-        "systemctl -H show restart hermes-gateway",
+        "systemctl --user kill sana-gateway",
+        "systemctl --user reset-failed sana-gateway",
+        "systemctl --user set-property sana-gateway CPUQuota=10%",
+        "systemctl -H show restart sana-gateway",
         "systemctl --host show list-units",
-        "systemctl --user show --host=remote hermes-gateway",
-        "systemctl --user show -H remote hermes-gateway",
-        "systemctl --user show -qM ctr hermes-gateway",
+        "systemctl --user show --host=remote sana-gateway",
+        "systemctl --user show -H remote sana-gateway",
+        "systemctl --user show -qM ctr sana-gateway",
         "systemctl --user list-unit-files --root /other",
         "systemctl --user list-units --now",
         "systemctl --user",
@@ -811,8 +811,8 @@ def test_service_manager_fence_allows_only_local_readonly_systemctl_probes(tmp_p
         "sudo systemctl list-unit-files",
         "loginctl enable-linger alice",
         "loginctl show-user alice --property=Linger --value",
-        "launchctl print gui/1000/ai.hermes.gateway",
-        "journalctl --user -u hermes-gateway",
+        "launchctl print gui/1000/ai.sana.gateway",
+        "journalctl --user -u sana-gateway",
     ]
     log = tmp_path / "shim-calls.log"
     assert _unexpected_service_calls(log, allow_readonly_probes=False) == []
@@ -842,7 +842,7 @@ def test_entrypoint_in_a_fresh_process(case, tmp_path):
     reply = f"FAKE-REPLY-{uuid.uuid4().hex[:12]}"
     env = isolated_env(tmp_path, pythonpath=WORKTREE,
                        extra={"TERM": "xterm-256color", "COLUMNS": "120", "LINES": "40"} if entry.tty else None)
-    hermes_home = Path(env["HERMES_HOME"])
+    hermes_home = Path(env["SANA_HOME"])
     with FakeLLMServer([Text(reply)]) as srv:
         write_hermes_home(hermes_home, srv.base_url)
         config_before = (hermes_home / "config.yaml").read_bytes()
@@ -899,7 +899,7 @@ def test_serve_announces_ready_and_stops_cleanly_on_sigterm(tmp_path):
     with FakeLLMServer() as srv, open(stdout_path, "w", encoding="utf-8") as out, open(stderr_path, "w", encoding="utf-8") as err:
         # Serve's own shutdown is under test: with dashboard.sessions unset (gateway) serve starts this
         # home's gateway, which outlives serve by design and would read as a leftover descendant.
-        write_hermes_home(Path(env["HERMES_HOME"]), srv.base_url, extra_config="dashboard:\n  sessions: legacy\n")
+        write_hermes_home(Path(env["SANA_HOME"]), srv.base_url, extra_config="dashboard:\n  sessions: legacy\n")
         argv = [PY, str(reaper), str(report_path),
                 PY, "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"]
         proc = subprocess.Popen(sandbox_argv(argv, writable=[tmp_path]), env=env, cwd=str(WORKTREE),

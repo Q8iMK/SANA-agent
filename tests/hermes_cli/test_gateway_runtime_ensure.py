@@ -96,8 +96,8 @@ def test_installed_service_start_is_nonmutating_and_failed_manager_never_spawns(
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     home = tmp_path / "profile"
     home.mkdir(mode=0o700)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    unit = tmp_path / ".config/systemd/user" / f"hermes-gateway-{service_suffix(home)}.service"
+    monkeypatch.setenv("SANA_HOME", str(home))
+    unit = tmp_path / ".config/systemd/user" / f"sana-gateway-{service_suffix(home)}.service"
     unit.parent.mkdir(parents=True)
     unit.write_text("[Service]\nExecStart=/owned/inert/gateway\n", encoding="utf-8")
     original = unit.read_bytes()
@@ -106,7 +106,7 @@ def test_installed_service_start_is_nonmutating_and_failed_manager_never_spawns(
     from hermes_cli.gateway_runtime_service_identity import SYSTEMD_IDENTITY_PROPERTIES
     identity = {key: "" for key in SYSTEMD_IDENTITY_PROPERTIES}
     identity.update(User=str(os.getuid()), DynamicUser="no",
-                    Environment=f'"HERMES_HOME={home}"',
+                    Environment=f'"SANA_HOME={home}"',
                     ExecStart=f'{{ path={sys.executable} ; argv[]={sys.executable} -m hermes_cli.main gateway run ; ignore_errors=no ; }}')
     effective = "\n".join(f"{key}={value}" for key, value in identity.items())
     helper.write_text('#!' + sys.executable + '\nimport json,sys,time\nfrom pathlib import Path\n'
@@ -158,7 +158,7 @@ def test_public_ensure_json_deadline_and_invalid_invocation(tmp_path):
     (home / ".hermes-update-in-progress").write_text(
         f"{os.getpid()}\n{int(time.time())}\nct:{process_create_time():.3f}\nrun:private-token-not-for-stdout\n",
         encoding="utf-8")
-    env = {**os.environ, "HERMES_HOME": str(home)}
+    env = {**os.environ, "SANA_HOME": str(home)}
     result = subprocess.run([sys.executable, "-m", "hermes_cli.main", "gateway", "ensure", "--json"],
                             env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=15, check=False)
     assert result.returncode == 6, result.stderr
@@ -218,13 +218,13 @@ def test_unmanaged_child_uses_explicit_home_and_survives_launcher_exit(tmp_path,
         " if 'hermes_cli.main' not in argv: return real(argv, **kw)  # e.g. git from the env builder\n"
         " assert argv[-3:] == ['gateway','run','--quiet']\n"
         " assert '--replace' not in argv and '--force' not in argv\n"
-        " assert kw['env']['HERMES_HOME'] == str(home)\n"
-        " code=\"import os,json,time; from pathlib import Path; h=Path(os.environ['HERMES_HOME']); (h/'child.json').write_text(json.dumps({'pid':os.getpid(),'sid':os.getsid(0),'home':str(h)}));\\nwhile not (h/'exit').exists(): time.sleep(.02)\"\n"
+        " assert kw['env']['SANA_HOME'] == str(home)\n"
+        " code=\"import os,json,time; from pathlib import Path; h=Path(os.environ['SANA_HOME']); (h/'child.json').write_text(json.dumps({'pid':os.getpid(),'sid':os.getsid(0),'home':str(h)}));\\nwhile not (h/'exit').exists(): time.sleep(.02)\"\n"
         " return real([sys.executable,'-c',code], **kw)\n"
         "start.subprocess.Popen=boundary\n"
         "child=spawn_unmanaged_gateway(home, deadline=time.monotonic()+5)\n"
         "print(child.pid, flush=True)\n", encoding="utf-8")
-    env = {**os.environ, "PYTHONPATH": str(Path.cwd()), "HERMES_HOME": str(tmp_path / "wrong")}
+    env = {**os.environ, "PYTHONPATH": str(Path.cwd()), "SANA_HOME": str(tmp_path / "wrong")}
     result = subprocess.run([sys.executable, str(launcher)], env=env, stdin=subprocess.DEVNULL,
                             capture_output=True, text=True, timeout=10, check=False)
     try:
@@ -405,7 +405,7 @@ def test_unmanaged_root_home_child_ignores_sticky_active_profile(tmp_path, monke
     """Explicit default selection survives the CLI child's own profile bootstrap (F15): with
     active_profile=other sticky, the spawned `gateway run` must still resolve the root home."""
     from hermes_cli import gateway_runtime_start as start
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     (root / "profiles" / "other").mkdir(parents=True)
     (root / "active_profile").write_text("other", encoding="utf-8")
     witness = tmp_path / "resolved.json"
@@ -415,7 +415,7 @@ def test_unmanaged_root_home_child_ignores_sticky_active_profile(tmp_path, monke
         assert argv[:3] == [sys.executable, "-m", "hermes_cli.main"]
         # Same argv and env as the real child; the module-import bootstrap is what resolves the profile.
         code = ("import json, os, sys\nsys.argv = ['hermes', *sys.argv[1:]]\nimport hermes_cli.main\n"
-                f"open({str(witness)!r}, 'w').write(json.dumps({{'home': os.environ['HERMES_HOME'], 'argv': sys.argv}}))")
+                f"open({str(witness)!r}, 'w').write(json.dumps({{'home': os.environ['SANA_HOME'], 'argv': sys.argv}}))")
         return real([sys.executable, "-c", code, *argv[3:]], **kwargs)
 
     monkeypatch.setattr(start.subprocess, "Popen", boundary)
@@ -438,7 +438,7 @@ def test_named_profile_without_multiplex_evidence_starts_the_host_gateway(tmp_pa
     """`gateway run` refuses a profiles/<name> home a gateway of its own, so ensure must start the host."""
     from hermes_cli import gateway_runtime as runtime, gateway_runtime_service as service, gateway_runtime_start as start
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     home = root / "profiles" / "alpha"
     home.mkdir(parents=True, mode=0o700)
     if standalone:
@@ -460,7 +460,7 @@ def test_cold_start_target_follows_boot_multiplex_policy(tmp_path, monkeypatch, 
     from hermes_cli import gateway_runtime as runtime, gateway_runtime_service as service, gateway_runtime_start as start
 
     monkeypatch.delenv("GATEWAY_MULTIPLEX_PROFILES", raising=False)
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     home = root / "profiles" / "alpha"
     home.mkdir(parents=True, mode=0o700)
     (root / "config.yaml").write_text(f"gateway:\n  multiplex_profiles: {flag}\n", encoding="utf-8")
@@ -483,7 +483,7 @@ def test_reserved_root_never_suppresses_a_standalone_profile_start(tmp_path, mon
     from gateway.runtime_ownership import ProfileOwnership
     from hermes_cli import gateway_runtime as runtime, gateway_runtime_service as service, gateway_runtime_start as start
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     home = root / "profiles" / "alpha"
     home.mkdir(parents=True, mode=0o700)
     (root / "config.yaml").write_text("model: {default: m}\n", encoding="utf-8")
@@ -506,7 +506,7 @@ def _standalone_host(tmp_path, monkeypatch, record):
     from hermes_cli import gateway_runtime as runtime, gateway_runtime_discovery as discovery
     from hermes_cli import gateway_runtime_service as service, gateway_runtime_start as start
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     home = root / "profiles" / "alpha"
     home.mkdir(parents=True, mode=0o700)
     if record is not None:
@@ -520,7 +520,7 @@ def _standalone_host(tmp_path, monkeypatch, record):
     return home, spawned
 
 
-_REASON = "duplicate Telegram token; run hermes gateway migrate --multiplex"
+_REASON = "duplicate Telegram token; run sana gateway migrate --multiplex"
 
 
 def test_ensure_reports_a_standalone_host_reason_for_an_unserved_named_profile(tmp_path, monkeypatch):

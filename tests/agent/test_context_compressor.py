@@ -978,7 +978,7 @@ class TestAuthFailureAborts:
         oauth_err = RuntimeError(
             "Provider 'minimax-oauth' is set in config.yaml but no credentials were found. "
             "Run `hermes auth add minimax-oauth` to sign in, or switch to a different provider "
-            "with `hermes model`."
+            "with `sana model`."
         )
         assert _is_summary_access_or_quota_error(oauth_err) is True
 

@@ -4,7 +4,7 @@ const zhHans = new Map([
   ['Plugins', '插件'],
   ['Download', '下载'],
   ['Browse the Marketplace', '浏览应用市场'],
-  ['Compare Hermes Agent', '对比 Hermes Agent'],
+  ['Compare SANA Agent', '对比 SANA Agent'],
   ['Getting Started', '入门指南'],
   ['Using Hermes', '使用 Hermes'],
   ['Secrets', '密钥管理'],

@@ -1,4 +1,4 @@
-"""``hermes gateway status`` never calls a Store install's auto-start healthy when it cannot start (#154335)."""
+"""``sana gateway status`` never calls a Store install's auto-start healthy when it cannot start (#154335)."""
 import pytest
 
 from hermes_cli import gateway_windows, gateway_windows_legacy, gateway_windows_store

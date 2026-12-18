@@ -26,7 +26,7 @@ test('the real bootstrap supplies ruamel-only dependencies and rejects foreign-p
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: home,
-    HERMES_HOME: home,
+    SANA_HOME: home,
     HERMES_RUNTIME_DIR: path.join(temp, 'tools'),
     HERMES_DISABLE_LAZY_INSTALLS: '1',
     UV_CACHE_DIR: path.join(temp, 'cache'),

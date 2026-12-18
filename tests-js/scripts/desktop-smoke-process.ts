@@ -69,7 +69,7 @@ const SYNTHETIC_NEXT_MARKER = '.hermes-e2e-next'
 
 /** The commit a reused packaged app may still report for an installed source checkout.
  *
- * `hermes update` keeps the packaged app when no desktop build input changed, and that app keeps
+ * `sana update` keeps the packaged app when no desktop build input changed, and that app keeps
  * naming the commit it was built from (hermes_cli/desktop_build_reuse.py). The harness can prove
  * that case only for the synthetic NEXT commit, whose sole change is one marker file: there the
  * parent is the commit the app may report. Any other installed commit, and any bundled install,
@@ -215,7 +215,7 @@ function processStartTime(pid: number): number | null {
 }
 
 const gatewayStateSchema = z.object({
-  pid: z.number().int().positive(), kind: z.literal('hermes-gateway'),
+  pid: z.number().int().positive(), kind: z.literal('sana-gateway'),
   gateway_state: z.string(), start_time: z.number().nullable().optional(),
   code_sha: z.string().nullable().optional(),
 }).passthrough()
@@ -241,8 +241,8 @@ function gatewayIncarnationMatches(pid: number, recorded: number | null | undefi
   return started !== null && Math.abs(started - recorded / 100) < 2
 }
 
-/** The running canonical gateway (`hermes gateway run`) recorded for `homes`. Desktop reaches a
- * local backend through `hermes gateway ensure`, which attaches to that daemon or starts it
+/** The running canonical gateway (`sana gateway run`) recorded for `homes`. Desktop reaches a
+ * local backend through `sana gateway ensure`, which attaches to that daemon or starts it
  * detached, so it is neither an Electron descendant nor a `serve` spawn-ledger record. */
 function canonicalGateways(homes: string[], processes: NativeProcess[]): Map<number, string | undefined> {
   return new Map([...new Set(homes)].flatMap((home: string): Array<[number, string | undefined]> => {
@@ -275,9 +275,9 @@ export function localBackendProcess(port: number, electronPid: number, hermesHom
 
   if (hermesHome) {
     // The product writes one machine-root ledger for every profile, and the app
-    // reads it at its own resolved root (`main.ts` -> `spawnLedgerPath(HERMES_HOME)`,
+    // reads it at its own resolved root (`main.ts` -> `spawnLedgerPath(SANA_HOME)`,
     // where a `<root>/profiles/<name>` home resolves to `<root>`).
-    const ledgerRoot = resolveDesktopHermesHome({ home: os.homedir(), env: { HERMES_HOME: hermesHome } })
+    const ledgerRoot = resolveDesktopHermesHome({ home: os.homedir(), env: { SANA_HOME: hermesHome } })
     // A named profile is served by the root's multiplexer; a standalone one by its own gateway.
     gateways = canonicalGateways([hermesHome, ledgerRoot], processes)
 

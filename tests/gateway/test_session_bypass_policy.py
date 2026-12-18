@@ -46,7 +46,7 @@ def test_bypass_session_freezes_code_defaults_without_reading_profile(tmp_path, 
     home.mkdir()
     (home / 'config.yaml').write_text('model: [unterminated\n  terminal: {backend: docker}\n', encoding='utf-8')
     (home / '.env').write_text('TERMINAL_ENV=docker\n', encoding='utf-8')
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     # The ordinary owner discovered plugins at startup, long before this launch (contract J:
     # an owner that boots against broken config is a separate limitation).
     discover_plugins()

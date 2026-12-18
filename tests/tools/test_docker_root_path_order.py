@@ -121,7 +121,7 @@ class _Harness:
         base = {
             "PATH": self.inherited,
             "HOME": str(self.home),
-            "HERMES_HOME": str(self.home),
+            "SANA_HOME": str(self.home),
             "XDG_RUNTIME_DIR": str(self.tmp / "xdg"),
             "LANG": "C.UTF-8",
         }
@@ -251,7 +251,7 @@ def test_exec_shim_decides_and_drops_without_the_inherited_path(tmp_path: Path, 
     real = write_recorders(tmp_path / "venv", h.log, {"hermes": ""}) / "hermes"
 
     proc = h.run(DOCKER / "hermes-exec-shim.sh", "--version", env={"FAKE_UID": uid},
-                 rewrite={"REAL=/opt/hermes/.venv/bin/hermes": f"REAL={real}"})
+                 rewrite={"REAL=/opt/hermes/.venv/bin/sana": f"REAL={real}"})
 
     assert h.planted_runs() == [], f"the shim ran planted commands: {h.planted_runs()}\n{proc.stderr}"
     assert proc.returncode == 0, proc.stderr
@@ -294,7 +294,7 @@ def test_exec_shim_hands_hermes_its_argv_unchanged(tmp_path: Path, uid: str) -> 
     (h.home / "glob-bait").write_text("", encoding="utf-8")
 
     proc = h.run(DOCKER / "hermes-exec-shim.sh", *TRICKY_ARGS, env={"FAKE_UID": uid},
-                 rewrite={"REAL=/opt/hermes/.venv/bin/hermes": f"REAL={real}"})
+                 rewrite={"REAL=/opt/hermes/.venv/bin/sana": f"REAL={real}"})
 
     assert proc.returncode == 0, proc.stderr
     if uid == "0":
@@ -424,7 +424,7 @@ def test_supervised_gateway_path_override_survives_the_image_shim(tmp_path: Path
     image_bin = tmp_path / "image-bin"
     image_bin.mkdir()
     shim = redirect_root_tools((DOCKER / "hermes-exec-shim.sh").read_text(encoding="utf-8"), h.fake)
-    (image_bin / "hermes").write_text(shim.replace("REAL=/opt/hermes/.venv/bin/hermes", f"REAL={real}"),
+    (image_bin / "hermes").write_text(shim.replace("REAL=/opt/hermes/.venv/bin/sana", f"REAL={real}"),
                                       encoding="utf-8")
     (image_bin / "hermes").chmod(0o755)
     override = f"{image_bin}:{SYSTEM_PATH}"
@@ -535,7 +535,7 @@ def test_non_root_start_hands_hermes_the_hermes_path(tmp_path: Path, case: str) 
         "dashboard-run": (DOCKER / "s6-rc.d" / "dashboard" / "run", (), {"HERMES_DASHBOARD": "1"}, home,
                           "dashboard --host 0.0.0.0 --port 9119 --no-open --external-supervisor"),
         "exec-shim": (DOCKER / "hermes-exec-shim.sh", ("--version",), {},
-                      {"REAL=/opt/hermes/.venv/bin/hermes": f"REAL={real}"}, "--version"),
+                      {"REAL=/opt/hermes/.venv/bin/sana": f"REAL={real}"}, "--version"),
     }[case]
 
     proc = h.run(script, *args, rewrite=rewrite, env={**env, "PATH": inherited, "FAKE_UID": "10000"})

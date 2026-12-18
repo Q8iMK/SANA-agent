@@ -3,7 +3,7 @@
 # Copy this file into hermes-agent/plugin-catalog/morph.yaml in a PR, with `sha`
 # set to the exact commit being submitted (the catalog rejects branches and short
 # SHAs) and the image/screenshot URLs re-pinned to that same SHA. Everything here
-# is checked against the code at that commit by `hermes plugins validate`.
+# is checked against the code at that commit by `sana plugins validate`.
 name: morph
 repo: https://github.com/timioni001/morph-hermes
 sha: "1a3a8bce10d5d5b14bd3ae3cddc908199fe2f90c"

@@ -53,9 +53,9 @@ class _DripWire:
 
 
 def _set_cap(monkeypatch, tmp_path, cap):
-    """``agent.stream_max_lifetime`` in a temp HERMES_HOME config.yaml, read by the real loader."""
+    """``agent.stream_max_lifetime`` in a temp SANA_HOME config.yaml, read by the real loader."""
     (tmp_path / "config.yaml").write_text(f"agent:\n  stream_max_lifetime: {cap}\n")
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
 
 
 @pytest.fixture

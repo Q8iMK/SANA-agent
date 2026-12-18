@@ -1,12 +1,12 @@
 ---
 sidebar_position: 15
 title: "MiniMax OAuth"
-description: "通过浏览器 OAuth 登录 MiniMax，在 Hermes Agent 中使用 MiniMax-M2.7 模型——无需 API 密钥"
+description: "通过浏览器 OAuth 登录 MiniMax，在 SANA Agent 中使用 MiniMax-M2.7 模型——无需 API 密钥"
 ---
 
 # MiniMax OAuth
 
-Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 **MiniMax**，使用与 [MiniMax 门户](https://www.minimax.io) 相同的凭据。无需 API 密钥或信用卡——登录一次，Hermes 即可自动刷新您的会话。
+SANA Agent 通过基于浏览器的 OAuth 登录流程支持 **MiniMax**，使用与 [MiniMax 门户](https://www.minimax.io) 相同的凭据。无需 API 密钥或信用卡——登录一次，Hermes 即可自动刷新您的会话。
 
 该传输层复用了 `anthropic_messages` 适配器（MiniMax 在 `/anthropic` 路径暴露了一个兼容 Anthropic Messages 的端点），因此所有现有的工具调用、流式传输和上下文功能无需任何适配器改动即可正常使用。
 
@@ -26,7 +26,7 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 **MiniMax**，使
 ## 前提条件
 
 - Python 3.9+
-- 已安装 Hermes Agent
+- 已安装 SANA Agent
 - 在 [minimax.io](https://www.minimax.io)（全球）或 [minimaxi.com](https://www.minimaxi.com)（中国）注册的 MiniMax 账户
 - 本地机器上可用的浏览器（远程会话请使用 `--no-browser`）
 
@@ -34,7 +34,7 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 **MiniMax**，使
 
 ```bash
 # 启动 provider 和模型选择器
-hermes model
+sana model
 # → 从 provider 列表中选择 "MiniMax (OAuth)"
 # → Hermes 在浏览器中打开 MiniMax 授权页面
 # → 在浏览器中批准访问
@@ -44,7 +44,7 @@ hermes model
 hermes
 ```
 
-首次登录后，凭据将存储在 `~/.hermes/auth.json` 下，并在每次会话前自动刷新。
+首次登录后，凭据将存储在 `~/.sana/auth.json` 下，并在每次会话前自动刷新。
 
 ## 手动登录
 
@@ -61,7 +61,7 @@ hermes auth add minimax-oauth
 ```bash
 hermes auth add minimax-cn --type oauth   # 如果您的中国账户支持 OAuth
 # 或更简单的方式：
-echo 'MINIMAX_CN_API_KEY=your-key' >> ~/.hermes/.env
+echo 'MINIMAX_CN_API_KEY=your-key' >> ~/.sana/.env
 ```
 
 ### 远程/无头会话
@@ -82,14 +82,14 @@ Hermes 针对 MiniMax OAuth 端点实现了 PKCE 设备码流程：
 2. 携带 challenge 向 `{base_url}/oauth/code` 发送 POST 请求，获取 `user_code` 和 `verification_uri`。
 3. 浏览器打开 `verification_uri`。如有提示，输入 `user_code`。
 4. Hermes 轮询 `{base_url}/oauth/token`，直到令牌到达（或超过截止时间）。
-5. 令牌（`access_token`、`refresh_token`、过期时间）以 `minimax-oauth` 为键保存到 `~/.hermes/auth.json`。
+5. 令牌（`access_token`、`refresh_token`、过期时间）以 `minimax-oauth` 为键保存到 `~/.sana/auth.json`。
 
 令牌刷新（标准 OAuth `refresh_token` 授权）在每次会话启动时自动执行，当 access token 距过期不足 60 秒时触发。
 
 ## 检查登录状态
 
 ```bash
-hermes doctor
+sana doctor
 ```
 
 `◆ Auth Providers` 部分将显示：
@@ -107,7 +107,7 @@ hermes doctor
 ## 切换模型
 
 ```bash
-hermes model
+sana model
 # → 选择 "MiniMax (OAuth)"
 # → 从模型列表中选择
 ```
@@ -115,13 +115,13 @@ hermes model
 或直接设置模型：
 
 ```bash
-hermes config set model MiniMax-M2.7
-hermes config set provider minimax-oauth
+sana config set model MiniMax-M2.7
+sana config set provider minimax-oauth
 ```
 
 ## 配置参考
 
-登录后，`~/.hermes/config.yaml` 将包含类似如下的条目：
+登录后，`~/.sana/config.yaml` 将包含类似如下的条目：
 
 ```yaml
 model:
@@ -142,10 +142,10 @@ model:
 以下所有别名均解析为 `minimax-oauth`：
 
 ```bash
-hermes chat --provider minimax-oauth    # 规范名称
-hermes chat --provider minimax-portal   # 别名
-hermes chat --provider minimax-global   # 别名
-hermes chat --provider minimax_oauth    # 别名（下划线形式）
+sana chat --provider minimax-oauth    # 规范名称
+sana chat --provider minimax-portal   # 别名
+sana chat --provider minimax-global   # 别名
+sana chat --provider minimax_oauth    # 别名（下划线形式）
 ```
 
 ## 环境变量
@@ -157,10 +157,10 @@ hermes chat --provider minimax_oauth    # 别名（下划线形式）
 | `MINIMAX_API_KEY` | 仅用于 `minimax` provider——对 `minimax-oauth` 无效 |
 | `MINIMAX_CN_API_KEY` | 仅用于 `minimax-cn` provider——对 `minimax-oauth` 无效 |
 
-要将 `minimax-oauth` 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: minimax-oauth`（使用 `hermes setup` 进行引导式配置），或在单次调用时传入 `--provider minimax-oauth`：
+要将 `minimax-oauth` 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: minimax-oauth`（使用 `sana setup` 进行引导式配置），或在单次调用时传入 `--provider minimax-oauth`：
 
 ```bash
-hermes chat --provider minimax-oauth
+sana chat --provider minimax-oauth
 ```
 
 ## 模型
@@ -188,7 +188,7 @@ Hermes 在每次会话启动时，若 access token 距过期不足 60 秒则刷�
 
 设备码流程有有限的过期窗口。如果您未在规定时间内批准登录，Hermes 将抛出超时错误。
 
-**解决方法：** 重新运行 `hermes auth add minimax-oauth`（或 `hermes model`）。流程将重新开始。
+**解决方法：** 重新运行 `hermes auth add minimax-oauth`（或 `sana model`）。流程将重新开始。
 
 ### State 不匹配（可能的 CSRF）
 
@@ -210,7 +210,7 @@ Hermes 将打印 URL 和用户码。在任意设备上打开该 URL 并在那里
 
 auth 存储中没有 `minimax-oauth` 的凭据。您尚未登录，或凭据文件已被删除。
 
-**解决方法：** 运行 `hermes model` 并选择 MiniMax (OAuth)，或运行 `hermes auth add minimax-oauth`。
+**解决方法：** 运行 `sana model` 并选择 MiniMax (OAuth)，或运行 `hermes auth add minimax-oauth`。
 
 ## 退出登录
 
@@ -225,4 +225,4 @@ hermes auth logout minimax-oauth
 - [AI Providers 参考](../integrations/providers.md)
 - [环境变量](../reference/environment-variables.md)
 - [配置](../user-guide/configuration.mdx)
-- [hermes doctor](../reference/cli-commands.md)
+- [sana doctor](../reference/cli-commands.md)

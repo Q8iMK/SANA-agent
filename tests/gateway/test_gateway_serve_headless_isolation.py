@@ -90,7 +90,7 @@ def test_gateway_webapp_listener_serves_spa_despite_inherited_serve_headless(tmp
 
     env = {
         **os.environ,
-        "HERMES_HOME": str(home),
+        "SANA_HOME": str(home),
         "HERMES_SERVE_HEADLESS": "1",
         "HERMES_DISABLE_LAZY_INSTALLS": "1",
     }

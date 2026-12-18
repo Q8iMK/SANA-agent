@@ -58,12 +58,12 @@ def _reset_logging_state():
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    """Provide an isolated HERMES_HOME for logging tests.
+    """Provide an isolated SANA_HOME for logging tests.
 
     Uses the same tmp_path as the autouse _isolate_hermes_home from conftest,
     reading it back from the env var to avoid double-mkdir conflicts.
     """
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     return home
 
 
@@ -299,7 +299,7 @@ class TestSetupLogging:
     ):
         """A profile deleted underneath a long-lived dashboard must not loop.
 
-        ``_profile_homes`` is a startup snapshot, so a ``hermes profile delete``
+        ``_profile_homes`` is a startup snapshot, so a ``sana profile delete``
         leaves the routing set naming a home whose directory no longer exists.
         Records for that home must fall back to the default home instead of
         retrying (and stderr-spamming) the vanished logs/ path on every record
@@ -332,7 +332,7 @@ class TestSetupLogging:
             profile_home / "logs" / "agent.log"
         ).read_text()
 
-        # `hermes profile delete` removes the home while the dashboard process
+        # `sana profile delete` removes the home while the dashboard process
         # (and its static routing snapshot) keeps running.
         import shutil
 

@@ -67,12 +67,12 @@ def test_construction_is_pure_zero_io_and_frozen(tmp_path):
 
 
 def test_active_tracks_context_override_dynamically(tmp_path, monkeypatch):
-    """HomeLayout.active() never freezes HERMES_HOME at import time (Claude Code #81278 invariant)."""
+    """HomeLayout.active() never freezes SANA_HOME at import time (Claude Code #81278 invariant)."""
     home_a = tmp_path / "home-a"
     home_b = tmp_path / "home-b"
     home_a.mkdir()
     home_b.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
 
     assert HomeLayout.active().config_file == home_a / "config.yaml"
 
@@ -110,7 +110,7 @@ def test_for_profile_and_root_shared_profiles_dir(tmp_path, monkeypatch):
     """Named profiles resolve under <root>/profiles/<name> and share root's profiles_dir."""
     root = tmp_path / "hermes-root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
 
     default_layout = HomeLayout.for_profile("default", root=root)
     assert default_layout.home == root
@@ -124,7 +124,7 @@ def test_for_profile_and_root_shared_profiles_dir(tmp_path, monkeypatch):
     assert work.root_home == root
     assert work.profiles_dir == root / "profiles"
 
-    # Explicit root different from process HERMES_HOME still identifies "default".
+    # Explicit root different from process SANA_HOME still identifies "default".
     other_root = tmp_path / "other-install"
     other_root.mkdir()
     other_default = HomeLayout.for_profile("default", root=other_root)
@@ -158,7 +158,7 @@ def test_migrated_facades_match_home_layout_and_honor_hermes_constants_monkeypat
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     layout = HomeLayout.for_home(home)
 
     assert cfg.get_config_path() == layout.config_file
@@ -207,7 +207,7 @@ def test_layout_and_config_store_composition(tmp_path, monkeypatch):
     """ConfigStore.layout binds cleanly to the store's home (one-directional dependency)."""
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     ConfigStore.clear_all_caches()
 
     layout = HomeLayout.for_home(home)
@@ -223,7 +223,7 @@ def test_initialize_creates_skeleton_and_refuses_tombstoned_profile(tmp_path, mo
     """Explicit initialize() creates REQUIRED_SUBDIRS and refuses deleted named profiles."""
     root = tmp_path / "root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
 
     root_layout = HomeLayout.for_home(root)
     ensured: set[str] = set()

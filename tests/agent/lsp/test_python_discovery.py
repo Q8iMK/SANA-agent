@@ -16,7 +16,7 @@ def _seed_pm_python(tmp_path, monkeypatch):
     manifest sibling (bundled), a python entry, and facts recording it."""
     payload = tmp_path / "payload"
     store = payload / "tools"
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
     lock = Lockfile(paths.lockfile_path())
     package = get_package("python")

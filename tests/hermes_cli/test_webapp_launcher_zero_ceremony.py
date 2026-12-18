@@ -60,7 +60,7 @@ def world(monkeypatch, tmp_path):
     root = tmp_path / "root"
     root.mkdir()
     (root / "config.yaml").write_text(COMMENTED, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     return {"calls": calls, "answers": answers, "root": root, "config": root / "config.yaml",
             "restarts": restarts, "monkeypatch": monkeypatch}
 
@@ -82,7 +82,7 @@ def test_turning_it_on_for_a_named_profile_writes_the_config_of_the_gateway_that
     profile = world["root"] / "profiles" / "work"
     profile.mkdir(parents=True)
     (profile / "config.yaml").write_text("model: y\n", encoding="utf-8")
-    world["monkeypatch"].setenv("HERMES_HOME", str(profile))
+    world["monkeypatch"].setenv("SANA_HOME", str(profile))
     assert launcher.cmd_webapp(_args()) == 0
     assert "enabled: true" in world["config"].read_text(encoding="utf-8")
     assert (profile / "config.yaml").read_text(encoding="utf-8") == "model: y\n"
@@ -210,22 +210,22 @@ def test_a_new_address_whose_restart_fails_asks_for_it_and_opens_nothing(world, 
     world["restarts"][0] = "Refusing to restart: 1 chat is still running"
     assert launcher.cmd_webapp(_args(port=9200)) == 1
     out = capsys.readouterr().out
-    assert "1 chat is still running" in out and "Run hermes -p default gateway restart" in out
+    assert "1 chat is still running" in out and "Run sana -p default gateway restart" in out
     assert _launches(world) == 0 and world["calls"]["opened"] == []
 
 
 def test_a_failed_restart_names_the_profile_whose_gateway_it_was(world, capsys):
-    """A standalone profile runs its own gateway: a bare ``hermes gateway restart`` follows the sticky
+    """A standalone profile runs its own gateway: a bare ``sana gateway restart`` follows the sticky
     profile to another one, so the hint names the profile the automatic restart targeted."""
     work = world["root"] / "profiles" / "work"
     work.mkdir(parents=True)
     (work / "config.yaml").write_text("gateway:\n  standalone: true\nwebapp:\n  enabled: true\n", encoding="utf-8")
-    world["monkeypatch"].setenv("HERMES_HOME", str(work))
+    world["monkeypatch"].setenv("SANA_HOME", str(work))
     world["answers"]["webapp-status"] = SERVING
     world["restarts"][0] = "Refusing to restart: 1 chat is still running"
     assert launcher.cmd_webapp(_args(port=9200)) == 1
     assert world["calls"]["restarted"] == [work]
-    assert "Run hermes -p work gateway restart to serve the Webapp" in capsys.readouterr().out
+    assert "Run sana -p work gateway restart to serve the Webapp" in capsys.readouterr().out
 
 
 def test_a_bind_beyond_this_machine_keeps_the_sign_in_gate(world, capsys):
@@ -295,13 +295,13 @@ def test_the_restart_runs_the_gateway_restart_command_without_input_and_reports_
 
 @pytest.mark.parametrize("profile", [None, "work"])
 def test_the_restart_names_the_gateway_homes_profile_and_runs_in_that_home(monkeypatch, tmp_path, profile):
-    """``-p default`` for the root: without it the child follows a sticky ``hermes profile use`` and
+    """``-p default`` for the root: without it the child follows a sticky ``sana profile use`` and
     restarts another profile's gateway. The child runs in the gateway's home either way."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     target = root / "profiles" / profile if profile else root
     target.mkdir(parents=True)
     (target / "config.yaml").write_text("model: x\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     seen = []
     monkeypatch.setattr(launcher.subprocess, "run",
                         lambda command, **kwargs: seen.append((command, kwargs))
@@ -309,7 +309,7 @@ def test_the_restart_names_the_gateway_homes_profile_and_runs_in_that_home(monke
     assert launcher._restart_gateway(target) is None
     command, kwargs = seen[0]
     assert command[-5:] == ["-p", profile or "default", "gateway", "restart", "--detach"]
-    assert kwargs["env"]["HERMES_HOME"] == str(target)
+    assert kwargs["env"]["SANA_HOME"] == str(target)
 
 
 @pytest.mark.parametrize("profile", [None, "work"])
@@ -318,11 +318,11 @@ def test_the_restart_keeps_the_launch_dashboard_login_name_for_the_launch_gatewa
     """The restart command starts the replacement gateway from its own env, so a login name only the
     launch env holds (its ``password_hash`` in config.yaml) must reach it, or that gateway comes up
     without password sign-in. A routed profile's gateway never gets the launch profile's login."""
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     target = root / "profiles" / profile if profile else root
     target.mkdir(parents=True)
     (target / "config.yaml").write_text("model: x\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_USERNAME", "operator")
     seen = []
     monkeypatch.setattr(launcher.subprocess, "run",
@@ -493,14 +493,14 @@ def test_a_setting_the_administrator_manages_is_left_as_it_is(world, capsys, tmp
 def test_what_the_administrator_already_sets_opens_without_a_write_or_restart(world, tmp_path, profile, pinned,
                                                                               config, flags):
     """The gateway serves what the managed scope pins, so a run that asks for the same (including
-    ``hermes -p <profile> webapp`` for a profile the default gateway serves) just opens it."""
+    ``sana -p <profile> webapp`` for a profile the default gateway serves) just opens it."""
     _pin(world, tmp_path, pinned)
     world["config"].write_text(config, encoding="utf-8")
     if profile:
         work = world["root"] / "profiles" / "work"
         work.mkdir(parents=True)
         (work / "config.yaml").write_text("model: y\n", encoding="utf-8")
-        world["monkeypatch"].setenv("HERMES_HOME", str(work))
+        world["monkeypatch"].setenv("SANA_HOME", str(work))
     world["answers"]["webapp-status"] = _serving("http://127.0.0.1:9200" if flags else "http://127.0.0.1:9120",
                                                  "127.0.0.1")
     assert launcher.cmd_webapp(_args(**flags)) == 0

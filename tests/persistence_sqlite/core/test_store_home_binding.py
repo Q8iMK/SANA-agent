@@ -42,7 +42,7 @@ def test_a_store_opening_under_its_own_home_keeps_the_callers_scope(caller_scope
 
 def test_the_delete_hook_runs_under_the_stores_whole_profile_and_restores_the_callers_scope(caller_scope, monkeypatch):
     caller_home, scope = caller_scope
-    store_home = Path(os.environ["HERMES_HOME"]) / "profiles" / "coder"
+    store_home = Path(os.environ["SANA_HOME"]) / "profiles" / "coder"
     store_home.mkdir(parents=True, exist_ok=True)
     seen: list = []
 

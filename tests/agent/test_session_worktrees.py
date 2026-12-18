@@ -1,6 +1,6 @@
 """The checkouts a conversation's lanes work in are listed under the conversation, children included.
 
-Real AIAgents (a parent and a ``_build_child_agent`` child) on a real store in a temp HERMES_HOME, real
+Real AIAgents (a parent and a ``_build_child_agent`` child) on a real store in a temp SANA_HOME, real
 terminal commands through tool dispatch in a real git repo with a linked worktree, each result committed
 through the executor's own ``_commit_tool_result``, then read back over ``session.worktrees``'s projection.
 """

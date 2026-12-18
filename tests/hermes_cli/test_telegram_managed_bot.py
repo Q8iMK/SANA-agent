@@ -56,7 +56,7 @@ class TestCreatePairing:
         with patch(
             "hermes_cli.telegram_managed_bot.httpx.post", return_value=mock_resp
         ) as post:
-            pairing = create_pairing("https://api.example.com", bot_name="Hermes Agent")
+            pairing = create_pairing("https://api.example.com", bot_name="SANA Agent")
 
         assert pairing == TelegramPairing(
             pairing_id="abcdefghijklmnop",
@@ -68,7 +68,7 @@ class TestCreatePairing:
         )
         post.assert_called_once_with(
             "https://api.example.com/v1/telegram/pairings",
-            json={"bot_name": "Hermes Agent"},
+            json={"bot_name": "SANA Agent"},
             timeout=10.0,
         )
 
@@ -163,7 +163,7 @@ class TestSetupTelegramAuto:
         from hermes_cli import setup
 
         seen = {}
-        profile_home = tmp_path / ".hermes" / "profiles" / "oracle"
+        profile_home = tmp_path / ".sana" / "profiles" / "oracle"
         profile_home.mkdir(parents=True)
 
         monkeypatch.setattr(setup, "get_hermes_home", lambda: profile_home)
@@ -184,7 +184,7 @@ class TestSetupTelegramAuto:
 
         assert (
             _profile_name_from_hermes_home(
-                PureWindowsPath(r"C:\Users\test\AppData\Local\hermes\profiles\oracle")
+                PureWindowsPath(r"C:\Users\test\AppData\Local\sana\profiles\oracle")
             )
             == "oracle"
         )

@@ -1,4 +1,4 @@
-"""Whose gateway task the Windows move of ``hermes gateway migrate --backends`` may take.
+"""Whose gateway task the Windows move of ``sana gateway migrate --backends`` may take.
 
 A profile's gateway Scheduled Task is named after the profile only (``Hermes_Gateway_<name>``), so two
 installations or custom roots can share it. The move accepts a registered task as this home's sign-in
@@ -30,10 +30,10 @@ def _task_xml(launcher) -> str:
 
 @pytest.fixture
 def moved_home(tmp_path, monkeypatch):
-    """A home the move runs on (``HERMES_HOME``), its waits shortened."""
+    """A home the move runs on (``SANA_HOME``), its waits shortened."""
     h = tmp_path / "hermes-home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     for name in ("VERIFY_SECONDS", "ROLLBACK_VERIFY_SECONDS", "RESTART_HANDOFF_SECONDS"):
         monkeypatch.setattr(engine, name, 0.0)
     (h / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
@@ -53,7 +53,7 @@ def task(tmp_path, monkeypatch):
         if not state["xml"]:
             return None
         if state["home"] is not None:
-            launcher.write_text(f'env.Item("HERMES_HOME") = "{state["home"]}"\r\n', encoding="utf-8")
+            launcher.write_text(f'env.Item("SANA_HOME") = "{state["home"]}"\r\n', encoding="utf-8")
         return _task_xml(launcher)
 
     monkeypatch.setattr(w, "is_task_registered", lambda: state["registered"])
@@ -90,8 +90,8 @@ def test_a_task_whose_home_cannot_be_read_is_not_taken(tmp_path, task, unreadabl
 def test_a_home_named_in_the_task_definition_itself_is_no_proof(tmp_path, task, monkeypatch):
     """Only a launcher the task starts says whose home it runs: text in the task's XML (a description, an
     argument) is not read as the home."""
-    xml = (f'<Task><RegistrationInfo><Description>HERMES_HOME={tmp_path / "mine"}\r\n</Description></RegistrationInfo>'
-           '<Actions><Exec><Command>C:\\Hermes\\hermes.exe</Command></Exec></Actions></Task>')
+    xml = (f'<Task><RegistrationInfo><Description>SANA_HOME={tmp_path / "mine"}\r\n</Description></RegistrationInfo>'
+           '<Actions><Exec><Command>C:\\Hermes\\sana.exe</Command></Exec></Actions></Task>')
     monkeypatch.setattr(w, "_query_scheduled_task_xml", lambda name: xml)
     assert gw.foreign_task(tmp_path / "mine") is not None
 
@@ -113,17 +113,17 @@ def test_a_move_beside_another_homes_task_is_refused_and_changes_nothing(moved_h
     host = WindowsHost(home)
     host.task_writable = True  # a backend the move could drive: the gateway check is what refuses
     host.gw.update(installed=True, enabled=True, task=True, unit="Hermes_Gateway",
-                   foreign=r"runs HERMES_HOME=C:\other\home")
+                   foreign=r"runs SANA_HOME=C:\other\home")
     before = _files(home)
     code = engine.cmd_apply(host, _args(dry_run=dry_run))
     out = " ".join(capsys.readouterr().out.split())
     assert code == engine.EXIT_BLOCKED and _files(home) == before and host.calls == []
-    assert r"Hermes_Gateway runs HERMES_HOME=C:\other\home" in out
+    assert r"Hermes_Gateway runs SANA_HOME=C:\other\home" in out
 
 
 @pytest.fixture
 def startup_entry(tmp_path, monkeypatch):
-    """No task; ``startup_entry(home)`` writes the profile's Startup-folder login item as ``hermes gateway
+    """No task; ``startup_entry(home)`` writes the profile's Startup-folder login item as ``sana gateway
     install`` writes it for *home* (its ``.vbs`` chains to that home's ``gateway-service`` launcher)."""
     entry = tmp_path / "Startup" / "Hermes_Gateway.vbs"
     entry.parent.mkdir()
@@ -135,7 +135,7 @@ def startup_entry(tmp_path, monkeypatch):
     def install(home):
         launcher = home / "gateway-service" / "Hermes_Gateway.vbs"
         launcher.parent.mkdir(parents=True, exist_ok=True)
-        launcher.write_text(f'env.Item("HERMES_HOME") = "{home}"\r\n', encoding="utf-8")
+        launcher.write_text(f'env.Item("SANA_HOME") = "{home}"\r\n', encoding="utf-8")
         entry.write_text(w._build_startup_launcher(launcher.with_suffix(".cmd")), encoding="utf-16")
     return install
 
@@ -153,10 +153,10 @@ def test_another_homes_startup_login_item_is_not_taken_as_this_homes_autostart(t
 
 def test_a_legacy_cmd_login_item_is_judged_by_the_home_it_sets(tmp_path, startup_entry):
     legacy = w._legacy_startup_entry_path()
-    legacy.write_text(f'@echo off\r\nset "HERMES_HOME={tmp_path / "other"}"\r\n', encoding="utf-8")
+    legacy.write_text(f'@echo off\r\nset "SANA_HOME={tmp_path / "other"}"\r\n', encoding="utf-8")
     why = gw.foreign_startup_entry(tmp_path / "mine")
     assert why is not None and str(tmp_path / "other") in why
-    legacy.write_text(f'@echo off\r\nset "HERMES_HOME={tmp_path / "mine"}"\r\n', encoding="utf-8")
+    legacy.write_text(f'@echo off\r\nset "SANA_HOME={tmp_path / "mine"}"\r\n', encoding="utf-8")
     assert gw.foreign_startup_entry(tmp_path / "mine") is None
 
 
@@ -175,12 +175,12 @@ def test_a_move_beside_another_homes_startup_login_item_is_refused(moved_home, c
     home = moved_home
     host = WindowsHost(home)
     host.task_writable = True
-    host.gw.update(installed=True, enabled=True, task=False, foreign=r"C:\S\Hermes_Gateway.vbs runs HERMES_HOME=C:\o")
+    host.gw.update(installed=True, enabled=True, task=False, foreign=r"C:\S\Hermes_Gateway.vbs runs SANA_HOME=C:\o")
     before = _files(home)
     code = engine.cmd_apply(host, _args(dry_run=dry_run))
     out = " ".join(capsys.readouterr().out.split())
     assert code == engine.EXIT_BLOCKED and _files(home) == before and host.calls == []
-    assert r"Startup-folder login item C:\S\Hermes_Gateway.vbs runs HERMES_HOME=C:\o" in out
+    assert r"Startup-folder login item C:\S\Hermes_Gateway.vbs runs SANA_HOME=C:\o" in out
 
 
 @pytest.mark.parametrize("verb", ["stop", "restart"])

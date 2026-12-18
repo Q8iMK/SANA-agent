@@ -13,7 +13,7 @@ from hermes_cli.tools_config_providers import _toolset_needs_configuration_promp
 def _make_client(tmp_path, monkeypatch) -> TestClient:
     hermes_home = tmp_path / "hermes_home"
     hermes_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_PROFILE", raising=False)
     from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 

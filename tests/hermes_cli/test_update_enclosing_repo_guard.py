@@ -1,4 +1,4 @@
-"""A checkout git no longer recognizes must never let ``hermes update`` act on an enclosing repo.
+"""A checkout git no longer recognizes must never let ``sana update`` act on an enclosing repo.
 
 git walks up from a damaged ``.git`` to the nearest parent repository, so an install under a home
 directory that is itself a git repo would otherwise stash, reset and clean the user's home (#146032).
@@ -120,7 +120,7 @@ def test_update_plugin_to_a_feed_commit_refuses_a_plugin_dir_git_resolves_to_an_
     home = tmp_path / 'home'
     plugin = home / 'plugins' / 'demo'
     plugin.mkdir(parents=True)
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     monkeypatch.setenv('GIT_CONFIG_GLOBAL', str(tmp_path / 'git-config'))
     monkeypatch.setenv('GIT_CONFIG_NOSYSTEM', '1')
     feed = 'https://feed.example/demo.yml'

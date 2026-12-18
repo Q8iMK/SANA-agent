@@ -86,7 +86,7 @@ def _row_usage():
 
 
 def test_throttled_refresh_shows_last_reading_with_its_age_and_retry_until_the_age_bound(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     _login(tmp_path / "home", "tok-a")
     _answers(monkeypatch, _good(20.0))
     _refresh()
@@ -117,7 +117,7 @@ def test_throttled_refresh_shows_last_reading_with_its_age_and_retry_until_the_a
 
 
 def test_switching_login_drops_the_prior_accounts_reading_at_once(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     _login(tmp_path / "home", "tok-a")
     _answers(monkeypatch, _good(20.0))
     _refresh()
@@ -132,14 +132,14 @@ def test_switching_login_drops_the_prior_accounts_reading_at_once(monkeypatch, t
     assert _row_usage() is None
 
 def test_explicitly_unknown_login_never_adopts_new_account(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _login(tmp_path, "new-account")
     cache.remember_account_usage("openrouter", _good(92), login_id=None)
     assert cache.cached_account_usage("openrouter") is None
 
 
 def test_offsetless_plugin_window_survives_throttle(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _login(tmp_path, "tok-a")
     good = _good(23)
     assert good.windows[0].reset_at is not None
@@ -152,7 +152,7 @@ def test_offsetless_plugin_window_survives_throttle(monkeypatch, tmp_path):
     assert datetime.fromisoformat(reset).tzinfo is not None
 
 def test_direct_throttle_dates_the_gauge_and_survives_adding_a_sibling(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _login(tmp_path, "tok-a")
     _answers(monkeypatch, _good(92))
     _refresh()
@@ -171,7 +171,7 @@ def test_direct_throttle_dates_the_gauge_and_survives_adding_a_sibling(monkeypat
     assert calls == ["tok-b"]
 
 def test_new_login_does_not_inherit_previous_accounts_throttle(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _login(tmp_path, "tok-a")
     _answers(monkeypatch, _throttled())
     _refresh()
@@ -187,7 +187,7 @@ def test_legacy_openrouter_key_follows_runtime_across_swaps_and_origin_changes(m
     from hermes_cli.runtime_provider import resolve_runtime_provider
 
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profile"))
     for name in ("OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL", "OPENAI_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     keys = {letter: "sk-or-v1-synthetic-" + letter for letter in "ABC"}
@@ -227,7 +227,7 @@ def test_legacy_openrouter_catalog_shows_cached_gauge_only_for_the_bound_host(mo
     from hermes_cli.inventory import ConfigContext, build_model_options_payload
 
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profile"))
     for name in ("OPENROUTER_API_KEY", "OPENROUTER_BASE_URL", "CUSTOM_BASE_URL", "OPENAI_BASE_URL"):
         monkeypatch.delenv(name, raising=False)
     key = "sk-or-v1-synthetic-A"
@@ -250,7 +250,7 @@ def test_legacy_openrouter_catalog_shows_cached_gauge_only_for_the_bound_host(mo
 def test_env_only_anthropic_reload_cannot_reuse_the_previous_login(monkeypatch, tmp_path):
     from hermes_cli.config import reload_env
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("ANTHROPIC_TOKEN", "")  # restore the process's prior value after reload_env
     monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
     calls = []
@@ -274,7 +274,7 @@ def test_env_only_anthropic_reload_cannot_reuse_the_previous_login(monkeypatch, 
 
 
 def test_pool_expansion_and_contraction_share_the_latest_account_reading(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     _login(tmp_path, "tok-a")
     _answers(monkeypatch, _good(92))
     _refresh()
@@ -306,7 +306,7 @@ def test_pool_expansion_and_contraction_share_the_latest_account_reading(monkeyp
     assert dated["last_known"]["windows"][0]["used_percent"] == 100
 
 def test_hermes_oauth_file_replacement_invalidates_usage_without_loading_a_pool(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr("agent.anthropic_credentials.read_claude_code_credentials", lambda: None)
@@ -329,7 +329,7 @@ def borrowed_login(monkeypatch, tmp_path):
     profile.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     monkeypatch.setattr("hermes_constants._default_hermes_root_memo", None)
     monkeypatch.setattr("hermes_cli.auth._global_auth_store_cache", None)
     for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
@@ -442,7 +442,7 @@ def test_anthropic_catalog_only_polls_the_runtime_login(monkeypatch, tmp_path, b
     profile = root / "profiles" / "child"
     profile.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(profile))
+    monkeypatch.setenv("SANA_HOME", str(profile))
     for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     other = "sk-ant-oat01-test-C"
@@ -491,7 +491,7 @@ def test_anthropic_mixed_sources_do_not_guess_a_rotating_or_model_specific_login
     home = tmp_path / "profile"
     home.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for key in ("ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     code = {"accessToken": "sk-ant-oat01-code", "refreshToken": "dummy"}
@@ -530,7 +530,7 @@ def test_anthropic_mixed_sources_do_not_guess_a_rotating_or_model_specific_login
 
 
 def test_unreadable_auth_never_triggers_store_recovery_from_login_lookup(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "auth.json").write_text("{")
     assert cache._login_id("anthropic") == cache._AMBIGUOUS
     assert list(tmp_path.glob("auth.json*")) == [tmp_path / "auth.json"]

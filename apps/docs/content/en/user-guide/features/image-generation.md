@@ -7,7 +7,7 @@ sidebar_position: 6
 
 # Image Generation
 
-Hermes Agent generates images from text prompts via FAL.ai. The models below are supported out of the box, each with different speed, quality, and cost tradeoffs. The active model is user-configurable via `hermes tools` and persists in `config.yaml`.
+SANA Agent generates images from text prompts via FAL.ai. The models below are supported out of the box, each with different speed, quality, and cost tradeoffs. The active model is user-configurable via `hermes tools` and persists in `config.yaml`.
 
 ## Supported Models
 
@@ -30,7 +30,7 @@ Prices are FAL's pricing at time of writing; check [fal.ai](https://fal.ai/) for
 ## Setup
 
 :::tip[Nous Subscribers]
-If you have a paid [Nous Portal](https://portal.nousresearch.com) subscription, you can use image generation through the **[Tool Gateway](tool-gateway.mdx)** without a FAL API key. Your model selection persists across both paths. New installs can run `hermes setup --portal` to log in and turn on every gateway tool at once; existing installs can pick **Nous Subscription** as the image-gen backend via `hermes tools`.
+If you have a paid [Nous Portal](https://portal.nousresearch.com) subscription, you can use image generation through the **[Tool Gateway](tool-gateway.mdx)** without a FAL API key. Your model selection persists across both paths. New installs can run `sana setup --portal` to log in and turn on every gateway tool at once; existing installs can pick **Nous Subscription** as the image-gen backend via `hermes tools`.
 
 The **Nous Subscription** row is the only managed row. Its model picker spans every gateway the subscription runs — the FAL catalog above, native **Krea 3** (`krea-3`) and **Krea 2** (`krea-2-medium`, `krea-2-large`, `krea-2-medium-turbo`) and any Nous Portal image models — each model listed once, and the model you pick decides which gateway serves the request. Free tool-pool accounts see the FAL models only; Krea and Portal models are paid-subscription. With Krea 3 selected, `image_url` is a picture to edit (up to 4 reference images in total; an edit keeps the picture's own framing) and `image_generate` offers `thinking` (`fast` or `high`) and `resolution` (`1K` or `2K`). With a Krea 2 model selected, it offers Krea's `creativity` setting and its `intensity`, `complexity` and `movement` sliders (-100 to 100) instead.
 
@@ -134,7 +134,7 @@ image_gen:
 Auth reuses the same env vars as the Meta chat provider — `MODEL_API_KEY`
 (Meta's documented name), with `META_API_KEY` / `META_MODEL_API_KEY` accepted
 as aliases. Set `META_BASE_URL` to point at a proxy or alternate host. Text-to-image
-only for now; responses are saved to `$HERMES_HOME/cache/images/`.
+only for now; responses are saved to `$SANA_HOME/cache/images/`.
 
 ## FAL: GPT Image 2.6
 
@@ -160,8 +160,8 @@ Select **GPT Image 2.5 Flare** or **GPT Image 2.5 Sunburst** under
 For example:
 
 ```bash
-hermes config set image_gen.provider fal
-hermes config set image_gen.model openai/gpt-image-2.5/flare/text-to-image
+sana config set image_gen.provider fal
+sana config set image_gen.model openai/gpt-image-2.5/flare/text-to-image
 ```
 
 Providing `image_url` or reference images automatically selects the corresponding
@@ -187,8 +187,8 @@ and Sunburst (precision generation and editing), using `OPENAI_API_KEY`.
 Select them through `hermes tools` → Image Generation → OpenAI, or set:
 
 ```bash
-hermes config set image_gen.provider openai
-hermes config set image_gen.openai.model gpt-image-2.5-flare
+sana config set image_gen.provider openai
+sana config set image_gen.openai.model gpt-image-2.5-flare
 ```
 
 `gpt-image-2.5-flare` and `gpt-image-2.5-sunburst` use automatic quality.

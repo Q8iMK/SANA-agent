@@ -1,10 +1,10 @@
 # Completion delivery lifecycle probe
 
-Run with a fresh HOME and HERMES_HOME using the repository virtualenv:
+Run with a fresh HOME and SANA_HOME using the repository virtualenv:
 
 ```sh
 probe=$(mktemp -d)
-HOME="$probe" HERMES_HOME="$probe/state" .venv/bin/python evals/gateway_completion/delivery_lifecycle.py
+HOME="$probe" SANA_HOME="$probe/state" .venv/bin/python evals/gateway_completion/delivery_lifecycle.py
 ```
 
 No remote model or Discord credentials are used. The probe starts actual terminal subprocesses,

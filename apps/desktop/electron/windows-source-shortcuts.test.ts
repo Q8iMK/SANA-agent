@@ -11,7 +11,7 @@ import {
   type SourceShortcutRepairDeps
 } from './windows-source-shortcuts'
 
-const ROOT = 'C:\\Users\\u\\AppData\\Local\\hermes\\hermes-agent'
+const ROOT = 'C:\\Users\\u\\AppData\\Local\\sana\\hermes-agent'
 const UNPACKED = `${ROOT}\\apps\\desktop\\release\\win-unpacked`
 const EXE = `${UNPACKED}\\Hermes.exe`
 const DESKTOP = 'C:\\Users\\u\\Desktop'
@@ -25,7 +25,7 @@ vi.mock('./updater/channel-native', () => ({
 }))
 
 // Exact shapes measured on the switched-over VM (Desktop uses %USERPROFILE%, Start Menu the exe dir).
-const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Hermes Agent' })
+const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'SANA Agent' })
 const programsShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: UNPACKED, icon: `${UNPACKED}\\resources\\icon.ico` })
 
 function harness(
@@ -97,7 +97,7 @@ describe('isInstallerSourceShortcut', () => {
       description: 'Hermes',
       icon: '',
       iconIndex: 0,
-      appUserModelId: 'com.nousresearch.hermes'
+      appUserModelId: 'com.q8imk.sana'
     }
 
     expect(isInstallerSourceShortcut(stamped, ROOT, ENV)).toBe(true)
@@ -154,7 +154,7 @@ describe('repairSourceDesktopShortcuts', () => {
       target: 'C:\\Windows\\explorer.exe',
       args: ACTIVATION_ARGS,
       cwd: ENV.USERPROFILE,
-      description: 'Hermes Agent',
+      description: 'SANA Agent',
       icon: 'C:\\Users\\u\\AppData\\Roaming\\Hermes\\Hermes.ico',
       iconIndex: 0
     })
@@ -203,7 +203,7 @@ describe('repairSourceDesktopShortcuts', () => {
       description: 'Hermes',
       icon: '',
       iconIndex: 0,
-      appUserModelId: 'com.nousresearch.hermes'
+      appUserModelId: 'com.q8imk.sana'
     }
 
     const h = harness({ [PROGRAMS_LNK]: stamped })

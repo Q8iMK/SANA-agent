@@ -27,7 +27,7 @@ def test_a_transfer_and_its_undo_are_recorded_so_a_second_undo_is_refused(homes,
 
     src, dst, tmp = homes
     archive = _backup(monkeypatch, src, tmp / "src.zip")
-    monkeypatch.setenv("HERMES_HOME", str(dst))
+    monkeypatch.setenv("SANA_HOME", str(dst))
 
     assert run_recorded_import(Namespace(zipfile=str(archive), force=True, keep_host=True)) is None
     undo = _undo_point(dst)
@@ -64,7 +64,7 @@ def test_transfer_then_undo_returns_the_agent_byte_for_byte(homes, monkeypatch):
 def test_undo_removes_the_profile_the_transfer_brought_only_after_releasing_its_lock(homes, monkeypatch):
     """Removing a home whose gateway.lock the import still holds fails on Windows and frees the
     lock on POSIX: the undo tombstones it under the reservation, then deletes it like
-    ``hermes profile delete`` once the reservation is released."""
+    ``sana profile delete`` once the reservation is released."""
     from hermes_cli import profiles
     from gateway.runtime_ownership import held_by_this_process
     from hermes_constants import named_profile_is_deleted

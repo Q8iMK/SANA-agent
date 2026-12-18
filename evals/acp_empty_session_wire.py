@@ -67,7 +67,7 @@ def main():
     server = ThreadingHTTPServer(('127.0.0.1', 0), Model)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     home = Path(tempfile.mkdtemp(prefix='hermes-acp-empty-'))
-    hermes = home / '.hermes'
+    hermes = home / '.sana'
     hermes.mkdir()
     (hermes / 'config.yaml').write_text(
         'model:\n  provider: custom\n  default: fixture-model\n'
@@ -77,7 +77,7 @@ def main():
         'agent:\n  max_iterations: 1\n  disabled_toolsets: [all]\n'
     )
     env = hermes_child_env(('PATH', 'LANG', 'TZ'))
-    env.update(HOME=str(home), HERMES_HOME=str(hermes), PYTHONPATH=os.pathsep.join([str(repo), os.environ.get('PYTHONPATH', '')]),
+    env.update(HOME=str(home), SANA_HOME=str(hermes), PYTHONPATH=os.pathsep.join([str(repo), os.environ.get('PYTHONPATH', '')]),
                HERMES_ACP_SKIP_CONFIGURED_MCP='1', OPENAI_API_KEY='local-fixture-key',
                OPENAI_BASE_URL=f'http://127.0.0.1:{server.server_port}/v1')
     stderr = open(str(args.output) + '.stderr', 'w', encoding='utf-8')

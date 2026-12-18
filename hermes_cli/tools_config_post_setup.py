@@ -35,7 +35,7 @@ def _ensure_browser_use_cli() -> None:
         _print_success("    browser_exec ready (browser-harness, bundled with Hermes)")
     else:
         _print_warning("    browser-harness is missing from Hermes's Python environment")
-        _print_info("    Re-sync it with: hermes update")
+        _print_info("    Re-sync it with: sana update")
 
 
 def _post_setup_lightpanda() -> None:

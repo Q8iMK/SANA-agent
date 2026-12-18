@@ -14,10 +14,10 @@ Design minimal cute IP mascot marks readable at 32px.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/creative/ip-as-logo` |
+| Source | Optional — install with `sana skills install official/creative/ip-as-logo` |
 | Path | `optional-skills/creative/ip-as-logo` |
 | Version | `1.0.0` |
-| Author | s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill), ported by Hermes Agent |
+| Author | s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill), ported by SANA Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `logo`, `mascot`, `branding`, `ip-character`, `image-generation`, `creative` |

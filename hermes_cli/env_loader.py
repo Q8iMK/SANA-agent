@@ -84,7 +84,7 @@ _SKIPPED_SOURCE_VALUES_BY_HOME: dict[str, dict[tuple[str, str], str]] = {}
 # — name → (source name, bridge marker digest). Revoking that source hands the value back to the bridge
 # while it is still the bridged value, or a later YAML tightening would read it as the operator's.
 _RELEASED_BRIDGE_CLAIMS_BY_HOME: dict[str, dict[str, tuple[str, str]]] = {}
-# HERMES_HOME paths already pulled external secrets for: load_hermes_dotenv() runs at import time from
+# SANA_HOME paths already pulled external secrets for: load_hermes_dotenv() runs at import time from
 # several hot modules, so without this the Bitwarden status line prints 3-5x per startup and the config
 # re-parse + ASCII sweep re-run each time (Bitwarden's own cache only saves the network call).
 _APPLIED_HOMES: set[str] = set()
@@ -116,9 +116,9 @@ _DOTENV_LOCK = threading.RLock()
 _LAUNCH_ENVIRON: dict[str, str] | None = None
 
 # Per-process credentials a parent mints and injects into the child's environment (the Desktop shell /
-# a link-style launcher spawns `hermes dashboard` with a fresh HERMES_DASHBOARD_SESSION_TOKEN and keeps
+# a link-style launcher spawns `sana dashboard` with a fresh HERMES_DASHBOARD_SESSION_TOKEN and keeps
 # the same token for its own /api probes). They are never .env configuration, so a persisted value in
-# ~/.hermes/.env must not replace an injected one — the parent would then 401 against its own child
+# ~/.sana/.env must not replace an injected one — the parent would then 401 against its own child
 # (#115955). A value an earlier dotenv pass published is still reloaded normally.
 _SPAWN_CREDENTIAL_KEYS: frozenset[str] = frozenset({"HERMES_DASHBOARD_SESSION_TOKEN"})
 
@@ -311,7 +311,7 @@ def _hydrate_profile_secret_sources(home: Path) -> dict[str, str]:
         if op_env.exists():
             for _name, _value in load_env_file(op_env).items():
                 local_env.setdefault(_name, _value)
-        local_env["HERMES_HOME"] = str(home)
+        local_env["SANA_HOME"] = str(home)
         env_before = dict(local_env)
         report = apply_all(cfg, home, environ=local_env)
     except Exception:
@@ -447,7 +447,7 @@ def _sanitize_loaded_credentials() -> None:
             "rich-text editor, or web page that substituted lookalike\n"
             "  Unicode glyphs for ASCII letters. If authentication fails "
             "(e.g. \"API key not valid\"), re-copy the key from the\n"
-            "  provider's dashboard and run `hermes setup` (or edit the "
+            "  provider's dashboard and run `sana setup` (or edit the "
             ".env file in a plain-text editor).",
             file=sys.stderr,
         )
@@ -543,7 +543,7 @@ def launch_supplied(name: str) -> bool:
     dotenv load; credential cleanup by ``_sanitize_loaded_credentials`` included). A value set or replaced
     since — by a dotenv file, a save, or code — is not. Neither is a name a non-managed dotenv file
     defined (``_LOADED_DOTENV_KEYS``): ``.env`` owns it, even when the launch environment already held the
-    same value, as in the ``hermes --tui`` gateway child, which inherits its parent's loaded ``.env``."""
+    same value, as in the ``sana --tui`` gateway child, which inherits its parent's loaded ``.env``."""
     with _DOTENV_LOCK:
         if name in _LOADED_DOTENV_KEYS:
             return False
@@ -618,11 +618,11 @@ def resolve_home_dotenv_layers(home: Path, *, include_managed: bool = True, proc
     ``${VAR}`` falls back to *lookup_env* when given (*process_home* is then not asked). Otherwise, for this
     process's own home (*process_home*, by default ``is_process_home``) it falls back to the process environment
     with this process's dotenv output peeled back; for any other home only to the process-global names
-    (``is_global_env``) and ``HERMES_HOME=home``, never the launch profile's secrets.
+    (``is_global_env``) and ``SANA_HOME=home``, never the launch profile's secrets.
 
     *live_names* applies only with *lookup_env*: it marks the names that read the process's own environment
     instead. A line naming one sees its live value, set or unset, and one a line assigns takes what the live
-    resolution gives it (what a load published), which later lines then see. ``HERMES_HOME`` then reads *home*
+    resolution gives it (what a load published), which later lines then see. ``SANA_HOME`` then reads *home*
     in the lookup and in the live expansion alike, as the load of *home* saw it: an embedding host mirrors the
     active turn's profile into the live env's."""
     from hermes_cli import managed_scope
@@ -641,7 +641,7 @@ def resolve_home_dotenv_layers(home: Path, *, include_managed: bool = True, proc
                 live_env = _dotenv_lookup_env(None)
             lookup_env = {k: v for k, v in lookup_env.items() if not live_names(k)}
             lookup_env.update((k, v) for k, v in live_env.items() if live_names(k))
-            live_env["HERMES_HOME"] = lookup_env["HERMES_HOME"] = str(home)
+            live_env["SANA_HOME"] = lookup_env["SANA_HOME"] = str(home)
     elif (is_process_home(home) if process_home is None else process_home):
         with _DOTENV_LOCK:
             lookup_env = _dotenv_lookup_env(None)
@@ -999,7 +999,7 @@ def load_hermes_dotenv(
     load_external_secrets: bool = True,
     home_elsewhere: bool | None = None,
 ) -> list[Path]:
-    """Load Hermes env files: ``~/.hermes/.env`` overrides stale shell exports; project ``.env`` is a dev
+    """Load Hermes env files: ``~/.sana/.env`` overrides stale shell exports; project ``.env`` is a dev
     fallback that only fills gaps when the user env exists (and overrides shell vars when it does not).
     *home_elsewhere* is a caller's answer to :func:`_home_runs_elsewhere` for the home; None asks."""
     from agent.safe_worker_policy import worker_config_snapshot
@@ -1116,7 +1116,7 @@ def load_hermes_dotenv(
     # External secret sources are skipped in two updater situations: 1. ``load_external_secrets=False`` —
     # the caller is an ``update`` invocation that must not import optional secret-manager libraries
     # (Bitwarden → cryptography → ``_rust.pyd``) into the process that replaces that same environment on
-    # Windows (#73381, #86735). 2. A fresh ``hermes update`` retry just completed a deferred dependency
+    # Windows (#73381, #86735). 2. A fresh ``sana update`` retry just completed a deferred dependency
     # install before importing this module. Do not remap native secret-source dependencies in that same
     # updater process or the self-lock preflight will recreate the marker and exit 2 again. Dotenv and
     # managed env still load in both cases; only external source resolution is unnecessary for the updater.
@@ -1125,11 +1125,11 @@ def load_hermes_dotenv(
     _apply_managed_env(load_pass=load_pass)
 
     # config.yaml owns terminal.*, but the override=True loads above let a stale TERMINAL_ENV=docker in
-    # ~/.hermes/.env win on every reload and flip the backend mid-session in long-lived processes.
+    # ~/.sana/.env win on every reload and flip the backend mid-session in long-lived processes.
     # Re-apply the explicit terminal keys LAST, after the managed overlay, so the merged config lands.
     # config.yaml is the documented source of truth for terminal.* settings, but the dotenv loads above run
-    # with override=True — so a stale TERMINAL_ENV=docker left in ~/.hermes/.env (e.g. written by an older
-    # `hermes setup` before the user switched terminal.backend in config.yaml) silently wins again on every
+    # with override=True — so a stale TERMINAL_ENV=docker left in ~/.sana/.env (e.g. written by an older
+    # `sana setup` before the user switched terminal.backend in config.yaml) silently wins again on every
     # reload. Startup launchers bridge config→env once, but long-lived processes (gateway per-turn reload,
     # cron standalone runs) call load_hermes_dotenv() repeatedly and used to flip the effective backend back
     # to the stale .env value mid-session (#29186, #67323).
@@ -1574,7 +1574,7 @@ def _load_secrets_config(home_path: Path) -> dict:
 
 
 def _process_hermes_home() -> Path:
-    """The HERMES_HOME the running process was launched under.
+    """The SANA_HOME the running process was launched under.
 
     Must be the *true* process home, ignoring any context-local
     ``set_hermes_home_override`` a per-request task has installed. Both
@@ -1595,7 +1595,7 @@ def _process_hermes_home() -> Path:
 
     ``hermes_constants.get_routing_process_hermes_home()`` is the override-immune
     resolver built for exactly this; delegate to it. It is also immune to a host
-    that mirrors the served profile into the live ``HERMES_HOME`` env var
+    that mirrors the served profile into the live ``SANA_HOME`` env var
     (``pin_process_hermes_home``): without that, the mirrored profile satisfied
     the guard above and bridged ITS ``terminal.*`` into the shared env.
     """
@@ -1604,4 +1604,4 @@ def _process_hermes_home() -> Path:
 
         return get_routing_process_hermes_home()
     except Exception:
-        return Path.home() / ".hermes"
+        return Path.home() / ".sana"

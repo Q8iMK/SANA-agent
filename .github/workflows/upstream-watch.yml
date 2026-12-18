@@ -1,0 +1,41 @@
+name: Upstream release watch
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-release-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Notify the maintainer of a new stable release
+        shell: bash
+        run: |
+          set -euo pipefail
+          installed=$(gh api "repos/$GH_REPO/contents/.sana-upstream-tag?ref=$GITHUB_SHA" --jq .content | base64 -d)
+          latest=$(gh api repos/NousResearch/hermes-agent/releases/latest --jq .tag_name)
+          version_pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          [[ "$installed" =~ $version_pattern && "$latest" =~ $version_pattern ]]
+          if [[ "$latest" == "$installed" || $(printf '%s\n' "$installed" "$latest" | sort -V | tail -1) != "$latest" ]]; then
+            echo "SANA tracks $installed. Latest upstream stable release is $latest."
+            exit 0
+          fi
+          title="Upstream stable release $latest"
+          existing=$(gh api --paginate "repos/$GH_REPO/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100" --jq '.[].title')
+          if grep -Fxq "$title" <<< "$existing"; then
+            exit 0
+          fi
+          gh issue create --title "$title" --assignee Q8iMK \
+            --body "@Q8iMK [Hermes Agent $latest](https://github.com/NousResearch/hermes-agent/releases/tag/$latest) is available. SANA tracks $installed. Start the update manually using UPDATE_PROMPT.md."

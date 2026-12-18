@@ -272,7 +272,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
             cfg = enabled.config;
 
             # The gateway and the backend are two processes with one
-            # HERMES_HOME.
+            # SANA_HOME.
             processes =
               if pkgs.stdenv.hostPlatform.isDarwin then
                 lib.mapAttrs (_: agent: {
@@ -308,7 +308,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
               ]) "expected hermes-agent + hermes-backend processes, got: ${toString names}"
               ++ lib.optional (
                 !lib.hasInfix "bin/hermes gateway" (argvOf "hermes-agent")
-              ) "gateway process does not run `hermes gateway`: ${argvOf "hermes-agent"}"
+              ) "gateway process does not run `sana gateway`: ${argvOf "hermes-agent"}"
               ++ lib.optional (
                 !lib.hasInfix "bin/hermes serve" (argvOf "hermes-backend")
               ) "backend process does not run `hermes serve`: ${argvOf "hermes-backend"}"
@@ -316,17 +316,17 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 !lib.hasInfix "--no-open" (argvOf "hermes-backend")
               ) "backend must pass --no-open so a service never opens a browser"
               ++ lib.optional (
-                lib.any (n: !lib.hasInfix "/home/hermes-check/.hermes" (envOf n)) names
-              ) "gateway and backend must share one HERMES_HOME"
+                lib.any (n: !lib.hasInfix "/home/hermes-check/.sana" (envOf n)) names
+              ) "gateway and backend must share one SANA_HOME"
               ++ lib.optional (
-                cfg.home.sessionVariables.HERMES_HOME or null != "/home/hermes-check/.hermes"
-              ) "programs.hermes-agent.enable must export HERMES_HOME for interactive shells"
+                cfg.home.sessionVariables.SANA_HOME or null != "/home/hermes-check/.sana"
+              ) "programs.hermes-agent.enable must export SANA_HOME for interactive shells"
               ++ lib.optional (
                 !lib.hasInfix "hermes-config-merge" activation
               ) "activation must deep-merge config.yaml, not overwrite it"
               ++ lib.optional (
-                !lib.hasInfix "/home/hermes-check/.hermes/SOUL.md" activation
-              ) "hermesHomeFiles must install into HERMES_HOME"
+                !lib.hasInfix "/home/hermes-check/.sana/SOUL.md" activation
+              ) "hermesHomeFiles must install into SANA_HOME"
               ++ lib.optional (
                 !lib.hasInfix "/home/test-user/workspace/AGENTS.md" activation
               ) "documents must install into workingDirectory"
@@ -428,12 +428,12 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
               ''
           );
 
-        # ── The desktop application shares one HERMES_HOME ───────────────
-        # `programs.enable` exports HERMES_HOME with home.sessionVariables,
+        # ── The desktop application shares one SANA_HOME ───────────────
+        # `programs.enable` exports SANA_HOME with home.sessionVariables,
         # which reaches an interactive shell only. Home Manager writes that
         # file to etc/profile.d, and a launcher from the desktop menu reads
-        # no shell profile. Thus the desktop application would open ~/.hermes
-        # while the services use the HERMES_HOME of the module, and the user
+        # no shell profile. Thus the desktop application would open ~/.sana
+        # while the services use the SANA_HOME of the module, and the user
         # would see an empty application with no sessions and no keys.
         #
         # The launcher must therefore carry the value itself. This check
@@ -520,14 +520,14 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 lib.length desktopPackages != 1
               ) "programs.desktop.enable must install exactly one hermes-desktop package, got ${toString (lib.length desktopPackages)}"
               ++ lib.optional (
-                setValue "HERMES_HOME" != "/home/hermes-check/.hermes-work"
-              ) "the launcher must carry HERMES_HOME: a GUI launcher reads no shell profile, so home.sessionVariables never reaches it (got: ${toString (setValue "HERMES_HOME")})"
+                setValue "SANA_HOME" != "/home/hermes-check/.hermes-work"
+              ) "the launcher must carry SANA_HOME: a GUI launcher reads no shell profile, so home.sessionVariables never reaches it (got: ${toString (setValue "SANA_HOME")})"
               ++ lib.optional (
                 setValue "HERMES_MANAGED" != "home-manager"
               ) "the launcher must report HERMES_MANAGED=home-manager while the services own the configuration (got: ${toString (setValue "HERMES_MANAGED")})"
               ++ lib.optional (
                 lib.length agentPackages == 1
-                && setValue "HERMES_DESKTOP_HERMES" != "${lib.head agentPackages}/bin/hermes"
+                && setValue "HERMES_DESKTOP_HERMES" != "${lib.head agentPackages}/bin/sana"
               ) "the launcher must pin the agent package that programs.enable installs, and not a second runtime: ${toString (setValue "HERMES_DESKTOP_HERMES")}"
 
               # ── The application reaches the backend of the service ──────
@@ -575,7 +575,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
               throw "Home Manager desktop check failed:\n${lib.concatMapStringsSep "\n" (f: "  - ${f}") failures}"
             else
               ''
-                echo "PASS: the desktop launcher shares HERMES_HOME, the runtime and the backend of the service"
+                echo "PASS: the desktop launcher shares SANA_HOME, the runtime and the backend of the service"
                 mkdir -p $out
                 echo "ok" > $out/result
               ''
@@ -605,8 +605,8 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
                 lib.length desktopPackages != 1
               ) "programs.desktop.enable must install the application with no services enabled"
               ++ lib.optional (
-                !lib.hasInfix "--set HERMES_HOME" wrapper
-              ) "the launcher must carry HERMES_HOME even with no services"
+                !lib.hasInfix "--set SANA_HOME" wrapper
+              ) "the launcher must carry SANA_HOME even with no services"
               ++ lib.optional (
                 lib.hasInfix "HERMES_MANAGED" wrapper
               ) "the launcher must not claim a managed install when no activation writes one"
@@ -783,22 +783,22 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
               ]) "expected hermes-agent + hermes-backend units, got: ${toString names}"
               ++ lib.optional (
                 !lib.hasInfix "bin/hermes gateway" (execOf "hermes-agent")
-              ) "gateway unit does not run `hermes gateway`: ${execOf "hermes-agent"}"
+              ) "gateway unit does not run `sana gateway`: ${execOf "hermes-agent"}"
               ++ lib.optional (
                 !lib.hasInfix "bin/hermes dashboard" (execOf "hermes-backend")
-              ) "backend unit does not run `hermes dashboard`: ${execOf "hermes-backend"}"
+              ) "backend unit does not run `sana dashboard`: ${execOf "hermes-backend"}"
               ++ lib.optional (
-                units.hermes-agent.environment.HERMES_HOME != units.hermes-backend.environment.HERMES_HOME
-              ) "gateway and backend must share one HERMES_HOME"
+                units.hermes-agent.environment.SANA_HOME != units.hermes-backend.environment.SANA_HOME
+              ) "gateway and backend must share one SANA_HOME"
               ++ lib.optional (
-                !lib.hasInfix "/var/lib/hermes/.hermes/SOUL.md" activation
-              ) "hermesHomeFiles must install into HERMES_HOME"
+                !lib.hasInfix "/var/lib/hermes/.sana/SOUL.md" activation
+              ) "hermesHomeFiles must install into SANA_HOME"
               ++ lib.optional (
                 containerModeEtc == null
                 || containerModeEtc.mode != "0644"
                 || containerModeEtc.user != "+0"
                 || !lib.hasInfix "container_name=hermes-agent" containerModeEtc.text
-                || !lib.hasInfix "\nhermes_home=/var/lib/hermes/.hermes\n" containerModeEtc.text
+                || !lib.hasInfix "\nhermes_home=/var/lib/hermes/.sana\n" containerModeEtc.text
               ) "container mode must install a 0644 root copy of the routing file, naming hermes_home, at /etc/hermes/container-mode"
               ++ lib.optional (
                 cfg.environment.etc ? "hermes/container-mode"
@@ -978,7 +978,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
 
         # ── How .env is built ────────────────────────────────────────────
         # This check runs the real script that both modules use to build
-        # $HERMES_HOME/.env. The important property is that a second run
+        # $SANA_HOME/.env. The important property is that a second run
         # gives the same result. Activation runs at each rebuild. If the
         # script added the secrets to the file that exists, the file would
         # grow at each rebuild. The script writes the file again from the
@@ -1122,12 +1122,12 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
         package-contents = pkgs.runCommand "hermes-package-contents" { } ''
           set -e
           echo "=== Checking binaries ==="
-          test -x ${hermes-agent}/bin/hermes || (echo "FAIL: hermes binary missing"; exit 1)
+          test -x ${hermes-agent}/bin/sana || (echo "FAIL: hermes binary missing"; exit 1)
           test -x ${hermes-agent}/bin/hermes-agent || (echo "FAIL: hermes-agent binary missing"; exit 1)
           echo "PASS: All binaries present"
 
           echo "=== Checking version ==="
-          ${hermes-agent}/bin/hermes --version 2>&1 | grep -qi "hermes" || (echo "FAIL: version check"; exit 1)
+          ${hermes-agent}/bin/sana --version 2>&1 | grep -qi "hermes" || (echo "FAIL: version check"; exit 1)
           echo "PASS: Version check"
 
           echo "=== All checks passed ==="
@@ -1148,7 +1148,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           nativeBuildInputs = [ hermes-agent.python pkgs.cage ];
         } ''
           python3 ${./tests/desktop-backend.py} \
-            ${self'.packages.desktop}/bin/hermes-desktop ${hermes-agent}/bin/hermes
+            ${self'.packages.desktop}/bin/hermes-desktop ${hermes-agent}/bin/sana
           mkdir -p $out
         '';
 
@@ -1157,9 +1157,9 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           set -e
           export HOME=$(mktemp -d)
 
-          echo "=== Checking hermes --help ==="
-          ${hermes-agent}/bin/hermes --help 2>&1 | grep -q "gateway" || (echo "FAIL: gateway subcommand missing"; exit 1)
-          ${hermes-agent}/bin/hermes --help 2>&1 | grep -q "config" || (echo "FAIL: config subcommand missing"; exit 1)
+          echo "=== Checking sana --help ==="
+          ${hermes-agent}/bin/sana --help 2>&1 | grep -q "gateway" || (echo "FAIL: gateway subcommand missing"; exit 1)
+          ${hermes-agent}/bin/sana --help 2>&1 | grep -q "config" || (echo "FAIL: config subcommand missing"; exit 1)
           echo "PASS: All subcommands accessible"
 
           echo "=== All CLI checks passed ==="
@@ -1179,7 +1179,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           test "$SKILL_COUNT" -gt 0 || (echo "FAIL: no SKILL.md files found in skills directory"; exit 1)
           echo "PASS: $SKILL_COUNT bundled skills found"
 
-          grep -q "HERMES_BUNDLED_SKILLS" ${hermes-agent}/bin/hermes || \
+          grep -q "HERMES_BUNDLED_SKILLS" ${hermes-agent}/bin/sana || \
             (echo "FAIL: HERMES_BUNDLED_SKILLS not in wrapper"; exit 1)
           echo "PASS: HERMES_BUNDLED_SKILLS set in wrapper"
 
@@ -1189,7 +1189,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
             (echo "FAIL: optional-skills directory missing"; exit 1)
           OPT_COUNT=$(find -L ${hermes-agent}/share/hermes-agent/optional-skills -name "SKILL.md" | wc -l)
           test "$OPT_COUNT" -gt 0 || (echo "FAIL: no SKILL.md files in optional-skills"; exit 1)
-          grep -q "HERMES_OPTIONAL_SKILLS" ${hermes-agent}/bin/hermes || \
+          grep -q "HERMES_OPTIONAL_SKILLS" ${hermes-agent}/bin/sana || \
             (echo "FAIL: HERMES_OPTIONAL_SKILLS not in wrapper"; exit 1)
           echo "PASS: $OPT_COUNT optional skills found, HERMES_OPTIONAL_SKILLS set in wrapper"
 
@@ -1209,7 +1209,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
             (echo "FAIL: irc plugin manifest missing"; exit 1)
           echo "PASS: irc plugin manifest present"
 
-          grep -q "HERMES_BUNDLED_PLUGINS" ${hermes-agent}/bin/hermes || \
+          grep -q "HERMES_BUNDLED_PLUGINS" ${hermes-agent}/bin/sana || \
             (echo "FAIL: HERMES_BUNDLED_PLUGINS not in wrapper"; exit 1)
           echo "PASS: HERMES_BUNDLED_PLUGINS set in wrapper"
 
@@ -1235,7 +1235,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           test -f ${hermes-agent}/share/hermes-agent/locales/en.yaml || (echo "FAIL: en.yaml missing"; exit 1)
           echo "PASS: en.yaml present"
 
-          grep -q "HERMES_BUNDLED_LOCALES" ${hermes-agent}/bin/hermes || \
+          grep -q "HERMES_BUNDLED_LOCALES" ${hermes-agent}/bin/sana || \
             (echo "FAIL: HERMES_BUNDLED_LOCALES not in wrapper"; exit 1)
           echo "PASS: HERMES_BUNDLED_LOCALES set in wrapper"
 
@@ -1274,7 +1274,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
 
           # self-contained bundle; no runtime node_modules expected
 
-          grep -q "HERMES_TUI_DIR" ${hermes-agent}/bin/hermes || \
+          grep -q "HERMES_TUI_DIR" ${hermes-agent}/bin/sana || \
             (echo "FAIL: HERMES_TUI_DIR not in wrapper"; exit 1)
           echo "PASS: HERMES_TUI_DIR set in wrapper"
 
@@ -1288,11 +1288,11 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
         hermes-node = pkgs.runCommand "hermes-node-version" { } ''
           set -e
           echo "=== Checking HERMES_NODE in wrapper ==="
-          grep -q "HERMES_NODE" ${hermes-agent}/bin/hermes || \
+          grep -q "HERMES_NODE" ${hermes-agent}/bin/sana || \
             (echo "FAIL: HERMES_NODE not set in wrapper"; exit 1)
           echo "PASS: HERMES_NODE present in wrapper"
 
-          HERMES_NODE=$(sed -n "s/^export HERMES_NODE='\(.*\)'/\1/p" ${hermes-agent}/bin/hermes)
+          HERMES_NODE=$(sed -n "s/^export HERMES_NODE='\(.*\)'/\1/p" ${hermes-agent}/bin/sana)
           test -x "$HERMES_NODE" || (echo "FAIL: HERMES_NODE=$HERMES_NODE not executable"; exit 1)
           echo "PASS: HERMES_NODE executable at $HERMES_NODE"
 
@@ -1325,8 +1325,8 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           }
 
           echo "=== Checking HERMES_MANAGED guards ==="
-          check_blocked "config set" ${hermes-agent}/bin/hermes config set model foo
-          check_blocked "config edit" ${hermes-agent}/bin/hermes config edit
+          check_blocked "config set" ${hermes-agent}/bin/sana config set model foo
+          check_blocked "config edit" ${hermes-agent}/bin/sana config edit
 
           echo "=== All guard checks passed ==="
           mkdir -p $out
@@ -1351,7 +1351,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
             (echo "FAIL: pyfiglet not importable from the venv without PYTHONPATH"; exit 1)
           echo "PASS: pyfiglet imports from the venv"
 
-          if grep -q "PYTHONPATH" ${hermesWithExtra}/bin/hermes; then
+          if grep -q "PYTHONPATH" ${hermesWithExtra}/bin/sana; then
             echo "FAIL: the wrapper should not carry PYTHONPATH"; exit 1
           fi
           echo "PASS: wrapper carries no PYTHONPATH"
@@ -1553,8 +1553,8 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           in
           pkgs.runCommand "hermes-generated-config-version" { } ''
             set -e
-            export HOME=$(mktemp -d) HERMES_HOME=$(mktemp -d)
-            ${configMergeScript} ${configFiles.generated} "$HERMES_HOME/config.yaml"
+            export HOME=$(mktemp -d) SANA_HOME=$(mktemp -d)
+            ${configMergeScript} ${configFiles.generated} "$SANA_HOME/config.yaml"
             ${hermesVenv}/bin/python3 -c '
             from hermes_cli.config import check_config_version
             current, latest = check_config_version(raise_on_parse_error=True)
@@ -1637,7 +1637,7 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           # Helper: run merge then load with Python, output merged JSON
           merge_and_load() {
             local hermes_home="$1"
-            export HERMES_HOME="$hermes_home"
+            export SANA_HOME="$hermes_home"
             ${configMergeScript} ${nixSettings} "$hermes_home/config.yaml"
             ${hermesVenv}/bin/python3 -c '
 import json, sys

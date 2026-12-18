@@ -232,7 +232,7 @@ TOOLSETS = {
     "hermes-matrix": _bundle("Matrix bot toolset - decentralized encrypted messaging (full access)"),
     "hermes-sms": _bundle("SMS bot toolset - interact with Hermes via SMS (Twilio)"),
     "hermes-webhook": _ts("Webhook toolset - receive and process external webhook events", _HERMES_WEBHOOK_SAFE_TOOLS),
-    "hermes-gateway": _ts(
+    "sana-gateway": _ts(
         "Gateway toolset - union of all messaging platform tools",
         [],
         includes=[
@@ -246,7 +246,7 @@ TOOLSETS = {
 
 # Core-tools-only ``hermes-<platform>`` bundles of platforms that left core (their plugin registers no toolset).
 # A saved selection naming one (a cron job's ``enabled_toolsets``, a ``platform_toolsets`` row, delegation) still
-# resolves to the core tools it carried; they stay out of TOOLSETS, ``hermes-gateway`` and every listing so no
+# resolves to the core tools it carried; they stay out of TOOLSETS, ``sana-gateway`` and every listing so no
 # surface advertises an adapter core no longer ships.
 RETIRED_CORE_BUNDLES = {"hermes-weixin": _bundle("Weixin toolset (retired; Weixin is the weixin plugin)"),
                         "hermes-qqbot": _bundle("QQ Bot toolset (retired; QQ Bot is the qqbot plugin)")}
@@ -356,7 +356,7 @@ def bundle_non_core_tools(toolset_name: str) -> set[str]:
     """A bundle's tools minus _HERMES_CORE_TOOLS (one level of includes).
 
     Disabling a `core + extras` bundle must not strip the core tools every other
-    toolset shares. One `includes` pass suffices (only hermes-gateway nests
+    toolset shares. One `includes` pass suffices (only sana-gateway nests
     bundles). Unknown names: full resolution minus core.
     """
     core = set(_HERMES_CORE_TOOLS)
@@ -954,7 +954,7 @@ def _enabled_plugin_toolsets(config: dict, platform: str, toolset_names: list[st
 
 def _context_engine_active(config: dict) -> bool:
     """A plugin engine is selected (the built-in compressor, unset or legacy ``default`` adds no tools)."""
-    # Late: the CLI's startup path (e.g. `hermes update --help`) imports this module and needs no plugin package.
+    # Late: the CLI's startup path (e.g. `sana update --help`) imports this module and needs no plugin package.
     from plugins.context_engine import BUILTIN_ENGINE, configured_engine
 
     return configured_engine(config) != BUILTIN_ENGINE
@@ -963,7 +963,7 @@ def _context_engine_active(config: dict) -> bool:
 def _coerce_platform_toolsets_value(value, platform: str):
     """Read a list-literal string saved for ``platform_toolsets.<platform>`` as the list it encodes.
 
-    The parser is shared with ``hermes doctor`` and ``hermes plugins`` (``toolset_validation``
+    The parser is shared with ``sana doctor`` and ``sana plugins`` (``toolset_validation``
     ``parse_platform_toolsets_value``) so every surface agrees on the user's selection (#115866).
     Any other non-list value is warned about once (naming the expected shape) and left as-is, so
     the default fallback below is loud rather than silent.
@@ -1046,7 +1046,7 @@ def _get_platform_tools(config: dict, platform: str, *, include_default_mcp_serv
         enabled_toolsets.add("kanban")
 
     # agent.disabled_toolsets is a global suppression list (#86661) and runs LAST so it overrides everything
-    # above. It may arrive as a JSON-array string ("['memory']") from `hermes config set` or a JSON-mode editor.
+    # above. It may arrive as a JSON-array string ("['memory']") from `sana config set` or a JSON-mode editor.
     disabled_toolsets = (config.get("agent") or {}).get("disabled_toolsets")
     if disabled_toolsets:
         from agent.skill_utils import parse_config_string_list
@@ -1131,7 +1131,7 @@ def _merge_mcp_servers(
 def _warn_all_invalid_platform_toolsets(platform: str, explicit: list, config: dict) -> None:
     """Warn once when an explicit platform list has only invalid names (``hermes`` for ``hermes-cli`` → no
     native tools), at session tool resolution rather than only in update/doctor. Names are judged the way
-    ``hermes config check`` judges them, and a known platform's own ``hermes-<platform>`` bundle always
+    ``sana config check`` judges them, and a known platform's own ``hermes-<platform>`` bundle always
     counts (``is_known_platform_bundle``): a plugin platform has no sessions to leave toolless until its
     plugin loads, and once it loads the registry resolves the bundle.
     The own-bundle and registered-toolset checks run first because this is reached on every schema build

@@ -65,7 +65,7 @@ def test_terminal_descendants_cannot_mutate_even_after_task_is_removed(tmp_path,
                _spawn(ShellHookSpec(event="session:start", command=command, timeout=45), "{}")['stdout']]
     child_envs = [
         _build_child_env(rpc_endpoint="fixture", rpc_token="fixture", tmpdir=str(tmp_path), child_python=sys.executable),
-        _build_safe_env({"HERMES_HOME": os.environ["HERMES_HOME"]}),
+        _build_safe_env({"SANA_HOME": os.environ["SANA_HOME"]}),
     ]
     for env in child_envs:
         proc = subprocess.run([sys.executable, str(script)], env=env, cwd=tmp_path,
@@ -87,7 +87,7 @@ def test_terminal_descendants_cannot_mutate_even_after_task_is_removed(tmp_path,
 
 
 def test_task_shell_does_not_inherit_the_workers_kanban_source(tmp_path, monkeypatch):
-    """``hermes chat -q`` in a task shell would send ``kanban``, a label only the gateway mints."""
+    """``sana chat -q`` in a task shell would send ``kanban``, a label only the gateway mints."""
     from agent.session_source import session_source_for
     from gateway import session_context as sc
 
@@ -130,7 +130,7 @@ def test_worker_cli_cannot_use_foreign_task_to_drop_run_scope(tmp_path, monkeypa
 
 def test_child_shell_can_write_a_kanban_board_outside_its_lineage_root(tmp_path, monkeypatch):
     """The fence a delegate_task child inherits applies to ITS lineage's board, not to every Kanban
-    DB its shell touches: a repro run against a scratch HERMES_HOME got a silently read-only board
+    DB its shell touches: a repro run against a scratch SANA_HOME got a silently read-only board
     (``connect`` opened ``?mode=ro``; ``write_txn`` raised PermissionError). Real ``terminal``
     ingress, real subprocess, real SQLite — the lineage board stays fenced in the same shell."""
     from agent.delegation_context import delegated_child_context
@@ -140,7 +140,7 @@ def test_child_shell_can_write_a_kanban_board_outside_its_lineage_root(tmp_path,
     for home in (lineage_home, scratch_home):
         home.mkdir()
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(lineage_home))
+    monkeypatch.setenv("SANA_HOME", str(lineage_home))
     monkeypatch.delenv("HERMES_DELEGATED_CHILD_CONTEXT", raising=False)
     for key in ("HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD", "HERMES_KANBAN_TASK", "HERMES_KANBAN_HOME"):
         monkeypatch.delenv(key, raising=False)
@@ -156,7 +156,7 @@ def test_child_shell_can_write_a_kanban_board_outside_its_lineage_root(tmp_path,
         "    conn = connect(kb.kanban_db_path()); kb.create_task(conn, title='lineage'); out['lineage'] = 'WROTE'\n"
         "except PermissionError as exc:\n"
         "    out['lineage'] = 'fenced: ' + str(exc)\n"
-        f"os.environ['HERMES_HOME'] = {str(scratch_home)!r}\n"
+        f"os.environ['SANA_HOME'] = {str(scratch_home)!r}\n"
         "import hermes_constants; hermes_constants._default_hermes_root_memo = None\n"
         "conn = connect(kb.kanban_db_path()); out['scratch'] = kb.create_task(conn, title='scratch')\n"
         "print('SCOPE_RESULT=' + json.dumps(out))\n"

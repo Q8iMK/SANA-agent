@@ -171,11 +171,11 @@ async def test_restart_update_ids_are_scoped_to_receiving_bot(tmp_path, monkeypa
     from gateway.session_identity import resolve_identity
     from tests.gateway.restart_test_helpers import RestartTestAdapter
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     for name in ("alpha", "beta", "shared"):
         (home / "profiles" / name).mkdir(parents=True)
         (home / "profiles" / name / "config.yaml").write_text("{}\n")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(gateway_run, "_hermes_home", home)
     runner, _ = make_restart_runner()

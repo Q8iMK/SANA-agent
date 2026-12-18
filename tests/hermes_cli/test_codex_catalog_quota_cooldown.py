@@ -26,7 +26,7 @@ def _home(tmp_path, monkeypatch, entry: dict, *more: dict):
     home.mkdir()
     (home / "auth.json").write_text(
         json.dumps({"version": 1, "credential_pool": {"openai-codex": [entry, *more]}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     seen: list = []
     monkeypatch.setattr(codex_models, "_fetch_models_from_api",

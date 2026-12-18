@@ -18,8 +18,8 @@ vi.mock('./mac-applications-guard', async importOriginal => {
   }
 })
 
-const DMG_EXEC = '/Volumes/Hermes Agent/Hermes Agent.app/Contents/MacOS/Hermes Agent'
-const INSTALLED = '/Applications/Hermes Agent.app'
+const DMG_EXEC = '/Volumes/SANA Agent/SANA Agent.app/Contents/MacOS/SANA Agent'
+const INSTALLED = '/Applications/SANA Agent.app'
 const USER_DATA = '/Users/u/Library/Application Support/Hermes'
 
 const stamp: InstallStamp = {
@@ -86,7 +86,7 @@ function macSession() {
         return true
       }
 
-      deliverSecondInstance(['Hermes Agent'])
+      deliverSecondInstance(['SANA Agent'])
 
       return false
     }
@@ -132,7 +132,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
       platform: 'darwin',
       execPath: DMG_EXEC,
       env: {},
-      argv: ['Hermes Agent'],
+      argv: ['SANA Agent'],
       handoffCheck,
       readMacLockOwnerBundle: () => INSTALLED
     })
@@ -144,10 +144,10 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     await runSecondaryBundleHandoff({
       app: handoffApp as never,
       dialog: dialog as never,
-      appName: 'Hermes Agent',
+      appName: 'SANA Agent',
       isPackaged: true,
       installStamp: stamp,
-      resourcesPath: '/Volumes/Hermes Agent/Hermes Agent.app/Contents/Resources',
+      resourcesPath: '/Volumes/SANA Agent/SANA Agent.app/Contents/Resources',
       log: () => undefined
     })
 
@@ -161,7 +161,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     const { screen, deliverSecondInstance } = macSession()
 
     screen.frontmost = 'handoff'
-    deliverSecondInstance(['Hermes Agent'])
+    deliverSecondInstance(['SANA Agent'])
 
     expect(screen.activations).toBe(1)
     expect(screen.frontmost).toBe('primary')

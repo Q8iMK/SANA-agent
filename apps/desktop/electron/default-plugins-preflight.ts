@@ -117,7 +117,7 @@ export function isLocalPreflightBackend(
  * Resolve the exact command, argv, shell flag and environment used to run the
  * default-plugins ensure preflight for a local backend descriptor.
  *
- * Mirrors `runGatewayEnsure` env construction (`mountFreeEnv`, `HERMES_HOME`,
+ * Mirrors `runGatewayEnsure` env construction (`mountFreeEnv`, `SANA_HOME`,
  * stripping `HERMES_DESKTOP_DEV_SERVER`, `windowsShellCommand` quoting), and
  * picks the Python interpreter for bundled payloads (`ticketCommand` + `ticketEnv`)
  * and source checkouts (`kind === 'python'`), or `--run-module` for PM-managed
@@ -150,7 +150,7 @@ export function buildDefaultPluginsPreflightInvocation(
 
   const merged: NodeJS.ProcessEnv = {
     ...parentEnv,
-    HERMES_HOME: options.home,
+    SANA_HOME: options.home,
     ...backend.env,
     ...(useBundledPython ? backend.ticketEnv : undefined)
   }
@@ -537,7 +537,7 @@ export interface PreflightGatewayRunnerDeps<TResult> {
 export interface PreflightGatewayCallOptions {
   once?: { ran: boolean }
   /** Run the preflight even after one settled in this app run (a restarted gateway may have
-   * outlived `hermes update`, so its defaults may have changed). */
+   * outlived `sana update`, so its defaults may have changed). */
   recheck?: boolean
   onBefore?: () => Promise<void> | void
   onAfter?: () => Promise<void> | void

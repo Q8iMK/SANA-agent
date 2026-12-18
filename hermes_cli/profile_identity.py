@@ -30,7 +30,7 @@ def migrate_profile_identity(old_name: str, new_name: str) -> bool:
     """Retry the durable identity migration of a rename that already completed.
 
     ``rename_profile`` runs the migration itself; this is the standalone retry behind
-    ``hermes profile migrate-identity <old> <new>`` for when that attempt failed. The rename
+    ``sana profile migrate-identity <old> <new>`` for when that attempt failed. The rename
     cannot simply be repeated — ``profiles/<old>`` is gone — and the identity to migrate is read
     from rows/metadata that still name the old profile or old absolute workdir, so only the new
     profile has to exist here.
@@ -110,7 +110,7 @@ def _purge_profile_identity(canon: str, live_mux: bool) -> bool:
         print(
             "⚠ Profile was deleted, but the live gateway could not purge its session identity"
             f" ({reason}). Restart the gateway, then run:\n"
-            f"    hermes profile purge-identity {canon}",
+            f"    sana profile purge-identity {canon}",
             file=sys.stderr)
         return False
 
@@ -185,7 +185,7 @@ def _migrate_checkpoint_identity(old_canon: str, new_canon: str) -> bool:
     print(
         "⚠ Profile was renamed, but checkpoint identity migration failed for "
         f"{result['errors']} project(s). Retry with:\n"
-        f"    hermes profile migrate-identity {old_canon} {new_canon}",
+        f"    sana profile migrate-identity {old_canon} {new_canon}",
         file=sys.stderr,
     )
     return False
@@ -200,7 +200,7 @@ def _migrate_kanban_board_owners(old_canon: str, new_canon: str) -> bool:
     except OSError as exc:
         print(
             f"⚠ Profile was renamed, but Kanban board project owners were not updated ({exc}). Retry with:\n"
-            f"    hermes profile migrate-identity {old_canon} {new_canon}",
+            f"    sana profile migrate-identity {old_canon} {new_canon}",
             file=sys.stderr)
         return False
     if changed:
@@ -237,7 +237,7 @@ def _migrate_profile_identity(old_canon: str, new_canon: str, live_mux: bool) ->
         print(
             "⚠ Profile was renamed, but the live gateway could not migrate session identity"
             f" ({reason}). Restart the gateway, then run:\n"
-            f"    hermes profile migrate-identity {old_canon} {new_canon}",
+            f"    sana profile migrate-identity {old_canon} {new_canon}",
             file=sys.stderr)
         return False
 

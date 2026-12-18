@@ -382,7 +382,7 @@ def _valid_process_start(v: Any) -> bool:
 
 def _write_entries(path: Path, entries: list[dict[str, Any]]) -> None:
     # The registry carries the lease ids that key the session-attach MACs, so other users must
-    # never read it. Only the "other" bits are stripped: a shared-group HERMES_HOME (the NixOS
+    # never read it. Only the "other" bits are stripped: a shared-group SANA_HOME (the NixOS
     # module's setgid 2770 home, UMask 0007) needs group rw for cross-user session fencing. The
     # mode is applied to the temp file before the replace, so the payload never lands world-readable.
     try:
@@ -513,7 +513,7 @@ class ActiveSessionLease:
     surface: str
     enabled: bool = True
     released: bool = False
-    # Pinned at acquisition: a lease taken under the root HERMES_HOME must release
+    # Pinned at acquisition: a lease taken under the root SANA_HOME must release
     # against the same registry even inside a profile-home override, or phantom
     # leases fill the session cap.
     # See #85431.
@@ -690,7 +690,7 @@ def try_acquire_active_session(
 
 def release_active_session(lease: ActiveSessionLease) -> None:
     # Prefer the registry the lease was acquired against: the caller may be
-    # running under a profile HERMES_HOME override.
+    # running under a profile SANA_HOME override.
     # See #85431.
     state_path, lock_path = _lease_paths(lease)
     with _FileLock(lock_path):

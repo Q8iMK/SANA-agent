@@ -22,7 +22,7 @@ from hermes_cli import profiles_run_elsewhere as pre
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root with the default profile and two named profiles, ``ops`` and ``dev``."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     for name in ("ops", "dev"):
@@ -30,7 +30,7 @@ def root(tmp_path, monkeypatch):
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -354,7 +354,7 @@ def test_denied_profiles_folder_still_lists_the_backends_own_profile(root, monke
     from hermes_cli import profiles
     from tui_gateway import launch_profile_policy
 
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     _deny_profiles_folder(monkeypatch, profiles._get_profiles_root())
 
     def tombstone_denied(home):
@@ -434,7 +434,7 @@ def test_a_gateway_client_refuses_a_marked_profile_whose_directory_is_a_link_out
     (root / "profiles" / "ops").rename(outside)
     _link(root / "profiles" / "ops", outside)
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
 
     async def connect():
         async with gateway_client.connect_gateway():
@@ -449,7 +449,7 @@ def test_gateway_ensure_command_prints_the_refusal(root, monkeypatch, capsys):
     from argparse import Namespace
     from hermes_cli.gateway_runtime_cli import cmd_gateway_ensure
 
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin", root=root)
     with pytest.raises(SystemExit) as exited:
         cmd_gateway_ensure(Namespace(timeout="5"))

@@ -40,7 +40,7 @@ def test_config_store_for_home_reads_all_three_layers_without_mutating_hermes_ho
     other_home = tmp_path / "other"
     active_home.mkdir()
     other_home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(active_home))
+    monkeypatch.setenv("SANA_HOME", str(active_home))
     monkeypatch.delenv("CS_EXPAND_VAL", raising=False)
 
     (active_home / "config.yaml").write_text("model:\n  default: active-model\n", encoding="utf-8")
@@ -80,7 +80,7 @@ def test_config_store_for_home_reads_all_three_layers_without_mutating_hermes_ho
 def test_config_store_active_matches_legacy_facades_and_readonly_identity(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     (home / "config.yaml").write_text("model:\n  default: facade-model\n", encoding="utf-8")
 
     store = ConfigStore.active()
@@ -102,7 +102,7 @@ def test_config_store_active_matches_legacy_facades_and_readonly_identity(tmp_pa
 def test_config_store_error_policies_on_corrupt_yaml(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     config_file = home / "config.yaml"
     config_file.write_text("model:\n  default: last-good-model\n", encoding="utf-8")
 
@@ -152,7 +152,7 @@ def test_config_store_for_home_isolates_secrets_across_profiles(tmp_path, monkey
     home_b = tmp_path / "profile_b"
     home_a.mkdir()
     home_b.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     monkeypatch.delenv("CS_SECRET_KEY", raising=False)
 
     (home_a / ".env").write_text("CS_SECRET_KEY=secret-A\n", encoding="utf-8")
@@ -184,7 +184,7 @@ def test_config_store_consistent_under_ignore_user_config_and_worker_snapshot(tm
     other = tmp_path / "other"
     root.mkdir()
     other.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     (root / "config.yaml").write_text("model:\n  default: root-live\n", encoding="utf-8")
     (other / "config.yaml").write_text("model:\n  default: other-live\n", encoding="utf-8")
 
@@ -213,7 +213,7 @@ def test_config_store_consistent_under_ignore_user_config_and_worker_snapshot(tm
         ConfigStore.for_home(other).read_unbuffered()
 
     # Inside a managed worker serving a named profile: root().read_unbuffered() raises RootConfigUnavailable.
-    monkeypatch.setenv("HERMES_HOME", str(other))
+    monkeypatch.setenv("SANA_HOME", str(other))
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda: root)
     with pytest.raises(config_effective.RootConfigUnavailable):
         ConfigStore.root().read_unbuffered()
@@ -222,7 +222,7 @@ def test_config_store_consistent_under_ignore_user_config_and_worker_snapshot(tm
 def test_config_store_invalidate_and_clear_all_caches(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     config_file = home / "config.yaml"
     config_file.write_text("model:\n  default: cached-model\n", encoding="utf-8")
 
@@ -248,7 +248,7 @@ def test_config_store_invalidate_and_clear_all_caches(tmp_path, monkeypatch):
 def test_config_store_root_matches_load_root_config(tmp_path, monkeypatch):
     root = tmp_path / "root"
     root.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     (root / "config.yaml").write_text("model:\n  default: root-model\n", encoding="utf-8")
 
     assert ConfigStore.root().read(ConfigLayer.MERGED)["model"]["default"] == "root-model"

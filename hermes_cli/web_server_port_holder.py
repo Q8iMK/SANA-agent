@@ -1,4 +1,4 @@
-"""Who holds the address a ``hermes dashboard`` / ``hermes serve`` was asked to bind, when it is this
+"""Who holds the address a ``sana dashboard`` / ``hermes serve`` was asked to bind, when it is this
 home's own gateway.
 
 A host moved to the gateway serves the Webapp from the gateway's listener, often on the address the
@@ -184,7 +184,7 @@ def _listener_serves_webapp(holder: GatewayHolder) -> bool:
 
 
 def gateway_webapp_summary(host: str, port: int, home: Optional[Path] = None) -> Optional[str]:
-    """One line for ``hermes dashboard --status`` when this home's gateway serves the Webapp on the
+    """One line for ``sana dashboard --status`` when this home's gateway serves the Webapp on the
     concrete address *host*:*port* the status probe reached (its live listener takes that address),
     else None."""
     holder = gateway_holding_port(port, home, host=host)
@@ -205,8 +205,8 @@ def launcher_examples(platform: str) -> str:
 
 def _command_name(headless: Optional[bool]) -> str:
     if headless is None:
-        return "hermes dashboard / hermes serve"
-    return "hermes serve" if headless else "hermes dashboard"
+        return "sana dashboard / hermes serve"
+    return "hermes serve" if headless else "sana dashboard"
 
 
 def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
@@ -216,7 +216,7 @@ def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
     pid = f" (PID {holder.pid})" if holder.pid else ""
     if _listener_serves_webapp(holder):
         lines = [f"  Port {port} is held by this profile's Hermes gateway{pid}: the gateway serves the "
-                 "Webapp (the browser version of Hermes Desktop) at this address now, not the Web "
+                 "Webapp (the browser version of SANA Desktop) at this address now, not the Web "
                  "Dashboard's pages."]
         if holder.webapp_state != "serving":
             lines.append(f"  {holder.webapp_reason}")
@@ -228,4 +228,4 @@ def describe_gateway_holder(holder: GatewayHolder, host: str, port: int, *,
         return lines
     return [f"  Port {port} is held by this profile's Hermes gateway{pid} (its listener at "
             f"{holder.api_origin}). Retrying will not free it: pass --port <other> "
-            "(--port 0 picks a free ephemeral port), or stop the gateway (hermes gateway stop)."]
+            "(--port 0 picks a free ephemeral port), or stop the gateway (sana gateway stop)."]

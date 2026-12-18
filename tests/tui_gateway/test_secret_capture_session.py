@@ -147,13 +147,13 @@ required_environment_variables:
 
 @pytest.fixture
 def two_profiles(tmp_path, monkeypatch):
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     homes = [launch / "profiles" / name for name in ("a", "b")]
     for home in homes:
         skill_dir = home / "skills" / "demo" / "secret-skill"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text(_SKILL, encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.delenv("DEMO_TOKEN", raising=False)
     return launch, *homes
 

@@ -1,7 +1,7 @@
-"""The config rename of ``hermes gateway migrate --backends`` (``gateway_migrate_backends_host._replace``).
+"""The config rename of ``sana gateway migrate --backends`` (``gateway_migrate_backends_host._replace``).
 
 Windows refuses a rename over a file another process holds open without delete sharing (a backend that
-``hermes update`` just restarted reads config.yaml while it starts), so there the rename is tried again for
+``sana update`` just restarted reads config.yaml while it starts), so there the rename is tried again for
 a moment, and only while the file still holds what the migration checked it against. Elsewhere a refused
 rename raises at once. The retry is driven through ``windows=True`` (the platform as data); the default,
 which follows the host, is tested on each host.

@@ -13,11 +13,11 @@ User data normally lives outside the application:
 
 | Host | Default data location |
 |---|---|
-| Linux, macOS, WSL, Termux | `~/.hermes/` |
+| Linux, macOS, WSL, Termux | `~/.sana/` |
 | Native Windows | `%LOCALAPPDATA%\hermes\` |
 | Official Docker container | `/opt/data/`, mapped to host storage |
 
-`HERMES_HOME` and the selected agent can override these defaults. Record the
+`SANA_HOME` and the selected agent can override these defaults. Record the
 actual source and destination homes before changing installations.
 
 ## 1. Back up and stop the old runtime
@@ -26,14 +26,14 @@ From the existing installation, run:
 
 ```bash
 hermes backup
-hermes gateway status
+sana gateway status
 ```
 
 Keep the backup outside any directory you plan to remove. Backups can contain
 credentials, so protect them accordingly.
 
 Quit the desktop and stop gateways/services that you own before the handoff.
-Desktop quit and `hermes gateway stop` are different operations: quitting the
+Desktop quit and `sana gateway stop` are different operations: quitting the
 app does not necessarily stop an independently managed messaging gateway.
 
 The per-agent gateway lock prevents duplicate gateways. Session locks and
@@ -44,7 +44,7 @@ writing the same home while either version performs migrations.
 ## 2. Clone an independent checkout
 
 ```bash
-git clone https://github.com/NousResearch/hermes-agent.git
+git clone https://github.com/Q8iMK/SANA-agent.git
 cd hermes-agent
 ```
 
@@ -56,19 +56,19 @@ Do not clone into a signed app package or overwrite the packaged runtime.
 
 Read the [developer workflow](../reference/package-management.md#developer-workflow)
 for native build prerequisites and current bootstrap limitations. Select your
-intended `HERMES_HOME` before preparation, then activate. Activation runs the
+intended `SANA_HOME` before preparation, then activate. Activation runs the
 bootstrap itself:
 
 ```bash
 source ./activate
-hermes --version
+sana --version
 ```
 
 On native Windows, use PowerShell:
 
 ```powershell
 . .\activate.ps1
-hermes --version
+sana --version
 ```
 
 The bootstrap reads tool pins from `pm/lock.json` and delegates installation
@@ -89,23 +89,23 @@ generations and writable tool storage.
 
 ## 4. Select data deliberately
 
-For normal use on the same host, select the same `HERMES_HOME` and agent as
+For normal use on the same host, select the same `SANA_HOME` and agent as
 the previous installation. For development, a separate home is safer because
 new code can migrate stored data.
 
 POSIX example:
 
 ```bash
-export HERMES_HOME="$HOME/hermes-source-data"
-hermes setup
+export SANA_HOME="$HOME/hermes-source-data"
+sana setup
 hermes
 ```
 
 PowerShell example:
 
 ```powershell
-$env:HERMES_HOME = Join-Path $HOME 'hermes-source-data'
-hermes setup
+$env:SANA_HOME = Join-Path $HOME 'hermes-source-data'
+sana setup
 hermes
 ```
 
@@ -119,7 +119,7 @@ checkout. Opening the old packaged app still starts its packaged backend.
 ## Docker users
 
 `/opt/data` is a container path, not necessarily a usable host path. For a bind
-mount, use the host-side directory as the source process's `HERMES_HOME`.
+mount, use the host-side directory as the source process's `SANA_HOME`.
 For a named volume or Docker Desktop VM storage, stop the old gateway first.
 Then export/import a backup or copy data through a controlled mount.
 Check ownership and permissions on the destination.
@@ -147,7 +147,7 @@ Inspect which CLI command resolves before using `hermes` again:
 command -v hermes
 ```
 
-On Windows, use `Get-Command hermes -All`. Do not replace an unrelated command
+On Windows, use `Get-Command sana -All`. Do not replace an unrelated command
 or execution alias without checking its owner.
 
 A newer source revision can change data formats. Returning to an older package
@@ -160,11 +160,11 @@ diagnostics and garbage collection rather than deleting the shared data root.
 
 ## Troubleshooting
 
-- **Wrong version:** inspect command resolution, then use `hermes --version`
+- **Wrong version:** inspect command resolution, then use `sana --version`
   from the activated checkout.
 - **Missing dependencies:** run `python -m pm.cli install` from the intended
   source environment, then restart the affected Hermes process.
-- **Gateway already running:** inspect `hermes gateway status` for the
+- **Gateway already running:** inspect `sana gateway status` for the
   selected agent. Stop the identified owner; do not kill unrelated processes.
 - **Different skills after first run:** newer code can sync bundled skills into
   the data home. A source checkout is not a read-only view of that home.

@@ -24,9 +24,9 @@ from hermes_cli.bundle_migration.models import GATEWAY_SERVICE_KINDS, SourceServ
 import hermes_cli.dashboard_procs as _dashboard_procs
 
 _SYS_PATH_INSERT_RE = re.compile(r"""sys\.path\.insert\(\s*0\s*,\s*(['"])(.*?)\1\s*\)""")
-_EXEC_BIN_RE = re.compile(r"""(?:^|\s)(['"]?)([^'"\s]+?)/\.hermes/bin/hermes(?:-acp)?\1(?:\s|$)""")
+_EXEC_BIN_RE = re.compile(r"""(?:^|\s)(['"]?)([^'"\s]+?)/\.sana/bin/sana(?:-acp)?\1(?:\s|$)""")
 _VENV_BIN_RE = re.compile(r"""(?:^|\s)(['"]?)([^'"\s]+?)/\.?venv/(?:bin|Scripts)/[^\s'"]+\1""")
-_WIN_PATH_RE = re.compile(r"""([A-Za-z]:\\[^"'\r\n]+?)(?:\\\.?venv\\|\\\.hermes\\bin\\|\\hermes_cli\\)""", re.IGNORECASE)
+_WIN_PATH_RE = re.compile(r"""([A-Za-z]:\\[^"'\r\n]+?)(?:\\\.?venv\\|\\\.sana\\bin\\|\\hermes_cli\\)""", re.IGNORECASE)
 
 
 def _extract_source_root_from_text(text: str, hermes_home: Path) -> Path | None:
@@ -90,7 +90,7 @@ def _source_root_from_shim(shim: Path, hermes_home: Path) -> tuple[Path | None, 
             return None, False
         resolved_exists = shim.exists()
         for parent in (target, *target.parents):
-            if parent.name in {"venv", ".venv", ".hermes"} and parent.parent != parent:
+            if parent.name in {"venv", ".venv", ".sana"} and parent.parent != parent:
                 candidate = parent.parent
                 return candidate, not resolved_exists
         if target.name == "hermes" and target.parent.name == "bin":
@@ -182,7 +182,7 @@ def _candidate_shim_paths(hermes_home: Path, platform: str) -> list[Path]:
     if platform in {"darwin", "linux"}:
         paths.extend(
             [
-                Path("/usr/local/bin/hermes"),
+                Path("/usr/local/bin/sana"),
                 Path("/usr/local/bin/hermes-acp"),
                 Path("/usr/local/bin/hermes-agent"),
             ]
@@ -202,7 +202,7 @@ def _posix_wrapper_launches(text: str, managed: Path, name: str) -> bool:
         argv = shlex.split(lines[0])
     except ValueError:
         return False
-    local = managed / ".hermes" / "bin"
+    local = managed / ".sana" / "bin"
     if name == "hermes-agent":
         return argv == ["exec", str(local / "hermes"), "--run-module", "run_agent", "$@"]
     if argv == ["exec", str(local / name), "$@"]:
@@ -231,8 +231,8 @@ def _windows_wrapper_launches(text: str, managed: Path, shim: Path) -> bool:
         return False
     root = PureWindowsPath(managed)
     return PureWindowsPath(forward["target"]) in {
-        root / ".hermes" / "bin" / f"{shim.stem}.exe",
-        root / ".hermes" / "bin" / f"{shim.stem}.cmd",
+        root / ".sana" / "bin" / f"{shim.stem}.exe",
+        root / ".sana" / "bin" / f"{shim.stem}.cmd",
         root / "venv" / "Scripts" / f"{shim.stem}.exe",
         root / ".venv" / "Scripts" / f"{shim.stem}.exe",
     }
@@ -258,7 +258,7 @@ def _posix_link_launches(shim: Path, managed: Path) -> bool:
     # Only replace a direct link to this command, including when the target is gone.
     try:
         target = shim.parent / shim.readlink()
-        expected = {managed / folder / "bin" / shim.name for folder in ("venv", ".venv", ".hermes")}
+        expected = {managed / folder / "bin" / shim.name for folder in ("venv", ".venv", ".sana")}
         return Path(os.path.abspath(target)) in expected and target.resolve() in expected
     except (OSError, RuntimeError):
         return False
@@ -373,7 +373,7 @@ def _extract_source_root_from_path_token(token: str, hermes_home: Path) -> Path 
             candidate = raw[:idx]
             if _is_absolute_target_path(candidate, "win32") or _is_absolute_target_path(candidate, "linux"):
                 return Path(candidate)
-    for marker in ("/.hermes/bin/hermes", "/hermes_cli/"):
+    for marker in ("/.sana/bin/sana", "/hermes_cli/"):
         idx = norm_lower.find(marker)
         if idx > 0:
             candidate = raw[:idx]
@@ -516,7 +516,7 @@ def _is_source_owned_mac_app(app_bundle: Path) -> bool:
                 info = plistlib.load(fh)
             if isinstance(info, dict):
                 bundle_id = str(info.get("CFBundleIdentifier") or "").lower()
-                if bundle_id.startswith(("ai.hermes.", "com.nousresearch.hermes", "io.nousresearch.hermes")):
+                if bundle_id.startswith(("ai.hermes.", "com.q8imk.sana", "io.nousresearch.hermes")):
                     return True
         except (OSError, ValueError):
             return False
@@ -577,7 +577,7 @@ def find_source_gui_leftovers(
     elif plat == "linux":
         xdg_data = os.environ.get("XDG_DATA_HOME", "").strip()
         apps_dir = (Path(xdg_data) if xdg_data else Path.home() / ".local" / "share") / "applications"
-        for name in ("com.nousresearch.hermes.desktop", "hermes.desktop", "Hermes.desktop"):
+        for name in ("com.q8imk.sana.desktop", "hermes.desktop", "Hermes.desktop"):
             entry = apps_dir / name
             if not entry.is_file():
                 continue
@@ -618,7 +618,7 @@ def find_stale_install_keys(source_root: Path, hermes_home: Path) -> list[str]:
     return matches
 
 
-_ARGV_HERMES_HOME_RE = re.compile(r"^HERMES_HOME=(.+)$", re.IGNORECASE)
+_ARGV_SANA_HOME_RE = re.compile(r"^SANA_HOME=(.+)$", re.IGNORECASE)
 _WIN_ABS_TARGET_PATH_RE = re.compile(r"^(?:[A-Za-z]:[/\\]|(?:\\\\|//)[^/\\\s]+[/\\])")
 
 
@@ -636,8 +636,8 @@ def _linux_pid_hermes_home(pid: int) -> Path | None:
         return None
     home_val: str | None = None
     for entry in raw.split(b"\0"):
-        if entry.startswith(b"HERMES_HOME="):
-            val = entry[len(b"HERMES_HOME=") :].decode("utf-8", errors="replace").strip()
+        if entry.startswith(b"SANA_HOME="):
+            val = entry[len(b"SANA_HOME=") :].decode("utf-8", errors="replace").strip()
             if val and _is_absolute_target_path(val, "linux"):
                 return Path(val)
             return None
@@ -645,14 +645,14 @@ def _linux_pid_hermes_home(pid: int) -> Path | None:
             val = entry[len(b"HOME=") :].decode("utf-8", errors="replace").strip()
             if val and _is_absolute_target_path(val, "linux"):
                 home_val = val
-    return Path(home_val) / ".hermes" if home_val else None
+    return Path(home_val) / ".sana" if home_val else None
 
 
 def _argv_hermes_home(argv: list[str], platform: str) -> Path | None:
-    """Extract the last absolute ``HERMES_HOME=...`` from discrete *argv* tokens (never flattened strings)."""
+    """Extract the last absolute ``SANA_HOME=...`` from discrete *argv* tokens (never flattened strings)."""
     matches: list[str] = []
     for tok in argv:
-        m = _ARGV_HERMES_HOME_RE.match(tok)
+        m = _ARGV_SANA_HOME_RE.match(tok)
         if not m:
             continue
         raw = m.group(1).strip()
@@ -672,7 +672,7 @@ def _lexical_path_key(path: Path) -> str:
 
 
 def _pid_hermes_home(pid: int, argv: list[str], platform: str) -> Path | None:
-    """Resolve a live gateway PID's owning HERMES_HOME across platforms, or None if unverifiable."""
+    """Resolve a live gateway PID's owning SANA_HOME across platforms, or None if unverifiable."""
     with suppress(*_PID_LOOKUP_ERRORS):
         resolved = _dashboard_procs._hermes_home_for_pid(pid, require_launch_identity=True)
         if resolved and _is_absolute_target_path(resolved, platform):

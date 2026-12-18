@@ -34,7 +34,7 @@ def test_cached_desktop_agent_adopts_native_settings_without_rebuilding(tmp_path
     from gateway.run_turn_runner import TurnRunner
     from gateway.session_policy import build_policy, policy_scope
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
     frozen = {"compression": {"codex_responses_native": False}}
     policy = build_policy({"source": "gui", "cwd": str(tmp_path)}, frozen)

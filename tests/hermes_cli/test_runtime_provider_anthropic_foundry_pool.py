@@ -2,7 +2,7 @@
 to that Foundry endpoint, never the Claude Code OAuth token the ``anthropic`` credential pool seeds
 (#154242), neither at resolution nor when a 429/401 rotates the attached pool.
 
-Real pool: the test's HERMES_HOME holds config.yaml and auth.json, and a temporary
+Real pool: the test's SANA_HOME holds config.yaml and auth.json, and a temporary
 CLAUDE_CONFIG_DIR holds the Claude Code login that ``load_pool("anthropic")`` seeds.
 """
 
@@ -20,7 +20,7 @@ OAUTH_TOKEN = "sk-ant-" + "oat01-" + "c" * 24  # concatenated: push protection r
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    """The test HERMES_HOME with a Claude Code login present and no ambient Anthropic/Azure keys."""
+    """The test SANA_HOME with a Claude Code login present and no ambient Anthropic/Azure keys."""
     from hermes_constants import get_hermes_home
     for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "AZURE_ANTHROPIC_KEY",
                  "ANTHROPIC_BASE_URL"):
@@ -61,7 +61,7 @@ def test_foundry_model_api_key_wins_over_the_claude_code_login(home):
 
 
 def test_foundry_azure_env_key_wins_without_an_explicit_request(home, monkeypatch):
-    """``hermes chat`` passes no ``--provider``: the saved provider takes the same path."""
+    """``sana chat`` passes no ``--provider``: the saved provider takes the same path."""
     monkeypatch.setenv("AZURE_ANTHROPIC_KEY", "KAZ-ENV")
     write_home(home, base_url=FOUNDRY_URL)
     runtime = rp.resolve_runtime_provider()

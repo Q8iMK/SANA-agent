@@ -130,9 +130,9 @@ STORAGE_RECOVERY_DOCS_URL = "https://hermes-agent.nousresearch.com/docs/user-gui
 _DELETED_WAL_GENERATION_MSG = (
     "FATAL: session storage stopped writing because another Hermes process still holds a deleted "
     "state.db-wal or state.db-shm inode (an old copy of the write-ahead log). Nothing is lost: quit "
-    "every Hermes process on this profile (Desktop app, gateway, dashboard, cron), run `hermes doctor` "
+    "every Hermes process on this profile (Desktop app, gateway, dashboard, cron), run `sana doctor` "
     "(it names the processes still holding the log), then start Hermes again. Do not delete the WAL "
-    "yourself and do not run `hermes doctor --fix` while they are running. "
+    "yourself and do not run `sana doctor --fix` while they are running. "
     f"Guide: {STORAGE_RECOVERY_DOCS_URL} "
     "Detail: the path names a different (or missing) generation than the one this process holds "
     "open; opening or writing through it would mint a second WAL (split-brain). "

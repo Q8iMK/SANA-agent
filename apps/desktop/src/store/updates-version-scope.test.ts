@@ -238,7 +238,7 @@ describe('setBackendUpdateChannel', () => {
       channel: 'canary',
       branch: null,
       channel_selectable: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: "You're on the latest version."
     })
 
@@ -275,7 +275,7 @@ describe('setBackendUpdateChannel', () => {
       channel: 'stable',
       branch: null,
       channel_selectable: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: "You're on the latest version."
     })
     await inFlight
@@ -315,7 +315,7 @@ describe('setBackendUpdateChannel', () => {
       channel,
       branch: null,
       channel_selectable: true,
-      update_command: 'hermes update',
+      update_command: 'sana update',
       message: "You're on the latest version."
     })
 

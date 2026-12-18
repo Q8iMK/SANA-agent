@@ -19,7 +19,7 @@ def test_run_task_kanban_write_never_blocks_the_loop(tmp_path, monkeypatch):
     from gateway.session_kanban import run_task
     from persistence_assembly import profile_scope
     monkeypatch.setenv('HERMES_KANBAN_HOME', str(tmp_path))
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     monkeypatch.setenv('HOME', str(tmp_path / 'home'))
     monkeypatch.delenv('HERMES_KANBAN_DB', raising=False)
     monkeypatch.delenv('HERMES_DELEGATED_CHILD', raising=False)

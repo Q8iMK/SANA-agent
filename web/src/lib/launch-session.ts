@@ -1,5 +1,5 @@
 /**
- * This tab's dashboard credential. No page carries it: `hermes dashboard` prints (and opens) a
+ * This tab's dashboard credential. No page carries it: `sana dashboard` prints (and opens) a
  * one-use launch link whose page (``/webapp/launch``) leaves it in this tab's sessionStorage, the
  * same slot the Webapp uses. Reloads find it there; it never travels in a URL.
  */

@@ -118,7 +118,7 @@ def test_a_leftover_steer_of_stop_is_text_not_the_voice_stop_command():
 
 
 def _run_one_shot(cli):
-    """The non-quiet one-shot run (``hermes chat -q ... --oneshot``) through ``_run_single_query_mode``."""
+    """The non-quiet one-shot run (``sana chat -q ... --oneshot``) through ``_run_single_query_mode``."""
     p_creds, p_route, p_init = _turn_patches(cli)
     with p_creds, p_route, p_init, \
             patch.object(cli_mod, "_should_seed_interactive", return_value=False), \

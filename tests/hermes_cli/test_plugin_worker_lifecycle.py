@@ -244,7 +244,7 @@ def test_concurrent_commands_keep_acknowledged_enables(plugin_world, sibling_pro
             )
             processes.append(subprocess.Popen([sys.executable, "-I", "-B", "-c", script],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                env={**os.environ, "HERMES_HOME": str(home)}))
+                env={**os.environ, "SANA_HOME": str(home)}))
         # Both commands have reached the worker launch (after the old stale
         # read). Release one all the way through publication, then the other.
         ready = queue.Queue()
@@ -316,7 +316,7 @@ def test_install_enable_waits_out_another_process_default_plugin_pass(plugin_wor
         f"    while not Path({str(go)!r}).exists() and time.monotonic() < deadline:\n"
         "        time.sleep(0.02)\n"
         "    _set_plugin_enabled('race-left', enable=True, unless_disabled=True)\n"
-    )], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env={**os.environ, "HERMES_HOME": str(world.home)})
+    )], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env={**os.environ, "SANA_HOME": str(world.home)})
     try:
         assert installer.stdout.readline().strip() == str(dependency_home_root()), installer.stderr.read()
         version = plugins_cmd._plugin_selection_version

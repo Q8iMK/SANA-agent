@@ -23,7 +23,7 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import _BACKEND_PID, _
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `sana -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
@@ -56,7 +56,7 @@ class LaunchdHost(FakeHost):
         return "launchd"
 
     def gateway_state(self):
-        return {**super().gateway_state(), "kind": "launchd", "unit": "ai.hermes.gateway"}
+        return {**super().gateway_state(), "kind": "launchd", "unit": "ai.sana.gateway"}
 
     def linger(self):
         return None
@@ -82,7 +82,7 @@ def _env_keys(home):
 def home(tmp_path, monkeypatch):
     h = tmp_path / "hermes-home"
     h.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(h))
+    monkeypatch.setenv("SANA_HOME", str(h))
     (h / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
     (h / ".env").write_text("OPENAI_API_KEY=***\n", encoding="utf-8")
     os.chmod(h / ".env", 0o600)
@@ -97,7 +97,7 @@ def plist(tmp_path):
     path.parent.mkdir()
     path.write_bytes(plistlib.dumps({
         "Label": _LABEL, "RunAtLoad": True, "KeepAlive": True,
-        "ProgramArguments": ["/Users/u/.local/bin/hermes", "dashboard", "--no-open", "--host", "0.0.0.0"],
+        "ProgramArguments": ["/Users/u/.local/bin/sana", "dashboard", "--no-open", "--host", "0.0.0.0"],
         "EnvironmentVariables": {"HERMES_DASHBOARD_BASIC_AUTH_USERNAME": "spike",
                                  "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD": _PASSWORD}}))
     return path
@@ -128,7 +128,7 @@ def test_the_dry_run_plans_the_launchd_agent_and_never_lingering(home, plist, ca
     assert engine.cmd_apply(host, _args(dry_run=True)) == engine.EXIT_OK
 
     out = capsys.readouterr().out
-    assert "install the launchd agent (hermes -p default gateway install; it starts at login)" in out
+    assert "install the launchd agent (sana -p default gateway install; it starts at login)" in out
     assert "inger" not in out
 
 
@@ -157,7 +157,7 @@ def test_the_apply_output_names_the_launchd_agent_and_never_lingering(home, plis
     assert engine.cmd_apply(host, _args()) == engine.EXIT_OK
 
     out = capsys.readouterr().out
-    assert "install the launchd agent (hermes -p default gateway install; it starts at login)" in out
+    assert "install the launchd agent (sana -p default gateway install; it starts at login)" in out
     assert "launchd agent of this user: like the old backend, it starts when you log in" in out
     assert "inger" not in out
 
@@ -188,7 +188,7 @@ class _TwoJobsHost(LaunchdHost):
     """The moved job, plus a second job for this home that launchd has loaded but is not running now."""
 
     def backends(self):
-        idle = BackendItem(supervisor="launchd", running=False, argv=["/Users/u/.local/bin/hermes", "serve"],
+        idle = BackendItem(supervisor="launchd", running=False, argv=["/Users/u/.local/bin/sana", "serve"],
                            unit="local.hermes-serve", scope=_DOMAIN, unit_path="/Users/u/Library/x.plist",
                            hermes_home=None, this_home=None)
         return [*super().backends(), idle]
@@ -244,8 +244,8 @@ def test_a_system_launchdaemon_is_exit_6_with_user_steps_and_one_sudo_line(home,
     before_stop = steps[:steps.index(sudo[0])]
     after_stop = steps[steps.index(sudo[0]) + 1:]
     assert not any(" gateway " in s for s in before_stop)
-    assert after_stop[0] == "hermes -p default gateway status"
-    assert after_stop[-1] == "hermes -p default webapp --status"
+    assert after_stop[0] == "sana -p default gateway status"
+    assert after_stop[-1] == "sana -p default webapp --status"
     assert not any("sudo hermes" in line or "sudo -E" in line for line in lines)
     assert any("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD" in s and _PASSWORD not in s for s in steps)
     assert _PASSWORD not in out
@@ -256,7 +256,7 @@ def test_a_system_launchdaemon_reads_plist_env_keys_when_root_process_env_is_unr
     daemon_plist.parent.mkdir()
     daemon_plist.write_bytes(plistlib.dumps({
         "Label": _SYSTEM_LABEL, "RunAtLoad": True, "KeepAlive": True,
-        "ProgramArguments": ["/Users/u/.local/bin/hermes", "dashboard", "--no-open", "--host", "0.0.0.0"],
+        "ProgramArguments": ["/Users/u/.local/bin/sana", "dashboard", "--no-open", "--host", "0.0.0.0"],
         "EnvironmentVariables": {"HERMES_DASHBOARD_BASIC_AUTH_USERNAME": "spike",
                                  "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD": _PASSWORD}}))
     host = SystemLaunchDaemonHost(home, daemon_plist, unreadable_proc_env=True)

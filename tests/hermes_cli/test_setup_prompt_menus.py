@@ -146,7 +146,7 @@ def test_nested_back_reopens_only_the_immediately_previous_prompt():
 def test_section_specific_model_setup_can_go_back_from_model_to_provider(
     tmp_path, monkeypatch
 ):
-    """``hermes setup model`` must retain nested setup navigation."""
+    """``sana setup model`` must retain nested setup navigation."""
     shown = []
     attempts = 0
 
@@ -175,7 +175,7 @@ def test_section_specific_model_setup_can_go_back_from_model_to_provider(
                 setup_mod.MenuNavigationEvent.RESOLVE, label
             )
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr(setup_mod, "is_interactive_stdin", lambda: True)
     monkeypatch.setattr(
         setup_mod,

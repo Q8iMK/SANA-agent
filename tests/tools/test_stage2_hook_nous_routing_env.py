@@ -52,7 +52,7 @@ def _run_sync(stage2_text: str, home: Path, env: dict[str, str | None]) -> subpr
     script = (
         "set -eu\n"  # production runs the hook under set -eu
         f"{env_setup}"
-        f'HERMES_HOME="{home}"\n'
+        f'SANA_HOME="{home}"\n'
         'as_hermes() { "$@"; }\n'
         f"{_path_guard_functions(stage2_text)}\n"
         f"{_sync_block(stage2_text)}\n"
@@ -65,7 +65,7 @@ def _assignments(path: Path, name: str) -> list[str]:
 
 
 def test_container_values_reach_home_and_every_profile_env(stage2_text: str, tmp_path: Path) -> None:
-    """All three overrides land in $HERMES_HOME/.env and each profiles/*/.env (created 0600 when
+    """All three overrides land in $SANA_HOME/.env and each profiles/*/.env (created 0600 when
     missing), unrelated secrets survive, and the runtime tokenizer reads the marked line back."""
     home = tmp_path / "home"
     (home / "profiles" / "work").mkdir(parents=True)

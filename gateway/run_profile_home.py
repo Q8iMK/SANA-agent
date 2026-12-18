@@ -1,4 +1,4 @@
-"""Which profile's HERMES_HOME serves an inbound source (``GatewayRunner._resolve_profile_home_for_source``)."""
+"""Which profile's SANA_HOME serves an inbound source (``GatewayRunner._resolve_profile_home_for_source``)."""
 
 import logging
 from pathlib import Path
@@ -45,7 +45,7 @@ def resolve_profile_home_for_source(runner, source) -> Path:
         if explicit_profile and not profile_exists(name):
             logger.warning(
                 "Profile %r does not exist for source %s/%s (guild_id=%s), "
-                "falling back to global HERMES_HOME",
+                "falling back to global SANA_HOME",
                 explicit_profile, *where, getattr(source, "guild_id", None))
             return get_hermes_home()
         return profile_dir
@@ -58,7 +58,7 @@ def resolve_profile_home_for_source(runner, source) -> Path:
             raise ProfileRouteRejected(explicit_profile, explicit_profile) from exc
         logger.warning(
             "Failed to resolve profile directory for source %s/%s (guild_id=%s), "
-            "falling back to global HERMES_HOME: %s",
+            "falling back to global SANA_HOME: %s",
             *where, getattr(source, "guild_id", None),
             explicit_profile or "(no profile)", exc_info=True)
         return get_hermes_home()

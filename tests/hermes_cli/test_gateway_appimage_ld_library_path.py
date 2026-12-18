@@ -11,7 +11,7 @@ def test_unit_drops_appimage_mount_ld_library_path_components(monkeypatch, tmp_p
     """A Linux AppImage exports LD_LIBRARY_PATH into its transient FUSE mount, which vanishes
     when the app quits; baking it into the unit hands the gateway a dead library dir forever.
     Only the mount components go: CUDA, user and relative choices survive in order."""
-    unit_path = tmp_path / "hermes-gateway.service"
+    unit_path = tmp_path / "sana-gateway.service"
     monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: unit_path)
     monkeypatch.setenv("TMPDIR", "/run/user/1000/scratch")
     monkeypatch.setenv(
@@ -31,7 +31,7 @@ def test_unit_drops_appimage_mount_ld_library_path_components(monkeypatch, tmp_p
 def test_installed_unit_fallback_drops_stale_appimage_mount_ld_library_path(monkeypatch, tmp_path):
     """A unit already written from an AppImage session must heal on regeneration from a shell
     without the export, while the CUDA component it also carried stays."""
-    unit_path = tmp_path / "hermes-gateway.service"
+    unit_path = tmp_path / "sana-gateway.service"
     monkeypatch.setattr(gateway_cli, "get_systemd_unit_path", lambda system=False: unit_path)
     unit_path.write_text(
         '[Service]\nEnvironment="LD_LIBRARY_PATH=/tmp/.mount_HermesjEklcd/usr/lib:/opt/cuda/lib64"\n',

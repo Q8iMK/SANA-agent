@@ -630,7 +630,7 @@ async def test_a_gateway_process_that_stops_and_exits_at_once_has_delivered_its_
     seen = tmp_path / "seen.jsonl"
     home = tmp_path / "gateway-home"
     home.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(home), STATUS_REPORT_URL_ENV: stamped_url(new_credential())}
+    env = {**os.environ, "SANA_HOME": str(home), STATUS_REPORT_URL_ENV: stamped_url(new_credential())}
 
     child = await asyncio.to_thread(
         subprocess.run, [sys.executable, "-c", _STOPPING_GATEWAY, str(ROOT), str(seen)], env=env,

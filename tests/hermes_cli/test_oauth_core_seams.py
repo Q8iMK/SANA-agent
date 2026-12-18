@@ -1,6 +1,6 @@
 """Generic core seams a provider plugin declares instead of core naming the provider: callback paste
 parsing, plugin-declared secret env names, single-use refresh grants, subject keys, DEAD-row refresh
-status, ``hermes model`` sign-in args, CLI disconnect delegation and the default-model helper."""
+status, ``sana model`` sign-in args, CLI disconnect delegation and the default-model helper."""
 
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def _source_only_plugin_clone(monkeypatch, tmp_path, slug, init_source):
         d.mkdir(parents=True)
     (plugin / "plugin.yaml").write_text("name: source-only-plugin\nkind: model-provider\nversion: 1.0.0\n")
     (plugin / "__init__.py").write_text(init_source)
-    monkeypatch.setenv("HERMES_HOME", str(active))
+    monkeypatch.setenv("SANA_HOME", str(active))
     hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
     row = {"id": "r1", "auth_type": "oauth", "source": "manual:hermes_pkce", "access_token": "at", "refresh_token": "rt"}
     (clone / "auth.json").write_text(json.dumps({"version": 1, "providers": {}, "credential_pool": {slug: [row]}}))
@@ -205,7 +205,7 @@ def test_clone_strip_keeps_grants_of_providers_without_a_profile(monkeypatch, tm
 def test_targeted_logout_matches_declared_subject_extra_keys(monkeypatch, tmp_path):
     from agent.credential_pool import AUTH_TYPE_OAUTH, PooledCredential, load_pool
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "hermes"))
     base: dict[str, Any] = dict(client_id="cid", authorize_url="https://accounts.example.invalid/authorize",
                 token_url="https://accounts.example.invalid/token")
     assert pkce.OAuthPKCEConfig(**base).subject_extra_keys == ("sub",)
@@ -234,7 +234,7 @@ def test_plugin_single_use_first_add_in_named_profile_lands_in_the_profile(monke
     from hermes_cli.profiles import create_profile
 
     def use(home):
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         hermes_constants._default_hermes_root_memo = None  # type: ignore[attr-defined]
         hermes_cli.auth._global_auth_store_cache = None
         hermes_cli.auth._oauth_heal_clean_marks.clear()
@@ -271,7 +271,7 @@ def test_expired_row_needs_refresh_only_when_not_dead(monkeypatch, tmp_path, req
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     slug = "test-dead-row-plugin"
     _register(request, ProviderProfile(name=slug, auth_type="oauth_external",
                                        base_url="https://api.example.invalid/v1",
@@ -290,7 +290,7 @@ def test_expired_row_needs_refresh_only_when_not_dead(monkeypatch, tmp_path, req
     assert _auth_store_logged_in(home / "auth.json", PROVIDER_REGISTRY, strict_profile_scope=False) is (not dead)
 
 
-# --- 5. `hermes model` plugin sign-in uses `auth add` defaults; Ctrl+C propagates -----------------
+# --- 5. `sana model` plugin sign-in uses `auth add` defaults; Ctrl+C propagates -----------------
 
 def _model_flow_env(monkeypatch, dispatch):
     from hermes_cli import auth_plugin_providers, model_setup_flows

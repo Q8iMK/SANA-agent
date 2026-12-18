@@ -1,12 +1,12 @@
 ---
 sidebar_position: 16
-title: "Hermes Agent with Gemini"
-description: "Run Gemini models from Google in Hermes Agent using your Google AI Ultra plan or a Gemini API key — setup, models, thinking levels, monthly allowance, remote SSH sign-in, and data terms"
+title: "SANA Agent with Gemini"
+description: "Run Gemini models from Google in SANA Agent using your Google AI Ultra plan or a Gemini API key — setup, models, thinking levels, monthly allowance, remote SSH sign-in, and data terms"
 ---
 
-# Hermes Agent with Gemini
+# SANA Agent with Gemini
 
-Hermes Agent lets you run **Gemini models from Google** in two ways:
+SANA Agent lets you run **Gemini models from Google** in two ways:
 
 1. **Google AI Ultra plan** — sign in with your personal Google Account to run eligible Gemini models against your plan quota. No Google Cloud project or API key is required.
 2. **Gemini API key** — connect an API key from Google AI Studio (or a Vertex AI express-mode key) for pay-as-you-go billing, Paid Services data governance, and the full Gemini and Gemma model catalog.
@@ -14,10 +14,10 @@ Hermes Agent lets you run **Gemini models from Google** in two ways:
 For enterprise Google Cloud billing using service accounts or Application Default Credentials (ADC), see the [Google Vertex AI guide](./google-vertex.md).
 
 :::info[Provided by the official `google` plugin]
-Gemini support (the `gemini` and `google-ai-ultra` providers, including the `google`, `google-gemini` and `google-ai-studio` aliases) ships as the official `google` plugin and is updated with plugin releases. New installs get it by default, and existing Gemini users are migrated automatically. If `hermes model` doesn't offer Google, install it with:
+Gemini support (the `gemini` and `google-ai-ultra` providers, including the `google`, `google-gemini` and `google-ai-studio` aliases) ships as the official `google` plugin and is updated with plugin releases. New installs get it by default, and existing Gemini users are migrated automatically. If `sana model` doesn't offer Google, install it with:
 
 ```bash
-hermes plugins install google
+sana plugins install google
 ```
 :::
 
@@ -36,7 +36,7 @@ hermes plugins install google
 
 ## Option 1: Google AI Ultra plan
 
-Use your personal Google Account to run Gemini models in Hermes Agent against your **Google AI Ultra plan**. All sign-in exchanges and model requests run directly between your machine and Google.
+Use your personal Google Account to run Gemini models in SANA Agent against your **Google AI Ultra plan**. All sign-in exchanges and model requests run directly between your machine and Google.
 
 :::info[Data Terms]
 Requests made with your Google AI Ultra plan follow Google's [Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services), under which prompts, context, and outputs may be logged for model improvement and human review (no Zero Data Retention). For Paid Services data governance or confidential codebases, use a [Gemini API key](#option-2-gemini-api-key) on a billing-enabled Google Cloud project or [Google Vertex AI](./google-vertex.md).
@@ -45,14 +45,14 @@ Requests made with your Google AI Ultra plan follow Google's [Gemini API Unpaid 
 ### Prerequisites
 
 - An active **Google AI Ultra** subscription on a personal Google Account ([view Google AI plans](https://ai.dev/ultra)). Non-Ultra subscriptions (such as Google AI Pro) are not eligible for plan sign-in.
-- Hermes Agent installed (CLI, TUI, or Hermes Desktop).
+- SANA Agent installed (CLI, TUI, or SANA Desktop).
 
 ### Sign In Locally (CLI and Desktop)
 
 **CLI / TUI:**
 
 ```bash
-hermes model
+sana model
 # 1. Choose "Google (Google AI Ultra plan or Gemini API key)"
 # 2. Select "Sign in with Google (AI Ultra)"
 # 3. Complete sign-in in your system browser and approve consent
@@ -62,10 +62,10 @@ hermes model
 Then start chatting:
 
 ```bash
-hermes chat
+sana chat
 ```
 
-**Hermes Desktop:**
+**SANA Desktop:**
 
 Open **Settings → Providers → Accounts** (or expand **Other providers** during onboarding) and select **Sign in with Google (AI Ultra)**. Your system browser opens Google's consent screen; after you approve access, Hermes displays your connected email under **Google AI Ultra plan** and shows **Using your Google AI Ultra plan** while active.
 
@@ -86,7 +86,7 @@ Choose either method below:
 
 #### Method A: SSH Port Forwarding (Recommended)
 
-1. On the remote host, start Google sign-in (`hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)**). Hermes binds a local loopback port (`127.0.0.1:<port>`) and prints the authorization URL and port number.
+1. On the remote host, start Google sign-in (`sana model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)**). Hermes binds a local loopback port (`127.0.0.1:<port>`) and prints the authorization URL and port number.
 2. In a separate terminal on your laptop, forward that exact port to the remote host:
 
    ```bash
@@ -125,7 +125,7 @@ Key details for these models:
 
 ### Monthly Allowance, Reset, and Fallbacks
 
-- **Pooled monthly allowance:** Your Google AI Ultra plan includes a separate monthly bonus allowance to try Gemini 4 models in Hermes Agent and other participating third-party apps. All supported Gemini release models draw from this single shared monthly pool, which is separate from the limits you receive in Google AI Studio or Antigravity.
+- **Pooled monthly allowance:** Your Google AI Ultra plan includes a separate monthly bonus allowance to try Gemini 4 models in SANA Agent and other participating third-party apps. All supported Gemini release models draw from this single shared monthly pool, which is separate from the limits you receive in Google AI Studio or Antigravity.
 - **What counts toward your allowance:** Usage counts input tokens, cached input tokens (at a discounted rate), output tokens, and thought tokens. Larger reasoning models consume the allowance faster than smaller models. Remaining allowance cannot be queried ahead of time (there is no quota fuel gauge); limits surface when the shared monthly pool returns HTTP `429`.
 - **Rolling monthly reset:** Your monthly allowance refreshes automatically on a rolling monthly window per account rather than at midnight Pacific Time.
 - **When your monthly allowance is reached (`429`):**
@@ -152,7 +152,7 @@ Signing out or disconnecting your Google Account only removes authentication cre
 
 ### Forks and Redistributions
 
-Google sign-in in official Hermes builds uses a client registered by Nous Research. Open-source forks and redistributions of Hermes Agent need their own Google Cloud client registration and must not reuse Nous Research's Client ID. A fork's own client will not receive Google AI Ultra plan access unless Google approves it; until then, users of that build can still use a [Gemini API key](#option-2-gemini-api-key).
+Google sign-in in official Hermes builds uses a client registered by Nous Research. Open-source forks and redistributions of SANA Agent need their own Google Cloud client registration and must not reuse Nous Research's Client ID. A fork's own client will not receive Google AI Ultra plan access unless Google approves it; until then, users of that build can still use a [Gemini API key](#option-2-gemini-api-key).
 
 ---
 
@@ -167,26 +167,26 @@ Use a **Gemini API key** from Google AI Studio (or a Vertex AI express-mode key)
 - **Hermes installed** with the official `google` plugin (included by default) — no extra Python package is required for the native Gemini provider.
 
 :::tip[Environment variable names]
-Set `GOOGLE_API_KEY` or `GEMINI_API_KEY` in `~/.hermes/.env`. Hermes checks both names for the `gemini` provider.
+Set `GOOGLE_API_KEY` or `GEMINI_API_KEY` in `~/.sana/.env`. Hermes checks both names for the `gemini` provider.
 :::
 
 ### Quick Start (Gemini API key)
 
 ```bash
 # Add your Gemini API key
-echo "GOOGLE_API_KEY=..." >> ~/.hermes/.env
+echo "GOOGLE_API_KEY=..." >> ~/.sana/.env
 
 # Select Gemini as your provider
-hermes model
+sana model
 # → Choose "Google (Google AI Ultra plan or Gemini API key)" → "Gemini API key"
 # → Hermes checks your key tier and shows Gemini models
 # → Select a model
 
 # Start chatting
-hermes chat
+sana chat
 ```
 
-If you prefer editing `~/.hermes/config.yaml` directly, use the native Gemini API base URL:
+If you prefer editing `~/.sana/config.yaml` directly, use the native Gemini API base URL:
 
 ```yaml
 model:
@@ -195,7 +195,7 @@ model:
   base_url: https://generativelanguage.googleapis.com/v1beta
 ```
 
-And in `~/.hermes/.env`:
+And in `~/.sana/.env`:
 
 ```bash
 GOOGLE_API_KEY=...
@@ -267,12 +267,12 @@ Google issues `AQ.…`-prefixed keys for **both** Google AI Studio and Vertex AI
 Models served only in the `global` location (Gemini 4 Argon) are not reachable on the bare express host, which routes to `us-central1`. For those, set the base URL to the project-scoped form, `https://aiplatform.googleapis.com/v1beta1/projects/<project>/locations/global`, and Hermes completes it to `…/publishers/google` the same way.
 
 :::warning[Upgrade note for existing express-key users]
-Earlier Hermes releases detected the `AQ.` prefix and rerouted such keys to `aiplatform.googleapis.com` automatically, so the documented setup was "set `GEMINI_API_KEY` to the express key and leave `GEMINI_BASE_URL` unset". That automatic reroute is gone: with `GEMINI_BASE_URL` unset, every request — chat, `hermes doctor`, TTS — now goes to the AI Studio host and a Vertex express key gets `403 PERMISSION_DENIED` there. Add `GEMINI_BASE_URL=https://aiplatform.googleapis.com` to `~/.hermes/.env` (or set `base_url` on the provider) once and restart.
+Earlier Hermes releases detected the `AQ.` prefix and rerouted such keys to `aiplatform.googleapis.com` automatically, so the documented setup was "set `GEMINI_API_KEY` to the express key and leave `GEMINI_BASE_URL` unset". That automatic reroute is gone: with `GEMINI_BASE_URL` unset, every request — chat, `sana doctor`, TTS — now goes to the AI Studio host and a Vertex express key gets `403 PERMISSION_DENIED` there. Add `GEMINI_BASE_URL=https://aiplatform.googleapis.com` to `~/.sana/.env` (or set `base_url` on the provider) once and restart.
 :::
 
 ### Available Models (Gemini API key)
 
-The `hermes model` picker shows Gemini models maintained in Hermes' provider registry. Common choices on a `Gemini API key` include:
+The `sana model` picker shows Gemini models maintained in Hermes' provider registry. Common choices on a `Gemini API key` include:
 
 | Model | ID | Notes |
 |---|---|---|
@@ -292,7 +292,7 @@ Google is deprecating the Gemini 2.5 chat models on **December 1**. If your `con
 - `gemini-2.5-flash` → `gemini-3.5-flash-lite` (or `gemini-3.8-flash`)
 :::
 
-Model availability changes over time. If a model disappears or is not enabled for your key, run `hermes model` again and pick one from the current list.
+Model availability changes over time. If a model disappears or is not enabled for your key, run `sana model` again and pick one from the current list.
 
 :::info[Model IDs]
 Use Gemini's native model IDs such as `gemini-3.8-flash` or `gemini-4-hydrogen`, not OpenRouter-style IDs like `google/gemini-3.8-flash`, when using Google directly.
@@ -372,12 +372,12 @@ Use the `/model` command during a conversation to switch among models on your co
 /model gemini-3.8-flash
 ```
 
-If you have not configured Google yet, exit the session and run `hermes model` first. `/model` switches among already-configured providers and models; it does not start a new sign-in or collect new API keys.
+If you have not configured Google yet, exit the session and run `sana model` first. `/model` switches among already-configured providers and models; it does not start a new sign-in or collect new API keys.
 
 ## Diagnostics
 
 ```bash
-hermes doctor
+sana doctor
 ```
 
 The doctor checks whether your Google sign-in credentials or `GOOGLE_API_KEY` / `GEMINI_API_KEY` can be resolved and whether the configured provider is ready.
@@ -387,8 +387,8 @@ The doctor checks whether your Google sign-in credentials or `GOOGLE_API_KEY` / 
 Gemini works with all Hermes gateway platforms (Telegram, Discord, Slack, WhatsApp, LINE, Feishu, etc.). Configure either your **Google AI Ultra plan** or a **Gemini API key** first, then start the gateway normally:
 
 ```bash
-hermes gateway setup
-hermes gateway start
+sana gateway setup
+sana gateway start
 ```
 
 The gateway reads `config.yaml` and uses the same Gemini provider configuration.
@@ -408,7 +408,7 @@ Google AI Ultra plan sign-in requires an active **Google AI Ultra** subscription
 
 ### Session expired after 7 days
 
-Google AI Ultra plan grants expire 7 days after sign-in with no silent renewal. Re-run `hermes model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** (or re-sign in from Hermes Desktop Settings) to renew access for another 7 days.
+Google AI Ultra plan grants expire 7 days after sign-in with no silent renewal. Re-run `sana model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** (or re-sign in from SANA Desktop Settings) to renew access for another 7 days.
 
 ### Sign-in fails after copying credentials to a remote VM
 
@@ -420,7 +420,7 @@ Gemini API access is not available in all regions. Check [Google's available reg
 
 ### "Gemini native client requires an API key"
 
-When using the `Gemini API key` path, Hermes could not find a usable API key. Add one of these to `~/.hermes/.env`:
+When using the `Gemini API key` path, Hermes could not find a usable API key. Add one of these to `~/.sana/.env`:
 
 ```bash
 GOOGLE_API_KEY=...
@@ -428,21 +428,21 @@ GOOGLE_API_KEY=...
 GEMINI_API_KEY=...
 ```
 
-Then run `hermes model` again.
+Then run `sana model` again.
 
 ### "This Google API key is on the free tier"
 
 Hermes probes Gemini API keys during setup. Free-tier quotas can be exhausted after a handful of agent turns because tool use, retries, compression, and auxiliary tasks require multiple model calls.
 
-Enable billing on the Google Cloud project attached to your key, regenerate the key if needed, then run `hermes model` again — or sign in with your **Google AI Ultra plan** if you have an eligible subscription.
+Enable billing on the Google Cloud project attached to your key, regenerate the key if needed, then run `sana model` again — or sign in with your **Google AI Ultra plan** if you have an eligible subscription.
 
 ### "404 model not found"
 
-The selected model is not available for your account, region, or key. Run `hermes model` again and pick a supported model from the current list.
+The selected model is not available for your account, region, or key. Run `sana model` again and pick a supported model from the current list.
 
-### Gemma model is not shown in `hermes model`
+### Gemma model is not shown in `sana model`
 
-Hermes hides low-throughput Gemma models from the picker by default. If you intentionally want to evaluate one with a `Gemini API key`, set the model ID directly in `~/.hermes/config.yaml`.
+Hermes hides low-throughput Gemma models from the picker by default. If you intentionally want to evaluate one with a `Gemini API key`, set the model ID directly in `~/.sana/config.yaml`.
 
 ### "429 quota exceeded" on Gemma
 
@@ -450,7 +450,7 @@ Gemma models exposed through the Gemini API are useful for evaluation, but their
 
 ### OpenAI-compatible endpoint is configured
 
-Check `~/.hermes/.env` for:
+Check `~/.sana/.env` for:
 
 ```bash
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
@@ -464,7 +464,7 @@ GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 
 ### Tool calling fails with schema errors
 
-Upgrade Hermes and rerun `hermes model`. The native Gemini adapter sanitizes tool schemas for Gemini's stricter function-declaration format; older builds or custom endpoints may not.
+Upgrade Hermes and rerun `sana model`. The native Gemini adapter sanitizes tool schemas for Gemini's stricter function-declaration format; older builds or custom endpoints may not.
 
 ## Related
 

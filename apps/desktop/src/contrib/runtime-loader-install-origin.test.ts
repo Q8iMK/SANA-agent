@@ -10,7 +10,7 @@ import { routeBlobImportsToDataUrls } from './runtime-loader.test-helpers'
 // A standalone desktop plugin installed from the catalog carries `.hermes-origin.json`
 // (electron/desktop-plugins-root.ts INSTALL_ORIGIN). The loader puts that entry on the plugin's
 // record, which is what the catalog card matches; the folder stays standalone (no package).
-const root = '/local/.hermes/desktop-plugins'
+const root = '/local/.sana/desktop-plugins'
 const readDir = vi.fn<(path: string) => Promise<HermesReadDirResult>>()
 const readFileText = vi.fn<(path: string) => Promise<{ text: string }>>()
 

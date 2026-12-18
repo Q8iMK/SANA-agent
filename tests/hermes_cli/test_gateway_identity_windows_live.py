@@ -46,7 +46,7 @@ def test_task_discovery_verifies_the_owner_when_git_whoami_shadows_system32(shad
 
     home = tmp_path / "profile"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     script = home / "gateway.vbs"
     script.write_text(_build_gateway_vbs_script(sys.executable, str(home), str(home), ""), encoding="utf-8", newline="")
     _account, sid = _system32_account()

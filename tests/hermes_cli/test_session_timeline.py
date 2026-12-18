@@ -28,9 +28,9 @@ def _write_sql(store, sql, params=()):
 @pytest.fixture
 def timeline_store(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     from hermes_cli.web_routers.sessions import manage_router
 
     app = FastAPI()

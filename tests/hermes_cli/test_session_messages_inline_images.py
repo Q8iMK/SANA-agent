@@ -28,9 +28,9 @@ def client(tmp_path, monkeypatch):
     from tests.fixtures.storage_seed import seed_session
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     with open_persistence(profile_scope(home=home)) as store:
         seed_session(store, "img-chat", "desktop")

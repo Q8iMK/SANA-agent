@@ -92,7 +92,7 @@ afterEach(() => {
 
 const permanentErrors = [
   'Gateway incompatible (runtime_protocol)',
-  'hermes gateway ensure produced no result (exit 2)',
+  'sana gateway ensure produced no result (exit 2)',
   'Invalid local gateway endpoint',
   'Unsafe gateway control path'
 ]

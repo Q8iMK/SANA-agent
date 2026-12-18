@@ -50,7 +50,7 @@ test('the update window carries Hermes connection state without cloning Chromium
   }
 
   const captured = {
-    HERMES_HOME: path.join(root, 'hermes-home'),
+    SANA_HOME: path.join(root, 'hermes-home'),
     HERMES_DESKTOP_USER_DATA_DIR: userData,
     PATH: process.env.PATH || '',
   }
@@ -61,7 +61,7 @@ test('the update window carries Hermes connection state without cloning Chromium
 
     expect(isolatedUserData).not.toBe(userData)
     expect(captured.HERMES_DESKTOP_USER_DATA_DIR).toBe(userData)
-    expect(isolated.HERMES_HOME).toBe(captured.HERMES_HOME)
+    expect(isolated.SANA_HOME).toBe(captured.SANA_HOME)
     expect(fs.readFileSync(path.join(isolatedUserData, 'connections.json'), 'utf8')).toBe('{"primary":"local"}\n')
     expect(fs.existsSync(path.join(isolatedUserData, 'Local State'))).toBe(false)
 

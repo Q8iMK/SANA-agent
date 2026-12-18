@@ -830,7 +830,7 @@ describe('MessagingView catalog platforms', () => {
     blocked: '',
     blocked_reason: '',
     disclosure: 'Messages travel between QQ servers and your gateway.',
-    install_command: 'hermes plugins install qqbot',
+    install_command: 'sana plugins install qqbot',
     name: 'qqbot',
     summary: 'QQ Bot messaging platform.',
     title: 'qqbot'
@@ -975,7 +975,7 @@ describe('MessagingView catalog platforms', () => {
     await renderMessaging()
     fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
     expect(await screen.findByText(/security\.allow_lazy_installs/)).toBeTruthy()
-    expect(screen.getByText('hermes plugins install qqbot')).toBeTruthy()
+    expect(screen.getByText('sana plugins install qqbot')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Install$/ })).toBeNull()
   })
 })

@@ -31,7 +31,7 @@ export interface BackendStartFailureContext {
   /**
    * True when the local canonical gateway had already booted in this process
    * and is re-attaching after its cached descriptor went stale (e.g. a clean
-   * systemd/launchd restart of `hermes-gateway`). Transient failures while the
+   * systemd/launchd restart of `sana-gateway`). Transient failures while the
    * external service restarts must stay retryable instead of latching
    * `backendStartFailure` until app relaunch (#162473).
    */

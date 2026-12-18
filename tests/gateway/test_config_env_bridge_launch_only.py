@@ -17,7 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_gateway_import_ignores_launch_only_keys_in_config_yaml(tmp_path: Path) -> None:
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     planted = tmp_path / "planted-managed"
     planted.mkdir()
@@ -34,7 +34,7 @@ def test_gateway_import_ignores_launch_only_keys_in_config_yaml(tmp_path: Path) 
     env = {k: v for k, v in os.environ.items()
            if k in ("PATH", "PYTHONPATH", "VIRTUAL_ENV", "HOME", "USERPROFILE", "LOCALAPPDATA",
                     "APPDATA", "SYSTEMROOT", "TEMP", "TMP")}
-    env["HERMES_HOME"] = str(home)
+    env["SANA_HOME"] = str(home)
     result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True,
                             text=True, timeout=60, check=False)
     assert result.returncode == 0, result.stderr

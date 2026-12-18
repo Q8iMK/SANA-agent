@@ -30,7 +30,7 @@ test.each(controls)('$method attaches to the current owner before fencing a busy
           session_id: 'same', stored_session_id: 'same', revision: 2, execution_generation: generation,
           authority_epoch: 1, replay_epoch: `${profile}-${dial}`, last_sequence: 0,
           subscription_id: `${profile}-${dial}`, running: true, message_count: 0,
-          messages: [], pending: [], prompts: [], info: { profile_name: profile, desktop_protocol: 'hermes-gateway-v1' }
+          messages: [], pending: [], prompts: [], info: { profile_name: profile, desktop_protocol: 'sana-gateway-v1' }
         })
       } else if (frame.method === method) {
         const reason = frame.params.execution_generation !== generation ? 'stale_generation' : null

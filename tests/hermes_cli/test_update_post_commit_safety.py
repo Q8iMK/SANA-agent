@@ -46,7 +46,7 @@ _CHILD = textwrap.dedent('''
         sys.executable = os.environ["PROBE_SHIM"]
     import hermes_yaml as yaml
     from hermes_cli.config import DEFAULT_CONFIG, ensure_hermes_home
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     home.mkdir(parents=True, exist_ok=True)
     # The process's first config read secures the home (0700) once. Do it now, as a real process
     # has by the time it runs the update tail: config-ro's later chmod must stay in force.
@@ -92,7 +92,7 @@ _CHILD = textwrap.dedent('''
         if mode == "ipc-failed-unit":
             gateway_module.find_gateway_pids = lambda **kwargs: []
             fleet._restart_systemd_gateway_units = lambda restarted, failed, *rest: failed.append(
-                "hermes-gateway-probe.service")
+                "sana-gateway-probe.service")
         else:
             def unavailable(*args, **kwargs):
                 raise RuntimeError("systemctl unavailable")
@@ -158,12 +158,12 @@ _CHILD = textwrap.dedent('''
 
 def _run_completion(tmp_path: Path, mode: str, *, sqlite: str | None = None) -> dict:
     cell = tmp_path / "cell"
-    root_home = cell / "home" / ".hermes"
+    root_home = cell / "home" / ".sana"
     # A named profile: receipts stay in the (writable) root home while the profile home refuses.
     profile = root_home / "profiles" / "probe"
     for name in ("logs/update_receipts", "skills", "cache", "profiles/probe"):
         (root_home / name).mkdir(parents=True, exist_ok=True)
-    env = _child_env(HOME=str(cell / "home"), HERMES_HOME=str(profile), HERMES_DISABLE_LAZY_INSTALLS="1",
+    env = _child_env(HOME=str(cell / "home"), SANA_HOME=str(profile), HERMES_DISABLE_LAZY_INSTALLS="1",
                      HERMES_RUNTIME_DIR=str(tmp_path / "store"), PYTHONDONTWRITEBYTECODE="1",
                      XDG_CONFIG_HOME=str(cell / "home/.config"), XDG_CACHE_HOME=str(cell / "home/.cache"),
                      XDG_STATE_HOME=str(cell / "home/.local/state"),
@@ -334,12 +334,12 @@ def test_zip_update_never_replays_a_refused_resume_after_the_commit_point(tmp_pa
     """The child already tried the resume and recorded the follow-up: the parent's finally and its
     atexit net must not run it again, and a restart error must not become exit 1 / "/update failed"."""
     cell = tmp_path / "cell"
-    home = cell / "home" / ".hermes"
+    home = cell / "home" / ".sana"
     (home / "logs/update_receipts").mkdir(parents=True)
     completion = cell / "source" / "hermes_cli" / "update_completion.py"
     completion.parent.mkdir(parents=True)
     completion.write_text(_REFUSED_RESUME_COMPLETION, encoding="utf-8")
-    env = _child_env(HOME=str(cell / "home"), HERMES_HOME=str(home), HERMES_DISABLE_LAZY_INSTALLS="1",
+    env = _child_env(HOME=str(cell / "home"), SANA_HOME=str(home), HERMES_DISABLE_LAZY_INSTALLS="1",
                      HERMES_RUNTIME_DIR=str(tmp_path / "store"), PYTHONDONTWRITEBYTECODE="1",
                      XDG_CONFIG_HOME=str(cell / "home/.config"), XDG_CACHE_HOME=str(cell / "home/.cache"),
                      XDG_STATE_HOME=str(cell / "home/.local/state"))
@@ -378,11 +378,11 @@ _RECEIPT_CHILD = textwrap.dedent('''
 def test_old_schema_handoff_receipt_keeps_the_previous_runs_manual_serve_debt(tmp_path):
     from hermes_cli.process_identity import _process_create_time
 
-    home = tmp_path / "home" / ".hermes"
+    home = tmp_path / "home" / ".sana"
     home.mkdir(parents=True)
     # The durable reminder store is obstructed, so the receipt is the only record of the debt.
     (home / "serve_restart_pending").write_text("not a directory\n", encoding="utf-8")
-    env = _child_env(HOME=str(tmp_path / "home"), HERMES_HOME=str(home), PYTHONDONTWRITEBYTECODE="1")
+    env = _child_env(HOME=str(tmp_path / "home"), SANA_HOME=str(home), PYTHONDONTWRITEBYTECODE="1")
     child = tmp_path / "receipt_child.py"
     child.write_text(_RECEIPT_CHILD, encoding="utf-8")
     serve = subprocess.Popen([sys.executable, "-I", "-c", "import time; print('ready', flush=True); time.sleep(120)"],

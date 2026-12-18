@@ -5,7 +5,7 @@ relays to the backend it launched, a ``hermes serve`` (``--isolated``). That app
 ``tui_gateway.ws`` hands every frame to ``server.dispatch`` and the standalone contract (``SessionInterruptParams``)
 checks it: ``resume`` is taken there and the turn's ``message.complete`` says ``paused``.
 
-A gateway-owned socket (``hermes-gateway-v1``, the Desktop's own dial to the local gateway) checks the same method
+A gateway-owned socket (``sana-gateway-v1``, the Desktop's own dial to the local gateway) checks the same method
 name against the canonical contract (``CanonicalControlParams``), which is a closed key set without ``resume``:
 it answers ``4001 invalid_params`` and stops nothing. Nothing sends ``resume`` there; a caller that pauses a
 gateway-owned turn needs the canonical contract extended first.

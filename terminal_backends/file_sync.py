@@ -168,14 +168,14 @@ def _extractable_members(tar: tarfile.TarFile) -> list[tarfile.TarInfo]:
     return members
 
 
-def iter_sync_files(container_base: str = "/root/.hermes") -> list[SyncEntry]:
+def iter_sync_files(container_base: str = "/root/.sana") -> list[SyncEntry]:
     """Enumerate every file to sync to a remote. Credential paths are
-    remapped from the hardcoded /root/.hermes to *container_base* (remote home may differ)."""
+    remapped from the hardcoded /root/.sana to *container_base* (remote home may differ)."""
     # Late import: credential_files pulls in agent modules (circular at module level).
     from terminal_backends.credential_files import get_credential_file_mounts, iter_cache_files, iter_skills_files
 
     files = [
-        SyncEntry(entry["host_path"], entry["container_path"].replace("/root/.hermes", container_base, 1))
+        SyncEntry(entry["host_path"], entry["container_path"].replace("/root/.sana", container_base, 1))
         for entry in get_credential_file_mounts()]
     files += [
         SyncEntry(entry["host_path"], entry["container_path"], entry["skill_path"])
@@ -389,7 +389,7 @@ class FileSyncManager:
 
     # --- Sync-back: pull remote changes to host on teardown ---
     def sync_back(self, hermes_home: Path | None = None) -> None:
-        """Pull remote changes back to the host: download the remote ``.hermes/`` as a tar and
+        """Pull remote changes back to the host: download the remote ``.sana/`` as a tar and
         apply only files whose SHA-256 differs from what was pushed. SIGINT is deferred until
         complete; concurrent gateway sandboxes are serialized via a file lock."""
         # teardown_in_progress: a GC pass inside this sync-back hands another env's cleanup off
@@ -404,7 +404,7 @@ class FileSyncManager:
             return
 
         # Nothing was ever committed (initial push failed or never ran): skip
-        # to avoid retry storms against an uninitialized remote .hermes/.
+        # to avoid retry storms against an uninitialized remote .sana/.
         if not self._pushed_hashes and not self._synced_files:
             logger.debug("sync_back: no prior push state — skipping")
             return
@@ -587,7 +587,7 @@ class FileSyncManager:
                          upload_only_host_paths: set[str] | None = None) -> SyncEntry | None:
         """Infer an entry for a new remote file by matching path prefixes: an existing entry whose
         remote parent directory prefixes *remote_path* gets the same substitution
-        (``/root/.hermes/skills/b.md`` -> ``~/.hermes/skills/b.md``), and a skill entry's
+        (``/root/.sana/skills/b.md`` -> ``~/.sana/skills/b.md``), and a skill entry's
         ``skill_path`` the same relative tail."""
         upload_only_host_paths = upload_only_host_paths or set()
         for entry in file_mapping or []:

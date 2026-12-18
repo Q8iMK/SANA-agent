@@ -108,7 +108,7 @@ def test_inproc_parsers_cover_errors_coding_cookies_and_missing_yaml(monkeypatch
 def test_write_file_fail_closed_syntax_gate_and_json_constants(tmp_path, monkeypatch):
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
 
     # Invalid JSON is refused before touching disk; valid JSON lands.
     bad_json = tmp_path / "bad.json"

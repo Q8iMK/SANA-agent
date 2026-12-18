@@ -65,7 +65,7 @@ def test_real_guards_review_complete_multiline_input(tmp_path, monkeypatch, rout
     from approval.gate import check_all_command_guards, check_execute_code_guard
     from approval.context import reset_current_session_key, set_current_session_key
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_INTERACTIVE", "1")
     monkeypatch.delenv("HERMES_GATEWAY_SESSION", raising=False)
     monkeypatch.delenv("HERMES_CRON_SESSION", raising=False)

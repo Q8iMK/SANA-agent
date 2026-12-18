@@ -576,7 +576,7 @@ class KreaImageGenProvider(StaticImageGenProvider):
                     "Generation → Krea to configure, get a key at "
                     "https://www.krea.ai/settings/api-tokens, or sign in to "
                     "a Nous account with the managed Krea gateway enabled "
-                    "(`hermes setup`).",
+                    "(`sana setup`).",
                     "auth_required")
 
         model_id, meta = _resolve_model(kwargs.get("model"))

@@ -137,7 +137,7 @@ describe('update child proxy env from the system proxy (#123387)', () => {
     }
   })
 
-  it("keeps the npm mirror of the profile's $HERMES_HOME/npmrc direct, as the update's pnpm reads it", async () => {
+  it("keeps the npm mirror of the profile's $SANA_HOME/npmrc direct, as the update's pnpm reads it", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-update-hosts-'))
 
     try {

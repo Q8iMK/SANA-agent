@@ -75,7 +75,7 @@ def test_migrate_config_retries_on_unreadable_config_without_restoring_backup(tm
     import hermes_cli.config as cfg
     from hermes_cli.config_read_errors import FailedConfigRead
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     config_path = tmp_path / "config.yaml"
     original = "_config_version: 40\ncustom_setting: preserved\n"
     config_path.write_text(original, encoding="utf-8")
@@ -92,7 +92,7 @@ def test_migrate_config_restores_env_and_raises_when_commit_write_fails(tmp_path
     """If the single commit write raises (e.g. ENOSPC), boot restores .env (undoing v49) and re-raises."""
     import hermes_cli.config as cfg
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "config.yaml").write_text("_config_version: 30\n", encoding="utf-8")
     env_path = tmp_path / ".env"
     env_path.write_text("TERMINAL_VERCEL_RUNTIME=node24\n", encoding="utf-8")
@@ -142,7 +142,7 @@ def test_boot_keeps_the_steps_before_a_failing_one_and_retries_it_each_start(
 ):
     """A step that raises is partial progress at boot, not a failure to undo: the steps before it
     stay (no backup restore), the stamp stops at the last good one, the failing step is retried on
-    every start of the same revision, and ``hermes doctor`` says why the version is behind."""
+    every start of the same revision, and ``sana doctor`` says why the version is behind."""
     import json
 
     import hermes_yaml as yaml
@@ -157,7 +157,7 @@ def test_boot_keeps_the_steps_before_a_failing_one_and_retries_it_each_start(
     root.mkdir()
     (root / "install-stamp.json").write_text(json.dumps({"commit": "abcdef012345", "payload": "full"}))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
     monkeypatch.setattr(post_update, "BOOT_HOME_STEPS", (("migrate_config", step_migrate_config),))
     config_path = home / "config.yaml"
@@ -202,7 +202,7 @@ def test_a_retry_that_raises_still_owes_the_step(tmp_path, monkeypatch):
     root.mkdir()
     (root / "install-stamp.json").write_text(json.dumps({"commit": "abcdef012345", "payload": "full"}))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
     monkeypatch.setattr(post_update, "BOOT_HOME_STEPS", (("migrate_config", step_migrate_config),))
     config_path = home / "config.yaml"
@@ -236,12 +236,12 @@ def test_a_retry_that_raises_still_owes_the_step(tmp_path, monkeypatch):
 
 
 def test_state_db_guard_skips_missing_db(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     assert step_state_db_guard() == {"ok": True, "skipped": "no-state-db"}
 
 
 def test_state_db_guard_flags_corrupt_db(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "state.db").write_text("this is not sqlite", encoding="utf-8")
     result = step_state_db_guard()
     assert result["ok"] is False
@@ -251,7 +251,7 @@ def test_state_db_guard_flags_corrupt_db(tmp_path, monkeypatch):
 def test_state_db_guard_passes_valid_db(tmp_path, monkeypatch):
     import sqlite3
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     conn = sqlite3.connect(tmp_path / "state.db")
     conn.execute("CREATE TABLE t (x)")
     conn.commit()
@@ -263,8 +263,8 @@ def test_state_db_guard_passes_valid_db(tmp_path, monkeypatch):
 
 
 def test_boot_drops_the_live_plugin_catalog_cache(tmp_path, monkeypatch):
-    """Bundled-app updates skip `hermes update`'s tail; the boot step covers them (#119340)."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    """Bundled-app updates skip `sana update`'s tail; the boot step covers them (#119340)."""
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     cache = tmp_path / "cache" / "plugin-catalog.json"
     cache.parent.mkdir()
     cache.write_text("{}", encoding="utf-8")

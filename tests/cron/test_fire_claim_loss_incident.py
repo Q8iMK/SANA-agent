@@ -6,7 +6,7 @@ re-fires the job while the restart-safe worker it spawned is still running — t
 is then discarded and no incident is ever opened. The adopting worker must carry the claim's
 liveness, and a discarded result must leave a ``cron_incidents`` row.
 
-These exercise the real jobs/executions/incidents stores under a temp HERMES_HOME (no store
+These exercise the real jobs/executions/incidents stores under a temp SANA_HOME (no store
 mocks) per the E2E-over-mocks discipline for file-touching code.
 """
 
@@ -22,8 +22,8 @@ import pytest
 
 @pytest.fixture
 def temp_home(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME so jobs.json/executions.db never touch the real stores."""
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    """Isolated SANA_HOME so jobs.json/executions.db never touch the real stores."""
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     yield tmp_path
 
 

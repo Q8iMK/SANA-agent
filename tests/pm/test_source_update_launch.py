@@ -36,7 +36,7 @@ def source_launch(tmp_path, monkeypatch, isolated_python):
     engine = importlib.import_module("pm.install")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(tmp_path / "store"))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(paths, "lockfile_path", lambda: tmp_path / "tool-lock.json")
@@ -121,7 +121,7 @@ def test_source_python_pin_update_survives_real_gc(source_launch, tmp_path, monk
     pm.sync_venv(explicit=True, project_root=root)
     # Initial installation is allowed to publish. No explicit writer is called
     # after replacement: the source-update owner must refresh this same command.
-    _launchers.ensure_install_launchers(root, root / ".hermes" / "bin")
+    _launchers.ensure_install_launchers(root, root / ".sana" / "bin")
     command = _launchers.installation_command(root, module="source_probe")
     (site_packages(selected_venv(root)) / "selected_probe.py").write_text("VALUE = 'A'\n")
     child_env = {**os.environ, "HERMES_DISABLE_LAZY_INSTALLS": "1"}
@@ -194,7 +194,7 @@ def test_launcher_publication_failure_retries_without_rebuilding_dependencies(so
     committed = runtime_facts_path(root).read_bytes()
     assert venv_sync.prepare_launch(root, []) == store_python
     assert runtime_facts_path(root).read_bytes() == committed
-    assert (root / ".hermes" / "bin" / "hermes").is_file()
+    assert (root / ".sana" / "bin" / "hermes").is_file()
 
 
 @pytest.mark.platforms("posix")
@@ -206,7 +206,7 @@ def test_source_publication_leaves_external_install_launchers_alone(source_launc
     )
     if not checkout:
         (root / ".git").rmdir()
-    launcher = root / ".hermes" / "bin" / "hermes"
+    launcher = root / ".sana" / "bin" / "hermes"
     launcher.parent.mkdir(parents=True)
     launcher.write_text("externally owned launcher\n", encoding="utf-8")
     assert venv_sync.sync(root)["ok"]
@@ -508,7 +508,7 @@ def test_failed_launch_completion_degrades_to_a_warning(source_launch, tmp_path,
         assert _receipts(tmp_path) == before_receipts, "a metadata query attempted a dependency sync"
     else:
         assert "source-update completion failed" in result.stderr
-        assert "hermes update" in result.stderr
+        assert "sana update" in result.stderr
 
 
 @pytest.mark.platforms("posix")
@@ -553,7 +553,7 @@ def test_completion_retry_backoff_and_cap(tmp_path, monkeypatch):
 @pytest.mark.platforms("posix")
 def test_capped_completion_attempts_leave_marker_for_explicit_update(source_launch, tmp_path, capsys):
     """Past the retry cap a launch must NOT re-run the tail; it keeps the pending marker
-    and points the operator at `hermes update` instead of burning another doomed attempt."""
+    and points the operator at `sana update` instead of burning another doomed attempt."""
     root, store_python, _ = source_launch
     from hermes_cli.venv_sync import (
         _completion_attempts_path,
@@ -573,7 +573,7 @@ def test_capped_completion_attempts_leave_marker_for_explicit_update(source_laun
     assert venv_sync.prepare_launch(root, []) == store_python
     out = capsys.readouterr().err
     assert "could not be finished automatically" in out
-    assert "hermes update" in out
+    assert "sana update" in out
     assert completion_pending_path(root).is_file(), "the owed completion is still recorded"
     assert not (tmp_path / "completion-calls").exists(), "a capped launch re-ran the tail"
 
@@ -662,7 +662,7 @@ def test_a_borrowing_roots_failing_sync_stops_at_the_retry_cap(source_launch, tm
         assert record.is_file(), "a failed borrowed sync was not counted"
         os.utime(record, (1.0, 1.0))  # past any backoff window
     assert len(syncs) == len(locks) == venv_sync.COMPLETION_RETRY_MAX_ATTEMPTS
-    assert "hermes pm install" in str(refused.value)  # the owner's `hermes update` cannot reach this home
+    assert "sana pm install" in str(refused.value)  # the owner's `sana update` cannot reach this home
 
 
 @pytest.mark.platforms("posix")
@@ -690,4 +690,4 @@ def test_unbootable_supervised_launch_parks_once_retries_are_spent(
     )
     assert result.returncode == code, result.stderr
     assert "no dependency environment is committed" in result.stderr
-    assert ("hermes update" in result.stderr.rsplit("committed", 1)[1]) is (code != 1)
+    assert ("sana update" in result.stderr.rsplit("committed", 1)[1]) is (code != 1)

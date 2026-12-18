@@ -105,7 +105,7 @@ def test_hermes_usage_names_an_exhausted_codex_pool_not_a_missing_credential(tmp
         "access_token": f"{_b64({'alg': 'none'})}.{_b64({'exp': int(time.time()) + 86400})}.sig",
         "refresh_token": "r", "last_status": "exhausted", "last_error_code": 429,
         "last_error_reason": "usage_limit_reached", "last_error_reset_at": time.time() + 3 * 86400}]}}))
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "no-codex-cli"))
     with patch.object(hermes_main, "_plugin_cli_discovery_needed", return_value=False), \
          patch.object(sys, "argv", ["hermes", "usage", "--provider", "openai-codex"]):

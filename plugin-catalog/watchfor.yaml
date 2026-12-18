@@ -14,7 +14,7 @@ readme: true
 platforms: []
 known_issues:
   - "The portable mcp.json cannot complete OAuth: WatchFor lists its tools without sign-in, but every tool call answers 401. Add mcp_servers.watchfor with url https://watchfor.io/api/mcp, auth: oauth and trust: untrusted to config.yaml, then run hermes mcp login watchfor. A config.yaml entry replaces the package's, so keep trust: untrusted in it to keep the approval prompt."
-  - "Hosts without a browser can use an API key instead of OAuth: headers Authorization: Bearer ${WATCHFOR_API_KEY}, with the key (Settings -> API keys in the WatchFor dashboard) in ~/.hermes/.env."
+  - "Hosts without a browser can use an API key instead of OAuth: headers Authorization: Bearer ${WATCHFOR_API_KEY}, with the key (Settings -> API keys in the WatchFor dashboard) in ~/.sana/.env."
   - "Features and limits follow the WatchFor plan; live diagnostic runs share the plan's allowance with the dashboard Toolbox."
 capabilities:
   provides_tools: []

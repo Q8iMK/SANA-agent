@@ -212,7 +212,7 @@ def test_control_socket_is_stable_and_scoped_by_owner_and_key():
 def test_a_profile_home_shares_its_roots_ownership_id(tmp_path, monkeypatch):
     root = tmp_path / "home"
     (root / "profiles" / "work").mkdir(parents=True)
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "work"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "work"))
     assert facade.store_root() == root.resolve()
     oid = facade.ownership_id(facade.store_root(), "c1")
     assert len(oid) == 32 and oid == facade.ownership_id(root.resolve(), "c1")
@@ -246,7 +246,7 @@ def test_unknown_connection_has_no_status_and_nothing_to_disconnect():
 
 def _lock(**overrides) -> dict:
     lock = {"schemaVersion": 2, "ownershipId": OID, "spawnNonce": NONCE, "pid": 4242, "port": 5555,
-            "profile": "", "hermesPath": "~/bin/hermes", "hermesHome": "~/.hermes",
+            "profile": "", "hermesPath": "~/bin/sana", "hermesHome": "~/.sana",
             "logPath": spawn_log_path(OID, NONCE), "tokenFingerprint": fingerprint_token("t"),
             "protocolVersion": 1, "devServer": "", "startedAt": "2026-01-01T00:00:00.000Z"}
     lock.update(overrides)
@@ -284,9 +284,9 @@ def test_absent_or_protocol_stale_own_lockfiles_read_as_no_record(text):
 def _plan(home: Path, hermes: Path, nonce: str = NONCE) -> SpawnPlan:
     return SpawnPlan(hermes_path=str(hermes), profile="Work", spawn_nonce=nonce, ownership_id=OID,
                      token_file_path=spawn_token_path(OID, nonce), log_path=spawn_log_path(OID, nonce),
-                     hermes_home=str(home / ".hermes"),
+                     hermes_home=str(home / ".sana"),
                      lock_metadata={"ownershipId": OID, "spawnNonce": nonce, "port": 0, "profile": "Work",
-                                    "hermesPath": str(hermes), "hermesHome": str(home / ".hermes"),
+                                    "hermesPath": str(hermes), "hermesHome": str(home / ".sana"),
                                     "logPath": spawn_log_path(OID, nonce),
                                     "tokenFingerprint": fingerprint_token("t"), "protocolVersion": 1,
                                     "devServer": "", "startedAt": "2026-01-01T00:00:00.000Z"})
@@ -295,7 +295,7 @@ def _plan(home: Path, hermes: Path, nonce: str = NONCE) -> SpawnPlan:
 @pytest.fixture
 def remote_home(tmp_path):
     home = tmp_path / "rhome"
-    (home / ".hermes").mkdir(parents=True)
+    (home / ".sana").mkdir(parents=True)
     hermes = tmp_path / "bin" / "hermes"
     hermes.parent.mkdir()
     # Records its argv + env, announces a port the way serve does, then idles like a backend.
@@ -372,7 +372,7 @@ def test_a_quote_in_the_hermes_path_still_proves_ownership_of_our_serve(tmp_path
     from hermes_cli.gateway_connections_ssh_remote import pid_is_our_serve
 
     home = tmp_path / "rhome"
-    (home / ".hermes").mkdir(parents=True)
+    (home / ".sana").mkdir(parents=True)
     hermes = tmp_path / "it's bin" / "hermes"
     hermes.parent.mkdir()
     hermes.write_text("#!/usr/bin/env python3\nimport time\ntime.sleep(60)\n")  # keeps its serve argv
@@ -393,7 +393,7 @@ def test_a_quote_in_the_hermes_path_still_proves_ownership_of_our_serve(tmp_path
 @pytest.mark.platforms("posix")
 def test_spawn_command_refuses_while_an_update_marker_is_live(remote_home):
     home, hermes = remote_home
-    marker = Path(remote_install_root(str(home / ".hermes"))) / ".hermes-update-in-progress"
+    marker = Path(remote_install_root(str(home / ".sana"))) / ".hermes-update-in-progress"
     marker.write_text(f"{os.getpid()}\n{int(time.time())}\n")
     result = _run_remote("sh", build_spawn_command(_plan(home, hermes)), home)
     assert result.returncode == 75 and f"LIVE:{os.getpid()}" in result.stderr

@@ -777,7 +777,7 @@ class TestClaudeOpusImageRoutingVariants:
         (tmp_path / "config.yaml").write_text(yaml.safe_dump({
             "model_overrides": {"claude-oauth": {"claude-opus-4-8": {"supports_vision": False}}},
         }), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        monkeypatch.setenv("SANA_HOME", str(tmp_path))
         with patch("agent.models_dev.fetch_models_dev", return_value={}):
             assert decide_image_input_mode("claude-oauth", "claude-opus-4-8", {}) == "text"
 

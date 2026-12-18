@@ -100,7 +100,7 @@ class DeepInfraImageGenProvider(StaticImageGenProvider):
         if not api_key:
             return fail(
                 "DEEPINFRA_API_KEY not set. Run `hermes tools` → Image "
-                "Generation → DeepInfra to configure, or `hermes setup` "
+                "Generation → DeepInfra to configure, or `sana setup` "
                 "to add the key.",
                 "auth_required")
         di_cfg = load_image_gen_config("deepinfra")

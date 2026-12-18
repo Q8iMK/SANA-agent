@@ -98,7 +98,7 @@ def test_onepassword_setup_saves_only_a_verified_token(
 
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("OP_SERVICE_ACCOUNT_TOKEN", "working-token")
     monkeypatch.setattr(op_cli, "_op_version", lambda binary: "2.30.0")
     env_file = get_env_path()

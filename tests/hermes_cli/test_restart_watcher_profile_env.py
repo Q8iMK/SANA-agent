@@ -1,4 +1,4 @@
-"""``hermes update`` respawns a sibling profile's gateway with that profile's credentials, never the updater's.
+"""``sana update`` respawns a sibling profile's gateway with that profile's credentials, never the updater's.
 
 The updater has its own profile's ``.env`` in ``os.environ``. The restart watcher hands the env it was
 spawned with to the gateway it respawns, so a profile that declares no bot token of its own (an
@@ -16,7 +16,7 @@ _OWN_TOKEN = "api1-own-token-222"
 
 @pytest.fixture
 def homes(tmp_path, monkeypatch):
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     api1 = root / "profiles" / "api1"
     api1.mkdir(parents=True)
     for home in (root, api1):
@@ -24,7 +24,7 @@ def homes(tmp_path, monkeypatch):
     (root / ".env").write_text(f"TELEGRAM_BOT_TOKEN={_ROOT_TOKEN}\n", encoding="utf-8")
     (api1 / ".env").write_text("API_SERVER_ENABLED=true\n", encoding="utf-8")
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     # The updater runs on the default profile: its .env is loaded into the process env.
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", _ROOT_TOKEN)
     # Which names a dotenv load put into os.environ is process-wide state: isolate it per test.
@@ -53,7 +53,7 @@ def _watcher_env(monkeypatch, profile: str) -> dict:
 def test_sibling_profile_without_a_token_never_gets_the_updaters(homes, monkeypatch):
     _root, api1 = homes
     env = _watcher_env(monkeypatch, "api1")
-    assert env.get("HERMES_HOME") == str(api1)
+    assert env.get("SANA_HOME") == str(api1)
     assert env.get("TELEGRAM_BOT_TOKEN") != _ROOT_TOKEN
     assert env.get("API_SERVER_ENABLED") == "true"
 
@@ -69,10 +69,10 @@ def test_sibling_profile_without_a_token_never_gets_the_updaters(homes, monkeypa
 @pytest.mark.parametrize("unit", [False, True], ids=["shell", "unit"])
 def test_updater_on_the_same_profile_keeps_its_exported_token(homes, monkeypatch, unit):
     _root, api1 = homes
-    # `hermes -p api1 update` with a token exported in the shell (or a unit's Environment=), api1's .env declaring none.
+    # `sana -p api1 update` with a token exported in the shell (or a unit's Environment=), api1's .env declaring none.
     if unit:
         monkeypatch.setenv("INVOCATION_ID", "unit-invocation")
-    monkeypatch.setenv("HERMES_HOME", str(api1))
+    monkeypatch.setenv("SANA_HOME", str(api1))
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "exported-api1-token-333")
     assert _watcher_env(monkeypatch, "api1").get("TELEGRAM_BOT_TOKEN") == "exported-api1-token-333"
 
@@ -105,7 +105,7 @@ def test_a_unit_injected_root_token_never_follows_a_sibling(homes, monkeypatch):
 
 @pytest.mark.platforms("posix")
 def test_the_root_dotenv_model_key_never_follows_a_sibling(homes, monkeypatch):
-    """A key in the root's ``.env`` is the root's, not the shell's: a manual ``hermes -p api1`` never had it."""
+    """A key in the root's ``.env`` is the root's, not the shell's: a manual ``sana -p api1`` never had it."""
     root, _api1 = homes
     from hermes_cli.env_loader import load_hermes_dotenv
     (root / ".env").write_text(f"TELEGRAM_BOT_TOKEN={_ROOT_TOKEN}\nOPENROUTER_API_KEY=root-or-key\n", encoding="utf-8")
@@ -131,7 +131,7 @@ def test_abort_recovery_restarts_a_sibling_without_the_updaters_token(homes, mon
     recovery.restart_profiles(["api1"], run=_run)
     (argv, env), = seen
     assert argv[argv.index("-p") + 1] == "api1"
-    assert env.get("HERMES_HOME") == str(api1)
+    assert env.get("SANA_HOME") == str(api1)
     assert env.get("TELEGRAM_BOT_TOKEN") != _ROOT_TOKEN
     assert env.get("API_SERVER_ENABLED") == "true"
     assert env[recovery._RECOVERY_ENV] == "1"

@@ -6,7 +6,7 @@
 entrypoint (gateway startup, ``hermes cron run``, ``hermes send``) calls
 :func:`apply_media_policy_env` first so standalone paths filter under the gateway's
 policy instead of silently dropping attachments in strict/allowlisted deployments.
-An explicitly-set env var WINS over config.yaml, so shell overrides survive. Under a HERMES_HOME
+An explicitly-set env var WINS over config.yaml, so shell overrides survive. Under a SANA_HOME
 override (a served profile's turn or cron fire) nothing is bridged: readers load that profile's config.
 """
 
@@ -40,7 +40,7 @@ def _flag_value(value: Any, *, default: bool) -> bool:
     truthy value is on, a known falsy one is off, anything else returns ``default``. A
     hand-edited config.yaml spells flags as strings (``strict: "false"``), where ``bool()``
     would read the quoted "false" as True. Leading and trailing quotes are dropped: before the CLI
-    coerced them, ``hermes config set gateway.strict '"true"'`` stored ``'"true"'``."""
+    coerced them, ``sana config set gateway.strict '"true"'`` stored ``'"true"'``."""
     if value is None:
         return default
     if isinstance(value, bool):
@@ -63,7 +63,7 @@ def _config_flag(cfg: dict[str, Any], key: str) -> bool:
 
 
 def _routed_gateway_cfg() -> Optional[dict[str, Any]]:
-    """``gateway`` section of the ROUTED profile's config when a HERMES_HOME override is active
+    """``gateway`` section of the ROUTED profile's config when a SANA_HOME override is active
     (multiplexed turn), else None. The env bridge is one process-wide copy of the launch profile's
     policy, so a secondary's deliveries must read their own config instead of ``os.environ``."""
     from hermes_constants import get_hermes_home_override
@@ -142,7 +142,7 @@ def apply_media_policy_env(config: Optional[dict[str, Any]] = None) -> None:
     """Bridge gateway media-policy settings from config.yaml into the env.  Idempotent,
     env-wins, never raises — a bridge failure must not break delivery (validator defaults apply).
 
-    No-op under a HERMES_HOME override, the same gate the readers use: there they take the
+    No-op under a SANA_HOME override, the same gate the readers use: there they take the
     profile's own config (``_routed_gateway_cfg``), and ``os.environ`` is shared — a routed cron
     fire would hand its allowlist and strictness to the launch profile and its children."""
     try:

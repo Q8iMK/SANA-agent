@@ -9,7 +9,7 @@ run a profile a plugin runs elsewhere.
 - an agent built before the profile was marked (a cached gateway or dashboard session agent)
   runs later turns without being constructed again;
 - the dashboard's deferred agent build starts the profile's MCP discovery before it builds the
-  agent, and ``hermes gateway run`` starts plugin and hook discovery before the gateway refuses.
+  agent, and ``sana gateway run`` starts plugin and hook discovery before the gateway refuses.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ PLUGIN = "sandbox-plugin"
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root (the default profile) with the named profiles ``ops`` and ``dev``; none marked."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     for name in ("ops", "dev"):
@@ -39,7 +39,7 @@ def root(tmp_path, monkeypatch):
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -89,7 +89,7 @@ def test_tick_leaves_a_marked_profile_store_alone(root, monkeypatch):
             assert tick(verbose=False) == 0
     assert ticked == [dev]
 
-    monkeypatch.setenv("HERMES_HOME", str(ops))  # a process whose own profile is the marked one
+    monkeypatch.setenv("SANA_HOME", str(ops))  # a process whose own profile is the marked one
     assert tick(verbose=False) == 0
     assert ticked == [dev]
 
@@ -99,13 +99,13 @@ def test_tick_leaves_a_marked_profile_store_alone(root, monkeypatch):
 
 
 def test_gateway_ticker_does_not_tick_its_marked_launch_profile(root, monkeypatch):
-    """``hermes -p ops gateway run`` already running when ``ops`` is marked: the ticker adds its
+    """``sana -p ops gateway run`` already running when ``ops`` is marked: the ticker adds its
     launch profile back to the served set and its gate only looks for another gateway process."""
     from cron.scheduler_provider import InProcessCronScheduler
     from gateway.run import _cron_profile_gate, _cron_tick_profile_homes
 
     ops = root / "profiles" / "ops"
-    monkeypatch.setenv("HERMES_HOME", str(ops))
+    monkeypatch.setenv("SANA_HOME", str(ops))
     config = types.SimpleNamespace(_runtime_profile_homes=[])
     ticked = _record_ticks(monkeypatch)
 
@@ -130,7 +130,7 @@ def test_external_provider_fallback_ticker_does_not_tick_a_marked_profile(root, 
     from plugins.cron_providers.chronos import ChronosCronScheduler
 
     ops = root / "profiles" / "ops"
-    monkeypatch.setenv("HERMES_HOME", str(ops))
+    monkeypatch.setenv("SANA_HOME", str(ops))
     ticked = _record_ticks(monkeypatch)
 
     def fall_back():
@@ -155,7 +155,7 @@ def test_an_inbound_fire_is_not_claimed_for_a_marked_profile(root, monkeypatch):
     """An external provider's fire webhook (and the misfire sweep) claims through ``claim_fire``."""
     from cron.scheduler_provider import InProcessCronScheduler
 
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)
     monkeypatch.setattr("cron.executions.create_execution",
                         lambda *a, **k: pytest.fail("a fire was recorded for a profile a plugin runs elsewhere"))
@@ -184,7 +184,7 @@ def _built_agent(monkeypatch):
 
 
 def test_a_built_agent_runs_no_turn_once_its_profile_is_marked(root, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     agent = _built_agent(monkeypatch)
     with pytest.raises(_TurnAdmitted):
         agent.run_conversation("hi")
@@ -246,7 +246,7 @@ def _deferred_build(monkeypatch, *, profile_home=None):
 
 
 def test_dashboard_build_refuses_a_marked_launch_profile_before_mcp_discovery(root, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)
     discovered, built, errors, session = _deferred_build(monkeypatch)
     assert discovered == [] and built == []
@@ -268,7 +268,7 @@ def test_dashboard_build_of_an_unmarked_profile_starts_discovery_and_builds(root
     assert discovered == [True] and len(built) == 1 and errors == []
 
 
-# ── hermes gateway run ─────────────────────────────────────────────────────────────────────────
+# ── sana gateway run ─────────────────────────────────────────────────────────────────────────
 
 
 def _gateway_run_args():
@@ -280,7 +280,7 @@ def test_cli_gateway_run_exits_78_before_discovery_or_host_gateway_contact(root,
     from gateway.restart import GATEWAY_FATAL_CONFIG_EXIT_CODE
     from hermes_cli import main as main_mod
 
-    monkeypatch.setenv("HERMES_HOME", str(root / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(root / "profiles" / "ops"))
     pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)
     monkeypatch.setattr(main_mod, "_guard_noninteractive_user_config", lambda _a: None)
     monkeypatch.setitem(sys.modules, "hermes_cli.plugins", types.SimpleNamespace(
@@ -300,7 +300,7 @@ def test_cli_gateway_run_exits_78_before_discovery_or_host_gateway_contact(root,
 def test_cli_gateway_run_of_an_unmarked_profile_still_starts_discovery(root, monkeypatch):
     from hermes_cli import main as main_mod
 
-    pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)  # HERMES_HOME is the default profile
+    pre.mark_profile_run_elsewhere("ops", PLUGIN, root=root)  # SANA_HOME is the default profile
     started = []
     monkeypatch.setattr(main_mod, "_guard_noninteractive_user_config", lambda _a: None)
     monkeypatch.setitem(sys.modules, "hermes_cli.plugins", types.SimpleNamespace(

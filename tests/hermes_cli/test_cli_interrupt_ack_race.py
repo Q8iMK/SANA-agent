@@ -229,7 +229,7 @@ def test_chat_multimodal_note_persists_clean_input_once(tmp_path, monkeypatch):
     """The real CLI-to-agent path stores clean image parts, never the queued note."""
     from run_agent import AIAgent
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     cli = _make_cli()
     session_id = cli.session_id
     db = storage_handle(tmp_path)
@@ -404,7 +404,7 @@ def test_close_waits_for_atomic_cli_staging_before_snapshot(tmp_path, monkeypatc
     """Close cannot retain the mutable pre-append history as its DB baseline."""
     from run_agent import AIAgent
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / ".sana"))
     cli = _make_cli()
     session_id = cli.session_id
     db = storage_handle(tmp_path)

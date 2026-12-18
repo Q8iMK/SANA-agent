@@ -86,7 +86,7 @@ class TestGetTimezone:
 
 
     def test_cache_isolated_by_active_profile_config(self, tmp_path, monkeypatch):
-        """Switching HERMES_HOME must not reuse another profile's timezone."""
+        """Switching SANA_HOME must not reuse another profile's timezone."""
         first_home = tmp_path / "first"
         second_home = tmp_path / "second"
         first_home.mkdir()
@@ -97,16 +97,16 @@ class TestGetTimezone:
         )
         monkeypatch.delenv("HERMES_TIMEZONE", raising=False)
 
-        monkeypatch.setenv("HERMES_HOME", str(first_home))
+        monkeypatch.setenv("SANA_HOME", str(first_home))
         assert str(hermes_time.get_timezone()) == "Asia/Tokyo"
 
-        # Multiplexed profile runtime scopes switch HERMES_HOME in one process.
-        monkeypatch.setenv("HERMES_HOME", str(second_home))
+        # Multiplexed profile runtime scopes switch SANA_HOME in one process.
+        monkeypatch.setenv("SANA_HOME", str(second_home))
         assert str(hermes_time.get_timezone()) == "America/New_York"
 
         # Switching BACK must return the first profile's zone (per-identity
         # entries stay hot; no single-slot ping-pong).
-        monkeypatch.setenv("HERMES_HOME", str(first_home))
+        monkeypatch.setenv("SANA_HOME", str(first_home))
         assert str(hermes_time.get_timezone()) == "Asia/Tokyo"
 
     def test_multiplex_prefers_routed_profile_config_over_env(self, tmp_path, monkeypatch):
@@ -120,7 +120,7 @@ class TestGetTimezone:
         routed_home.mkdir()
         (default_home / "config.yaml").write_text("timezone: America/New_York\n", encoding="utf-8")
         (routed_home / "config.yaml").write_text("timezone: Asia/Tokyo\n", encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(default_home))
+        monkeypatch.setenv("SANA_HOME", str(default_home))
         monkeypatch.setenv("HERMES_TIMEZONE", "America/New_York")
 
         # Single-profile process: env stays authoritative.

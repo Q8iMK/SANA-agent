@@ -3,7 +3,7 @@
 A slash command leases the live session agent (``side_question_token`` handler keyword), the
 operator can grant one plugin's forks named core tools (``plugins.entries.<id>.fork_tools``), and
 ``fork_session(on_tool=...)`` hears each allowed tool call as it starts. Plugins load through real
-discovery from a temp ``HERMES_HOME``; the fork is the scripted stand-in of the main fork tests.
+discovery from a temp ``SANA_HOME``; the fork is the scripted stand-in of the main fork tests.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ _HISTORY = [{"role": "user", "content": "refactor the client"}, {"role": "assist
 
 
 def _grant_fork_tools(names):
-    cfg_path = Path(os.environ["HERMES_HOME"]) / "config.yaml"
+    cfg_path = Path(os.environ["SANA_HOME"]) / "config.yaml"
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig"))
     cfg["plugins"]["entries"][PLUGIN]["fork_tools"] = names
     cfg_path.write_text(yaml.safe_dump(cfg), encoding="utf-8")

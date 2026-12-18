@@ -324,7 +324,7 @@ export async function refreshActiveProfile(): Promise<void> {
   }
 }
 
-// Persist the choice and relaunch the backend under the new HERMES_HOME. The
+// Persist the choice and relaunch the backend under the new SANA_HOME. The
 // main process reloads the window, so this normally never returns to the caller
 // (the renderer is torn down). We optimistically reflect the selection first so
 // the pill updates instantly if the reload is delayed.
@@ -634,7 +634,7 @@ export function prewarmProfileBackend(name: string, connectionId: null | string 
   }
 
   // SSH sources are connect-on-demand (#89756): dialing one bootstraps the
-  // tunnel and spawns `hermes -p <profile> serve --isolated` on the remote
+  // tunnel and spawns `sana -p <profile> serve --isolated` on the remote
   // box, so a hover sweep across the roster spawned one isolated backend per
   // bot and knocked the primary chat over. Only an explicit open may dial SSH.
   if (connection && registryConnectionKind(connection) === 'ssh') {
@@ -1493,7 +1493,7 @@ function orderedProfileKeys(): string[] {
   return hasDefault ? ['default', ...named] : named
 }
 
-// Switch to the default (root ~/.hermes) profile — bound to ⌘1.
+// Switch to the default (root ~/.sana) profile — bound to ⌘1.
 export function switchToDefaultProfile(): void {
   const def = $profiles.get().find(profile => profile.is_default)
 

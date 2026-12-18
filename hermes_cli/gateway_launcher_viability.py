@@ -1,6 +1,6 @@
 """Whether a gateway service definition's launcher can start, checked before the definition is written.
 
-A store-Python install runs its service through ``<root>/.hermes/bin/hermes``, which boots PM's bare
+A store-Python install runs its service through ``<root>/.sana/bin/sana``, which boots PM's bare
 interpreter and then ``pm.environments.activate_dependencies``. With no dependency environment
 committed for that root, the launcher exits 1 ("no dependency environment is committed for this
 install") and the supervisor's restart policy turns that into an endless restart loop while the
@@ -14,11 +14,11 @@ from __future__ import annotations
 from pathlib import Path
 
 #: What ``installation_command`` names when a definition runs the store launcher (POSIX writers only).
-STORE_LAUNCHER_SUFFIX = "/.hermes/bin/hermes"
+STORE_LAUNCHER_SUFFIX = "/.sana/bin/sana"
 
 
 def service_launcher_scope(*, system: bool = False, run_as_user: str | None = None):
-    """``(code root, HERMES_HOME, owner)`` the service's launcher is published for.
+    """``(code root, SANA_HOME, owner)`` the service's launcher is published for.
 
     A system unit serves the target user: paths under the caller's home are remapped to that user's,
     and *owner* is their ``(uid, username)``; a user service keeps this process's root and home.
@@ -38,7 +38,7 @@ def launcher_activation_failure(root: Path) -> str | None:
     """Why a service launcher published for *root* would exit before Hermes runs, else ``None``.
 
     Mirrors ``installation_command`` (which command the definition runs) and
-    ``activate_dependencies`` (what that command needs), under the service's HERMES_HOME.
+    ``activate_dependencies`` (what that command needs), under the service's SANA_HOME.
     Read-only: no process is started.
     """
     from hermes_cli._launchers import publishes_service_launcher
@@ -91,9 +91,9 @@ def refuse_unbootable_launcher_write(definition: str, kind: str, *, system: bool
     if failure is None:
         return False
     root, reason = failure
-    print(f"✗ Not writing the gateway {kind}: its launcher {root / '.hermes' / 'bin' / 'hermes'} "
+    print(f"✗ Not writing the gateway {kind}: its launcher {root / '.sana' / 'bin' / 'hermes'} "
           f"would exit at start ({reason}).")
     print("  The installed service definition, if any, is left unchanged.")
-    print("  Run `hermes pm repair` for this install, or rerun this command with the install's own "
+    print("  Run `sana pm repair` for this install, or rerun this command with the install's own "
           "`hermes` (the one your service already runs), then retry.")
     return True

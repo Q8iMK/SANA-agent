@@ -1,4 +1,4 @@
-"""Fetch-failure classification for `hermes update` / `hermes update --check`.
+"""Fetch-failure classification for `sana update` / `sana update --check`.
 
 A GitHub-side HTTP 429 (rate limit / outage) used to be reported as the
 generic "Failed to fetch updates from origin." — or worse, matched the
@@ -19,7 +19,7 @@ RATE_LIMIT_STDERR = (
     "fatal: expected flush after ref listing"
 )
 CURL_429_STDERR = (
-    "fatal: unable to access 'https://github.com/NousResearch/hermes-agent.git/':"
+    "fatal: unable to access 'https://github.com/Q8iMK/SANA-agent.git/':"
     " The requested URL returned error: 429"
 )
 
@@ -80,7 +80,7 @@ class TestClassifyFetchFailure:
             "fatal: Could not read from remote repository."
         )
         assert "SSH authentication failed" in msg
-        assert "https://github.com/NousResearch/hermes-agent.git" in msg
+        assert "https://github.com/Q8iMK/SANA-agent.git" in msg
 
     def test_only_a_checkout_git_rejects_gets_the_installer_repair(self, tmp_path, capsys):
         # The updater fetches only when .git exists; git rejecting the checkout itself (here an
@@ -149,7 +149,7 @@ class TestPrintFetchFailure:
 def test_update_network_git_calls_never_prompt_for_credentials():
     """Every `git fetch`/`pull`/`push` in the updater runs with prompts disabled.
 
-    Live incident (Sep 2026): a GitHub-side 401 made `hermes update` sit on
+    Live incident (Sep 2026): a GitHub-side 401 made `sana update` sit on
     ``Username for 'https://github.com':`` instead of failing with a diagnosis.
     """
     import os

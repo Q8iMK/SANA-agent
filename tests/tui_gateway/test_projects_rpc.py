@@ -875,7 +875,7 @@ def test_projects_without_a_profile_stay_on_the_launch_home(monkeypatch, tmp_pat
 
     assert _cached_repo_labels(launch_home) == ["only"]
     assert not (coder_home / "projects.db").exists()
-    assert not (Path(os.environ["HERMES_HOME"]) / "projects.db").exists()
+    assert not (Path(os.environ["SANA_HOME"]) / "projects.db").exists()
 
 
 def test_projects_tree_leaves_messaging_sessions_to_their_own_section(monkeypatch, tmp_path):

@@ -13,12 +13,12 @@ from hermes_constants import reset_hermes_home_override, set_hermes_home_overrid
 
 
 def _served_home(monkeypatch, tmp_path):
-    launch = tmp_path / ".hermes"
+    launch = tmp_path / ".sana"
     served = launch / "profiles" / "b"
     served.mkdir(parents=True)
     doc = {"mcp_servers": {"slack": {"auth": {"client_secret": "${SLACK_MCP_CLIENT_SECRET}"}}}}
     (served / "config.yaml").write_text(json.dumps(doc), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.setenv("SANA_HOME", str(launch))
     monkeypatch.setenv("SLACK_MCP_CLIENT_SECRET", "launch-value")
     monkeypatch.setattr(ss, "_MULTIPLEX_ACTIVE", True)
     monkeypatch.setattr(ss, "_AUTO_PINNED_HOME", None)

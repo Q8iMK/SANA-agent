@@ -91,7 +91,7 @@ class TestLaunchAndRoutedParity:
         routed_home.mkdir(parents=True)
 
         # Launch profile has secrets in os.environ that must NOT leak into routed_home.
-        monkeypatch.setenv("HERMES_HOME", str(launch_home))
+        monkeypatch.setenv("SANA_HOME", str(launch_home))
         monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "launch-secret-token")
         monkeypatch.setenv("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD", "launch-dash-pass")
         monkeypatch.setenv("INSTALL_MODE", "launch-mode")
@@ -161,7 +161,7 @@ class TestLaunchAndRoutedParity:
         managed_dir = tmp_path / "managed"
         launch_home.mkdir()
         managed_dir.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(launch_home))
+        monkeypatch.setenv("SANA_HOME", str(launch_home))
         monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: managed_dir)
 
         (launch_home / ".env").write_text("TELEGRAM_BOT_TOKEN=user-tok\n", encoding="utf-8")
@@ -176,7 +176,7 @@ class TestLaunchAndRoutedParity:
         managed_dir = tmp_path / "managed"
         home.mkdir()
         managed_dir.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         monkeypatch.delenv("MY_CHOICE", raising=False)
         monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: managed_dir)
 
@@ -197,17 +197,17 @@ class TestLaunchAndRoutedParity:
         assert "managed-pass-9999" in scrubbed
 
     def test_routed_hermes_home_parity_and_runs_elsewhere_managed_layer(self, tmp_path, monkeypatch):
-        """Routed ${HERMES_HOME} resolves to the routed home in both readers; runs_elsewhere skips
+        """Routed ${SANA_HOME} resolves to the routed home in both readers; runs_elsewhere skips
         only the foreign home's .env while keeping managed .env for include_managed=True."""
         launch_home = tmp_path / "launch"
         routed_home = launch_home / "profiles" / "sat"
         managed_dir = tmp_path / "managed"
         routed_home.mkdir(parents=True)
         managed_dir.mkdir()
-        monkeypatch.setenv("HERMES_HOME", str(launch_home))
+        monkeypatch.setenv("SANA_HOME", str(launch_home))
         monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: managed_dir)
 
-        (routed_home / ".env").write_text("DATA_DIR=${HERMES_HOME}/data\n", encoding="utf-8")
+        (routed_home / ".env").write_text("DATA_DIR=${SANA_HOME}/data\n", encoding="utf-8")
         assert build_profile_secret_scope(routed_home)["DATA_DIR"] == f"{routed_home}/data"
         assert env_loader.resolve_home_dotenv(routed_home, include_managed=False)["DATA_DIR"] == f"{routed_home}/data"
 
@@ -222,7 +222,7 @@ class TestLaunchAndRoutedParity:
         launch_home = tmp_path / "launch"
         routed_home = launch_home / "profiles" / "sat"
         routed_home.mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(launch_home))
+        monkeypatch.setenv("SANA_HOME", str(launch_home))
         monkeypatch.setattr("hermes_cli.managed_scope.get_managed_dir", lambda: None)
         monkeypatch.setenv("LAUNCH_ONLY_TOKEN", "launch-secret")
         (routed_home / ".env").write_text("SAT_TOKEN=${LAUNCH_ONLY_TOKEN:-sat-default}\n", encoding="utf-8")
@@ -239,7 +239,7 @@ class TestLaunchAndRoutedParity:
         launch_home = tmp_path / "launch"
         routed_home = launch_home / "profiles" / "sat"
         routed_home.mkdir(parents=True)
-        monkeypatch.setenv("HERMES_HOME", str(launch_home))
+        monkeypatch.setenv("SANA_HOME", str(launch_home))
 
         (routed_home / ".env").write_bytes("TOK_BASE=utf16-tok\nTELEGRAM_BOT_TOKEN=${TOK_BASE}\n".encode("utf-16"))
         assert build_profile_secret_scope(routed_home)["TELEGRAM_BOT_TOKEN"] == "utf16-tok"

@@ -44,7 +44,7 @@ function isolatedEnv(home: string, hermesHome: string): Record<string, string> {
     PATH: process.env.PATH ?? '',
     HOME: home,
     USERPROFILE: home,
-    HERMES_HOME: hermesHome,
+    SANA_HOME: hermesHome,
     PYTHONPATH: REPO_ROOT,
     PYTHONNOUSERSITE: '1',
     PYTHONDONTWRITEBYTECODE: '1',
@@ -267,8 +267,8 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
   const original = createSandbox('provider-owner')
   const localHome = path.join(original.root, 'local')
   const remoteHome = path.join(original.root, 'remote')
-  const sandbox: Sandbox = { ...original, hermesHome: path.join(localHome, '.hermes') }
-  const remoteHermesHome = path.join(remoteHome, '.hermes')
+  const sandbox: Sandbox = { ...original, hermesHome: path.join(localHome, '.sana') }
+  const remoteHermesHome = path.join(remoteHome, '.sana')
   const remoteProfileHome = path.join(remoteHermesHome, 'profiles', PROFILE)
   const python = pythonBinary()
   const localEnv = isolatedEnv(localHome, sandbox.hermesHome)

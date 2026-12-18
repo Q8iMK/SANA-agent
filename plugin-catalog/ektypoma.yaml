@@ -4,7 +4,7 @@ title: Ektypoma for Hermes
 repo: https://github.com/ousiaresearch/nous-branding
 subdir: plugin
 sha: "2ebc4156796ae867dd0ecb4e9151816a6d50755a"
-description: "An opt-in Hermes Desktop image workbench by Ousia Research: 14 print-inspired style lanes and four variants, exact aspect-ratio checks, and local D30, ASCII and Braille exports. Uses your Hermes profile's image generation route."
+description: "An opt-in SANA Desktop image workbench by Ousia Research: 14 print-inspired style lanes and four variants, exact aspect-ratio checks, and local D30, ASCII and Braille exports. Uses your Hermes profile's image generation route."
 maintainer: ousiaresearch
 tier: community
 category: desktop

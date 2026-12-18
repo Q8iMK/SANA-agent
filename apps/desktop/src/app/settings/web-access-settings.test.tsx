@@ -214,7 +214,7 @@ describe('WebAccessSettings', () => {
     expect(JSON.stringify(toast)).not.toMatch(/Refusing|interrupt|Couldn't change/)
   })
 
-  // `hermes config set webapp.*` (or another window) changes the status while the pane is open.
+  // `sana config set webapp.*` (or another window) changes the status while the pane is open.
   const EDITED_ELSEWHERE: WebAccessStatus = {
     ...OFF,
     enabled: true,
@@ -386,14 +386,14 @@ describe('WebAccessSettings', () => {
     const start = await screen.findByRole('button', { name: 'Start' })
     mocked.getWebAccessStatus
       .mockResolvedValueOnce({ ...pending, restart_failure: failure(1111, 'an older restart') })
-      .mockResolvedValue({ ...pending, restart_failure: failure(4242, 'run `hermes pm repair`') })
+      .mockResolvedValue({ ...pending, restart_failure: failure(4242, 'run `sana pm repair`') })
 
     fireEvent.click(start)
 
     await waitFor(() => expect($notifications.get()).toHaveLength(1), { timeout: 8000 })
     const [toast] = $notifications.get()
     expect(toast.kind).toBe('error')
-    expect(toast.message).toContain('run `hermes pm repair`')
+    expect(toast.message).toContain('run `sana pm repair`')
   }, 15_000)
 
   it('names the cause when a Stop restart fails while the gateway could not serve the web app', async () => {
@@ -409,7 +409,7 @@ describe('WebAccessSettings', () => {
     const stop = await screen.findByRole('button', { name: 'Stop' })
     mocked.getWebAccessStatus.mockResolvedValue({
       ...unavailable,
-      restart_failure: { exit_code: 1, pid: 7, reason: 'run `hermes pm repair`' }
+      restart_failure: { exit_code: 1, pid: 7, reason: 'run `sana pm repair`' }
     })
 
     fireEvent.click(stop)
@@ -417,7 +417,7 @@ describe('WebAccessSettings', () => {
     await waitFor(() => expect($notifications.get()).toHaveLength(1), { timeout: 8000 })
     expect($notifications.get()[0]).toMatchObject({
       kind: 'error',
-      message: expect.stringContaining('run `hermes pm repair`')
+      message: expect.stringContaining('run `sana pm repair`')
     })
   }, 15_000)
 

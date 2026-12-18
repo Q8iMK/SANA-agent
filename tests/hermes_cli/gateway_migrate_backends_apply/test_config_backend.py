@@ -53,7 +53,7 @@ def test_a_non_file_config_backend_is_refused_before_any_change(home, remote, ca
 
 @pytest.mark.parametrize("as_json", [False, True])
 def test_detach_refuses_a_non_file_config_backend_before_spawning(home, remote, capsys, monkeypatch, as_json):
-    """The background run gets only HERMES_HOME and PATH, so it would not see HERMES_CONFIG_BACKEND and would
+    """The background run gets only SANA_HOME and PATH, so it would not see HERMES_CONFIG_BACKEND and would
     migrate the local files: the command the user typed refuses (exit 3) and starts nothing."""
     host = FakeHost(home)
     before = _config_files(home)

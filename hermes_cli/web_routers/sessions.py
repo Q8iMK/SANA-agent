@@ -275,7 +275,7 @@ def _resolve_session_id(store, session_id: str) -> Optional[str]:
             detail=(
                 "Session store is corrupt (database disk image is malformed). "
                 "Sessions cannot be read until it is repaired — run "
-                "`hermes doctor` for diagnosis."),
+                "`sana doctor` for diagnosis."),
         ) from exc
     except StoreReplaced:
         # Same 503 payload as the analytics reads (#110054).
@@ -822,7 +822,7 @@ def _with_tool_call_labels(message: dict) -> dict:
 def _history_profile_home(profile):
     if profile:
         return _cron_profile_home(profile)[1]
-    # An omitted profile reads this process's DB (including custom HERMES_HOME),
+    # An omitted profile reads this process's DB (including custom SANA_HOME),
     # not necessarily the registered default profile used by cron routes.
     from hermes_cli.config import get_hermes_home
 

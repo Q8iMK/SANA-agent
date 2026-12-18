@@ -141,7 +141,7 @@ test('each build gets its own copy key, and a stamp that cannot tell builds apar
   assert.equal(payloadCopyKey(stamp({ source: 'fallback' })), null)
 })
 
-test('cleanup looks for gateway units where `hermes gateway install` writes them', (): void => {
+test('cleanup looks for gateway units where `sana gateway install` writes them', (): void => {
   assert.deepEqual(gatewayUnitDirs({}, '/home/u'), ['/home/u/.config/systemd/user', '/etc/systemd/system'])
   assert.deepEqual(gatewayUnitDirs({ XDG_CONFIG_HOME: '/cfg' }, '/home/u'), [
     '/cfg/systemd/user',
@@ -386,7 +386,7 @@ posix(
     fs.mkdirSync(units, { recursive: true })
     const python: string = path.join(builds['old-unit'], 'agent-payload', 'tools', 'python', 'bin', 'python3')
     fs.writeFileSync(
-      path.join(units, 'hermes-gateway-work.service'),
+      path.join(units, 'sana-gateway-work.service'),
       `[Service]\nExecStart=${python} -m hermes_cli.main gateway run\n`
     )
     fs.writeFileSync(path.join(units, 'other.service'), `[Service]\nExecStart=${path.join(builds.old, 'x')}\n`)
@@ -435,7 +435,7 @@ posix('cleanup reads a unit path the way systemd quoting spells it', async (): P
   )
 
   fs.writeFileSync(
-    path.join(units, 'hermes-gateway.service'),
+    path.join(units, 'sana-gateway.service'),
     `[Service]\nExecStart="${python}" -m hermes_cli.main gateway run\n`
   )
 

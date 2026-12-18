@@ -77,7 +77,7 @@ def test_ssh_cwd_never_names_the_host_subprocess_home(cwd, env_type, expected):
 
 @pytest.fixture
 def image_home(tmp_path, monkeypatch):
-    """The official image: HOME and HERMES_HOME are both the data dir, its ``home`` is the subprocess HOME."""
+    """The official image: HOME and SANA_HOME are both the data dir, its ``home`` is the subprocess HOME."""
     root = os.path.join(os.path.realpath(tmp_path), "data")
     os.makedirs(os.path.join(root, "home"))
     monkeypatch.setattr("hermes_constants.is_container", lambda: True)
@@ -187,7 +187,7 @@ def test_ssh_cwd_rewrites_the_root_under_a_named_profile(image_home, monkeypatch
 
 
 def test_ssh_cwd_keeps_the_hermes_home_on_a_host(image_home, monkeypatch):
-    """Outside a container the SSH target may share the layout (an NFS home holding ~/.hermes)."""
+    """Outside a container the SSH target may share the layout (an NFS home holding ~/.sana)."""
     monkeypatch.setattr("hermes_constants.is_container", lambda: False)
     assert coerce_ssh_remote_cwd(image_home, "ssh") == image_home
 

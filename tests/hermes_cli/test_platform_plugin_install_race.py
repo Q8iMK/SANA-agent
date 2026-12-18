@@ -34,7 +34,7 @@ _STANDIN = textwrap.dedent("""
     import hermes_cli.plugin_catalog as catalog
     from hermes_cli import plugins_cmd
 
-    home, repo, signals = Path(os.environ["HERMES_HOME"]), sys.argv[2], Path(sys.argv[3])
+    home, repo, signals = Path(os.environ["SANA_HOME"]), sys.argv[2], Path(sys.argv[3])
     catalog.fetch_live_catalog = lambda **kwargs: None
     plugins_cmd._scan_on_install_enabled = lambda: False
 
@@ -108,7 +108,7 @@ def test_a_gateway_start_beside_the_default_pass_installs_once_and_reports_no_fa
     (home / "config.yaml").write_text("_config_version: 1\n", encoding="utf-8")
     repo = _plugin_repo(tmp_path)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("HERMES_", "PYTHONPATH"))}
-    env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(Path(lcm.__file__).parents[2]),
+    env.update(HOME=str(tmp_path), SANA_HOME=str(home), PYTHONPATH=str(Path(lcm.__file__).parents[2]),
                HERMES_DISABLE_LAZY_INSTALLS="0")  # both passes install for real (from a local repo)
     args = [str(repo), str(signals)]
     default_pass = subprocess.Popen([sys.executable, "-c", _DEFAULT_PASS, "a", *args], env=env,
@@ -134,7 +134,7 @@ def standin(tmp_path, monkeypatch):
     import hermes_cli.plugin_catalog as catalog
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.delenv("STANDIN_TOKEN", raising=False)
     monkeypatch.setattr(lcm_migrate, "_attempted", set())
@@ -226,7 +226,7 @@ def test_catalog_platform_credentials_install_a_default_entry_and_point_to_any_o
     home = tmp_path / "home"
     home.mkdir()
     (home / ".env").write_text("CHATONE_TOKEN=a\nCHATTWO_TOKEN=b\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(catalog, "load_catalog_live", lambda: entries)
     monkeypatch.setattr(default_plugins, "default_entries", lambda: [e for e in entries if e.default])
@@ -245,7 +245,7 @@ def test_catalog_platform_credentials_install_a_default_entry_and_point_to_any_o
     assert catalog_platforms.recover_in(home, report=said.append) == ["chatone"]
     assert calls == ["chatone"]
     told = [line for line in said if "chattwo" in line]
-    assert len(told) == 1 and "`hermes plugins install chattwo`" in told[0] and "CHATTWO_TOKEN" in told[0]
+    assert len(told) == 1 and "`sana plugins install chattwo`" in told[0] and "CHATTWO_TOKEN" in told[0]
     assert not any("chatthree" in line for line in said)
 
 
@@ -261,7 +261,7 @@ def test_a_catalog_platform_whose_credentials_another_platform_serves_is_not_rep
     (home / ".env").write_text("FEISHU_APP_ID=a\nFEISHU_APP_SECRET=b\nFLUXER_BOT_TOKEN=c\n", encoding="utf-8")
     for name in ("FEISHU_APP_ID", "FEISHU_APP_SECRET", "FLUXER_BOT_TOKEN"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(catalog, "fetch_live_catalog", lambda **kwargs: None)
     names = {entry.name for entry in catalog.load_catalog()}
     assert {"hermes-tag", "fluxer-platform"} <= names  # the real in-tree catalog file
@@ -325,7 +325,7 @@ def test_a_gateway_start_waits_one_bounded_budget_for_another_installer(standin,
     monkeypatch.setattr(default_plugins, "installer_lock", counted_lock)
     held = tmp_path / "held"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("HERMES_", "PYTHONPATH"))}
-    env.update(HERMES_HOME=str(home), PYTHONPATH=str(Path(lcm.__file__).parents[2]))
+    env.update(SANA_HOME=str(home), PYTHONPATH=str(Path(lcm.__file__).parents[2]))
     holder = subprocess.Popen([sys.executable, "-c", _HOLDER, str(held)], env=env)
     try:
         from tests.waiting import wait_until
@@ -358,7 +358,7 @@ def test_catalog_platforms_makes_no_network_fetch_when_lazy_installs_off(tmp_pat
     home.mkdir()
     (home / ".env").write_text("FLUXER_BOT_TOKEN=tok\n", encoding="utf-8")
     monkeypatch.delenv("FLUXER_BOT_TOKEN", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     if gate == "env":
         monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
     else:
@@ -377,7 +377,7 @@ def test_catalog_platforms_makes_no_network_fetch_when_lazy_installs_off(tmp_pat
     notices: list[str] = []
     installed = catalog_platforms.recover_in(home, report=notices.append)
     assert installed == []
-    assert any("fluxer-platform" in msg and "hermes plugins install" in msg for msg in notices), notices
+    assert any("fluxer-platform" in msg and "sana plugins install" in msg for msg in notices), notices
 
 
 # A real default-plugins pass over one platform default (argv: name, signals dir): its install holds until
@@ -417,7 +417,7 @@ def _start_busy_installer(tmp_path, home, name, *, default_pass):
     signals = tmp_path / "signals"
     signals.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith(("HERMES_", "PYTHONPATH"))}
-    env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(Path(lcm.__file__).parents[2]),
+    env.update(HOME=str(tmp_path), SANA_HOME=str(home), PYTHONPATH=str(Path(lcm.__file__).parents[2]),
                HERMES_DISABLE_LAZY_INSTALLS="0")
     argv = ([sys.executable, "-c", _BACKGROUND_DEFAULT, name, str(signals)] if default_pass
             else [sys.executable, "-c", _HOLDER, str(signals / "installing")])

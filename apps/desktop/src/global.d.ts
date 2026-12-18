@@ -117,7 +117,7 @@ declare global {
         sessionId: string,
         opts?: { connectionId?: null | string; profile?: null | string; watch?: boolean }
       ) => Promise<{ ok: boolean; error?: string }>
-      // Resume this session in the user's own terminal emulator (`hermes --tui
+      // Resume this session in the user's own terminal emulator (`sana --tui
       // --resume <id>`) — the external terminal, not the in-app pane.
       openSessionInTerminal?: (
         sessionId: string,
@@ -284,7 +284,7 @@ declare global {
         // Drain/update/restore one Desktop-managed SSH install. External URL
         // and cloud sources are refused without touching their processes.
         updateManaged?: (id: string) => Promise<DesktopManagedConnectionUpdateResult>
-        // Fan out `hermes update` to every eligible registered connection;
+        // Fan out `sana update` to every eligible registered connection;
         // cloud entries are skipped (platform-managed), each row independent.
         // excludeIds skips connections the caller updates through another
         // path (the everything-update flow's active backend + local client);
@@ -347,7 +347,7 @@ declare global {
         importConnections?: (record: Record<string, string>) => Promise<void>
         rememberConnection?: (connectionId: string, profile: string) => Promise<void>
         // Persists the desktop's profile choice and relaunches the local
-        // backend under the new HERMES_HOME (reloads the window). Pass null to
+        // backend under the new SANA_HOME (reloads the window). Pass null to
         // clear the preference.
         set: (name: string | null) => Promise<DesktopActiveProfile>
         // Browser host only: stream a profile archive from the gateway and trigger a browser download.
@@ -614,7 +614,7 @@ declare global {
       revealPath?: (path: string) => Promise<boolean>
       // Open a DIRECTORY (created if missing) in the OS file manager.
       openDir?: (path: string) => Promise<{ ok: boolean; error?: string }>
-      // Local Desktop runtime-plugin root (<HERMES_HOME>/desktop-plugins),
+      // Local Desktop runtime-plugin root (<SANA_HOME>/desktop-plugins),
       // resolved by Electron independently of the connected backend (#66899).
       // Created on demand; returns the normalized absolute path.
       desktopPluginsRoot?: () => Promise<string>
@@ -630,10 +630,10 @@ declare global {
         published: string[]
         refused: { name: string; profile?: string; reason: string }[]
       }>
-      /** LOCAL `<HERMES_HOME>/logs` of `profile` (default: the active Desktop
+      /** LOCAL `<SANA_HOME>/logs` of `profile` (default: the active Desktop
        *  profile) — error card "Open Logs". */
       logsRoot?: (profile?: string) => Promise<string>
-      // Local AGENT-plugin root (<HERMES_HOME>/plugins), same Electron-local
+      // Local AGENT-plugin root (<SANA_HOME>/plugins), same Electron-local
       // resolution. The disk door also scans it for `<name>/desktop/plugin.js`
       // so one agent-plugin package can ship a desktop UI half. Optional:
       // older Electron shells predate it — the scanner then skips this root.
@@ -986,7 +986,7 @@ export interface DesktopVersionInfo {
   appVersion: string
   /** The active connection's backend runtime version ('' when unreachable). */
   backendVersion?: string
-  /** This machine's install: the stamp for packages, `hermes --version` for source installs. */
+  /** This machine's install: the stamp for packages, `sana --version` for source installs. */
   clientVersion?: string
   /** Fixed release identity. Commit builds have no update channel. */
   channel?: string | null
@@ -1021,7 +1021,7 @@ export interface DesktopVersionInfo {
    *  desktop first-launch bootstrap) created it, a manual clone did not. */
   installedByScript?: boolean
   /** sha16 of the canonical install-root path — the per-install channel key and
-   *  the shape `hermes update --install-id` prints. */
+   *  the shape `sana update --install-id` prints. */
   installId?: string
   /** What this build carries (embedded / light / external) and where an
    *  external backend resolved from. Bundled artifacts run their payload; light
@@ -1040,7 +1040,7 @@ export interface DesktopVersionInfo {
  *  location it resolved from, when there is one. */
 export type RuntimeSource =
   | { type: 'hermes-root'; root: string } // HERMES_DESKTOP_HERMES_ROOT — explicit developer override
-  | { type: 'git'; root: string } // checkout at a managed install root, $HERMES_HOME/hermes-agent
+  | { type: 'git'; root: string } // checkout at a managed install root, $SANA_HOME/hermes-agent
   | { type: 'source'; root: string } // a git checkout anywhere else
   | { type: 'docker'; root: string | null } // sealed tree stewarded by Docker
   | { type: 'nix'; root: string | null } // sealed tree stewarded by Nix
@@ -1150,7 +1150,7 @@ export interface DesktopUpdateStatus {
   aheadOfRelease?: boolean | null
   /** Source stable: the checkout already contains the release, so installing it moves back. */
   rollback?: boolean
-  /** Source stable: `hermes update` would refuse the release (it predates the gateway runtime these
+  /** Source stable: `sana update` would refuse the release (it predates the gateway runtime these
    *  session stores use), so it is held instead of offered. */
   held?: 'downgrade'
   targetSha?: string
@@ -1174,7 +1174,7 @@ export interface DesktopUpdateApplyResult {
   message?: string
 
   /** True when no staged updater exists (CLI install) and the user should run
-   *  `hermes update` themselves. `command` is the exact line to run. */
+   *  `sana update` themselves. `command` is the exact line to run. */
   manual?: boolean
   command?: string
   hermesRoot?: string

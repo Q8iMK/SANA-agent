@@ -67,7 +67,7 @@ def env(tmp_path, monkeypatch):
     export_tmp = tmp_path / "export-tmp"
     export_tmp.mkdir()
 
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setattr(profiles_mod, "_get_default_hermes_home", lambda: hermes_home)
     monkeypatch.setattr("hermes_constants.get_default_hermes_root", lambda *a, **kw: hermes_home)
     monkeypatch.setattr(tempfile, "tempdir", str(export_tmp))

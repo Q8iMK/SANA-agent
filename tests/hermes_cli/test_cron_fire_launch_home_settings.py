@@ -56,7 +56,7 @@ def _mint(priv: str) -> str:
 @pytest.fixture
 def homes(rsa_keys):
     _, pub = rsa_keys
-    root = Path(os.environ["HERMES_HOME"])
+    root = Path(os.environ["SANA_HOME"])
     root.mkdir(parents=True, exist_ok=True)
     (root / "config.yaml").write_text(json.dumps({
         "cron": {"provider": "chronos", "chronos": {

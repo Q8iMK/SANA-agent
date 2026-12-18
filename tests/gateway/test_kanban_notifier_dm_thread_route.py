@@ -39,8 +39,8 @@ class RecordingAdapter:
 
 def setup_runner(tmp_path, monkeypatch, routes):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = tmp_path / ".sana"
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_KANBAN_DB", str(home / "kanban.db"))
     for name in ("household-coordinator",):
         profile = home / "profiles" / name

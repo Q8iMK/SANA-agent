@@ -22,7 +22,7 @@ from hermes_cli.model_switch import ModelSwitchResult
 
 @pytest.fixture(autouse=True)
 def model_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     path = tmp_path / "config.yaml"
     path.write_text(
         "model:\n  default: old-model\n  provider: copilot\n"

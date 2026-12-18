@@ -25,7 +25,7 @@ def main():
         ):
             os.environ.pop(key, None)
     with tempfile.TemporaryDirectory(prefix="cron-diagnostics-") as home:
-        os.environ.update(HOME=home, HERMES_HOME=home)
+        os.environ.update(HOME=home, SANA_HOME=home)
         sys.path.insert(0, str(checkout))
         from cron import jobs, scheduler
         from hermes_cli.cli_cron_lines import cron_list_lines

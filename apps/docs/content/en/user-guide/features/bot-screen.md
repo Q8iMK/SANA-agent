@@ -7,7 +7,7 @@ sidebar_position: 17
 
 On a headless Linux machine (a server, a cloud VM, Hermes Cloud) each agent
 gets its **own desktop**: an Xfce screen the agent's `computer_use` and headed
-browser act on, streamed live into Hermes Desktop. Watch what the agent does,
+browser act on, streamed live into SANA Desktop. Watch what the agent does,
 **take over** when it hits a login, 2FA prompt, CAPTCHA or payment step, then
 **hand control back** and let it continue with the session you just signed in
 to. The agent keeps working after you close the app or turn off your laptop; the
@@ -46,8 +46,8 @@ reverse proxy's access log may record an already-spent ticket.
 - The machine runs Linux. macOS and Windows hosts already have a real
   display; the pane is not offered there.
 - TigerVNC's `Xvnc` and the Xfce core components are installed on the host.
-  Nothing installs them silently: `hermes update` and fresh installs leave every
-  machine as it is. When they are missing the Screen pane in Hermes Desktop shows
+  Nothing installs them silently: `sana update` and fresh installs leave every
+  machine as it is. When they are missing the Screen pane in SANA Desktop shows
   **Install on host** — one click runs the package manager on the machine
   (it asks for that host's sudo password in a masked card; the password goes to
   that host only and is never stored) and streams the log. When Hermes itself
@@ -55,7 +55,7 @@ reverse proxy's access log may record an already-spent ticket.
   manager directly, with no sudo and no password card. When it is not root and
   the host has no `sudo` at all, the pane and the CLI print the exact install
   command for you to run on the host instead of showing a card. The official
-  Docker image (`nousresearch/hermes-agent`, which also powers Hermes Cloud) is
+  Docker image (`Q8iMK/SANA-agent`, which also powers Hermes Cloud) is
   that second case: the gateway runs as an unprivileged user and the image has no
   `sudo`, so the pane shows the `apt-get` line and an operator runs it once as
   root in the container (`docker exec -u 0 <container> apt-get install -y …`).
@@ -131,7 +131,7 @@ screen is started.
 
 ## Using it
 
-Every agent's computer is one click away in three places of Hermes Desktop:
+Every agent's computer is one click away in three places of SANA Desktop:
 
 - **Agents → an agent → Scheduled Jobs**: the agent's screen is the hero at the very
   top of the pane, above the title and the routines: a live preview of the
@@ -188,9 +188,9 @@ controller drops back to watching.
 
 While the screen runs, the agent's browser tool and the dock's **Browser** icon are
 the same browser: the Chromium `browser_exec` drives, with one persistent
-user-data-dir per agent (`<HERMES_HOME>/bot-desktop/browser-profile`; set
+user-data-dir per agent (`<SANA_HOME>/bot-desktop/browser-profile`; set
 `browser.user_data_dir` to pin your own — `~` expands, and a relative path such
-as `pin` resolves against that agent's `HERMES_HOME`, i.e. `<HERMES_HOME>/pin`).
+as `pin` resolves against that agent's `SANA_HOME`, i.e. `<SANA_HOME>/pin`).
 Click Browser during a takeover and you
 are in the agent's own windows and cookie jar; what you sign in to is what the agent
 uses afterwards and in every later session, until the site expires the login.
@@ -198,7 +198,7 @@ Set `browser.headed: true` so the agent's own browsing is visible on the screen 
 
 The dock is seeded **once**, the first time the screen starts for an agent.
 The guard is the panel layout file
-`<HERMES_HOME>/bot-desktop/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`:
+`<SANA_HOME>/bot-desktop/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml`:
 while it exists the launcher leaves the panel alone, so changing
 `browser.executable_path` or `browser.user_data_dir` and restarting the
 screen does not re-pin the Browser icon. Delete that file and the dock is
@@ -232,7 +232,7 @@ hermes computer-use screen start           # start this profile's screen
 hermes computer-use screen stop            # stop it; refuses while a human holds control
 hermes computer-use screen stop --force    # ...unless you say so (also frees a stuck lease)
 hermes computer-use screen install [-y]    # apt/dnf/pacman the packages
-hermes -p research computer-use screen start   # another bot's screen
+sana -p research computer-use screen start   # another bot's screen
 ```
 
 ## Where the screen runs
@@ -306,14 +306,14 @@ kept, not replaced: when `docker_image` is unset and a persisted container runs
 another image (the old default, `nikolaik/python-nodejs:python3.11-nodejs20`),
 the terminal keeps using that container and you decide the switch. The
 interactive CLI asks once at startup; the Screen pane shows the same choice
-with **Switch image** / **Keep current image**; `hermes config set
+with **Switch image** / **Keep current image**; `sana config set
 terminal.docker_image nousresearch/hermes-sandbox:desktop` is the same answer
 from any shell. Either answer writes `terminal.docker_image`, and a written
 image is a decision: the container is recreated on the next terminal call only
 when you chose the new image, and only once the new image has been pulled (a
 private or misspelled tag, or a registry outage, keeps your current container
 running instead of leaving you with nothing). What a switch means: files under `/root` and
-`/workspace` stay (they are host directories under `~/.hermes/sandboxes/`),
+`/workspace` stay (they are host directories under `~/.sana/sandboxes/`),
 packages installed inside the container with `apt`/`pip`/`npm -g` are
 reinstalled on demand, and Python 3.11 virtualenvs need a rebuild on 3.13.
 Gateways and cron never decide; they keep the sandbox and log the notice.
@@ -327,8 +327,8 @@ sandbox).
 
 Runtime state inside the sandbox (X socket, cookie, launcher log) lives under
 `<sandbox tmp>/hermes-bot-desktop/<profile>/`; the host keeps only a marker under
-`<HERMES_HOME>/bot-desktop/`. The browser profile (logins, cookies) lives in the
-desktop user's home inside the sandbox, `~/.hermes/bot-desktop/browser-profile`,
+`<SANA_HOME>/bot-desktop/`. The browser profile (logins, cookies) lives in the
+desktop user's home inside the sandbox, `~/.sana/bot-desktop/browser-profile`,
 shared by the agent's browser and the dock's **Browser** icon. It follows the
 container's own persistence: kept across stops and restarts of a persisted
 container, gone with an ephemeral one or when you approve an image switch (the
@@ -356,7 +356,7 @@ flag to `true` for a headless host that should bring its screen up the first
 time the agent calls `computer_use` or opens a headed browser (`browser.headed:
 true`) and no display is available.
 
-State lives under `<HERMES_HOME>/bot-desktop/` per agent (RFB Unix socket,
+State lives under `<SANA_HOME>/bot-desktop/` per agent (RFB Unix socket,
 Xauthority, launcher log, per-agent xfconf).
 
 ## How it works
@@ -369,7 +369,7 @@ Xauthority, launcher log, per-agent xfconf).
 - **Xfce** starts component-wise (`xfsettingsd`, `xfwm4 --compositor=off`,
   `xfdesktop`, `xfce4-panel`) under a private D-Bus session, without
   `xfce4-session`, so nothing tries to lock the screen or reach `logind`.
-- **Hermes Desktop** bundles noVNC. It asks the gateway for a single-use ticket
+- **SANA Desktop** bundles noVNC. It asks the gateway for a single-use ticket
   (`display.observe`) over its normal authenticated connection and opens a
   sibling WebSocket to `/api/display/ws`; the gateway splices the RFB stream
   through. Nothing new is exposed; the pane works over local, SSH, URL+token
@@ -377,7 +377,7 @@ Xauthority, launcher log, per-agent xfconf).
 - **Control lease.** The gateway drops keyboard, pointer and clipboard messages
   from any viewer that does not hold the lease, at the RFB byte level; noVNC's
   view-only flag is only the UI hint. The same lease gates `computer_use` and
-  the browser tools. It is a file under `<HERMES_HOME>/bot-desktop/`: no file
+  the browser tools. It is a file under `<SANA_HOME>/bot-desktop/`: no file
   means the agent holds control (a fresh agent); a file that exists but cannot
   be read or parsed fails closed — the agent is treated as locked out until the
   next successful hand-off rewrites it. Xvnc never pushes the screen's clipboard
@@ -391,8 +391,8 @@ Xauthority, launcher log, per-agent xfconf).
 
 - **"Screen packages missing"** — click **Install on host** in the pane, or run
   the printed install line on the agent's machine (not on the computer running
-  Hermes Desktop). The pane refuses a second install while one is running.
-- **Screen starts then stops** — read `<HERMES_HOME>/bot-desktop/launcher.log`.
+  SANA Desktop). The pane refuses a second install while one is running.
+- **Screen starts then stops** — read `<SANA_HOME>/bot-desktop/launcher.log`.
 - **Typing produces wrong characters during a takeover** — the screen runs a
   US keymap so RFB keysyms and cua-driver agree, and noVNC sends raw keycodes
   (QEMU extended key events) once Xvnc offers them, so on a non-US physical

@@ -433,7 +433,7 @@ describe('PortalAgentProjects (HADESK-230)', () => {
         created_at: 100,
         folders: [{ is_primary: true, path: '/srv/cutover' }],
         id: 'p_cutover',
-        name: 'hermes-gateway-cutover',
+        name: 'sana-gateway-cutover',
         primary_path: '/srv/cutover'
       }
     ])
@@ -454,7 +454,7 @@ describe('PortalAgentProjects (HADESK-230)', () => {
   })
 
   it('fetches a collapsed project again on open after a sync found new members, also after a failed refresh', async () => {
-    const project = { id: 'p_cutover', name: 'hermes-gateway-cutover' }
+    const project = { id: 'p_cutover', name: 'sana-gateway-cutover' }
     mergeBackendPortalProjects(remoteOwner, [project])
     // Fetched while open earlier, then a refresh failed; the project is collapsed now.
     setPortalProjectSessionsLoaded(remoteOwner, 'p_cutover', [], [], 0)
@@ -919,13 +919,13 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
     makeSessionInfo({ cwd, id, last_active: 100, message_count: 1, started_at: 100, title })
 
   function seedProject(groups: readonly SidebarSessionGroup[], owner = localOwner): string {
-    const created = createPortalProject(owner, 'Hermes Agent')!
+    const created = createPortalProject(owner, 'SANA Agent')!
     const count = groups.reduce((n, group) => n + group.sessions.length, 0)
 
     setPortalProjectTrees(owner, [
       {
         id: created.project.id,
-        label: 'Hermes Agent',
+        label: 'SANA Agent',
         path: projectPath,
         repos: [
           { groups: [...groups], id: projectPath, label: 'hermes-agent', path: projectPath, sessionCount: count }
@@ -1095,7 +1095,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
     $projectTree.set([
       {
         id: projectId,
-        label: 'Hermes Agent',
+        label: 'SANA Agent',
         path: projectPath,
         repos: [
           {
@@ -1124,7 +1124,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
   it('carries hydrated lane rows into a fresh projects.tree lane structure', () => {
     const main = chat('main-chat', 'Main work', projectPath)
     const feature = chat('feature-chat', 'Feature work', projectPath)
-    const created = createPortalProject(localOwner, 'Hermes Agent')!
+    const created = createPortalProject(localOwner, 'SANA Agent')!
     const projectId = created.project.id
     const count = 2
 
@@ -1134,7 +1134,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
       [
         {
           id: projectId,
-          label: 'Hermes Agent',
+          label: 'SANA Agent',
           path: projectPath,
           repos: [
             {
@@ -1159,7 +1159,7 @@ describe('PortalAgentProjects worktree branch tags (HADESK-531)', () => {
     setPortalProjectTrees(localOwner, [
       {
         id: projectId,
-        label: 'Hermes Agent',
+        label: 'SANA Agent',
         path: projectPath,
         repos: [
           {

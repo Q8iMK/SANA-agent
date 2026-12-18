@@ -187,7 +187,7 @@ export function verifyLinuxMetadata(desktopText, stamp, { commit, tag = '', chan
   if (entry.StartupWMClass !== expected.appId) throw new Error('Desktop StartupWMClass disagrees with product identity')
   if (entry['X-AppImage-Version'] !== version) throw new Error('X-AppImage-Version disagrees with stamp/tag')
   if (!/^AppRun(?:\s|$)/.test(entry.Exec || '')) throw new Error('Desktop Exec does not invoke AppRun')
-  const hermesCommand = stamp?.runtime?.commands?.hermes
+  const hermesCommand = stamp?.runtime?.commands?.sana
   if (typeof hermesCommand !== 'string' || !hermesCommand || hermesCommand.startsWith('/')
       || hermesCommand.split('/').includes('..')) {
     throw new Error('Invalid stamp.runtime.commands.hermes')

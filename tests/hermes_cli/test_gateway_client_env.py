@@ -75,7 +75,7 @@ def test_classic_cli_new_sends_this_shells_client_env(monkeypatch):
 def test_client_env_policy_reads_the_profiles_extra_names(monkeypatch, tmp_path):
     from hermes_cli.gateway_chat import client_env_policy
     _shell(monkeypatch)
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     (tmp_path / 'config.yaml').write_text('terminal: {client_env_passthrough: [MY_TOOLCHAIN_HOME]}\n')
     monkeypatch.setenv('MY_TOOLCHAIN_HOME', '/opt/tc')
     assert client_env_policy(['source']) == {}
@@ -92,7 +92,7 @@ def test_client_env_policy_reads_the_effective_config_and_bypass_reads_none(monk
     home, managed = tmp_path / 'home', tmp_path / 'managed'
     home.mkdir()
     managed.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     monkeypatch.setenv('HERMES_MANAGED_DIR', str(managed))
     (managed / 'config.yaml').write_text('terminal: {client_env_passthrough: [GEM_HOME]}\n')
     monkeypatch.setenv('GEM_HOME', '/gems')

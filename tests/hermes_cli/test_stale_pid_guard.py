@@ -175,7 +175,7 @@ def test_stop_only_targets_the_invoking_hermes_home(monkeypatch):
     """An argv match from another profile is never a ``--stop`` target."""
     own_home = "/tmp/hermes-own"
     foreign_home = "/tmp/hermes-foreign"
-    monkeypatch.setenv("HERMES_HOME", own_home)
+    monkeypatch.setenv("SANA_HOME", own_home)
 
     with mock.patch.object(
         dashboard_procs, "_scan_dashboard_processes",
@@ -200,9 +200,9 @@ def test_stop_only_targets_the_invoking_hermes_home(monkeypatch):
 class TestHermesHomeForPid:
     """Tri-state owner resolution: a readable environment always names a home."""
 
-    @pytest.mark.platforms("posix")  # POSIX default home is $HOME/.hermes
+    @pytest.mark.platforms("posix")  # POSIX default home is $HOME/.sana
     def test_readable_env_without_var_resolves_to_that_process_default_home(self, monkeypatch, tmp_path):
-        """The common install shape exports no HERMES_HOME: the backend lives in its user's
+        """The common install shape exports no SANA_HOME: the backend lives in its user's
         platform default home, and a default-home ``--stop`` must still find it (#113978)."""
         home = str(tmp_path / "alice")
         monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: {"HOME": home})
@@ -210,17 +210,17 @@ class TestHermesHomeForPid:
         monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid",
                             lambda pid: ["hermes", "--profile", "work", "serve"] if pid == 2 else ["hermes", "serve"])
 
-        assert dashboard_procs._hermes_home_for_pid(1) == f"{home}/.hermes"
+        assert dashboard_procs._hermes_home_for_pid(1) == f"{home}/.sana"
         # ``-p``/``--profile`` is applied to os.environ after exec, invisible in /proc environ.
-        assert dashboard_procs._hermes_home_for_pid(2) == f"{home}/.hermes/profiles/work"
-        assert dashboard_procs._pids_owned_by_hermes_home([1, 2], f"{home}/.hermes") == [1]
+        assert dashboard_procs._hermes_home_for_pid(2) == f"{home}/.sana/profiles/work"
+        assert dashboard_procs._pids_owned_by_hermes_home([1, 2], f"{home}/.sana") == [1]
 
     # REGRESSION (#116906): a systemd/launchd unit with a scrubbed environment exports no HOME.
     # The target resolves its own default home from the password database, so attributing it to
-    # the INSPECTING process's home named another user's directory — and `hermes update` /
+    # the INSPECTING process's home named another user's directory — and `sana update` /
     # `--stop` then acted on the wrong profile root.
     def _posix_scrubbed_unit(self, monkeypatch, tmp_path, passwd_home):
-        """A unit whose environment carries neither HOME nor HERMES_HOME, on the POSIX branch."""
+        """A unit whose environment carries neither HOME nor SANA_HOME, on the POSIX branch."""
         monkeypatch.setattr(dashboard_procs.sys, "platform", "linux")
         monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: {})
         monkeypatch.setattr(dashboard_procs, "_pid_passwd_home", lambda pid: passwd_home)
@@ -232,21 +232,21 @@ class TestHermesHomeForPid:
         service_home = tmp_path / "hermes-service"
         self._posix_scrubbed_unit(monkeypatch, tmp_path, str(service_home))
 
-        assert Path(dashboard_procs._hermes_home_for_pid(1)) == service_home / ".hermes"
+        assert Path(dashboard_procs._hermes_home_for_pid(1)) == service_home / ".sana"
 
     def test_unreadable_passwd_entry_keeps_the_existing_fallback(self, monkeypatch, tmp_path):
         """No owner, no entry: the previous behaviour stands rather than resolving to nothing."""
         self._posix_scrubbed_unit(monkeypatch, tmp_path, None)
 
-        assert Path(dashboard_procs._hermes_home_for_pid(1)) == tmp_path / "inspecting-user" / ".hermes"
+        assert Path(dashboard_procs._hermes_home_for_pid(1)) == tmp_path / "inspecting-user" / ".sana"
 
     def test_root_shaped_hermes_home_follows_the_flag_and_the_sticky_active_profile(self, monkeypatch, tmp_path):
-        """Mirror ``_apply_profile_override``: an exported root ``HERMES_HOME`` is the root, not the
-        home — ``-p work`` and ``hermes profile use work`` both land in ``<root>/profiles/work``."""
-        root = tmp_path / ".hermes"
+        """Mirror ``_apply_profile_override``: an exported root ``SANA_HOME`` is the root, not the
+        home — ``-p work`` and ``sana profile use work`` both land in ``<root>/profiles/work``."""
+        root = tmp_path / ".sana"
         root.mkdir()
         monkeypatch.setattr(dashboard_procs, "_pid_environ",
-                            lambda pid: {"HOME": str(tmp_path), "HERMES_HOME": str(root)})
+                            lambda pid: {"HOME": str(tmp_path), "SANA_HOME": str(root)})
         from hermes_cli import main_dashboard
         monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid",
                             lambda pid: ["hermes", "-p", "work", "serve"] if pid == 2 else ["hermes", "serve"])
@@ -255,9 +255,9 @@ class TestHermesHomeForPid:
         assert dashboard_procs._hermes_home_for_pid(1) == str(root)  # no flag, no active_profile
         (root / "active_profile").write_text("work", encoding="utf-8")
         assert dashboard_procs._hermes_home_for_pid(1) == str(root / "profiles" / "work")
-        # A profile-shaped HERMES_HOME without a flag is the home itself (root = its grandparent).
+        # A profile-shaped SANA_HOME without a flag is the home itself (root = its grandparent).
         monkeypatch.setattr(dashboard_procs, "_pid_environ",
-                            lambda pid: {"HERMES_HOME": str(root / "profiles" / "ops")})
+                            lambda pid: {"SANA_HOME": str(root / "profiles" / "ops")})
         assert dashboard_procs._hermes_home_for_pid(1) == str(root / "profiles" / "ops")
 
     def test_profile_home_spelled_with_dotdot_is_the_home_itself(self, monkeypatch, tmp_path):
@@ -271,7 +271,7 @@ class TestHermesHomeForPid:
         (root / "active_profile").write_text("coder", encoding="utf-8")
         spelled = f"{root}/profiles/x/../w"
         monkeypatch.setattr(dashboard_procs, "_pid_environ",
-                            lambda pid: {"HOME": str(tmp_path), "HERMES_HOME": spelled})
+                            lambda pid: {"HOME": str(tmp_path), "SANA_HOME": spelled})
         from hermes_cli import main_dashboard
         monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid", lambda pid: ["hermes", "serve"])
 
@@ -280,4 +280,4 @@ class TestHermesHomeForPid:
     def test_unreadable_env_is_none_and_spared(self, monkeypatch):
         monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: None)
         assert dashboard_procs._hermes_home_for_pid(7) is None
-        assert dashboard_procs._pids_owned_by_hermes_home([7], "/home/alice/.hermes") == []
+        assert dashboard_procs._pids_owned_by_hermes_home([7], "/home/alice/.sana") == []

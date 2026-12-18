@@ -1,7 +1,7 @@
 ---
 sidebar_position: 16
 title: "Manage Hermes Cloud with MCP"
-description: "Connect Hermes Agent to the Nous Portal MCP server so your local agent can list, start, stop, and manage your Hermes Cloud instances conversationally"
+description: "Connect SANA Agent to the Nous Portal MCP server so your local agent can list, start, stop, and manage your Hermes Cloud instances conversationally"
 ---
 
 # Manage Hermes Cloud with MCP
@@ -10,7 +10,7 @@ Python dependency commands on this page use a
 [PM-prepared source checkout](../reference/package-management.md#developer-workflow).
 After a dependency change, reactivate the checkout and restart Hermes.
 
-[Hermes Cloud](https://portal.nousresearch.com/cloud) runs hosted Hermes Agent instances for you. Normally you manage them from the `/agents` page in the [Nous Portal](../integrations/nous-portal.md). This guide connects your **local** Hermes Agent to the Portal's MCP server so you can manage those cloud instances by just asking — "list my cloud agents", "restart the stopped one", "what's it costing me" — without leaving your terminal.
+[Hermes Cloud](https://portal.nousresearch.com/cloud) runs hosted SANA Agent instances for you. Normally you manage them from the `/agents` page in the [Nous Portal](../integrations/nous-portal.md). This guide connects your **local** SANA Agent to the Portal's MCP server so you can manage those cloud instances by just asking — "list my cloud agents", "restart the stopped one", "what's it costing me" — without leaving your terminal.
 
 It's a standard [MCP](../user-guide/features/mcp.md) server hosted by Nous Research, gated by the same OAuth login you already use for the Portal. Once connected, Hermes gets two tools it can call on your behalf.
 
@@ -36,7 +36,7 @@ Every call runs against **your** org with your Portal identity, and membership i
 - MCP support installed. If you used the standard install script it's already there; otherwise:
 
   ```bash
-  cd ~/.hermes/hermes-agent
+  cd ~/.sana/hermes-agent
   python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
   ```
 
@@ -53,7 +53,7 @@ hermes mcp add --url https://portal.nousresearch.com/mcp --auth oauth hermes-clo
 1. Discovers the server's OAuth endpoints automatically (RFC 9728 / 8414 metadata).
 2. Registers itself as a client (RFC 7591 Dynamic Client Registration) — no secret to copy.
 3. Opens your browser to the Portal to sign in and authorize.
-4. Stores the resulting token under `~/.hermes/mcp-tokens/` and reuses it (refresh is automatic).
+4. Stores the resulting token under `~/.sana/mcp-tokens/` and reuses it (refresh is automatic).
 
 ### Choosing an organization
 
@@ -70,7 +70,7 @@ hermes mcp test hermes-cloud
 Then start (or reload) a session:
 
 ```bash
-hermes chat
+sana chat
 ```
 
 ```text
@@ -107,7 +107,7 @@ Hermes reports what each tool returned — the instance list, the new status, th
 
 ## Configuration
 
-After `hermes mcp add`, the server lives in `~/.hermes/config.yaml`:
+After `hermes mcp add`, the server lives in `~/.sana/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -116,7 +116,7 @@ mcp_servers:
     auth: oauth
 ```
 
-No credentials go in `config.yaml` — the OAuth token is kept separately under `~/.hermes/mcp-tokens/`, the same way the Portal refresh token stays out of your config.
+No credentials go in `config.yaml` — the OAuth token is kept separately under `~/.sana/mcp-tokens/`, the same way the Portal refresh token stays out of your config.
 
 ### Limiting the tool surface
 
@@ -145,7 +145,7 @@ The stored client registration no longer matches the server (for example, you co
 
 ```bash
 hermes mcp remove hermes-cloud
-rm -f ~/.hermes/mcp-tokens/hermes-cloud.*
+rm -f ~/.sana/mcp-tokens/hermes-cloud.*
 hermes mcp add --url https://portal.nousresearch.com/mcp --auth oauth hermes-cloud
 ```
 

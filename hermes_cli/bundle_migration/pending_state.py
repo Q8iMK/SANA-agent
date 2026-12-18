@@ -1,4 +1,4 @@
-"""Per-HERMES_HOME migration locking and durable pending-service retry state."""
+"""Per-SANA_HOME migration locking and durable pending-service retry state."""
 
 from __future__ import annotations
 

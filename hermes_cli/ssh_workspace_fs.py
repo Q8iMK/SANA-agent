@@ -416,7 +416,7 @@ cfg = json.loads(sys.stdin.read())
 src = cfg["source"]
 dst = cfg["destination"]
 home = os.path.realpath(cfg["remote_home"] or os.path.expanduser("~"))
-hermes_root = os.path.join(home, ".hermes")
+hermes_root = os.path.join(home, ".sana")
 casefold_fs = sys.platform == "darwin"
 sfiles = set(cfg["sensitive_files"])
 sseqs = [tuple(s) for s in cfg["sensitive_dir_seqs"]]

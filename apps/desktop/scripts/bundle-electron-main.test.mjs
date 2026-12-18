@@ -47,7 +47,7 @@ beforeAll(async () => {
       }
       names.delete('')
       return [...names].map(name => name === 'app'
-        ? 'export const app = { exit: code => { if (process.env.HERMES_TEST_PRINT_MAIN_REACHED) console.log(JSON.stringify({ reachedMain: true, code })); process.exit(code) }, getPath: () => process.env.HERMES_HOME || "/tmp", setPath: () => {}, setName: () => {}, requestSingleInstanceLock: () => false }'
+        ? 'export const app = { exit: code => { if (process.env.HERMES_TEST_PRINT_MAIN_REACHED) console.log(JSON.stringify({ reachedMain: true, code })); process.exit(code) }, getPath: () => process.env.SANA_HOME || "/tmp", setPath: () => {}, setName: () => {}, requestSingleInstanceLock: () => false }'
         : 'export const ' + name + ' = {}').join('\\n') + '\\nexport default {}'
     }
     const externals = new Set(['electron', 'node-pty', 'get-windows'])
@@ -76,7 +76,7 @@ function launch(env, config, extraEnv = {}) {
     encoding: 'utf8',
     env: {
       PATH: process.env.PATH,
-      HERMES_HOME: home,
+      SANA_HOME: home,
       NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`,
       ...env,
       ...extraEnv
@@ -119,14 +119,14 @@ test('the bundled entry reads desktop.electron_flags through a suffixed home', (
 
   expect(
     launch({ XDG_SESSION_TYPE: 'wayland', WAYLAND_DISPLAY: 'wayland-0', DISPLAY: ':0' }, undefined, {
-      HERMES_DATA_DIR_SUFFIX: '-canary',
-      HERMES_HOME: '',
+      SANA_DATA_DIR_SUFFIX: '-canary',
+      SANA_HOME: '',
       HOME: home
     })
   ).toEqual({ relaunched: ['.', '--ozone-platform=x11'] })
 })
 
-test('the bundled entry reads desktop.electron_flags from the parent of a profiles/-rooted HERMES_HOME', () => {
+test('the bundled entry reads desktop.electron_flags from the parent of a profiles/-rooted SANA_HOME', () => {
   const config = 'desktop:\n  electron_flags:\n    - --ozone-platform=x11\n'
   const home = mkdtempSync(join(root, 'profiles-home-'))
   mkdirSync(home, { recursive: true })
@@ -134,7 +134,7 @@ test('the bundled entry reads desktop.electron_flags from the parent of a profil
 
   expect(
     launch({ XDG_SESSION_TYPE: 'wayland', WAYLAND_DISPLAY: 'wayland-0', DISPLAY: ':0' }, undefined, {
-      HERMES_HOME: join(home, 'profiles', 'alpha')
+      SANA_HOME: join(home, 'profiles', 'alpha')
     })
   ).toEqual({ relaunched: ['.', '--ozone-platform=x11'] })
 })
@@ -154,7 +154,7 @@ test('the bundled entry splits main/lazy chunks at dist/ depth, emits compact de
   // ../product-identity.cjs relative to import.meta.url, which requires dist/ depth.
   writeFileSync(
     join(root, 'product-identity.cjs'),
-    'module.exports = { appId: "com.nousresearch.hermes", appNamePascal: "Hermes", artifactNamePascal: "Hermes", displayName: "Hermes", token: null }\n'
+    'module.exports = { appId: "com.q8imk.sana", appNamePascal: "Hermes", artifactNamePascal: "Hermes", displayName: "Hermes", token: null }\n'
   )
   expect(launch({}, undefined, { HERMES_TEST_PRINT_MAIN_REACHED: '1' })).toEqual({ reachedMain: true, code: 0 })
 })

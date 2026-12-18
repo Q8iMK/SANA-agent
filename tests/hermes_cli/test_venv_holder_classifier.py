@@ -27,12 +27,12 @@ class TestHolderSubcommand:
             # -c consumes ONE value token; later bare tokens are (harmless,
             # unhinted) subcommand candidates — pin that shape honestly
             (r"python -m hermes_cli.main -c mysession serve", "serve"),
-            (r"C:\bin\hermes.exe dashboard", "dashboard"),
+            (r"C:\bin\sana.exe dashboard", "dashboard"),
             # `dashboard password` sets the sign-in and exits: not a dashboard server
             (r"python.exe -m hermes_cli.main dashboard password --password-stdin", "dashboard-password"),
-            (r"C:\bin\hermes.exe -p work dashboard password", "dashboard-password"),
-            (r"C:\bin\hermes.exe dashboard --host password", "dashboard"),
-            (r"/usr/local/bin/hermes serve", "serve"),
+            (r"C:\bin\sana.exe -p work dashboard password", "dashboard-password"),
+            (r"C:\bin\sana.exe dashboard --host password", "dashboard"),
+            (r"/usr/local/bin/sana serve", "serve"),
             # no hermes entry at all
             (r"python -c import time; time.sleep(3)", None),
             # entry but no subcommand

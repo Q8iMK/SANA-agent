@@ -24,7 +24,7 @@ def _gateway_bridge_env(home, monkeypatch):
     from gateway.config import load_gateway_config
     from plugins.platforms.whatsapp.adapter import WhatsAppAdapter
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     adapter = WhatsAppAdapter(load_gateway_config().platforms[Platform.WHATSAPP])
     return adapter, adapter._bridge_env()
 
@@ -60,7 +60,7 @@ def test_pin_reaches_only_its_own_profiles_bridge(tmp_path, monkeypatch):
     spawned = []
     monkeypatch.setattr(messaging, "spawn_owned", lambda argv, **kw: spawned.append(kw["env"]) or SimpleNamespace())
     for home in (pinned, automatic):
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         messaging._spawn_whatsapp_pairing_process(home / "session", "bot", messaging._validated_web_version())
     assert [env.get("WHATSAPP_WEB_VERSION") for env in spawned] == [_PIN, None]
 
@@ -95,7 +95,7 @@ def test_pairing_reads_the_pin_the_gateway_bridge_gets_for_every_layout(tmp_path
     monkeypatch.setenv("WHATSAPP_ENABLED", "true")
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
 
     def agree(doc: dict) -> object:
         (home / "config.yaml").write_text(json.dumps(doc), encoding="utf-8")  # JSON is YAML
@@ -143,7 +143,7 @@ def test_cli_pairing_refuses_a_pin_the_bridge_would_refuse_before_clearing_the_s
     session.mkdir(parents=True)
     (session / "creds.json").write_text('{"me":{"id":"15550001111:1@s.whatsapp.net"}}', encoding="utf-8")
     (home / "config.yaml").write_text(json.dumps({"whatsapp": {"web_version": value}}), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     bridge = tmp_path / "bridge"
     bridge.mkdir()
     (bridge / "bridge.js").write_text("", encoding="utf-8")
@@ -168,7 +168,7 @@ def test_malformed_pin_refuses_before_any_bridge_starts(tmp_path, monkeypatch):
     monkeypatch.setenv("WHATSAPP_ENABLED", "true")
     home = _home(tmp_path, "bad", '  web_version: "2.3000"\n')
     from gateway.config import load_gateway_config
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     adapter = wa.WhatsAppAdapter(load_gateway_config().platforms[Platform.WHATSAPP])
     monkeypatch.setattr(wa, "find_node_executable", lambda name: "/usr/bin/node")
     monkeypatch.setattr(wa, "_spawn_bridge_process", lambda *a, **k: pytest.fail("bridge spawned"))
@@ -201,7 +201,7 @@ def test_dashboard_pairing_launches_with_the_pin_it_validated(tmp_path, monkeypa
     import hermes_constants
 
     home = _home(tmp_path, "dash", f'  web_version: "{_PIN}"\n')
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_GATEWAY_LOCK_DIR", str(tmp_path / "locks"))
     messaging._whatsapp_onboarding_sessions.clear()
     queued = []

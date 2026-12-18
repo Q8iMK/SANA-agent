@@ -1,6 +1,6 @@
 """Print why an update owes the desktop build, when its receipt says it does.
 
-Usage: owed-build.py HERMES_HOME
+Usage: owed-build.py SANA_HOME
 
 An in-app update's build error is only in logs/desktop-update-handoff.log. When the latest
 update receipt's last build stage failed, this prints the receipt's follow-up and the end of

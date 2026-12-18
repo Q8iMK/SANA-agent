@@ -12,7 +12,7 @@ from hermes_cli.webhook import _load_subscriptions, _mutate_subscriptions, webho
 
 @pytest.fixture(autouse=True)
 def _isolate(tmp_path, monkeypatch):
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setattr("hermes_cli.webhook._is_webhook_enabled", lambda: True)
     monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
 

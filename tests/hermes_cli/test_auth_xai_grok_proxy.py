@@ -199,7 +199,7 @@ def test_primary_aux_sync_and_async_clients_inject_grok_proxy_headers(tmp_path, 
     hermes_home = tmp_path / "hermes"
     hermes_home.mkdir(parents=True, exist_ok=True)
     (hermes_home / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
     pool = load_pool("xai-oauth")
@@ -227,7 +227,7 @@ def test_xai_proxy_adapter_attaches_origin_scoped_grok_headers(tmp_path, monkeyp
             "refresh_token": "rt-1", "base_url": "https://api.x.ai/v1",
         }]},
     }))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
 
@@ -285,7 +285,7 @@ def test_xai_oauth_inference_base_url_honors_profile_scope_and_model_base_url(tm
 
     hermes_home = tmp_path / "hermes"
     _setup_hermes_auth(hermes_home, access_token="tok-1", refresh_token="rt-1")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
 
@@ -332,7 +332,7 @@ def test_xai_oauth_token_refresh_keeps_configured_staging_route(tmp_path, monkey
     fresh = _jwt("acct-1", 3600)
     _setup_hermes_auth(hermes_home, access_token=fresh, refresh_token="rt-1")
     (hermes_home / "config.yaml").write_text("model:\n  provider: xai-oauth\n  base_url: https://staging.x.ai/v1\n")
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
 

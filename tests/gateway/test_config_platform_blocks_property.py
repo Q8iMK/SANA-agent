@@ -109,7 +109,7 @@ def test_the_saved_block_view_reads_what_the_gateway_loads(tmp_path, monkeypatch
         home.mkdir()
         config = known[i] if i < len(known) else _config(rng, name, i)
         (home / "config.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
-        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setenv("SANA_HOME", str(home))
         gateway, saved = _gateway_view(name), _saved_view(home, name)
         # No block and an empty block read alike; anything saved must agree.
         if gateway != saved and {gateway, saved} - {None, (None, None)}:

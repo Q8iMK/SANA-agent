@@ -77,7 +77,7 @@ test('the boot wait reports the result of the run it last parked on, across line
 test('a completed update shows its own gateway migration blocker even on a later launch', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-report-'))
   const dir = path.join(home, 'logs', 'update_receipts')
-  const blocker = 'Profiles default and example share a Telegram bot token. Resolve the duplicate, then run hermes gateway migrate --multiplex.'
+  const blocker = 'Profiles default and example share a Telegram bot token. Resolve the duplicate, then run sana gateway migrate --multiplex.'
   const finishedAt = Math.floor(Date.now() / 1000) - 3600
 
   fs.mkdirSync(dir, { recursive: true })
@@ -109,7 +109,7 @@ test('a completed update shows its own gateway migration blocker even on a later
 test('gateway migration blocker falls back to latest.json when latest-update.json is still open', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'handoff-report-'))
   const dir = path.join(home, 'logs', 'update_receipts')
-  const blocker = 'Unblock duplicate channel credentials, then run hermes gateway migrate --multiplex.'
+  const blocker = 'Unblock duplicate channel credentials, then run sana gateway migrate --multiplex.'
   const finishedAt = Math.floor(Date.now() / 1000) - 3600
 
   fs.mkdirSync(dir, { recursive: true })

@@ -271,7 +271,7 @@ def register_lookup_tool() -> Callable[[], None]:
     return lambda: registry.deregister(TOOL_NAME)
 
 
-# HERMES_HOME wiring -------------------------------------------------------------
+# SANA_HOME wiring -------------------------------------------------------------
 
 def write_live_home(hermes_home: Path, provider: str, model: str) -> None:
     """Minimal real config: the provider under test, eager tools (no tool_search

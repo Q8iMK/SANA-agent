@@ -42,7 +42,7 @@ def test_only_supported_catalog_platforms_are_offered_not_labs_or_community(fixt
     # Hermes Labs, community and non-platform entries are not setup picks: the plugin browser has them.
     assert set(rows) == {"chatone", "chattwo"}
     assert rows["chatone"].badge == "official" and rows["chattwo"].badge == "verified"
-    assert rows["chatone"].install_command == "hermes plugins install chatone"
+    assert rows["chatone"].install_command == "sana plugins install chatone"
     assert rows["chatone"].summary == "chatone platform." and rows["chatone"].blocked == ""
     assert "chatone" not in {row.name for row in available_catalog_platforms(provided={"chatone"})}
     for name in ("labschat", "commchat"):  # a hand-crafted request does not get past the list's rule
@@ -64,7 +64,7 @@ def test_setup_menu_lists_catalog_platforms_and_lazy_off_says_why(fixture_catalo
     from hermes_cli.catalog_platform_listing import install_catalog_platform
     refused = install_catalog_platform("chatone")
     assert refused["ok"] is False and "allow_lazy_installs is off" in refused["error"]
-    assert refused["install_command"] == "hermes plugins install chatone"
+    assert refused["install_command"] == "sana plugins install chatone"
 
 
 @pytest.fixture
@@ -214,7 +214,7 @@ def test_first_channels_read_keeps_the_plugins_a_backend_loaded_at_start(home_na
     """A backend holds live objects of the plugins it loaded at start (a plugin's own server, the
     callbacks it registered). With no install since, its first Channels read finds the registry
     current and loads nothing again: a second load leaves those objects on one copy of the plugin's
-    modules and every later import on another. ``HERMES_HOME=./root`` is supported and names the
+    modules and every later import on another. ``SANA_HOME=./root`` is supported and names the
     directory the plugin manager holds by its full path: the read compares the tree as the load saw it."""
     from hermes_cli.plugins import discover_plugins
     from hermes_cli.web_server_messaging import _messaging_platform_catalog
@@ -222,7 +222,7 @@ def test_first_channels_read_keeps_the_plugins_a_backend_loaded_at_start(home_na
     if home_named == "relative to the working directory":
         home = get_hermes_home()
         monkeypatch.chdir(home.parent)
-        monkeypatch.setenv("HERMES_HOME", os.path.join(".", home.name))
+        monkeypatch.setenv("SANA_HOME", os.path.join(".", home.name))
         assert not get_hermes_home().is_absolute()
     plugin_dir = get_hermes_home() / "plugins" / "stayplug"
     plugin_dir.mkdir(parents=True)

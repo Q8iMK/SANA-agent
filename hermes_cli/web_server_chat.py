@@ -28,7 +28,7 @@ from hermes_constants import apply_subprocess_home_env
 _log = logging.getLogger("hermes_cli.web_server")
 
 
-# /api/pty spawns ``hermes --tui`` behind a pseudo-terminal and forwards bytes +
+# /api/pty spawns ``sana --tui`` behind a pseudo-terminal and forwards bytes +
 # resize escapes to xterm.js.  POSIX uses pty_bridge (fcntl/termios); native
 # Windows uses win_pty_bridge (pywinpty/ConPTY); same surface, no handler guards.
 try:
@@ -387,7 +387,7 @@ def _audit_ws_rejection(ws: WebSocket, reason: str) -> None:
 
 def _consume_ws_ticket(ws: WebSocket, reject, socket: Optional[str] = None, *,
                        auth_required: bool = False) -> Optional[tuple[Optional[str], str]]:
-    """A one-use ticket offered as the ``hermes-gateway-ticket.`` subprotocol or ``?ticket=``:
+    """A one-use ticket offered as the ``sana-gateway-ticket.`` subprotocol or ``?ticket=``:
     ``(reason, credential)`` once judged, or None when the upgrade presents none. An accepted ticket
     stamps the server-minted identity onto the socket; the client never supplies it through RPC
     params. *socket* is the route's socket (``web_session_sockets.ticket_refusal``); a socket a
@@ -504,15 +504,15 @@ def _resolve_chat_argv(
     resume: Optional[str] = None, sidecar_url: Optional[str] = None, profile: Optional[str] = None,
     active_session_file: Optional[str] = None,
     workspace_cwd: Optional[str] = None) -> tuple[list[str], Optional[str], Optional[dict]]:
-    """Resolve the argv + cwd + env for the chat PTY (what ``hermes --tui`` runs).
+    """Resolve the argv + cwd + env for the chat PTY (what ``sana --tui`` runs).
 
     Tests monkeypatch this with a tiny fake command.  Env contract: resume goes
     through ``HERMES_TUI_RESUME`` (``ui-tui`` does not parse argv), resolved to
     the newest descendant; ``HERMES_TUI_GATEWAY_URL`` attaches to this process's
     in-memory gateway but is SKIPPED for profile-scoped chats (that gateway runs
     under the dashboard's own profile, so a scoped chat attaches to its profile's gateway);
-    ``profile`` scopes the ENTIRE chat by pointing ``HERMES_HOME`` at the profile
-    dir, the same propagation ``hermes -p <name>`` performs. ``workspace_cwd``
+    ``profile`` scopes the ENTIRE chat by pointing ``SANA_HOME`` at the profile
+    dir, the same propagation ``sana -p <name>`` performs. ``workspace_cwd``
     (an already-validated host directory, ``chat_workspaces.resolve_chat_cwd``)
     is the workspace the user picked for a FRESH chat: it becomes ``HERMES_CWD``
     (where a self-spawned gateway starts) and ``HERMES_TUI_CWD`` (what the TUI
@@ -531,7 +531,7 @@ def _resolve_chat_argv(
 
     argv, cwd = _make_tui_argv(PROJECT_ROOT / "ui-tui", tui_dev=False)
     # Secrets kept — the spawned agent needs provider creds.  An explicit profile
-    # scope overrides HERMES_HOME before config is bridged into the env.  A chat for
+    # scope overrides SANA_HOME before config is bridged into the env.  A chat for
     # another profile is Hermes for that profile and loads its own .env and sources:
     # it gets none of the launch profile's residue or credentials, and HOME and scratch
     # follow that profile's.  Bridged terminal settings are settled below, by the launch config's ownership.
@@ -542,7 +542,7 @@ def _resolve_chat_argv(
         env = hermes_subprocess_env(
             base_env=strip_launch_profile_env(env, profile_dir, routed=True, bridged_terminal=False))
     if profile_dir is not None:
-        env["HERMES_HOME"] = str(profile_dir)
+        env["SANA_HOME"] = str(profile_dir)
     if foreign:
         apply_subprocess_home_env(env)
     try:
@@ -595,7 +595,7 @@ def _resolve_chat_argv(
         env["HERMES_TUI_ACTIVE_SESSION_FILE"] = active_session_file
 
     # Without the attach URL, gatewayClient bootstraps through the profile's own
-    # gateway (ui-tui/scripts/gateway_bootstrap.py) under the HERMES_HOME set above;
+    # gateway (ui-tui/scripts/gateway_bootstrap.py) under the SANA_HOME set above;
     # it never spawns a standalone `tui_gateway.entry` writer.
     if profile_dir is None and (gateway_ws_url := _build_gateway_ws_url()):
         env["HERMES_TUI_GATEWAY_URL"] = gateway_ws_url

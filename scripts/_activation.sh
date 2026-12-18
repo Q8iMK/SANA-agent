@@ -38,7 +38,7 @@ hermes_bootstrap_python() {
                      "$repo/venv/bin/python" "$repo/venv/Scripts/python.exe"; do
         [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }
     done
-    for store in "${HERMES_RUNTIME_DIR:-}" "$repo/../tools" "${HERMES_HOME:-$HOME/.hermes}/tools"; do
+    for store in "${HERMES_RUNTIME_DIR:-}" "$repo/../tools" "${SANA_HOME:-$HOME/.sana}/tools"; do
         [ -n "$store" ] || continue
         for candidate in "$store"/python-*/bin/python3 "$store"/python-*/python.exe \
                          "$store"/python-*/bin/python "$store"/python-*/bin/python.exe; do
@@ -119,7 +119,7 @@ hermes_ensure_env() {
     hermes_activation_current "$repo" && return 0
     # An ordinary git command must not bootstrap into the implicit user home.
     if [[ ${__HERMES_GIT_HOOK:-} == 1 ]] &&
-       [[ ${HERMES_HOME:-} != *[![:space:]]* || ${HERMES_RUNTIME_DIR:-} != *[![:space:]]* ]]; then
+       [[ ${SANA_HOME:-} != *[![:space:]]* || ${HERMES_RUNTIME_DIR:-} != *[![:space:]]* ]]; then
         echo "git hook needs the Hermes dev environment: run 'source ./activate' at the checkout root, then retry" >&2
         return 1
     fi

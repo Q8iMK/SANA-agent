@@ -1,4 +1,4 @@
-"""Opt-in ``hermes_home`` fixture wrapping the per-test isolated ``HERMES_HOME``.
+"""Opt-in ``hermes_home`` fixture wrapping the per-test isolated ``SANA_HOME``.
 
 Provides real YAML/env writers so tests drive ``load_config`` / ``load_config_readonly`` and
 ``hermes_time`` through real files instead of monkeypatching config loaders or module paths.
@@ -29,7 +29,7 @@ def _deep_merge(base: dict[str, Any], updates: dict[str, Any]) -> dict[str, Any]
 
 
 class HermesHome(os.PathLike[str]):
-    """Scoped handle to the current test's isolated ``HERMES_HOME`` directory."""
+    """Scoped handle to the current test's isolated ``SANA_HOME`` directory."""
 
     def __init__(self, path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         self.path = path
@@ -133,8 +133,8 @@ class HermesHome(os.PathLike[str]):
 
 @pytest.fixture
 def hermes_home(monkeypatch: pytest.MonkeyPatch) -> HermesHome:
-    """Isolated ``HERMES_HOME`` helper backed by ``_hermetic_environment``."""
-    home = HermesHome(Path(os.environ["HERMES_HOME"]), monkeypatch)
+    """Isolated ``SANA_HOME`` helper backed by ``_hermetic_environment``."""
+    home = HermesHome(Path(os.environ["SANA_HOME"]), monkeypatch)
     yield home
     if home._timezone_touched:
         import hermes_time

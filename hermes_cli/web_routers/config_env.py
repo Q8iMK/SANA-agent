@@ -226,7 +226,7 @@ async def update_config(
         # REST saves bypass the config.set RPC (which re-emits itself), so
         # refresh live sessions' cached approval/YOLO indicators after a mode
         # change. Own-profile saves only: a profile-scoped save targets a
-        # different HERMES_HOME than this process's gateway sessions.
+        # different SANA_HOME than this process's gateway sessions.
         if approvals_mode_changed and not _is_other_profile(body.profile or profile):
             _broadcast_gateway_session_info()
         return {"ok": True}
@@ -256,7 +256,7 @@ def _catalog_provider_env_metadata() -> dict:
 
     Returns ``{env_var: {provider, provider_label, description, url, is_password,
     advanced}}`` for every API-key provider in the unified ``provider_catalog()``
-    (the ``hermes model`` universe). When multiple providers intentionally share
+    (the ``sana model`` universe). When multiple providers intentionally share
     one env var, ``provider_profiles`` preserves every provider identity while
     the legacy singular fields keep describing the first provider. Hand
     ``OPTIONAL_ENV_VARS`` prose is layered on top in the endpoint; this only
@@ -366,7 +366,7 @@ def _get_env_vars_sync(profile: Optional[str] = None):
             # Keys/Env page hides it rather than duplicate the richer UI.
             "channel_managed": var_name in channel_keys,
             # Provider grouping from the unified catalog, so the desktop groups
-            # by the SAME provider identity the CLI `hermes model` picker uses.
+            # by the SAME provider identity the CLI `sana model` picker uses.
             "provider": cat_meta.get("provider", ""),
             "provider_label": cat_meta.get("provider_label", ""),
             # One credential can intentionally serve multiple built-in routes.
@@ -866,7 +866,7 @@ def _write_custom_endpoint(cfg: dict[str, Any], body: CustomEndpointUpdate) -> t
     })
     # A Responses-only or Anthropic-compatible host 404s on the runtime's
     # Chat Completions default, so the panel pins the transport the same way
-    # ``hermes model`` does (``api_mode``; the runtime also reads the v12
+    # ``sana model`` does (``api_mode``; the runtime also reads the v12
     # ``transport`` spelling, so drop it rather than let the two disagree).
     # ``None`` = older UI payload: keep whatever is hand-written. See #93622.
     if body.api_mode is not None:
@@ -960,7 +960,7 @@ def list_custom_endpoints(profile: Optional[str] = None):
 
     Scoped to the requested profile's config.yaml: the desktop settings UI
     targets the active profile, so read/write must resolve that profile's home
-    rather than the process-level HERMES_HOME (mirrors ``/api/config``).
+    rather than the process-level SANA_HOME (mirrors ``/api/config``).
     """
     with http_failure("GET /api/providers/custom-endpoints failed", 500, detail="Failed to list custom endpoints"):
         with _config_profile_scope(profile):

@@ -7,7 +7,7 @@ profile's state.db; the session's next turn rebuilds its prompt once, keeps its 
 and persists the new bytes so later turns restore them verbatim.
 
 Everything is real except the model: a real ``AIAgent`` per turn (as the messaging gateway runs
-it), the real store in a temp HERMES_HOME, the real CLI entrypoint, and a recording
+it), the real store in a temp SANA_HOME, the real CLI entrypoint, and a recording
 ``FakeLLMServer`` whose request bodies are what the model was actually sent.
 """
 
@@ -54,7 +54,7 @@ def _update_profile(home: Path, project: Path) -> None:
 
 @pytest.fixture
 def profile(monkeypatch, tmp_path):
-    home = Path(os.environ["HERMES_HOME"])
+    home = Path(os.environ["SANA_HOME"])
     project = tmp_path / "project"
     with FakeLLMServer() as srv:
         _write_profile(home, srv.base_url, project)
@@ -107,7 +107,7 @@ def _refresh_prompts(monkeypatch, home: Path, *extra: str) -> None:
     """Run the real CLI entrypoint against ``home`` (what an operator's update script calls)."""
     import hermes_cli.main as main_mod
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(sys, "argv", ["hermes", "sessions", "refresh-prompts", *extra])
     try:
         main_mod.main()
@@ -222,17 +222,17 @@ def test_refresh_request_is_scoped_to_its_profile(profile, monkeypatch, tmp_path
     _write_profile(home_b, srv.base_url, project)
 
     history_a, _ = _turn(srv, home_a, "chat-a", "hello", [])
-    monkeypatch.setenv("HERMES_HOME", str(home_b))
+    monkeypatch.setenv("SANA_HOME", str(home_b))
     history_b, _ = _turn(srv, home_b, "chat-b", "hello", [])
 
     _update_profile(home_a, project)
     _update_profile(home_b, project)
     _refresh_prompts(monkeypatch, home_a)
 
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     _, system_a = _turn(srv, home_a, "chat-a", "next", history_a)
     _assert_updated(system_a)
-    monkeypatch.setenv("HERMES_HOME", str(home_b))
+    monkeypatch.setenv("SANA_HOME", str(home_b))
     _, system_b = _turn(srv, home_b, "chat-b", "next", history_b)
     assert SOUL_V1 in system_b and "incident-triage" not in system_b
 

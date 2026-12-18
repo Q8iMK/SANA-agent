@@ -4,7 +4,7 @@ repo: https://github.com/yavarb/hermes-waveformer
 sha: a1501f3a4543560bb22785272b200c7203bdca0f
 version: "1.0.0"
 description: >-
-  Waveformer AI as a Hermes model provider (`--provider waveformer` or Waveformer in `hermes model`):
+  Waveformer AI as a Hermes model provider (`--provider waveformer` or Waveformer in `sana model`):
   open-weight frontier inference over an OpenAI-compatible Chat Completions API at
   https://api.waveformer.ai/v1 with strict Zero Data Retention. Serves `waveformer/kimi-k3.1-pro`
   (1,048,576-token context window, 262,144 max output, full tool calling, $1.00/$5.00 per 1M,

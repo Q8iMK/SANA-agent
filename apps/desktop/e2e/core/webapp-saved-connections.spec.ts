@@ -293,7 +293,7 @@ test("a Webapp reaches a saved gateway through its own, with that gateway's save
       const session = await api.start({ cols: 100, restoreKey: 'relay-e2e', rows: 24 })
       let output = ''
       const off = api.onData(session.id, (chunk: string) => void (output += chunk))
-      await api.write(session.id, 'echo "home=$HERMES_HOME"\r')
+      await api.write(session.id, 'echo "home=$SANA_HOME"\r')
       const deadline = Date.now() + 20_000
 
       while (!/home=\//.test(output) && Date.now() < deadline) {

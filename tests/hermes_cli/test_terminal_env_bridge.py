@@ -92,7 +92,7 @@ def test_apply_terminal_config_to_env_preserves_managed_pin_and_env_expansion(tm
     managed = tmp_path / "managed"
     home.mkdir()
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     monkeypatch.setenv("REPRO_PROJ_DIR", "/srv/expanded-proj")
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
@@ -117,7 +117,7 @@ def test_apply_terminal_config_to_env_yaml_null_does_not_clear_env_docker_env(tm
     """Regression for Greptile P1: ``terminal.docker_env: null`` must not overwrite TERMINAL_DOCKER_ENV with {}."""
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_MANAGED_DIR", raising=False)
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
     monkeypatch.setattr(hc_config, "_LOAD_CONFIG_CACHE", {})
@@ -138,7 +138,7 @@ def test_apply_terminal_config_to_env_managed_env_type_overrides_ambient_env(tmp
     managed = tmp_path / "managed"
     home.mkdir()
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
     monkeypatch.setattr(hc_config, "_LOAD_CONFIG_CACHE", {})
@@ -163,7 +163,7 @@ def test_classic_cli_managed_only_terminal_sudo_password_and_backend(tmp_path, m
     managed = tmp_path / "managed"
     home.mkdir()
     managed.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_MANAGED_DIR", str(managed))
     monkeypatch.delenv("HERMES_IGNORE_USER_CONFIG", raising=False)
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
@@ -261,8 +261,8 @@ def test_legacy_sudo_password_classic_cli_fallback_preserves_users_while_dotenv_
     monkeypatch.setattr(hc_terminal_env, "_WARNED_LEGACY_TERMINAL_KEYS", set())
 
     # 1. Legacy plaintext password works in classic CLI when SUDO_PASSWORD unset, with one-time warning
-    # naming the active profile's displayed home (never hardcoded ~/.hermes).
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profiles" / "work"))
+    # naming the active profile's displayed home (never hardcoded ~/.sana).
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "profiles" / "work"))
     monkeypatch.delenv("SUDO_PASSWORD", raising=False)
     with caplog.at_level(logging.WARNING, logger="hermes_cli.terminal_env"):
         _mirror_config_to_env(

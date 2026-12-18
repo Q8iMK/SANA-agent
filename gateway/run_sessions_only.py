@@ -1,6 +1,6 @@
 """``gateway run --sessions-only``: a session owner that wakes no messaging bot and no cron ticker.
 
-A standalone ``hermes dashboard``/``hermes serve`` hands its chats to the gateway through the session
+A standalone ``sana dashboard``/``hermes serve`` hands its chats to the gateway through the session
 relay, which starts an on-demand ``gateway run --idle-exit`` when none runs. For a user who never
 installed or started a gateway, that daemon must serve sessions only: the local API and WebSocket, the
 control socket, the session store, approvals and the dashboard's manual Run now. It must not connect
@@ -95,4 +95,4 @@ SESSIONS_ONLY_FIRE_ERROR = ("this gateway serves sessions only (started on deman
 
 SESSIONS_ONLY_RECONCILE_ERROR = (
     "this gateway serves sessions only (started on demand for the dashboard or a one-shot chat); to run "
-    "messaging platforms and scheduled jobs, start the full gateway: `hermes gateway run`, or `hermes gateway install` to run it as a service")
+    "messaging platforms and scheduled jobs, start the full gateway: `sana gateway run`, or `sana gateway install` to run it as a service")

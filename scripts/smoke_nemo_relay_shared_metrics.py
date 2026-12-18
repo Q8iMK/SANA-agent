@@ -31,7 +31,7 @@ INSTALLED_SKILL_CANARY = "relay-smoke-private-installed-skill"
 def _resolve_hermes_executable(hermes_repo: Path) -> Path:
     for relative_path in (
         Path(".venv") / "bin" / "hermes",
-        Path(".venv") / "Scripts" / "hermes.exe",
+        Path(".venv") / "Scripts" / "sana.exe",
     ):
         candidate = hermes_repo / relative_path
         if candidate.is_file():
@@ -239,7 +239,7 @@ def _arguments() -> argparse.Namespace:
         "--hermes-repo",
         type=Path,
         default=Path.cwd(),
-        help="Hermes source checkout containing .venv/bin/hermes",
+        help="Hermes source checkout containing .venv/bin/sana",
     )
     parser.add_argument(
         "--relay-python",
@@ -251,7 +251,7 @@ def _arguments() -> argparse.Namespace:
         "--output-dir",
         type=Path,
         default=None,
-        help="Directory for the isolated HERMES_HOME and captured output",
+        help="Directory for the isolated SANA_HOME and captured output",
     )
     return parser.parse_args()
 
@@ -836,7 +836,7 @@ def main() -> int:
     try:
         _write_config(home, server.server_port)
         env = os.environ.copy()
-        env["HERMES_HOME"] = str(home)
+        env["SANA_HOME"] = str(home)
         # Default catalog installs would race this scenario's single deliberate install failure.
         env["HERMES_DISABLE_LAZY_INSTALLS"] = "1"
         python_paths = [str(hermes_repo)]

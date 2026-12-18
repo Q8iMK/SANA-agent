@@ -1,4 +1,4 @@
-"""Structured drain/wait helpers for dashboard-initiated ``hermes update`` runs.
+"""Structured drain/wait helpers for dashboard-initiated ``sana update`` runs.
 
 Keeps ``web_routers/actions.py`` compact while enriching active work units with
 navigable session metadata, deduplicating repeated 30-second drain heartbeats,
@@ -77,7 +77,7 @@ def _profile_name_from_home(home: Optional[Any], root_home: Path) -> Optional[st
 
 
 def _profile_home_for_name(profile: Optional[str], root_home: Path) -> Path:
-    """Resolve *profile*'s home under *root_home* without hardcoding ``~/.hermes``."""
+    """Resolve *profile*'s home under *root_home* without hardcoding ``~/.sana``."""
     if not profile or profile == "default":
         return root_home
     candidate = root_home / "profiles" / profile

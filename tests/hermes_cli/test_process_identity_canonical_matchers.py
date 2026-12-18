@@ -14,19 +14,19 @@ LOOPBACK = "--host 127.0.0.1 --port 0"
 # (cmdline, holder subcommand, desktop-local reap?, Windows updater "Desktop backend"?). Substring
 # scanners get every "trap" row wrong: "serve" appears inside --preserve-cache / observer.py / a flag
 # value. The updater's kill set additionally requires the Desktop's `-m hermes_cli.main` spawn shape —
-# a user-launched `hermes serve` / `hermes dashboard` is refused on, never tree-killed.
+# a user-launched `hermes serve` / `sana dashboard` is refused on, never tree-killed.
 CMDLINES = [
     ("python -m hermes_cli.main serve " + LOOPBACK, "serve", True, True),
     ("python -m hermes_cli.main dashboard", "dashboard", False, True),
-    ("/venv/bin/hermes serve --isolated --host=127.0.0.1 --port=0 --ssh-owner-nonce abc", "serve", True, False),
-    (r"C:\hermes\.venv\Scripts\hermes.exe serve --host 100.106.105.2 --port 9119", "serve", False, False),
-    ("hermes.exe dashboard", "dashboard", False, False),
-    ("hermes --profile ops serve " + LOOPBACK, "serve", True, False),
-    ("hermes -m serve kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
+    ("/venv/bin/sana serve --isolated --host=127.0.0.1 --port=0 --ssh-owner-nonce abc", "serve", True, False),
+    (r"C:\hermes\.venv\Scripts\sana.exe serve --host 100.106.105.2 --port 9119", "serve", False, False),
+    ("sana.exe dashboard", "dashboard", False, False),
+    ("sana --profile ops serve " + LOOPBACK, "serve", True, False),
+    ("sana -m serve kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
     ("python -m hermes_cli.main kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
-    ("hermes --reasoning high dashboard " + LOOPBACK, "dashboard", False, False),
-    ("hermes gateway run --replace", "gateway", False, False),
-    ("hermes chat --model serve", "chat", False, False),
+    ("sana --reasoning high dashboard " + LOOPBACK, "dashboard", False, False),
+    ("sana gateway run --replace", "gateway", False, False),
+    ("sana chat --model serve", "chat", False, False),
     ("python observer.py serve " + LOOPBACK, None, False, False),
 ]
 
@@ -70,7 +70,7 @@ def test_profile_liveness_is_the_shared_ladder(tmp_path, monkeypatch):
 
 
 # ``hermes serve`` is a substring of ``hermes server``: a terminal multiplexer started as
-# ``herdr --session hermes server`` was SIGTERMed by ``hermes update`` and its unit restarted (#121156).
+# ``herdr --session hermes server`` was SIGTERMed by ``sana update`` and its unit restarted (#121156).
 DECOY = "tool --name hermes server 30"
 BACKENDS = [
     "/opt/hermes/venv/bin/python -m hermes_cli.main serve --port 0",
@@ -94,7 +94,7 @@ def test_dashboard_runtime_parse_refuses_the_decoy_and_reads_a_real_backend():
     assert _parse_dashboard_runtime(DECOY) is None
     assert _parse_dashboard_runtime(BACKENDS[0]) == ("serve", "127.0.0.1", 0)
     # launchd ProgramArguments arrive ``shlex.join``ed: a quoted path with spaces is still the entry.
-    assert _parse_dashboard_runtime("'/Users/a b/venv/bin/hermes' dashboard --port 9200") == ("dashboard", "127.0.0.1", 9200)
+    assert _parse_dashboard_runtime("'/Users/a b/venv/bin/sana' dashboard --port 9200") == ("dashboard", "127.0.0.1", 9200)
     # Inline-bootstrap launcher (-c "sys.argv = [...]") correctly extracts host and port.
     inline = ("/usr/bin/python3 -I -c \"import sys, runpy; sys.path.insert(0, '/root'); "
               "sys.argv = ['main.py', 'serve', '--host', '0.0.0.0', '--port', '9119']; "
@@ -108,33 +108,33 @@ def test_dashboard_runtime_parse_refuses_the_decoy_and_reads_a_real_backend():
         # macOS launchd relaunch (runpy.run_module): wildcard 0.0.0.0 must not narrow to 127.0.0.1.
         (
             "run_module",
-            ["/Users/alice/.hermes/hermes-agent/hermes_cli/main.py", "dashboard", "--host", "0.0.0.0", "--port", "9120", "--no-open"],
+            ["/Users/alice/.sana/hermes-agent/hermes_cli/main.py", "dashboard", "--host", "0.0.0.0", "--port", "9120", "--no-open"],
             ("0.0.0.0", 9120),
         ),
         (
             "run_module",
-            ["/Users/alice/.hermes/hermes-agent/hermes_cli/main.py", "serve", "--host=0.0.0.0", "--port=9121"],
+            ["/Users/alice/.sana/hermes-agent/hermes_cli/main.py", "serve", "--host=0.0.0.0", "--port=9121"],
             ("0.0.0.0", 9121),
         ),
         # Linux systemd relaunch (runpy.run_path): wildcard, specific IP, IPv6, and = syntax.
         (
             "run_path",
-            ["/home/alice/.hermes/hermes-agent/venv/bin/hermes", "dashboard", "--host", "0.0.0.0", "--port", "9122", "--no-open"],
+            ["/home/alice/.sana/hermes-agent/venv/bin/sana", "dashboard", "--host", "0.0.0.0", "--port", "9122", "--no-open"],
             ("0.0.0.0", 9122),
         ),
         (
             "run_path",
-            ["/home/alice/.local/bin/hermes", "serve", "--host", "10.0.1.5", "--port", "8080"],
+            ["/home/alice/.local/bin/sana", "serve", "--host", "10.0.1.5", "--port", "8080"],
             ("10.0.1.5", 8080),
         ),
         (
             "run_path",
-            ["/home/alice/.local/bin/hermes", "dashboard", "--host", "::", "--port", "9119"],
+            ["/home/alice/.local/bin/sana", "dashboard", "--host", "::", "--port", "9119"],
             ("::", 9119),
         ),
         (
             "run_path",
-            ["/home/alice/.local/bin/hermes", "serve", "--host=0.0.0.0", "--port=9125"],
+            ["/home/alice/.local/bin/sana", "serve", "--host=0.0.0.0", "--port=9125"],
             ("0.0.0.0", 9125),
         ),
     ],
@@ -170,7 +170,7 @@ def test_backend_address_reads_relaunched_inline_bootstrap_bind(shape, inner_arg
 def test_backend_address_preserves_plain_non_relaunched_commands():
     from hermes_cli.gateway_migrate_backends_plan import backend_address
 
-    assert backend_address(["/home/alice/.local/bin/hermes", "dashboard", "--host", "0.0.0.0", "--port", "9130"]) == ("0.0.0.0", 9130)
+    assert backend_address(["/home/alice/.local/bin/sana", "dashboard", "--host", "0.0.0.0", "--port", "9130"]) == ("0.0.0.0", 9130)
     assert backend_address(["/usr/bin/python3", "-m", "hermes_cli.main", "serve"]) == ("127.0.0.1", 9119)
     assert backend_address(["/usr/bin/python3", "-m", "hermes_cli.main", "serve", "--host", "127.0.0.1", "--port", "0"]) is None
 
@@ -186,8 +186,8 @@ def test_backend_address_ignores_path_decoys_and_invalid_ports():
     relaunched = venv_sync.relaunch_command(
         decoy_root / "venv/bin/python",
         decoy_root,
-        [str(decoy_root / "venv/bin/hermes"), "dashboard", "--port", "9142"],
-        ["/old/python", str(decoy_root / "venv/bin/hermes"), "dashboard", "--port", "9142"],
+        [str(decoy_root / "venv/bin/sana"), "dashboard", "--port", "9142"],
+        ["/old/python", str(decoy_root / "venv/bin/sana"), "dashboard", "--port", "9142"],
         None,
     )
     assert backend_address(relaunched) == ("127.0.0.1", 9142)
@@ -195,7 +195,7 @@ def test_backend_address_ignores_path_decoys_and_invalid_ports():
     # Exact argv lists keep path arguments containing quotes and flag fragments intact.
     assert backend_address(
         [
-            "/usr/bin/hermes",
+            "/usr/bin/sana",
             "serve",
             "--ssh-session-token-file",
             "/home/o'brien/keys --host 10.0.0.9 --port 8111 notes/token",
@@ -207,8 +207,8 @@ def test_backend_address_ignores_path_decoys_and_invalid_ports():
     ) == ("0.0.0.0", 9120)
 
     # Non-numeric or negative ports are rejected rather than defaulting silently.
-    assert _parse_dashboard_runtime("/usr/bin/hermes dashboard --port notaport") is None
-    assert _parse_dashboard_runtime("/usr/bin/hermes dashboard --port=-1") is None
+    assert _parse_dashboard_runtime("/usr/bin/sana dashboard --port notaport") is None
+    assert _parse_dashboard_runtime("/usr/bin/sana dashboard --port=-1") is None
 
 
 @pytest.mark.parametrize(
@@ -257,7 +257,7 @@ def test_parse_dashboard_runtime_keeps_first_flag_when_only_one_is_named(cmd, ex
     [
         (
             [
-                "/usr/bin/hermes",
+                "/usr/bin/sana",
                 "serve",
                 "--ssh-session-token-file",
                 "/home/user/keys --host 10.0.0.9 --port 8111 notes/token",
@@ -266,7 +266,7 @@ def test_parse_dashboard_runtime_keeps_first_flag_when_only_one_is_named(cmd, ex
         ),
         (
             [
-                "/usr/bin/hermes",
+                "/usr/bin/sana",
                 "serve",
                 "--ssh-session-token-file",
                 "/home/user/keys --host 10.0.0.9 --port 8111 notes/token",
@@ -358,7 +358,7 @@ def test_backend_address_and_runtime_use_last_bind_flag_for_exact_and_unwrapped_
     py = Path("/opt/hermes/venv/bin/python")
     root = Path("/opt/hermes/hermes-agent")
     inner_argv = [
-        "/home/alice/.local/bin/hermes", "serve",
+        "/home/alice/.local/bin/sana", "serve",
         "--host", "127.0.0.1", "--port", "9120",
         "--host", "0.0.0.0", "--port", "9121",
     ]

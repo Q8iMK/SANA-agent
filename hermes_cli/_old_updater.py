@@ -124,11 +124,11 @@ def _historical_context() -> tuple[dict, list[dict], Any]:
 def _run_child(request: dict) -> tuple[int, dict]:
     """One JSON exchange; the old process never imports the updated graph."""
     root = Path(__file__).resolve().parents[1]
-    home = os.environ.get("HERMES_HOME")
+    home = os.environ.get("SANA_HOME")
     constants = sys.modules.get("hermes_constants")
     # The running process may hold any historical hermes_constants: older ones keep the override in
     # a module ContextVar, newer ones behind get_hermes_home_override() (the runtime scope state).
-    override = vars(constants).get("_HERMES_HOME_OVERRIDE") if constants else None
+    override = vars(constants).get("_SANA_HOME_OVERRIDE") if constants else None
     if override is not None:
         value = override.get()
     else:
@@ -140,7 +140,7 @@ def _run_child(request: dict) -> tuple[int, dict]:
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("PYTHON", "UV_")) and key != "VIRTUAL_ENV"}
     if home:
-        env["HERMES_HOME"] = home
+        env["SANA_HOME"] = home
     env.setdefault("HERMES_UPDATE_HANDOFF_PID", str(os.getpid()))
     # Everything the user saw so far came from the OLD updater; say so before the
     # new one (package manager) takes over, so logs show where the switch happened.
@@ -218,8 +218,8 @@ def stop_for_relaunch(*, incomplete: bool = False) -> NoReturn:
         if record is not None:
             record("old_version_handoff")
         print(
-            "You're updating from an older version of Hermes Agent. "
-            "To complete this update, run `hermes update` again.",
+            "You're updating from an older version of SANA Agent. "
+            "To complete this update, run `sana update` again.",
             file=sys.stderr,
         )
         raise SystemExit(1)

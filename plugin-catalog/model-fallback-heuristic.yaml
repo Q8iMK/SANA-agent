@@ -8,7 +8,7 @@ description: >-
   providers (parameter count, context window, cost/budget ceiling, cross-provider diversity,
   release recency, flash tier, tool support, provider preference, and reasoning effort) — works
   seamlessly with or without an LLM call. Disclosure — session-start and API-error hooks rewrite
-  fallback_providers and plugin settings in ~/.hermes/config.yaml (primary model replacement is
+  fallback_providers and plugin settings in ~/.sana/config.yaml (primary model replacement is
   opt-in via auto_switch_primary_when_unavailable); queries public model catalog endpoints
   (models.dev/api.json, openrouter.ai/api/v1/models, and
   inference-api.nousresearch.com/v1/portal/models) to rank candidate models and check free-tier

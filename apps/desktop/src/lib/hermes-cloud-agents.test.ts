@@ -81,7 +81,7 @@ describe('connectCloudAgent', () => {
 describe('backup', () => {
   it('saves the archive through the backup route of the backend that wrote it', async () => {
     const owner = { connectionId: 'ssh-1', profile: 'coder' }
-    const archive = '/home/u/.hermes/profiles/coder/backups/hermes-backup.zip'
+    const archive = '/home/u/.sana/profiles/coder/backups/hermes-backup.zip'
 
     const api = vi.fn(async (req: { path: string }) =>
       req.path === '/api/ops/backup' ? { archive, name: 'backup' } : { exit_code: 0, lines: [], running: false }

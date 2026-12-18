@@ -32,7 +32,7 @@ const check = (over: Partial<BackendUpdateCheckResponse> = {}): BackendUpdateChe
   message: null,
   source_version: '1.0.3',
   update_available: false,
-  update_command: 'hermes update',
+  update_command: 'sana update',
   ...over
 })
 

@@ -14,7 +14,7 @@ def _isolate_hermes_root(tmp_path, monkeypatch):
     """The credential roots are module constants resolved at import; point them at a temp home
     so the denylist build never scans the machine's real Hermes profiles."""
     hermes_home = tmp_path / "hermes-home"
-    monkeypatch.setattr(base, "_HERMES_HOME", hermes_home)
+    monkeypatch.setattr(base, "_SANA_HOME", hermes_home)
     monkeypatch.setattr(base, "_HERMES_ROOT", hermes_home)
 
 
@@ -91,7 +91,7 @@ def test_escaped_newline_before_the_next_tag_still_splits_the_two_paths():
 
 
 def _rehomed_profile(tmp_path, monkeypatch, *, strict: bool):
-    """A profile-mode child: HOME (and USERPROFILE) point at ``{HERMES_HOME}/home`` while
+    """A profile-mode child: HOME (and USERPROFILE) point at ``{SANA_HOME}/home`` while
     ``HERMES_REAL_HOME`` keeps the OS account's home. Returns ``(real_home, profile_home)``."""
     hermes_home = tmp_path / "hermes-home"
     profile_home, real_home = hermes_home / "home", tmp_path / "real-home"
@@ -99,7 +99,7 @@ def _rehomed_profile(tmp_path, monkeypatch, *, strict: bool):
     real_home.mkdir()
     for var in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(var, str(profile_home))
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
+    monkeypatch.setenv("SANA_HOME", str(hermes_home))
     monkeypatch.setenv("HERMES_REAL_HOME", str(real_home))
     _isolate_hermes_root(tmp_path, monkeypatch)
     monkeypatch.setattr(base, "_media_delivery_allowed_roots", list)
@@ -171,7 +171,7 @@ def test_closing_wrapper_after_a_plain_boundary_leaves_with_the_tag():
 
 
 def test_profile_home_credentials_denied_when_gateway_runs_on_the_real_home(tmp_path, monkeypatch):
-    """``terminal.home_mode: profile`` puts tool logins under ``{HERMES_HOME}/home`` (and each
+    """``terminal.home_mode: profile`` puts tool logins under ``{SANA_HOME}/home`` (and each
     ``profiles/<name>/home``) while the gateway itself keeps ``HOME`` = the account home."""
     real_home, profile_home = _rehomed_profile(tmp_path, monkeypatch, strict=False)
     for var in ("HOME", "USERPROFILE", "HERMES_REAL_HOME"):

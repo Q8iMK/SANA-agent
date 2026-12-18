@@ -54,7 +54,7 @@ asyncio.run(main())
 def test_s6_gateway_restarts_off_a_superseded_generation_only_after_the_turn(tmp_path, monkeypatch):
     repo = tmp_path / "repo"
     repo.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path / "home"))
     environments = make_generations(repo, "first", "second")
     select(repo, "first")
     gateway = spawn_reader(repo, GATEWAY, home=tmp_path)

@@ -72,14 +72,14 @@ def episode_seed(label: str) -> int:
 
 
 def child_env(home: Path, hermes_home: Path) -> dict:
-    """Probe hygiene: private HOME/HERMES_HOME, no provider credentials, repo importable."""
+    """Probe hygiene: private HOME/SANA_HOME, no provider credentials, repo importable."""
     env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
     env.update({
         "HOME": str(home),
-        "HERMES_HOME": str(hermes_home),
+        "SANA_HOME": str(hermes_home),
         "PYTHONUNBUFFERED": "1",
-        # The child's HERMES_HOME *is* this chamber's private home, which the live-DB guard reads as
-        # "the real Hermes root"; HOME/HERMES_HOME above already keep it off the production install.
+        # The child's SANA_HOME *is* this chamber's private home, which the live-DB guard reads as
+        # "the real Hermes root"; HOME/SANA_HOME above already keep it off the production install.
         "HERMES_STATE_DB_GUARD_BYPASS": "1",
         "PYTHONPATH": os.pathsep.join(p for p in (str(REPO_ROOT), os.environ.get("PYTHONPATH", "")) if p),
     })
@@ -87,14 +87,14 @@ def child_env(home: Path, hermes_home: Path) -> dict:
 
 
 class Chamber:
-    """A private HERMES_HOME + state.db plus the processes playing roles against it."""
+    """A private SANA_HOME + state.db plus the processes playing roles against it."""
 
     def __init__(self, root: Path, *, journal: str = "wal"):
         assert journal in JOURNAL_MODES, journal
         self.root = root
         self.mode = journal
         self.home = root / "home"
-        self.hermes_home = self.home / ".hermes"
+        self.hermes_home = self.home / ".sana"
         self.hermes_home.mkdir(parents=True, exist_ok=True)
         # The config default in BOTH arms: the delete arm is a default-config user on a vulnerable SQLite.
         (self.hermes_home / "config.yaml").write_text("database:\n  journal_mode: wal\n", encoding="utf-8")
@@ -137,7 +137,7 @@ class Chamber:
         return proc
 
     def spawn_cli(self, name: str, *argv: str) -> subprocess.Popen:
-        """A real `hermes …` CLI subprocess against this HERMES_HOME (``hermes_cli.main`` run as ``__main__``
+        """A real `hermes …` CLI subprocess against this SANA_HOME (``hermes_cli.main`` run as ``__main__``
         by ``_roles.py cli`` so the journal-mode seam applies to it too)."""
         stderr = open(self.work / f"{name}.stderr", "wb")
         payload = {"workdir": str(self.work), "name": name, "argv": list(argv)}

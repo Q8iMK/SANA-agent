@@ -1598,7 +1598,7 @@ the composer card, the sidebar's agent slabs) and the skin's own primary (`--dt-
 shared component's default button outside pages and dialogs still paints) stay as they are. Every
 accent keeps the blue's AA duties in both modes (`tokens/portal-accent-contrast.test.ts`).
 
-A newcomer's empty chat is headed in two lines ("Welcome to Hermes Agent" over "What would you like
+A newcomer's empty chat is headed in two lines ("Welcome to SANA Agent" over "What would you like
 your agent to work on?", Figma 18695:18388; the heading names the hosted Portal where sign up is
 required) and the composer asks for a task instead of rotating starters
 (`app/discovery/starter-ideas.tsx`). The

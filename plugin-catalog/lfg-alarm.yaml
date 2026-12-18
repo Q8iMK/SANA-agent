@@ -17,7 +17,7 @@ description: >-
   `hermes mcp add lfg-alarm --url https://mcp.lfg.gm --auth oauth --connect-timeout 300`; the bundled
   mcp.json alone yields 401. That command replaces the package's server entry and its trust setting,
   so the README's next step sets it again:
-  `hermes config set mcp_servers.lfg-alarm.trust untrusted`.
+  `sana config set mcp_servers.lfg-alarm.trust untrusted`.
 maintainer: lfg-gm
 tier: community
 category: tools

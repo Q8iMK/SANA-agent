@@ -206,7 +206,7 @@ class Sinks:
 
 
 def collect(home: Path, requests: list[dict], platform_journal: Path | None = None) -> Sinks:
-    hh = home / ".hermes"
+    hh = home / ".sana"
     logs = {str(p.relative_to(hh / "logs")): p.read_text(encoding="utf-8", errors="replace")
             for p in sorted((hh / "logs").rglob("*")) if p.is_file()}
     store = {"state.db (decoded rows)": db_blob(hh / "state.db")}
@@ -290,7 +290,7 @@ def check(world: World, scenario: str, sink: str) -> None:
 
 class LoggingGateway(GatewayProcess):
     """The delivery suite's real GatewayRunner child, with the gateway's file logging installed the way
-    ``start_gateway`` does (agent.log / errors.log / gateway.log under the child's HERMES_HOME)."""
+    ``start_gateway`` does (agent.log / errors.log / gateway.log under the child's SANA_HOME)."""
 
     def start(self) -> LoggingGateway:
         assert self.proc is None

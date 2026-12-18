@@ -46,7 +46,7 @@ const baseStatus = async (): Promise<DisplayStatus> => {
     missing: [],
     pid: 4242,
     profile: 'default',
-    profile_key: '/synthetic/agent/.hermes',
+    profile_key: '/synthetic/agent/.sana',
     running: true,
     socket: '/synthetic/runtime/rfb.sock',
     supported: true

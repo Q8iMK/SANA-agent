@@ -31,11 +31,11 @@ def _now_ms() -> int:
 
 @pytest.fixture
 def hermes_home(tmp_path, monkeypatch):
-    """Isolated HOME and HERMES_HOME; the shared Claude Code credentials file is never reachable."""
+    """Isolated HOME and SANA_HOME; the shared Claude Code credentials file is never reachable."""
     monkeypatch.setenv("HOME", str(tmp_path))
     home = tmp_path / "hermes"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
     from agent import anthropic_credentials as AA

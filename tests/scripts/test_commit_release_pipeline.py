@@ -201,7 +201,7 @@ def test_legacy_commit_record_and_candidate_validation_round_trip(tmp_path):
             },
             {
                 "platform": "macos", "arch": "arm64", "tag": COMMIT_TAG, "commit": COMMIT,
-                "identity": f"com.nousresearch.hermes.bundled.commit.{COMMIT[:7]}",
+                "identity": f"com.q8imk.sana.bundled.commit.{COMMIT[:7]}",
                 "teamId": "ABCDE12345", "version": "0.33.0", "legacyCommitBuild": True,
                 "artifact": {
                     "url": f"{PUBLIC_BASE}/releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0-mac-arm64.zip",
@@ -249,12 +249,12 @@ def test_commit_claim_page_lists_all_downloadable_assets_commit_link_and_bundle_
         f"releases/tag/{COMMIT_TAG}/HermesBundled-0.33.0+commit.20261026T180000Z-mac-arm64.zip.blockmap",
         f"releases/tag/{COMMIT_TAG}/deb/hermes-agent_0.33.0~commit.20261026T180000Z-1_aarch64.deb",
     ]
-    bundle_env = {"HERMES_PREVIEW_FULL_CONNECTORS": "1", "HERMES_HOME": None}
+    bundle_env = {"HERMES_PREVIEW_FULL_CONNECTORS": "1", "SANA_HOME": None}
     page = render.render_page(
-        COMMIT_TAG, {}, PUBLIC_BASE, repo="NousResearch/hermes-agent",
+        COMMIT_TAG, {}, PUBLIC_BASE, repo="Q8iMK/SANA-agent",
         commit=COMMIT, bundle_env=bundle_env, commit_files=files,
     )
-    assert f'href="https://github.com/NousResearch/hermes-agent/commit/{COMMIT}"' in page
+    assert f'href="https://github.com/Q8iMK/SANA-agent/commit/{COMMIT}"' in page
     assert "Bundle environment" in page and "HERMES_PREVIEW_FULL_CONNECTORS" in page and "Unset" in page
     for expected in (".msixbundle", "-win-x64.msix", "-win-arm64.msix",
                      "-mac-arm64.dmg", "-mac-arm64.zip", ".deb"):

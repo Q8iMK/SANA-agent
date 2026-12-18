@@ -35,7 +35,7 @@ const decodeArgv = (seq: string): string[] => {
   return argvPart ? argvPart.slice('argv='.length).split(',').map(b64 => Buffer.from(b64, 'base64').toString('utf8')) : []
 }
 
-const PREFIX = ['/usr/local/bin/hermes', '-p', 'default', '--tui']
+const PREFIX = ['/usr/local/bin/sana', '-p', 'default', '--tui']
 
 // useProgramResume rendered against a TTY stand-in: `writes` collects what reaches the terminal and
 // `settle()` re-renders past the hook's settle delay.
@@ -143,7 +143,7 @@ describe('OSC 7577 program resume encoder', () => {
   it('caches env metadata and strips OSC7577_TOKEN from process.env before spawning children', () => {
     const fakeEnv: NodeJS.ProcessEnv = {
       HERMES_TUI_OWNER_PID: String(SPEC_PID),
-      HERMES_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/hermes', '-p', 'work', '--tui']),
+      HERMES_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/sana', '-p', 'work', '--tui']),
       OSC7577_TOKEN: SPEC_TOKEN,
       OTHER_VAR: 'keep'
     }
@@ -155,7 +155,7 @@ describe('OSC 7577 program resume encoder', () => {
     expect(fakeEnv.HERMES_TUI_RESUME_ARGV).toBeUndefined()
     expect(fakeEnv.OTHER_VAR).toBe('keep')
 
-    expect(buildTuiResumeArgv('sess-42')).toEqual(['/usr/local/bin/hermes', '-p', 'work', '--tui', '--resume', 'sess-42'])
+    expect(buildTuiResumeArgv('sess-42')).toEqual(['/usr/local/bin/sana', '-p', 'work', '--tui', '--resume', 'sess-42'])
 
     const seq = encodeProgramResume(buildTuiResumeArgv(null)!, { now: SPEC_TIME })
     expect(seq).toContain(`pid=${SPEC_PID}:time=${SPEC_TIME}:`)
@@ -163,7 +163,7 @@ describe('OSC 7577 program resume encoder', () => {
 
   it('a bypass launch reports only a saved session (no bare form)', () => {
     const env: NodeJS.ProcessEnv = {
-      HERMES_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/hermes', '-p', 'default', '--tui', '--safe-mode']),
+      HERMES_TUI_RESUME_ARGV: JSON.stringify(['/usr/local/bin/sana', '-p', 'default', '--tui', '--safe-mode']),
       HERMES_TUI_RESUME_SESSION_ONLY: '1',
       OSC7577_TOKEN: SPEC_TOKEN
     }
@@ -171,7 +171,7 @@ describe('OSC 7577 program resume encoder', () => {
     consumeProgramResumeEnv(env)
     expect(env.HERMES_TUI_RESUME_SESSION_ONLY).toBeUndefined()
     expect(buildTuiResumeArgv(null)).toBeNull()
-    expect(buildTuiResumeArgv('s1')).toEqual(['/usr/local/bin/hermes', '-p', 'default', '--tui', '--safe-mode', '--resume', 's1'])
+    expect(buildTuiResumeArgv('s1')).toEqual(['/usr/local/bin/sana', '-p', 'default', '--tui', '--safe-mode', '--resume', 's1'])
   })
 
   it('clears on user quit, stays silent on SIGHUP/SIGTERM/EIO, and never throws on dead tty', () => {
@@ -207,13 +207,13 @@ describe('OSC 7577 program resume encoder', () => {
   it('argv[0] rules match the Python reporter', () => {
     // Same table as tests/hermes_cli/test_program_resume.py ARGV0_CASES.
     const cases: [string, boolean][] = [
-      ['/usr/local/bin/hermes', true],
+      ['/usr/local/bin/sana', true],
       ['hermes', true],
-      ['C:\\Program Files\\hermes.exe', true],
-      ['c:/hermes/hermes.exe', true],
-      ['\\\\server\\share\\hermes.exe', true],
-      ['\\hermes.exe', false],
-      ['C:hermes.exe', true], // no separator: a bare command name
+      ['C:\\Program Files\\sana.exe', true],
+      ['c:/hermes/sana.exe', true],
+      ['\\\\server\\share\\sana.exe', true],
+      ['\\sana.exe', false],
+      ['C:sana.exe', true], // no separator: a bare command name
       ['./hermes', false],
       ['bin/hermes', false],
       ['-hermes', false],

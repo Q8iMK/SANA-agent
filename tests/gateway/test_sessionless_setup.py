@@ -35,10 +35,10 @@ async def _desktop(tmp_path, monkeypatch, turns, *, configured=True):
     from gateway.session_controls import AuthorityConnection
     from tui_gateway import server
 
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(server, "_hermes_home", str(home))
     monkeypatch.setattr(server, "_db", None)
     if configured:
@@ -193,7 +193,7 @@ async def test_setup_dispatch_requires_operator_and_preserves_root_scope(tmp_pat
     from tui_gateway.ws_legacy_fallback import legacy_fallback_allowed
 
     desktop = await _desktop(tmp_path, monkeypatch, [])
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     root_config = home / "config.yaml"
     root_config.write_text(
         root_config.read_text(encoding="utf-8")

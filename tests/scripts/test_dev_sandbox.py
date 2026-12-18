@@ -21,7 +21,7 @@ def test_ephemeral_sandbox_preserves_command_and_removes_state(tmp_path, entry, 
     probe = tmp_path / "probe.py"
     probe.write_text(
         "import json, os, sys\nfrom pathlib import Path\n"
-        "keys = ['HERMES_HOME', 'HERMES_DESKTOP_USER_DATA_DIR', 'HERMES_DESKTOP_APP_NAME']\n"
+        "keys = ['SANA_HOME', 'HERMES_DESKTOP_USER_DATA_DIR', 'HERMES_DESKTOP_APP_NAME']\n"
         "Path(sys.argv[1]).write_text(json.dumps({'env': {k: os.environ[k] for k in keys}, 'args': sys.argv[2:]}), encoding='utf-8')\n"
         "sys.exit(7)\n", encoding="utf-8",
     )
@@ -31,7 +31,7 @@ def test_ephemeral_sandbox_preserves_command_and_removes_state(tmp_path, entry, 
                             env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20, check=False)
     assert result.returncode == 7, result.stderr
     observed = json.loads(output.read_text(encoding="utf-8-sig"))
-    home = Path(observed["env"]["HERMES_HOME"])
+    home = Path(observed["env"]["SANA_HOME"])
     assert observed["args"] == ["argument with spaces"]
     assert observed["env"]["HERMES_DESKTOP_APP_NAME"].startswith(prefix)
     assert Path(observed["env"]["HERMES_DESKTOP_USER_DATA_DIR"]).parent == home.parent
@@ -59,6 +59,6 @@ def test_persistent_identities_seed_once_and_honor_overrides(tmp_path):
     env.update(HERMES_DEV_SANDBOX_DIR=".custom", HERMES_DEV_SANDBOX_NAME="CustomSandbox")
     result = subprocess.run(["bash", str(root / "scripts/dev-minimal-sandbox.sh"), "--persistent", "--", "env"],
                             cwd=checkout, env=env, check=True, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
-    assert f"HERMES_HOME={checkout / '.custom/hermes-home'}" in result.stdout
+    assert f"SANA_HOME={checkout / '.custom/hermes-home'}" in result.stdout
     assert "HERMES_DESKTOP_APP_NAME=CustomSandbox" in result.stdout
     assert (checkout / ".custom/user-data").is_dir()

@@ -22,7 +22,7 @@ def launch_dir(tmp_path, monkeypatch):
     """The gateway's launch directory: an existing host dir nobody picked, with no configured terminal.cwd."""
     home = tmp_path / "hermes-home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(server, "_hermes_home", home)
     for name in ("TERMINAL_ENV", "TERMINAL_CWD", "TERMINAL_DOCKER_MOUNT_CWD_TO_WORKSPACE"):
         monkeypatch.delenv(name, raising=False)

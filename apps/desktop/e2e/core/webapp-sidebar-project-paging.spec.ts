@@ -156,7 +156,7 @@ from hermes_constants import set_hermes_home_override, reset_hermes_home_overrid
 from hermes_cli import projects_db as pdb
 from persistence_assembly import open_persistence, profile_scope
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 repo = os.environ["SEED_REPO"]
 count = int(os.environ["SEED_COUNT"])
 token = set_hermes_home_override(home)
@@ -215,7 +215,7 @@ function insertFreshChats(
 import os, sqlite3
 from pathlib import Path
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 repo = os.environ["SEED_REPO"]
 pid = os.environ["SEED_PID"]
 start = int(os.environ["SEED_START"])
@@ -261,7 +261,7 @@ from pathlib import Path
 from hermes_constants import set_hermes_home_override, reset_hermes_home_override
 from tui_gateway import server
 
-home = Path(os.environ["HERMES_HOME"])
+home = Path(os.environ["SANA_HOME"])
 pid = os.environ["SEED_PID"]
 token = set_hermes_home_override(home)
 prev_home, prev_db = server._hermes_home, server._db

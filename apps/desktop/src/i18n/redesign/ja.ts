@@ -65,14 +65,14 @@ export const jaRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        '設定画面で変更するか、接続先のマシンで `hermes config edit` を使って config.yaml を編集してください。',
+        '設定画面で変更するか、接続先のマシンで `sana config edit` を使って config.yaml を編集してください。',
       saveLegacyRefused:
         '保存されませんでした: このマシンは秘匿化・ファイル名指定・JSON 以外のコピーを書き出せません。Hermes を更新するか、オプションなしで /save を実行して接続先のマシンに生の JSON を書き込んでください。',
       savedOnHost: (path: string) => `接続先のマシンに保存しました: ${path}`,
       exportRemote:
-        '/export は接続先のマシンからエージェントをパッケージ化しますが、そのマシンはこのコンピューターではありません。そのマシンで `hermes profile export` を実行してください。',
+        '/export は接続先のマシンからエージェントをパッケージ化しますが、そのマシンはこのコンピューターではありません。そのマシンで `sana profile export` を実行してください。',
       importRemote:
-        '/import は接続先のマシンにエージェントをインストールしますが、そのマシンはこのコンピューターではありません。そのマシンで `hermes profile import <archive>` を実行してください。',
+        '/import は接続先のマシンにエージェントをインストールしますが、そのマシンはこのコンピューターではありません。そのマシンで `sana profile import <archive>` を実行してください。',
       historyHermes: 'エージェント',
       checkpointsDisabled:
         'このチャットではチェックポイントが有効になっていません（config.yaml で checkpoints.enabled を設定してください）。',
@@ -142,7 +142,7 @@ export const jaRedesign: RedesignOverlay = {
       unavailableTitle: 'マシン設定は利用できません',
       unavailableDesc: 'デスクトップ IPC ブリッジはマシン設定を公開していません。',
       webappHostDesc:
-        'Webapp は常にそれを配信する Hermes マシン上で動作します。下の保存済み接続はこのマシンの一覧で、Hermes Desktop アプリと共有されます。他のマシンにはこのマシン経由で接続します。',
+        'Webapp は常にそれを配信する Hermes マシン上で動作します。下の保存済み接続はこのマシンの一覧で、SANA Desktop アプリと共有されます。他のマシンにはこのマシン経由で接続します。',
       webappOauthPaste: {
         description:
           'サインインのタブが読み込めないアドレスで止まった場合（このブラウザが接続先のマシン上にない場合）、そのアドレスをここに貼り付けてください。'
@@ -165,7 +165,7 @@ export const jaRedesign: RedesignOverlay = {
       },
       title: 'マシン接続',
       intro:
-        'Hermes Desktop はデフォルトでこのマシン上の Hermes に接続します。別のマシンや信頼できるプロキシの背後で動作する Hermes を使用する場合は、リモートマシンに接続してください。マシンへの接続はこの端末の設定として保存され、エージェントは接続先のマシンから検出されます。',
+        'SANA Desktop はデフォルトでこのマシン上の Hermes に接続します。別のマシンや信頼できるプロキシの背後で動作する Hermes を使用する場合は、リモートマシンに接続してください。マシンへの接続はこの端末の設定として保存され、エージェントは接続先のマシンから検出されます。',
       localTitle: 'ローカルマシン',
       localDesc: 'このコンピューターで動く Hermes。',
       cloudDesc: 'ホスティング済み。インストール不要。',
@@ -391,7 +391,7 @@ export const jaRedesign: RedesignOverlay = {
     failedImport: 'エージェントのインポートに失敗しました',
     failedExport: 'エージェントのエクスポートに失敗しました',
     exportNeedsHost: name =>
-      `ブラウザーではエージェントのアーカイブを保存できません。Hermes を実行しているマシンで次を実行してください: hermes profile export ${name}`,
+      `ブラウザーではエージェントのアーカイブを保存できません。Hermes を実行しているマシンで次を実行してください: sana profile export ${name}`,
     allProfiles: 'すべてのエージェント',
     showAllProfiles: 'すべてのエージェントを表示',
     manageProfiles: 'エージェントを管理…',
@@ -585,7 +585,7 @@ export const jaRedesign: RedesignOverlay = {
     setupChoiceDesc:
       'Hermes がすでに動作しているマシンに接続するか、このコンピューターに Hermes をローカルインストールします。',
     remoteSetupDesc:
-      'マシン URL を入力してください。Hermes Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
+      'マシン URL を入力してください。SANA Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
     remoteUrlTitle: 'マシン URL',
     remoteUrlDesc: 'Hermes マシンのベース URL を使用します。リモートの場合は https:// を含めてください。',
     probing: 'マシン認証方式を検出中...',
@@ -683,7 +683,7 @@ export const jaRedesign: RedesignOverlay = {
       gatewayDisconnected: 'マシンに接続されていません',
       allowSession: 'このチャットで許可',
       alwaysDescription: pattern =>
-        `これにより "${pattern}" パターンが永続的な許可リスト (~/.hermes/config.yaml) に追加されます。エージェントはこのチャットや将来のチャットで、このようなコマンドについて再度尋ねません。`
+        `これにより "${pattern}" パターンが永続的な許可リスト (~/.sana/config.yaml) に追加されます。エージェントはこのチャットや将来のチャットで、このようなコマンドについて再度尋ねません。`
     },
     clarify: {
       gatewayDisconnected: 'マシンに接続されていません'
@@ -734,7 +734,7 @@ export const jaRedesign: RedesignOverlay = {
     poolSlotTimeoutBody:
       'すべてのローカルエージェントのバックエンドスロットが使用中です。「設定」→「詳細設定」で待機状態に保つエージェントのバックエンド数を増やすか、アイドル状態のバックエンドが解放された後に再試行してください。',
     handoff: {
-      timedOut: 'Hermes の待機がタイムアウトしました。`hermes gateway` は起動していますか？'
+      timedOut: 'Hermes の待機がタイムアウトしました。`sana gateway` は起動していますか？'
     },
     sessionUnavailable: 'チャットが利用できません',
     createSessionFailed: '新しいチャットを作成できませんでした',
@@ -780,7 +780,7 @@ export const jaRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'チャットなしのセットアップには、このマシン上の Hermes の更新が必要です。そのマシンで hermes update を実行し、Hermes を再起動してから再試行してください。チャットは変更されません。'
+        'チャットなしのセットアップには、このマシン上の Hermes の更新が必要です。そのマシンで sana update を実行し、Hermes を再起動してから再試行してください。チャットは変更されません。'
     },
     intro: {
       greeting: 'こんにちは、あなたのエージェントです。'

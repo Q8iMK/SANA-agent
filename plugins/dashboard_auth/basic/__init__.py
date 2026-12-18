@@ -299,7 +299,7 @@ def _load_config_basic_auth_section() -> dict:
 _UNEXPANDED_SHELL_MARKERS = ("$(", "`", "openssl rand")
 
 # The error above only reaches the log files, not the console of ``hermes serve`` /
-# ``hermes dashboard``; one stderr line per process makes it visible there too.
+# ``sana dashboard``; one stderr line per process makes it visible there too.
 _shell_text_secret_reported = False
 
 

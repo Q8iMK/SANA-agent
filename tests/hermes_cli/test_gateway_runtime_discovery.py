@@ -179,7 +179,7 @@ def test_the_client_verdict_names_the_unsafe_node_and_its_fix(monkeypatch, reque
 
 @pytest.mark.platforms("linux", "macos")
 def test_hermes_chat_prints_the_whole_repair_command(monkeypatch, request):
-    """``hermes chat`` shows a failed attach through ``agent_init_failure_message``, whose 120-character
+    """``sana chat`` shows a failed attach through ``agent_init_failure_message``, whose 120-character
     summary cut the hint mid-path: the whole command must reach the user."""
     import asyncio
     import shutil
@@ -190,7 +190,7 @@ def test_hermes_chat_prints_the_whole_repair_command(monkeypatch, request):
     home = root / ('profile-' + 'x' * 12)
     home.mkdir(mode=0o700)
     control = home / 'gateway.sock'
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     monkeypatch.delenv('HERMES_TUI_GATEWAY_URL', raising=False)
 
     async def attach():
@@ -373,14 +373,14 @@ def test_an_operation_that_adopted_another_accounts_home_repairs_no_lock(tmp_pat
 
     with owner_rules.service_operation():
         assert may_repair_lock(tmp_path / "anywhere")
-        owner_rules._operation.get().unit_homes["/srv/account/.hermes"] = ("svc", "/srv/account/.hermes")
+        owner_rules._operation.get().unit_homes["/srv/account/.sana"] = ("svc", "/srv/account/.sana")
         assert not may_repair_lock(tmp_path / "anywhere")
 
 
 @pytest.mark.platforms("linux", "macos")
 @pytest.mark.parametrize("judged", ["own", "adopted-foreign", "overlay-home-moved"])
 def test_a_caller_loaded_before_the_repair_parameter_gets_the_same_decision(tmp_path, judged):
-    """A running gateway can keep the previous ``gateway.control_resolve`` across ``hermes update`` and
+    """A running gateway can keep the previous ``gateway.control_resolve`` across ``sana update`` and
     import this runtime later. Its ``resolve-profile`` calls, made without ``repair=``, neither raise
     nor decide differently from a current caller: own homes are repaired, another account's are not,
     and an overlay home judged unconfirmed (a moved link) decides for its target lock too."""
@@ -409,7 +409,7 @@ def test_a_caller_loaded_before_the_repair_parameter_gets_the_same_decision(tmp_
     with owner_rules.service_operation():
         homes = owner_rules._operation.get().unit_homes
         if judged == "adopted-foreign":
-            homes["/srv/account/.hermes"] = ("svc", "/srv/account/.hermes")
+            homes["/srv/account/.sana"] = ("svc", "/srv/account/.sana")
         if judged == "overlay-home-moved":  # judged this process's, then its link moved: unknown
             for overlay in (old_overlay, new_overlay):
                 homes[owner_rules._home_key(overlay)] = (None, str(tmp_path / "moved"))

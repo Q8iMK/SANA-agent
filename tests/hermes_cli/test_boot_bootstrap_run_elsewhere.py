@@ -32,12 +32,12 @@ KEYS = "MADE_UP_PROVIDER_KEY=sk-made-up-0123456789\n"
 def root(tmp_path, monkeypatch):
     """A Hermes root with the default profile and the named profiles ``ops`` and ``dev``; this
     process's profile is ``ops`` (not marked yet)."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     for folder in (home, home / "profiles" / "ops", home / "profiles" / "dev"):
         folder.mkdir(parents=True)
         (folder / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home / "profiles" / "ops"))
+    monkeypatch.setenv("SANA_HOME", str(home / "profiles" / "ops"))
     return home
 
 
@@ -61,7 +61,7 @@ def steps(monkeypatch):
     ran: list[str] = []
 
     def step():
-        ran.append(os.environ["HERMES_HOME"])
+        ran.append(os.environ["SANA_HOME"])
         return {"ok": True}
 
     monkeypatch.setattr(post_update, "BOOT_HOME_STEPS", (("counted", step),))
@@ -204,7 +204,7 @@ def test_an_unmarked_profile_is_maintained_as_before(root, install, steps):
 
 def test_the_default_profile_is_maintained_while_a_named_profile_is_marked(root, install, steps, monkeypatch):
     """The default profile's home holds ``profiles/ops``; the marker of ``ops`` is not its own."""
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("SANA_HOME", str(root))
     _mark(root)
     assert boot_bootstrap.run_boot_bootstrap(install) == {"home": {"counted": {"ok": True}}}
     assert steps["ran"] == [str(root)]
@@ -246,7 +246,7 @@ def test_a_marked_home_reached_through_a_link_is_left_alone(root, install, steps
     """``profiles/alias`` is a link to the home of ``ops``: the same directory under a second name."""
     alias = root / "profiles" / "alias"
     _link(alias, root / "profiles" / "ops")
-    monkeypatch.setenv("HERMES_HOME", str(alias))
+    monkeypatch.setenv("SANA_HOME", str(alias))
     _mark(root)
     assert boot_bootstrap.run_boot_bootstrap(install) == {"home": "runs-elsewhere"}
     assert steps["ran"] == []
@@ -263,7 +263,7 @@ def test_the_directory_behind_a_marked_link_is_left_alone(root, install, steps):
 def test_a_link_from_outside_the_root_is_left_alone(root, install, steps, tmp_path, monkeypatch):
     elsewhere = tmp_path / "shortcut"
     _link(elsewhere, root / "profiles" / "ops")
-    monkeypatch.setenv("HERMES_HOME", str(elsewhere))
+    monkeypatch.setenv("SANA_HOME", str(elsewhere))
     _mark(root)
     assert boot_bootstrap.run_boot_bootstrap(install) == {"home": "runs-elsewhere"}
     assert steps["ran"] == []

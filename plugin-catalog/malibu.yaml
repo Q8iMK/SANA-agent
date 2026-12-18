@@ -4,7 +4,7 @@ repo: https://github.com/malibu-integrations/hermes-malibu
 sha: 13a4dbadbd302b6e394f78e5ba62b9ebc14819f4
 version: "1.0.0"
 description: >-
-  Malibu model provider (`--provider malibu` or Malibu in `hermes model`):
+  Malibu model provider (`--provider malibu` or Malibu in `sana model`):
   OpenAI-compatible Chat Completions router at https://api.malibu.tech/v1 serving
   uncensored, hardware-attested Intel TDX / NVIDIA TEE, and frontier models including
   GLM 5.3 Flash Uncensored (1M free tokens/day), DeepSeek V4.1 Flash, DeepSeek V4.1

@@ -93,7 +93,7 @@ it('a terminal on a URL gateway runs on that gateway: the tab records it and dia
   expect(new URL(url).search).not.toMatch(/token|ticket/)
   expect(new URL(url).origin + new URL(url).pathname).toBe('wss://homelab.example/api/host-terminal')
   expect(url).not.toContain('one-use-ticket')
-  expect(protocols).toEqual(['hermes-gateway-v1', 'hermes-gateway-ticket.one-use-ticket'])
+  expect(protocols).toEqual(['sana-gateway-v1', 'sana-gateway-ticket.one-use-ticket'])
 })
 
 it('a gateway served under a path prefix opens its host terminal under that prefix', async () => {
@@ -128,5 +128,5 @@ it('a gateway served under a path prefix opens its host terminal under that pref
   // The ticket was minted under /hermes; the socket that carries it must go there too.
   expect(url.origin + url.pathname).toBe('wss://homelab.example/hermes/api/host-terminal')
   expect(url.search).not.toMatch(/token|ticket/)
-  expect(dials[0].protocols).toEqual(['hermes-gateway-v1', 'hermes-gateway-ticket.one-use-ticket'])
+  expect(dials[0].protocols).toEqual(['sana-gateway-v1', 'sana-gateway-ticket.one-use-ticket'])
 })

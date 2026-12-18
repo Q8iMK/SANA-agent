@@ -32,7 +32,7 @@ def gateway(tmp_path, monkeypatch):
     """One gateway that hosts the Group Chat and also serves its peer member over loopback."""
     home = tmp_path / 'home'
     home.mkdir()
-    monkeypatch.setenv('HERMES_HOME', str(home))
+    monkeypatch.setenv('SANA_HOME', str(home))
     monkeypatch.delenv('HERMES_ROOM_LINK_URL', raising=False)
     db = open_persistence(profile_scope(home=home))
     adapter = APIServerAdapter(PlatformConfig(enabled=True, extra={'key': 'target-gateway-api-key'}))
@@ -396,7 +396,7 @@ def _owed(db):
 @pytest.mark.parametrize('room_id', ['linked', ' linked '])
 def test_disband_without_a_service_requires_coordination_for_peer_routes(tmp_path, monkeypatch, obligation, room_id):
     from gateway.hosted_room_peer import GatewayRoomCatalog, catalog_mapping
-    monkeypatch.setenv('HERMES_HOME', str(tmp_path))
+    monkeypatch.setenv('SANA_HOME', str(tmp_path))
     with open_persistence(profile_scope(home=tmp_path)) as db:
         authority = SimpleNamespace(profile_id=str(tmp_path), instance_id='owner', db=db, persistence=db, events={})
         owner = AuthorityConnection(authority, object(), {'user_id': 'owner'})

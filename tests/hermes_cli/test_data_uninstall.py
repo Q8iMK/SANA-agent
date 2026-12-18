@@ -18,7 +18,7 @@ def layout(tmp_path, monkeypatch):
     store = home / "machine" / "tool-store"
     userdata = user / "desktop-data"
     witnesses = [source / "hermes_cli" / "__init__.py", store / "python" / "python.exe",
-                 home / "installs" / "other-install" / "facts.json", home / "bin" / "hermes.cmd",
+                 home / "installs" / "other-install" / "facts.json", home / "bin" / "sana.cmd",
                  home / "profiles" / "sibling" / "config.yaml",
                  home / "cache" / "partials" / ".locks" / "other-profile-transfer"]
     for path in witnesses:
@@ -30,7 +30,7 @@ def layout(tmp_path, monkeypatch):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{}" if path.suffix in {".yaml", ".json"} else "user data", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: user)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
     monkeypatch.setattr(uninstall, "get_project_root", lambda: source)
     monkeypatch.setattr(uninstall, "get_hermes_home", lambda: home)
@@ -86,7 +86,7 @@ def test_named_home_does_not_erase_siblings_or_desktop_data(layout, monkeypatch)
     userdata = home.parent / "desktop-data"
     userdata.mkdir()
     (userdata / "preferences.json").write_text("keep", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(active))
+    monkeypatch.setenv("SANA_HOME", str(active))
     monkeypatch.setattr(uninstall, "get_hermes_home", lambda: active)
     uninstall.run_data_uninstall(SimpleNamespace(yes=True))
     assert not config.exists()

@@ -17,7 +17,7 @@ const flush = () => new Promise<void>(resolve => setImmediate(resolve))
 
 function mount(canonical = false, extra: (method: string, params: any) => unknown = () => undefined) {
   const home = mkdtempSync(join(tmpdir(), 'ink-slash-attachment-'))
-  vi.stubEnv('HERMES_HOME', home)
+  vi.stubEnv('SANA_HOME', home)
   resetUiState()
   patchUiState({ sid: 'owner' })
   const images = new Map<string, string[]>()

@@ -8,7 +8,7 @@ verdicts come from what reached the provider wire, what landed in ``state.db``
 
 Each test gets a fresh fake user profile under ``tmp_path``: ``USERPROFILE`` /
 ``HOME`` / ``LOCALAPPDATA`` / ``APPDATA`` all point inside it and
-``HERMES_HOME`` is ``<profile>/.hermes``, so no child can read or write the
+``SANA_HOME`` is ``<profile>/.sana``, so no child can read or write the
 runner's real Hermes state.
 """
 
@@ -68,7 +68,7 @@ class WinHome:
             "HOME": str(self.profile),
             "LOCALAPPDATA": str(local),
             "APPDATA": str(roaming),
-            "HERMES_HOME": str(self.hermes_home),
+            "SANA_HOME": str(self.hermes_home),
             "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1",
             "NO_COLOR": "1",
@@ -100,7 +100,7 @@ def make_home(tmp_path: Path, base_url: str, *, extra_config: str = "") -> WinHo
     since = time.time()
     root = tmp_path
     profile = root / "Users" / "e2e"
-    hermes_home = profile / ".hermes"
+    hermes_home = profile / ".sana"
     project = root / "project"
     project.mkdir(parents=True, exist_ok=True)
     write_hermes_home(hermes_home, base_url, extra_config=extra_config)
@@ -133,7 +133,7 @@ def hermes_exe(home: WinHome) -> Path:
     bin_dir.mkdir(parents=True, exist_ok=True)
     launcher = mint_launcher("hermes", REPO_ROOT, bin_dir, Path(sys.executable), None)
     assert launcher is not None and launcher.suffix.lower() == ".exe" and launcher.is_file(), (
-        f"could not publish source hermes.exe in {bin_dir}: {launcher}")
+        f"could not publish source sana.exe in {bin_dir}: {launcher}")
     return launcher
 
 
@@ -265,14 +265,14 @@ def _under(path: str, root: str) -> bool:
 
 
 def _owned_by(proc: Any, root: str, home: str) -> bool:
-    """One process belongs to the fake profile if its HERMES_HOME is that home, or its
+    """One process belongs to the fake profile if its SANA_HOME is that home, or its
     cwd or any argv element lives under the profile root. Environment and cwd are
     inherited by detached grandchildren, so they survive a broken parent link."""
     import psutil
 
     try:
         env = {k.upper(): v for k, v in proc.environ().items()}
-        if "HERMES_HOME" in env and os.path.normcase(os.path.normpath(env["HERMES_HOME"])) == home:
+        if "SANA_HOME" in env and os.path.normcase(os.path.normpath(env["SANA_HOME"])) == home:
             return True
         if _under(proc.cwd(), root):
             return True

@@ -42,7 +42,7 @@ def work_dir(tmp_path):
 
 @pytest.fixture()
 def checkpoint_base():
-    """The active profile's checkpoint base (conftest isolates HERMES_HOME per test)."""
+    """The active profile's checkpoint base (conftest isolates SANA_HOME per test)."""
     return get_hermes_home() / "checkpoints"
 
 
@@ -51,7 +51,7 @@ def fake_home(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("HERMES_HOME", str(home / ".hermes"))
+    monkeypatch.setenv("SANA_HOME", str(home / ".sana"))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.delenv("HOMEDRIVE", raising=False)
     monkeypatch.delenv("HOMEPATH", raising=False)

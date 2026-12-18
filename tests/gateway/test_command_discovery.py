@@ -35,7 +35,7 @@ async def _legacy_ws_snapshot(root, home, env, requests):
     shutil.copy2(home / 'config.yaml', legacy_home / 'config.yaml')
     for directory in ('skills', 'plugins'):
         shutil.copytree(home / directory, legacy_home / directory)
-    legacy_env = {**env, 'HERMES_HOME': str(legacy_home),
+    legacy_env = {**env, 'SANA_HOME': str(legacy_home),
                   'HERMES_DASHBOARD_SESSION_TOKEN': 'disposable-discovery-token'}
     log_path = home.parent / 'legacy-serve.log'
     with log_path.open('w') as log:
@@ -97,7 +97,7 @@ def test_ordinary_daemon_discovery_matches_legacy_extensions(tmp_path):
     (plugin / '__init__.py').write_text(
         "def register(ctx):\n    ctx.register_command('probe-plugin', lambda args: args, description='Disposable plugin discovery')\n")
     env = hermes_child_env(('PATH', 'LANG', 'TZ', 'TIRITH_ENABLED'))
-    env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home),
+    env.update(HOME=str(user), USERPROFILE=str(user), SANA_HOME=str(home),
                PYTHONPATH=str(root), PYTHONUNBUFFERED='1')
     requests = [('commands.catalog', {}), *[('complete.slash', {'text': text})
         for text in ('/', '/probe', '/probe-quick', '/help', '/details c', 'plain')]]
@@ -117,8 +117,8 @@ sys.__stdout__.write(json.dumps(results) + '\\n')
                 pass
         ticket = control(home, 'session-ticket', {
             'profile_id': str(home), 'instance_id': descriptor['instance_id'], 'purpose': 'interactive'})
-        async with connect(url, subprotocols=['hermes-gateway-v1',
-                           'hermes-gateway-ticket.' + ticket['ticket']]) as ws:
+        async with connect(url, subprotocols=['sana-gateway-v1',
+                           'sana-gateway-ticket.' + ticket['ticket']]) as ws:
             async def rpc(method, params):
                 await ws.send(json.dumps({'jsonrpc': '2.0', 'id': method, 'method': method, 'params': params}))
                 async with asyncio.timeout(20):

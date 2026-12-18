@@ -1,4 +1,4 @@
-"""Shared fixture HERMES_HOME + invariant checks for the entrypoint-parity suite.
+"""Shared fixture SANA_HOME + invariant checks for the entrypoint-parity suite.
 
 One fixture home carries every feature that has historically been wired into
 some entrypoints and forgotten in others (issue class C19): a shell hook and a
@@ -50,7 +50,7 @@ _PASSTHROUGH_ENV = frozenset({
 
 
 TURN_TIMEOUT = 240.0
-# `hermes gateway stop` waits for the daemon's planned exit (MCP teardown included).
+# `sana gateway stop` waits for the daemon's planned exit (MCP teardown included).
 STOP_TIMEOUT = 120.0
 
 
@@ -83,14 +83,14 @@ class ParityHome:
         import pwd  # POSIX-only; the suite is Linux-gated
 
         # Refuse only a home the real install would read as live state (its root or a profile).
-        # A tmp_path under ``~/.hermes/cache/scratch`` (TMPDIR when Hermes itself runs the suite)
-        # is fine: the child's HOME is the fixture home, so its ``~/.hermes`` never resolves there.
-        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".hermes").resolve()
+        # A tmp_path under ``~/.sana/cache/scratch`` (TMPDIR when Hermes itself runs the suite)
+        # is fine: the child's HOME is the fixture home, so its ``~/.sana`` never resolves there.
+        real_root = Path(pwd.getpwuid(os.getuid()).pw_dir, ".sana").resolve()
         fixture = self.hermes_home.resolve()
         assert fixture != real_root and fixture.parent != real_root / "profiles", (
-            f"fixture HERMES_HOME {self.hermes_home} is the real install's live home")
-        assert fixture == (self.home / ".hermes").resolve(), (
-            f"fixture HERMES_HOME {self.hermes_home} is not <fixture HOME>/.hermes")
+            f"fixture SANA_HOME {self.hermes_home} is the real install's live home")
+        assert fixture == (self.home / ".sana").resolve(), (
+            f"fixture SANA_HOME {self.hermes_home} is not <fixture HOME>/.sana")
         # Allowlist, not denylist: the runner may itself be a Hermes process whose
         # TERMINAL_CWD / HERMES_* / credential env would silently reroute the child.
         env = {
@@ -99,15 +99,15 @@ class ParityHome:
         }
         env.update({
             "HOME": str(self.home),
-            "HERMES_HOME": str(self.hermes_home),
+            "SANA_HOME": str(self.hermes_home),
             "PYTHONPATH": str(REPO_ROOT),
             "PYTHONUNBUFFERED": "1",
             "NO_COLOR": "1",
             "TERM": "dumb",
             # Orphan-scan tag: every process in the spawned tree inherits it.
             "PARITY_TREE_TAG": self.tag,
-            # The child's HOME is the fixture home, so its ``~/.hermes/state.db`` IS
-            # the tmp HERMES_HOME's db; under a pytest ancestor the live-DB guard
+            # The child's HOME is the fixture home, so its ``~/.sana/state.db`` IS
+            # the tmp SANA_HOME's db; under a pytest ancestor the live-DB guard
             # (hermes_state_guard) would refuse it. This is the guard's documented
             # child-process escape hatch; the path is tmp_path by construction.
             "HERMES_STATE_DB_GUARD_BYPASS": "1",
@@ -131,7 +131,7 @@ def build_parity_home(root: Path, base_url: str, *, grandchild: bool = True,
                       death_tool: bool = False, mcp_timeout: int = 60) -> ParityHome:
     """Write the full fixture home under ``root`` (a tmp_path)."""
     home = root / "home"
-    hermes_home = home / ".hermes"
+    hermes_home = home / ".sana"
     project = root / "project"
     markers = root / "markers"
     for d in (hermes_home, project, markers):
@@ -460,9 +460,9 @@ def terminate(proc: subprocess.Popen, timeout: float = 30.0) -> int | None:
 
 
 def stop_profile_gateway(ph: ParityHome, timeout: float = STOP_TIMEOUT) -> bool:
-    """The normal stop for the profile's ``gateway run`` daemon: ``hermes gateway stop``.
+    """The normal stop for the profile's ``gateway run`` daemon: ``sana gateway stop``.
 
-    ``hermes -z``, ``hermes chat -q``, ``hermes acp`` and ``hermes cron run`` are clients of the
+    ``sana -z``, ``sana chat -q``, ``hermes acp`` and ``hermes cron run`` are clients of the
     unified gateway runtime: their first connect spawns the profile's daemon (``ensure_gateway_runtime``
     → ``spawn_unmanaged_gateway``), the daemon owns the agent — and with it the MCP server tree — and it
     keeps serving after the client exits (cron, messaging, the next client). So the surface's
@@ -474,7 +474,7 @@ def stop_profile_gateway(ph: ParityHome, timeout: float = STOP_TIMEOUT) -> bool:
         hermes_argv("gateway", "stop"), cwd=ph.project, env=ph.env(), capture_output=True, text=True,
         timeout=timeout, stdin=subprocess.DEVNULL, check=False
     )
-    assert proc.returncode == 0, f"hermes gateway stop exited {proc.returncode}: {proc.stderr[-2000:]}"
+    assert proc.returncode == 0, f"sana gateway stop exited {proc.returncode}: {proc.stderr[-2000:]}"
     return "Stopped gateway" in proc.stdout
 
 

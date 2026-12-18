@@ -15,7 +15,7 @@ from approval.context import set_current_session_key, reset_current_session_key
 def _mode_manual(monkeypatch):
     """Pin approvals.mode to 'manual' for every test in this file.
 
-    The test conftest redirects HERMES_HOME to an empty tempdir, so the
+    The test conftest redirects SANA_HOME to an empty tempdir, so the
     approval config falls back to DEFAULT_CONFIG where mode='smart'. Smart
     mode calls the REAL auxiliary LLM (network SSL round-trip, ~1s) from
     inside every prompting test — slow and flaky. These tests exercise the

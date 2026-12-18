@@ -1,4 +1,4 @@
-"""``hermes chat -Q`` passes the dispatcher's HERMES_TURN_AUTHOR to ``run_conversation`` as ``turn_author``.
+"""``sana chat -Q`` passes the dispatcher's HERMES_TURN_AUTHOR to ``run_conversation`` as ``turn_author``.
 
 A bot-to-bot delivery runs the recipient's turn as a ``-Q`` subprocess with that variable set.
 A human's ``-Q`` run has it unset and the turn stays unattributed.
@@ -229,7 +229,7 @@ def _quiet_policy(tmp_path, monkeypatch, setting):
     import json
     home = tmp_path / f"home-{setting}"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     display = {} if setting is None else {"suppress_warning_notifications": setting}
     (home / "config.yaml").write_text(json.dumps({"display": display}))
 

@@ -135,7 +135,7 @@ def run_cli(repo, mode):
                 (token_dir / filename).write_text(value)
         env = hermes_child_env(lambda key: not key.startswith("HERMES_")
                                and not any(part in key for part in ("API_KEY", "TOKEN", "SECRET")))
-        env.update(HOME=str(home), HERMES_HOME=str(home), PYTHONPATH=str(repo), PYTHONDONTWRITEBYTECODE="1")
+        env.update(HOME=str(home), SANA_HOME=str(home), PYTHONPATH=str(repo), PYTHONDONTWRITEBYTECODE="1")
         command = ["reauth", "fixture"] if mode == "preregistered" else ["login", "fixture", "--flow", "device"]
         argv = [sys.executable, "-m", "hermes_cli.main", "mcp", *command]
         if mode == "persistence":

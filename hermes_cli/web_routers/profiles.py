@@ -114,7 +114,7 @@ def _profile_setup_command(name: str) -> str:
     """Return the shell command used to configure a profile in the CLI."""
     _resolve_profile_dir(name)
     # The name runs in a shell (open-terminal); validated ids pass through shlex.quote unchanged.
-    return "hermes setup" if name == "default" else f"{shlex.quote(name)} setup"
+    return "sana setup" if name == "default" else f"{shlex.quote(name)} setup"
 
 
 # Returned by the offloaded file readers below to mean "the file is not there", which a plain
@@ -991,7 +991,7 @@ def _read_profiles():
 
 
 def _unfinished_delete_rows() -> list[dict[str, str]]:
-    """What ``hermes profile list`` shows as delete incomplete, with its finish-or-keep remedy."""
+    """What ``sana profile list`` shows as delete incomplete, with its finish-or-keep remedy."""
     from hermes_cli.profiles_remove import delete_incomplete_message, unfinished_deletes
     rows = []
     try:
@@ -1058,7 +1058,7 @@ async def create_profile_endpoint(body: ProfileCreate):
 
 @router.get("/api/profiles/active")
 async def get_active_profile_endpoint():
-    """``active`` is the sticky default written by ``hermes profile use`` (what new CLI
+    """``active`` is the sticky default written by ``sana profile use`` (what new CLI
     invocations pick up); ``current`` is the profile this running dashboard is scoped to."""
     from hermes_cli import profiles as profiles_mod
 
@@ -1079,7 +1079,7 @@ async def get_active_profile_endpoint():
 
 @router.post("/api/profiles/active")
 async def set_active_profile_endpoint(body: ProfileActiveUpdate):
-    """Set the sticky active profile (mirrors ``hermes profile use``); does not retarget the
+    """Set the sticky active profile (mirrors ``sana profile use``); does not retarget the
     running dashboard, only subsequent CLI commands and gateways."""
     from hermes_cli import profiles as profiles_mod
     with _profile_errors("POST /api/profiles/active failed"):
@@ -1225,7 +1225,7 @@ async def update_profile_description_endpoint(name: str, body: ProfileDescriptio
 @router.put("/api/profiles/{name}/model")
 async def update_profile_model_endpoint(name: str, body: ProfileModelUpdate):
     """Set the main model for a specific profile's config.yaml without touching the dashboard's
-    own profile — ``POST /api/model/set`` (main scope) via the HERMES_HOME override."""
+    own profile — ``POST /api/model/set`` (main scope) via the SANA_HOME override."""
     profile_dir = _resolve_profile_dir(name)
     provider = (body.provider or "").strip()
     model = (body.model or "").strip()
@@ -1240,7 +1240,7 @@ async def update_profile_model_endpoint(name: str, body: ProfileModelUpdate):
 
 @router.post("/api/profiles/{name}/describe-auto")
 async def describe_profile_auto_endpoint(name: str, body: ProfileDescribeAuto):
-    """Auto-generate a profile's description via the auxiliary LLM (mirrors ``hermes profile
+    """Auto-generate a profile's description via the auxiliary LLM (mirrors ``sana profile
     describe <name> --auto``). A failed generation is ``ok: false`` with a reason rather than
     an HTTP error so the UI can surface it inline and let the operator retry."""
     # Resolution stays on the loop: it owns the 400/404 mapping the 500 fallback would flatten.

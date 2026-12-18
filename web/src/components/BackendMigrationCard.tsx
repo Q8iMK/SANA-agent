@@ -47,8 +47,8 @@ function initialView(r: BackendMigrationPlanResponse | null | undefined): PollVi
 }
 
 /**
- * System page card for `hermes gateway migrate --backends`: shown only when an older Hermes server
- * (hermes dashboard / serve) serves the managed profile's home, or the last move needs reporting.
+ * System page card for `sana gateway migrate --backends`: shown only when an older Hermes server
+ * (sana dashboard / serve) serves the managed profile's home, or the last move needs reporting.
  * Hidden otherwise. One plan read per page load (the server answers repeated loads from one scan).
  */
 export function BackendMigrationCard({ initial }: { initial?: BackendMigrationPlanResponse | null }) {

@@ -1190,7 +1190,7 @@ describe('PluginsTab catalog UX', () => {
     it('uninstalls a standalone desktop plugin from the agent page through its own action', async () => {
       $pluginRecords.set({
         'accent-picker': {
-          file: '/home/u/.hermes/desktop-plugins/accent-picker/plugin.js',
+          file: '/home/u/.sana/desktop-plugins/accent-picker/plugin.js',
           id: 'accent-picker',
           kind: 'disk',
           name: 'Accent Picker',

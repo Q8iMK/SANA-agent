@@ -14,7 +14,7 @@ def test_xai_credentials_fail_closed_without_profile_scope(tmp_path, monkeypatch
     from hermes_cli.config import invalidate_env_cache
     from hermes_cli.auth_xai import resolve_xai_http_credentials
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("XAI_API_KEY", "foreign-xai-key")
     monkeypatch.setenv("XAI_BASE_URL", "https://foreign.example/v1")
     _set_xai_oauth_unavailable(monkeypatch)
@@ -38,7 +38,7 @@ def test_xai_credentials_do_not_fall_back_to_environ_when_scope_has_no_key(
     from hermes_cli.config import invalidate_env_cache
     from hermes_cli.auth_xai import resolve_xai_http_credentials
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.setenv("XAI_API_KEY", "foreign-xai-key")
     monkeypatch.setenv("XAI_BASE_URL", "https://foreign.example/v1")
     _set_xai_oauth_unavailable(monkeypatch)
@@ -97,7 +97,7 @@ def test_unvalidated_base_url_sources_are_origin_pinned(tmp_path, monkeypatch):
 
     from hermes_cli.auth_xai import resolve_xai_http_credentials
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.setattr(
         "hermes_cli.config.get_env_value",
@@ -227,7 +227,7 @@ def test_prefer_api_key_honors_profile_scope_only_key(tmp_path, monkeypatch):
     from hermes_cli.config import invalidate_env_cache
     from hermes_cli.auth_xai import resolve_xai_http_credentials
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("XAI_BASE_URL", raising=False)
     monkeypatch.delenv("HERMES_XAI_BASE_URL", raising=False)
@@ -257,7 +257,7 @@ def _write_auth_store(tmp_path, monkeypatch, suppressed):
     import json
     import time
 
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     (tmp_path / "auth.json").write_text(json.dumps({
         "version": 1,
         "providers": {"xai-oauth": {"tokens": {

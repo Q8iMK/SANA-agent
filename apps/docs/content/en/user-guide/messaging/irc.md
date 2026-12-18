@@ -4,7 +4,7 @@ The IRC adapter connects Hermes to any IRC server and relays messages between an
 
 IRC is plain text: there is no voice, image, file, thread, reaction, typing, or streaming support — replies are sent as `PRIVMSG` lines, with long messages split to fit the IRC line limit.
 
-> Run `hermes gateway setup` and pick **IRC** for a guided walk-through.
+> Run `sana gateway setup` and pick **IRC** for a guided walk-through.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ IRC is plain text: there is no voice, image, file, thread, reaction, typing, or 
 
 ## Configure Hermes
 
-You can configure IRC two ways — environment variables (for a quick env-only setup) or the `gateway` block in `~/.hermes/config.yaml`.
+You can configure IRC two ways — environment variables (for a quick env-only setup) or the `gateway` block in `~/.sana/config.yaml`.
 
 ### Option A — config.yaml
 
@@ -67,10 +67,10 @@ Cron jobs and notifications are delivered to the **home channel** — `IRC_HOME_
 ## Run the gateway
 
 ```bash
-hermes gateway start
+sana gateway start
 ```
 
-Check status with `hermes gateway status` — IRC connection state is reported there, including for env-only setups.
+Check status with `sana gateway status` — IRC connection state is reported there, including for env-only setups.
 
 ## Notes
 

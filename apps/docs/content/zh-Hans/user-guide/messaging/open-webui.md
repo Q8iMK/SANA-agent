@@ -1,12 +1,12 @@
 ---
 sidebar_position: 8
 title: "Open WebUI"
-description: "通过 OpenAI 兼容 API 服务器将 Open WebUI 连接到 Hermes Agent"
+description: "通过 OpenAI 兼容 API 服务器将 Open WebUI 连接到 SANA Agent"
 ---
 
 # Open WebUI 集成
 
-[Open WebUI](https://github.com/open-webui/open-webui)（126k★）是最受欢迎的自托管 AI 聊天界面。借助 Hermes Agent 内置的 API 服务器，你可以将 Open WebUI 用作 agent 的精美 Web 前端——完整支持对话管理、用户账户和现代聊天界面。
+[Open WebUI](https://github.com/open-webui/open-webui)（126k★）是最受欢迎的自托管 AI 聊天界面。借助 SANA Agent 内置的 API 服务器，你可以将 Open WebUI 用作 agent 的精美 Web 前端——完整支持对话管理、用户账户和现代聊天界面。
 
 ## 架构
 
@@ -18,7 +18,7 @@ flowchart LR
     B -->|SSE 流式响应| A
 ```
 
-Open WebUI 连接 Hermes Agent 的 API 服务器，方式与连接 OpenAI 完全相同。Hermes 使用其完整工具集——终端、文件操作、网络搜索、记忆、技能——处理请求并返回最终响应。
+Open WebUI 连接 SANA Agent 的 API 服务器，方式与连接 OpenAI 完全相同。Hermes 使用其完整工具集——终端、文件操作、网络搜索、记忆、技能——处理请求并返回最终响应。
 
 :::important[运行时位置]
 API 服务器是一个 **Hermes agent 运行时**，而非纯 LLM 代理。对于每个请求，Hermes 会在 API 服务器所在主机上创建一个服务端 `AIAgent`。工具调用在该 API 服务器运行的位置执行。
@@ -33,20 +33,20 @@ Open WebUI 与 Hermes 之间是服务器到服务器的通信，因此此集成�
 ### 1. 启用 API 服务器
 
 ```bash
-hermes config set API_SERVER_ENABLED true
-hermes config set API_SERVER_KEY your-secret-key
+sana config set API_SERVER_ENABLED true
+sana config set API_SERVER_KEY your-secret-key
 ```
 
-`hermes config set` 会自动将标志路由到 `config.yaml`，将密钥路由到 `~/.hermes/.env`。如果 gateway 已在运行，请重启以使更改生效：
+`sana config set` 会自动将标志路由到 `config.yaml`，将密钥路由到 `~/.sana/.env`。如果 gateway 已在运行，请重启以使更改生效：
 
 ```bash
-hermes gateway stop && hermes gateway
+sana gateway stop && sana gateway
 ```
 
-### 2. 启动 Hermes Agent gateway
+### 2. 启动 SANA Agent gateway
 
 ```bash
-hermes gateway
+sana gateway
 ```
 
 你应该看到：
@@ -151,7 +151,7 @@ Open WebUI 连接后端时支持两种 API 模式：
 
 ### 使用 Chat Completions（推荐）
 
-这是默认模式，无需额外配置。Open WebUI 发送标准 OpenAI 格式请求，Hermes Agent 相应响应。每个请求包含完整的对话历史。
+这是默认模式，无需额外配置。Open WebUI 发送标准 OpenAI 格式请求，SANA Agent 相应响应。每个请求包含完整的对话历史。
 
 ### 使用 Responses API
 
@@ -162,7 +162,7 @@ Open WebUI 连接后端时支持两种 API 模式：
 3. 将 **API Type** 从 "Chat Completions" 改为 **"Responses (Experimental)"**
 4. 保存
 
-使用 Responses API 时，Open WebUI 以 Responses 格式发送请求（`input` 数组 + `instructions`），Hermes Agent 可通过 `previous_response_id` 在多轮对话中保留完整的工具调用历史。当 `stream: true` 时，Hermes 还会流式传输符合规范的 `function_call` 和 `function_call_output` 事件，这使得支持 Responses 事件渲染的客户端能够展示自定义结构化工具调用 UI。
+使用 Responses API 时，Open WebUI 以 Responses 格式发送请求（`input` 数组 + `instructions`），SANA Agent 可通过 `previous_response_id` 在多轮对话中保留完整的工具调用历史。当 `stream: true` 时，Hermes 还会流式传输符合规范的 `function_call` 和 `function_call_output` 事件，这使得支持 Responses 事件渲染的客户端能够展示自定义结构化工具调用 UI。
 
 :::note
 Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史——它在每个请求中发送完整的消息历史，而非使用 `previous_response_id`。Responses 模式目前的主要优势在于结构化事件流：文本增量、`function_call` 和 `function_call_output` 事件以 OpenAI Responses SSE 事件形式到达，而非 Chat Completions 分块。
@@ -173,7 +173,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 当你在 Open WebUI 中发送消息时：
 
 1. Open WebUI 发送包含你的消息和对话历史的 `POST /v1/chat/completions` 请求
-2. Hermes Agent 使用 API 服务器的智能体、模型/提供商配置、记忆、技能和已配置的 API 服务器工具集，在服务端创建一个 `AIAgent` 实例
+2. SANA Agent 使用 API 服务器的智能体、模型/提供商配置、记忆、技能和已配置的 API 服务器工具集，在服务端创建一个 `AIAgent` 实例
 3. Agent 处理你的请求——它可能在 API 服务器主机上调用工具（终端、文件操作、网络搜索等）
 4. 工具执行时，**内联进度消息会流式传输到 UI**，让你实时看到 agent 的操作（例如 `` `💻 ls -la` ``、`` `🔍 Python 3.12 release` ``）
 5. Agent 的最终文本响应流式返回给 Open WebUI
@@ -181,7 +181,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 你的 agent 可以访问该 API 服务器 Hermes 实例所拥有的相同工具和能力。如果 API 服务器是远程的，这些工具也是远程的。
 
-如果你今天需要工具在**本地**工作区运行，请在本地运行 Hermes 并将其指向纯 LLM 提供商或纯 OpenAI 兼容模型代理（例如 vLLM、LiteLLM、Ollama、llama.cpp、OpenAI、OpenRouter 等）。"远程大脑、本地执行"的分离运行时模式正在 [#18715](https://github.com/NousResearch/hermes-agent/issues/18715) 中跟踪；这不是当前 API 服务器的行为。
+如果你今天需要工具在**本地**工作区运行，请在本地运行 Hermes 并将其指向纯 LLM 提供商或纯 OpenAI 兼容模型代理（例如 vLLM、LiteLLM、Ollama、llama.cpp、OpenAI、OpenRouter 等）。"远程大脑、本地执行"的分离运行时模式正在 [#18715](https://github.com/Q8iMK/SANA-agent/issues/18715) 中跟踪；这不是当前 API 服务器的行为。
 
 :::tip[工具进度]
 启用流式传输（默认）后，工具运行时你会看到简短的内联指示——工具 emoji 及其关键参数。这些内容在 agent 最终答案之前出现在响应流中，让你了解后台正在发生的事情。
@@ -189,7 +189,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 ## 配置参考
 
-### Hermes Agent（API 服务器）
+### SANA Agent（API 服务器）
 
 | 变量 | 默认值 | 描述 |
 |----------|---------|-------------|
@@ -202,7 +202,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 | 变量 | 描述 |
 |----------|-------------|
-| `OPENAI_API_BASE_URL` | Hermes Agent 的 API URL（包含 `/v1`） |
+| `OPENAI_API_BASE_URL` | SANA Agent 的 API URL（包含 `/v1`） |
 | `OPENAI_API_KEY` | 不能为空。需与你的 `API_SERVER_KEY` 匹配。 |
 
 ## 故障排查
@@ -221,11 +221,11 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 ### 响应耗时很长
 
-Hermes Agent 可能在生成最终响应之前执行了多次工具调用（读取文件、运行命令、搜索网络）。对于复杂查询，这是正常现象。响应会在 agent 完成后一次性出现。
+SANA Agent 可能在生成最终响应之前执行了多次工具调用（读取文件、运行命令、搜索网络）。对于复杂查询，这是正常现象。响应会在 agent 完成后一次性出现。
 
 ### "Invalid API key" 错误
 
-确保 Open WebUI 中的 `OPENAI_API_KEY` 与 Hermes Agent 中的 `API_SERVER_KEY` 匹配。
+确保 Open WebUI 中的 `OPENAI_API_KEY` 与 SANA Agent 中的 `API_SERVER_KEY` 匹配。
 
 :::warning
 Open WebUI 在首次启动后会将 OpenAI 兼容连接设置持久化到其自身数据库中。如果你在管理员 UI 中误保存了错误的密钥，仅修改环境变量是不够的——请在 **Admin Settings → Connections** 中更新或删除已保存的连接，或重置 Open WebUI 数据目录/数据库。
@@ -245,13 +245,13 @@ Open WebUI 在首次启动后会将 OpenAI 兼容连接设置持久化到其自�
 (
 set -e
 umask 077
-hermes profile create alice
-hermes profile create bob
-for file in ~/.hermes/.env ~/.hermes/profiles/{alice,bob}/.env; do
+sana profile create alice
+sana profile create bob
+for file in ~/.sana/.env ~/.sana/profiles/{alice,bob}/.env; do
   key=$(openssl rand -hex 32)
   printf '\nAPI_SERVER_KEY=%s\n' "$key" >> "$file"
 done
-printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.hermes/.env
+printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.sana/.env
 )
 ```
 
@@ -260,7 +260,7 @@ printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.hermes/.env
 从默认智能体启动（或重启）主机上唯一的 gateway；它同时服务 `alice` 和 `bob`：
 
 ```bash
-hermes gateway restart
+sana gateway restart
 ```
 
 ### 3. 在 Open WebUI 中添加连接
@@ -269,15 +269,15 @@ hermes gateway restart
 
 | 连接 | URL | API Key |
 |-----------|-----|---------|
-| Alice | `http://host.docker.internal:8642/p/alice/v1` | `API_SERVER_KEY` 取自 `~/.hermes/profiles/alice/.env` |
-| Bob | `http://host.docker.internal:8642/p/bob/v1` | `API_SERVER_KEY` 取自 `~/.hermes/profiles/bob/.env` |
+| Alice | `http://host.docker.internal:8642/p/alice/v1` | `API_SERVER_KEY` 取自 `~/.sana/profiles/alice/.env` |
+| Bob | `http://host.docker.internal:8642/p/bob/v1` | `API_SERVER_KEY` 取自 `~/.sana/profiles/bob/.env` |
 
 模型下拉列表将显示 `alice` 和 `bob` 作为独立模型。你可以通过管理员面板将模型分配给 Open WebUI 用户，为每个用户提供其独立的 Hermes agent。
 
 :::tip[自定义模型名称]
 模型名称默认为智能体名称。如需覆盖，请在智能体的 `.env` 中设置 `API_SERVER_MODEL_NAME`：
 ```bash
-hermes -p alice config set API_SERVER_MODEL_NAME "Alice's Agent"
+sana -p alice config set API_SERVER_MODEL_NAME "Alice's Agent"
 ```
 :::
 

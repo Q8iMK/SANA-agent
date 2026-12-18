@@ -19,7 +19,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Optional
 
-SERVICE = "Hermes Agent vault key"
+SERVICE = "SANA Agent vault key"
 
 # keyring backends that are not an OS credential store: ``fail``/``null`` are what keyring picks on
 # a headless Linux box with no Secret Service, and keyrings.alt's plaintext/encrypted-file keyrings
@@ -44,7 +44,7 @@ def os_keyring():
         import keyring
     except ImportError as exc:
         raise KeychainUnavailable(
-            "the keychain feature is not installed (`hermes pm install --extra keychain`)") from exc
+            "the keychain feature is not installed (`sana pm install --extra keychain`)") from exc
     try:
         backend = keyring.get_keyring()
     except Exception as exc:  # health: allow BLE001 -- backend discovery runs third-party entry points

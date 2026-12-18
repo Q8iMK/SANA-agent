@@ -47,7 +47,7 @@ def _write_profile(tmp_path, monkeypatch):
             "base_url": ANTHROPIC_HOST,
         }]},
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_CUSTOM_ANTHROPIC_CONSOLE_API_KEY", CONSOLE)
 
 
@@ -85,7 +85,7 @@ def test_custom_entry_still_owns_a_noncanonical_anthropic_endpoint(tmp_path, mon
                       "api_mode": "anthropic_messages"}
         },
     }), encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setenv("HERMES_PROXY_API_KEY", CONSOLE)
 
     runtime = resolve_runtime_provider(requested="anthropic", target_model="claude-fable-5-2")

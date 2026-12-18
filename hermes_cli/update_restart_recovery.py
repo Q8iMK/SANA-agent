@@ -92,10 +92,10 @@ def _succeeded(result: Any) -> bool:
 
 
 def _launch_profile() -> str:
-    """Profile this recovery process was launched as: ``<root>/profiles/<name>`` in ``HERMES_HOME`` names it,
+    """Profile this recovery process was launched as: ``<root>/profiles/<name>`` in ``SANA_HOME`` names it,
     anything else is the default profile. Mirrors ``hermes_cli.profiles.profile_root_for_env_home`` without
     importing it — this module stays stdlib-only at import time."""
-    home = os.environ.get("HERMES_HOME", "").strip()
+    home = os.environ.get("SANA_HOME", "").strip()
     if home:
         path = os.path.normpath(home)
         if os.path.basename(os.path.dirname(path)) == "profiles":
@@ -154,8 +154,8 @@ def _run_profile_restart(profile: str, *, run: Callable[..., Any]) -> bool:
 def _systemd_unit_candidates(profile: str) -> tuple[str, ...]:
     """Unit names the existing systemd gateway lifecycle produces per profile."""
     if profile == "default":
-        return ("hermes-gateway.service", "gateway.service", "gateway-default.service")
-    return (f"hermes-gateway-{profile}.service", f"gateway-{profile}.service")
+        return ("sana-gateway.service", "gateway.service", "gateway-default.service")
+    return (f"sana-gateway-{profile}.service", f"gateway-{profile}.service")
 
 
 def _systemd_verified_active(profile: str, *, run: Callable[..., Any]) -> bool:

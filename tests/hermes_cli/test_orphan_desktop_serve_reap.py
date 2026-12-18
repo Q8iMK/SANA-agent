@@ -25,7 +25,7 @@ def test_desktop_local_serve_shape_matches_ephemeral_loopback():
         "hermes serve --isolated --host 127.0.0.1 --port 0 --ssh-owner-nonce abc"
     )
     assert _is_desktop_local_serve_cmdline(
-        "/venv/bin/hermes serve --host=127.0.0.1 --port=0"
+        "/venv/bin/sana serve --host=127.0.0.1 --port=0"
     )
 
 
@@ -36,7 +36,7 @@ def test_desktop_local_serve_shape_spares_fixed_port_and_non_serve():
     assert not _is_desktop_local_serve_cmdline(
         "hermes serve --host 127.0.0.1 --port 9119"
     )
-    assert not _is_desktop_local_serve_cmdline("hermes gateway run --replace")
+    assert not _is_desktop_local_serve_cmdline("sana gateway run --replace")
     # "serve" inside another token is not the serve subcommand (token matcher, not substring).
     assert not _is_desktop_local_serve_cmdline(
         "hermes kanban --preserve-cache --host 127.0.0.1 --port 0"
@@ -136,9 +136,9 @@ def _valid_lock_payload(pid: int, ownership_id: str, spawn_nonce: str) -> dict:
         "pid": pid,
         "port": 0,
         "profile": "default",
-        "hermesPath": "/opt/hermes/bin/hermes",
-        "hermesHome": "~/.hermes",
-        "logPath": f"~/.hermes/desktop-ssh/{ownership_id}/{spawn_nonce}.log",
+        "hermesPath": "/opt/hermes/bin/sana",
+        "hermesHome": "~/.sana",
+        "logPath": f"~/.sana/desktop-ssh/{ownership_id}/{spawn_nonce}.log",
         "startedAt": "2026-08-04T20:00:00Z",
     }
 
@@ -161,12 +161,12 @@ def test_lock_owned_serve_pids_reads_valid_backend_lock(tmp_path):
 
 
 def test_lock_owned_serve_pids_sees_root_home_locks_from_a_profile_home(tmp_path, monkeypatch):
-    """A profile backend (``HERMES_HOME=<root>/profiles/<name>``) must still see the Desktop's SSH
+    """A profile backend (``SANA_HOME=<root>/profiles/<name>``) must still see the Desktop's SSH
     locks, which live under ``<root>/desktop-ssh`` — otherwise its reaper kills the sibling
     profile's live SSH backend on every profile switch (#89811)."""
     import hermes_constants
 
-    root = tmp_path / ".hermes"
+    root = tmp_path / ".sana"
     profile_home = root / "profiles" / "flocki"
     profile_home.mkdir(parents=True)
     oid = "f" * 32
@@ -175,7 +175,7 @@ def test_lock_owned_serve_pids_sees_root_home_locks_from_a_profile_home(tmp_path
     (root / "desktop-ssh" / oid / "backend.lock.json").write_text(
         json.dumps(_valid_lock_payload(7777, oid, nonce))
     )
-    monkeypatch.setenv("HERMES_HOME", str(profile_home))
+    monkeypatch.setenv("SANA_HOME", str(profile_home))
     monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: root)
     monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None, raising=False)
 
@@ -205,7 +205,7 @@ def test_valid_lockfile_payload_rejects_wrong_owner_and_shape():
     assert _valid_lockfile_payload(bad_nonce, oid) is False
     # logPath not ending in <oid>/<nonce>.log.
     bad_log = _valid_lock_payload(1, oid, nonce)
-    bad_log["logPath"] = f"~/.hermes/desktop-ssh/{oid}/other.log"
+    bad_log["logPath"] = f"~/.sana/desktop-ssh/{oid}/other.log"
     assert _valid_lockfile_payload(bad_log, oid) is False
 
 

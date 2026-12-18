@@ -61,7 +61,7 @@ def test_migrated_bool_token_callers_and_moa_compat_alias(tmp_path, monkeypatch)
 
 
 def test_mixed_version_update_imports_succeed_with_preupdate_cached_utils(monkeypatch):
-    """A worker that cached pre-update utils.env / utils.path_safety before `hermes update`
+    """A worker that cached pre-update utils.env / utils.path_safety before `sana update`
     must still import utils.booleans, utils.path_containment, and gateway.bot_loop_guard cleanly."""
     preupdate_env = types.ModuleType("utils.env")
     preupdate_env.__dict__["TRUTHY_STRINGS"] = frozenset({"1", "true", "yes", "on"})

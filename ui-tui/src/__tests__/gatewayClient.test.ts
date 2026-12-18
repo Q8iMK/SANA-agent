@@ -263,7 +263,7 @@ describe('GatewayClient websocket attach mode', () => {
     delete process.env.HERMES_TUI_SIDECAR_URL
 
     const gw = new GatewayClient(async () => ({
-      url: 'ws://127.0.0.1:9/api/ws?token=secret', protocols: [], instance_id: 'owner-1', profile_id: '/home/u/.hermes/profiles/work'
+      url: 'ws://127.0.0.1:9/api/ws?token=secret', protocols: [], instance_id: 'owner-1', profile_id: '/home/u/.sana/profiles/work'
     }))
 
     try {
@@ -271,7 +271,7 @@ describe('GatewayClient websocket attach mode', () => {
       await vi.advanceTimersByTimeAsync(0)
       const tail = gw.getLogTail(20)
       expect(tail).toMatch(/^\[lifecycle\] attached shared gateway /m)
-      expect(tail).toContain('profile=/home/u/.hermes/profiles/work')
+      expect(tail).toContain('profile=/home/u/.sana/profiles/work')
       expect(tail).toContain('instance=owner-1')
       expect(tail).not.toContain('secret')
     } finally {
@@ -421,7 +421,7 @@ describe('GatewayClient websocket attach mode', () => {
     } finally { gw.kill(); vi.useRealTimers() }
   })
 
-  it('pins the launcher tool-progress mode (hermes --tui -v) on the created session before returning it', async () => {
+  it('pins the launcher tool-progress mode (sana --tui -v) on the created session before returning it', async () => {
     vi.useFakeTimers()
     delete process.env.HERMES_TUI_GATEWAY_URL
     vi.stubEnv('HERMES_TUI_TOOL_PROGRESS', 'verbose')

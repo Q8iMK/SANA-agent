@@ -34,14 +34,14 @@ def _cmd_list(_args) -> None:
     outbound = outbound_webhooks.iter_configured_targets(cfg)
 
     if not specs and not outbound:
-        print("No shell hooks or outbound webhooks configured in ~/.hermes/config.yaml.")
+        print("No shell hooks or outbound webhooks configured in ~/.sana/config.yaml.")
         print("See `hermes hooks --help` or")
         print("    apps/docs/content/en/user-guide/features/hooks.md")
         print("for the config schema and worked examples.")
         return
 
     if not specs:
-        print("No shell hooks configured in ~/.hermes/config.yaml.")
+        print("No shell hooks configured in ~/.sana/config.yaml.")
     else:
         by_event: dict[str, list] = {}
         for spec in specs:
@@ -172,9 +172,9 @@ _DEFAULT_PAYLOADS = {
         "assistant_content_chars": 40, "assistant_tool_call_count": 0, "error": None, "error_type": None,
     },
     "post_curator_run": {
-        "run_dir": "/home/user/.hermes/logs/curator/20260101-000000",
-        "run_json_path": "/home/user/.hermes/logs/curator/20260101-000000/run.json",
-        "report_md_path": "/home/user/.hermes/logs/curator/20260101-000000/REPORT.md",
+        "run_dir": "/home/user/.sana/logs/curator/20260101-000000",
+        "run_json_path": "/home/user/.sana/logs/curator/20260101-000000/run.json",
+        "report_md_path": "/home/user/.sana/logs/curator/20260101-000000/REPORT.md",
         "dry_run": False,
     },
     "subagent_stop": {

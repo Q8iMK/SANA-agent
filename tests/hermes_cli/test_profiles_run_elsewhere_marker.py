@@ -17,7 +17,7 @@ from hermes_cli import profiles_run_elsewhere as pre
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     """A Hermes root with the default profile and two named profiles, ``ops`` and ``dev``."""
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     home.mkdir()
     (home / "config.yaml").write_text("{}\n", encoding="utf-8")
     for name in ("ops", "dev"):
@@ -25,7 +25,7 @@ def root(tmp_path, monkeypatch):
         profile.mkdir(parents=True)
         (profile / "config.yaml").write_text("{}\n", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     return home
 
 
@@ -46,7 +46,7 @@ def _alias(link: Path, target: Path) -> Path:
 
 
 def test_an_alias_of_a_named_profile_home_reads_that_profiles_marker(root, tmp_path):
-    """``HERMES_HOME`` may be a symlink or junction to ``<root>/profiles/<id>``: the path names no
+    """``SANA_HOME`` may be a symlink or junction to ``<root>/profiles/<id>``: the path names no
     ``profiles`` folder, the home is still that profile's."""
     pre.mark_profile_run_elsewhere("ops", "sandbox-plugin")
     ops_link = _alias(tmp_path / "ops-link", root / "profiles" / "ops")
@@ -103,7 +103,7 @@ def test_a_default_home_whose_real_path_looks_like_a_profile_keeps_its_default_m
     real.mkdir(parents=True)
     home = _alias(tmp_path / "hermes-home", real)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     assert pre.run_elsewhere_for_home(home) is None
     pre.mark_profile_run_elsewhere("default", "sandbox-plugin", root=home)
     assert pre.run_elsewhere_for_home(home).profile == "default"
@@ -150,7 +150,7 @@ def test_a_file_where_the_marker_folder_belongs_runs_no_profile(root):
 
 
 def test_the_line_for_a_listed_backend_says_what_the_marker_tells(root):
-    """The lists of ``hermes serve`` / ``hermes dashboard`` backends say why a backend of a marked home is
+    """The lists of ``hermes serve`` / ``sana dashboard`` backends say why a backend of a marked home is
     not one to move: the plugin by name, "a plugin" when the marker cannot be read, and that Hermes cannot
     tell when the marker folder cannot be read."""
     not_moved = "Hermes does not move this backend to the gateway on this host."
@@ -311,7 +311,7 @@ def test_mark_leaves_the_marker_folder_listable_by_other_local_users(root):
 
 
 def test_the_documented_marker_functions_are_public_plugin_api(tmp_path):
-    """The user guide tells host-side plugin code to call these, so ``hermes plugins validate`` must
+    """The user guide tells host-side plugin code to call these, so ``sana plugins validate`` must
     not call them private. The rest of the module stays internal."""
     assert _private_import_warnings(tmp_path, "documented", (
         "from hermes_cli.profiles_run_elsewhere import (\n"

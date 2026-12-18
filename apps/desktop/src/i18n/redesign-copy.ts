@@ -8,7 +8,7 @@
  * bundle starts from English. Only keys the English copy has are taken; a pack string where
  * English has a function becomes a positional `{0}`/`{1}` formatter, and an indexed key
  * (`rows.0`) replaces that tuple slot. Each resolver carries its namespace and English copy so
- * `npm run i18n:keys` exports the keys for `hermes plugins validate` (`./redesign-copy-keys`).
+ * `npm run i18n:keys` exports the keys for `sana plugins validate` (`./redesign-copy-keys`).
  */
 
 import { type FlatMessages, formatPositional, isRecord, unflattenMessages } from '@hermes/shared/i18n'

@@ -159,7 +159,7 @@ def test_shutdown_waits_for_a_starting_worker_and_drops_queued_items(monkeypatch
     entered, release, hold = threading.Event(), threading.Event(), threading.Event()
 
     def held_start(self):
-        if self.name.startswith("hermes-gateway_"):
+        if self.name.startswith("sana-gateway_"):
             entered.set()
             assert release.wait(10)
         return real_start(self)

@@ -29,7 +29,7 @@ def anyio_backend():
 async def test_board_burst_preserves_http_worker_capacity(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     kb.init_db()
     plugin_path = Path(os.environ.get(

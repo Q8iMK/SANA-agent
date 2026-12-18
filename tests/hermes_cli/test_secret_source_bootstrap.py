@@ -197,7 +197,7 @@ def test_real_plugin_source_discovery_applies_dotenv(monkeypatch, tmp_path):
 
     reg._reset_registry_for_tests()
     env_loader.reset_secret_source_cache()
-    home = tmp_path / ".hermes"
+    home = tmp_path / ".sana"
     plugin_dir = home / "plugins" / "fixture-secret-source"
     plugin_dir.mkdir(parents=True)
     (home / "config.yaml").write_text(
@@ -231,7 +231,7 @@ def test_real_plugin_source_discovery_applies_dotenv(monkeypatch, tmp_path):
         encoding="utf-8",
     )
 
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     monkeypatch.delenv("HERMES_TEST_PLUGIN_BOOTSTRAP", raising=False)
 
     try:
@@ -289,12 +289,12 @@ def test_removing_the_last_plugin_source_revokes_its_process_env_value(
 
     reg._reset_registry_for_tests()
     env_loader.reset_secret_source_cache()
-    home_a = tmp_path / "a" / ".hermes"
-    home_b = tmp_path / "b" / ".hermes"
+    home_a = tmp_path / "a" / ".sana"
+    home_b = tmp_path / "b" / ".sana"
     _write_plugin_home(home_a, plugin_enabled=True)
     home_b.mkdir(parents=True)
     (home_b / ".env").write_text("SIBLING_ONLY=sibling\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(home_a))
+    monkeypatch.setenv("SANA_HOME", str(home_a))
     monkeypatch.delenv("REVIEW_PLUGIN_SECRET", raising=False)
 
     try:

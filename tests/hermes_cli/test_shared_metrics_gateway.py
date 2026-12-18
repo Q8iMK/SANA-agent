@@ -26,7 +26,7 @@ def marks(monkeypatch):
 
 
 def _install_platform_plugin(home, monkeypatch, *, dir_name, platform, catalog_name=None):
-    """A user plugin under $HERMES_HOME/plugins registering ``platform``; ``catalog_name`` writes the
+    """A user plugin under $SANA_HOME/plugins registering ``platform``; ``catalog_name`` writes the
     installer-owned record a plugin-catalog install leaves (a URL install writes none)."""
     from gateway.platform_registry import PlatformEntry, platform_registry
 
@@ -53,8 +53,8 @@ def _install_platform_plugin(home, monkeypatch, *, dir_name, platform, catalog_n
 
 
 def test_platform_names_are_published_or_proven_by_the_installer_record(tmp_path, monkeypatch):
-    home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = tmp_path / ".sana"
+    monkeypatch.setenv("SANA_HOME", str(home))
     cleanup = [
         _install_platform_plugin(home, monkeypatch, dir_name="vk", platform="vk", catalog_name="vk-platform"),
         # A URL install claiming a catalog name everywhere it can (tree sidecar, manifest name) stays anonymous.
@@ -123,8 +123,8 @@ def test_a_platform_that_left_core_is_named_by_its_catalog_entry(tmp_path, monke
     that entry, and a row an older release saved naming the platform still packages unchanged."""
     from hermes_cli.observability.shared_metrics import SharedMetricsStore
 
-    home = tmp_path / ".hermes"
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    home = tmp_path / ".sana"
+    monkeypatch.setenv("SANA_HOME", str(home))
     undo = _install_platform_plugin(home, monkeypatch, dir_name=platform, platform=platform, catalog_name=platform)
     monkeypatch.setattr(catalog, "catalog_platform_names", lambda: frozenset({platform}))
     catalog._catalog_platform_owner.cache_clear()

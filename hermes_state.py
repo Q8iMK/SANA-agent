@@ -583,7 +583,7 @@ def _storage_corrupt_reason(db_path: "Any") -> "Optional[str]":
 
 
 def _divert_session_transcript_jsonl(session_id: "str", messages: "Any") -> "Optional[Path]":
-    """Append pending messages to ``<HERMES_HOME>/sessions/<id>.jsonl``; the path, or None when there is nothing to
+    """Append pending messages to ``<SANA_HOME>/sessions/<id>.jsonl``; the path, or None when there is nothing to
     write."""
     from hermes_constants import get_hermes_home
     from session_rescue import divert_session_transcript_jsonl

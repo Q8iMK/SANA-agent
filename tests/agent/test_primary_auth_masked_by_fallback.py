@@ -6,7 +6,7 @@ credits. The failed turn must lead with re-authenticating the primary (exact com
 what is wrong with the backup.
 
 E2E through the real resolution chain (``resolve_runtime_with_fallback``) against a temp
-HERMES_HOME, and the real ``AIAgent.run_conversation`` against an in-process fake backup that
+SANA_HOME, and the real ``AIAgent.run_conversation`` against an in-process fake backup that
 returns a billing error.
 """
 
@@ -55,7 +55,7 @@ def home(tmp_path, monkeypatch):
     for var in ("ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY",
                 "OPENROUTER_API_KEY", "HERMES_INFERENCE_PROVIDER"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("SANA_HOME", str(tmp_path))
     return tmp_path
 
 

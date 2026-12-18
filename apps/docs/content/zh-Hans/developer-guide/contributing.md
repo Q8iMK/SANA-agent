@@ -1,12 +1,12 @@
 ---
 sidebar_position: 4
 title: "贡献指南"
-description: "如何为 Hermes Agent 做贡献 — 开发环境配置、代码风格、PR 流程"
+description: "如何为 SANA Agent 做贡献 — 开发环境配置、代码风格、PR 流程"
 ---
 
 # 贡献指南
 
-感谢您为 Hermes Agent 做贡献！本指南涵盖开发环境配置、代码库结构说明以及 PR 合并流程。
+感谢您为 SANA Agent 做贡献！本指南涵盖开发环境配置、代码库结构说明以及 PR 合并流程。
 
 ## 贡献优先级
 
@@ -37,7 +37,7 @@ description: "如何为 Hermes Agent 做贡献 — 开发环境配置、代码�
 ### PM 开发环境
 
 [PM 开发工作流](../reference/package-management.md#developer-workflow) 包含首次准备、激活、日常使用、依赖更新和当前 bootstrap 限制。
-请在准备环境前选择独立的开发 `HERMES_HOME`，避免实验代码迁移生产数据。
+请在准备环境前选择独立的开发 `SANA_HOME`，避免实验代码迁移生产数据。
 
 成功准备后，每次在仓库根目录的新 shell 中激活已有环境。
 
@@ -45,14 +45,14 @@ Bash：
 
 ```bash
 source ./activate
-hermes --version
+sana --version
 ```
 
 PowerShell：
 
 ```powershell
 . .\activate.ps1
-hermes --version
+sana --version
 ```
 
 PowerShell 开头的点和空格用于 dot-source，不能省略。
@@ -64,7 +64,7 @@ PowerShell 开头的点和空格用于 dot-source，不能省略。
 ### 独立开发和测试环境 [#manual-development-and-test-environment]
 
 先按 [PM 开发工作流](../reference/package-management.md#developer-workflow) 准备 Python 3.14。
-在该 checkout 中使用准备好的 Python，并保持相同的开发 `HERMES_HOME`。
+在该 checkout 中使用准备好的 Python，并保持相同的开发 `SANA_HOME`。
 PM 必须能够启动，才能构建独立测试环境：
 
 ```bash
@@ -80,7 +80,7 @@ PM 不会自动删除已有目录。不要通过原始 pip 或 uv 命令修改 H
 Windows 上通过 Bash 运行 `scripts/run_tests.sh`，并预先准备本机 C++ 编译环境。
 
 独立测试环境不替代 PM 工具存储或应用的依赖选择。不要修改签名应用的载荷。
-运行开发实例前，选择临时的 `HERMES_HOME`，再使用 `hermes setup` 配置它。
+运行开发实例前，选择临时的 `SANA_HOME`，再使用 `sana setup` 配置它。
 不要把生产凭据复制到 checkout。
 
 从仓库根目录运行 `pnpm install --frozen-lockfile` 安装 JS workspaces。网站是独立的 npm 项目：
@@ -103,7 +103,7 @@ npm run build:fast --prefix website
 scripts/run_tests.sh
 ```
 
-该脚本清除凭据环境、设置 UTC 和临时 `HERMES_HOME`，并使用独立子进程运行各测试文件。
+该脚本清除凭据环境、设置 UTC 和临时 `SANA_HOME`，并使用独立子进程运行各测试文件。
 不同文件可并行，单个文件内的测试串行执行。不要绕过脚本直接运行 pytest。
 
 ## 代码风格
@@ -112,7 +112,7 @@ scripts/run_tests.sh
 - **注释**：仅在解释非显而易见的意图、权衡取舍或 API 特殊行为时添加
 - **错误处理**：捕获具体异常。对于意外错误，使用 `logger.warning()`/`logger.error()` 并设置 `exc_info=True`
 - **跨平台**：不得假设 Unix 环境（见下文）
-- **智能体安全路径**：不得硬编码 `~/.hermes` — 代码路径使用 `hermes_constants` 中的 `get_hermes_home()`，面向用户的消息使用 `display_hermes_home()`。完整规则参见 [AGENTS.md](https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support)。
+- **智能体安全路径**：不得硬编码 `~/.sana` — 代码路径使用 `hermes_constants` 中的 `get_hermes_home()`，面向用户的消息使用 `display_hermes_home()`。完整规则参见 [AGENTS.md](https://github.com/Q8iMK/SANA-agent/blob/main/AGENTS.md#profiles-multi-instance-support)。
 
 ## 跨平台兼容性
 
@@ -231,8 +231,8 @@ fix(security): prevent shell injection in sudo password piping
 
 ## 报告问题
 
-- 使用 [GitHub Issues](https://github.com/NousResearch/hermes-agent/issues)
-- 请包含：操作系统、Python 版本、Hermes 版本（`hermes --version`）、完整错误堆栈
+- 使用 [GitHub Issues](https://github.com/Q8iMK/SANA-agent/issues)
+- 请包含：操作系统、Python 版本、Hermes 版本（`sana --version`）、完整错误堆栈
 - 包含复现步骤
 - 创建前请检查是否已有重复 issue
 - 安全漏洞请私下报告
@@ -245,4 +245,4 @@ fix(security): prevent shell injection in sudo password piping
 
 ## 许可证
 
-提交贡献即表示您同意您的贡献将以 [MIT 许可证](https://github.com/NousResearch/hermes-agent/blob/main/LICENSE) 授权。
+提交贡献即表示您同意您的贡献将以 [MIT 许可证](https://github.com/Q8iMK/SANA-agent/blob/main/LICENSE) 授权。

@@ -15,7 +15,7 @@ platforms: []
 known_issues:
   - "A running SceneMux studio server is required. scenemux_setup starts one via Docker (needs the repo_path setting pointed at a full repo clone, or the server already running). ffmpeg on PATH is needed for export/assembly."
   - "The cloud pipeline preset spends Comfy Cloud credits on stills and video; the estimate tool reports the rough cost before render."
-  - "LLM planning quality depends on the configured model; a local Ollama model works for free and keeps the director lane private. director_backend=hermes needs the Hermes API server (API_SERVER_ENABLED=true + API_SERVER_KEY in ~/.hermes/.env, then `hermes gateway`)."
+  - "LLM planning quality depends on the configured model; a local Ollama model works for free and keeps the director lane private. director_backend=hermes needs the Hermes API server (API_SERVER_ENABLED=true + API_SERVER_KEY in ~/.sana/.env, then `sana gateway`)."
   - "First Docker run builds the image (a few minutes)."
 capabilities:
   provides_tools:

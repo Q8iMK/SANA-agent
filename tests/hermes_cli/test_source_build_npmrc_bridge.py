@@ -24,7 +24,7 @@ from pm.package import Runner
 def bridge(tmp_path, monkeypatch):
     home = tmp_path / "home"
     home.mkdir()
-    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("SANA_HOME", str(home))
     for name in list(os.environ):
         if name.upper().startswith("NPM_CONFIG_"):
             monkeypatch.delenv(name)
@@ -119,7 +119,7 @@ def test_a_mixed_case_key_is_exported_lowercased_as_npm_exports_it(bridge):
 @pytest.mark.platforms("posix")
 def test_a_lowercase_userconfig_gets_no_uppercase_twin(bridge, tmp_path, monkeypatch):
     """npm 12 reads ``NPM_CONFIG_USERCONFIG`` and pnpm 12 the lowercase name, so a twin naming
-    ``$HERMES_HOME/npmrc`` beside the user's choice splits the two installers."""
+    ``$SANA_HOME/npmrc`` beside the user's choice splits the two installers."""
     from hermes_cli.source_build import source_build_env
 
     (bridge / "npmrc").write_text("registry=https://hermes-file.invalid/\n", encoding="utf-8")
@@ -208,7 +208,7 @@ def test_values_no_child_environment_can_carry_are_skipped(bridge):
 
 
 def test_hermes_home_npmrc_steers_pm_downloads_as_it_steers_builds(bridge, monkeypatch):
-    """The npm keys documented for ``$HERMES_HOME/npmrc`` reach the source build, so PM's own
+    """The npm keys documented for ``$SANA_HOME/npmrc`` reach the source build, so PM's own
     npm downloads (pinned artifacts, dist-tags) must resolve against the same file."""
     from pm.artifact_mirror import pinned_source
     from pm.index_config import npm_registry
