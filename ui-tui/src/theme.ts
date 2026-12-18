@@ -253,7 +253,7 @@ export function themeToneHex(tone: string): string {
 
 const BRAND: ThemeBrand = {
   name: 'SANA Agent',
-  icon: '☤',
+  icon: '✦',
   prompt: '❯',
   welcome: 'Type your message or /help for commands.',
   goodbye: 'Goodbye! ☤',

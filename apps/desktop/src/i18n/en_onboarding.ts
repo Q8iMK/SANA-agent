@@ -4,7 +4,7 @@ export const enOnboarding: Translations['onboarding'] = {
   headerTitle: "Let's get you setup with SANA Agent",
   headerDesc: 'Connect a model provider to start chatting. Most options take one click.',
   preparingInstall: 'Hermes is finishing install. This usually takes under a minute on first run.',
-  starting: 'Starting Hermes…',
+  starting: 'Starting SANA…',
   setupSlowTitle: 'Setup is taking longer than usual.',
   setupSlowBody: 'Hermes is still starting in the background.',
   continueWithoutSetup: 'Continue without setup',

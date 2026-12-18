@@ -6,7 +6,7 @@ export const enApproval: ApprovalCopy = {
   sendFailed: 'Could not send your answer',
   reconnect: 'Reconnect',
   timedOutSystemLine:
-    'Approval timed out — the command was not run. Ask Hermes to try again, or raise the limit in Settings → Safety → Approval timeout.',
+    'Approval timed out — the command was not run. Ask SANA to try again, or raise the limit in Settings → Safety → Approval timeout.',
   openSafetySettings: 'Open Safety settings',
   run: 'Run',
   command: 'Command',
@@ -30,13 +30,13 @@ export const enApproval: ApprovalCopy = {
     readOnly: 'Read only',
     readWrite: 'Read and write',
     timedOut: folder =>
-      `The request timed out — access to the folder ${folder} was not granted. Ask Hermes to try again.`,
+      `The request timed out — access to the folder ${folder} was not granted. Ask SANA to try again.`,
     alwaysTitle: 'Always allow this folder?',
     alwaysDescription: 'The folder is added to this profile’s sandbox. Hermes won’t ask again for it in any chat.'
   },
   network: {
     title: 'Website access',
-    timedOut: site => `The request timed out — access to ${site} was not granted. Ask Hermes to try again.`,
+    timedOut: site => `The request timed out — access to ${site} was not granted. Ask SANA to try again.`,
     alwaysTitle: 'Always allow this site?',
     alwaysDescription: 'The site is added to this profile’s allowed sites. Hermes won’t ask again for it in any chat.'
   },

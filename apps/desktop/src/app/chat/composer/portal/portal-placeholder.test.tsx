@@ -68,15 +68,15 @@ describe('useCyclingPlaceholder', () => {
       wrapper
     })
 
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask SANA anything' })
 
     act(() => void vi.advanceTimersByTime(9_599))
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask SANA anything' })
 
     act(() => void vi.advanceTimersByTime(1))
 
     expect(result.current.animated).toBe(true)
-    expect(result.current.leaving).toBe('Ask Hermes anything')
+    expect(result.current.leaving).toBe('Ask SANA anything')
     expect(result.current.phrase).toBe('Give Hermes a task')
 
     act(() => void vi.advanceTimersByTime(300))
@@ -94,7 +94,7 @@ describe('useCyclingPlaceholder', () => {
     rerender({ stopped: true })
     act(() => void vi.advanceTimersByTime(20_000))
 
-    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ animated: false, leaving: null, phrase: 'Ask SANA anything' })
   })
 
   it('restarts on another scope', () => {
@@ -109,7 +109,7 @@ describe('useCyclingPlaceholder', () => {
     expect(result.current.phrase).toBe('Give Hermes a task')
 
     rerender({ scopeKey: 'b' })
-    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask SANA anything' })
   })
 
   it('stays static under prefers-reduced-motion', () => {
@@ -161,7 +161,7 @@ describe('the chat agent’s name in the rotating placeholder', () => {
       wrapper
     })
 
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask SANA anything')
   })
 
   it('re-names the line immediately when a split tile belongs to another agent', () => {
@@ -174,7 +174,7 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Ask Research anything')
 
     rerender({ agent: 'Hermes', scopeKey: 'session-tile:second' })
-    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask Hermes anything' })
+    expect(result.current).toMatchObject({ leaving: null, phrase: 'Ask SANA anything' })
   })
 
   it('resolves the name from each chat’s own profile', () => {
@@ -192,7 +192,7 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Ask Research anything')
 
     rerender({ profile: 'default', scopeKey: 'session-tile:second' })
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask SANA anything')
   })
 
   it('uses “Hermes” when the chat reports no agent name', () => {
@@ -200,7 +200,7 @@ describe('the chat agent’s name in the rotating placeholder', () => {
       wrapper
     })
 
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask SANA anything')
   })
 })
 
@@ -244,20 +244,20 @@ describe('placeholder copy from a language pack', () => {
 
 describe('PortalPlaceholder', () => {
   it('keeps word spaces and stays out of the accessibility tree', () => {
-    const view = render(<PortalPlaceholder animated={false} leaving={null} phrase="Ask Hermes anything" />)
+    const view = render(<PortalPlaceholder animated={false} leaving={null} phrase="Ask SANA anything" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.getAttribute('aria-hidden')).toBe('true')
-    expect(overlay?.textContent).toBe('Ask Hermes anything')
+    expect(overlay?.textContent).toBe('Ask SANA anything')
     expect(overlay?.hasAttribute('data-animated')).toBe(false)
   })
 
   it('marks only an animated cycle for the enter animation', () => {
-    const view = render(<PortalPlaceholder animated leaving="Ask Hermes anything" phrase="Give Hermes a task" />)
+    const view = render(<PortalPlaceholder animated leaving="Ask SANA anything" phrase="Give Hermes a task" />)
     const overlay = view.container.querySelector('[data-slot="portal-composer-placeholder"]')
 
     expect(overlay?.hasAttribute('data-animated')).toBe(true)
-    expect(view.container.querySelector('.is-leaving')?.textContent).toBe('Ask Hermes anything')
+    expect(view.container.querySelector('.is-leaving')?.textContent).toBe('Ask SANA anything')
   })
 })
 
@@ -345,7 +345,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const $messagesEmpty = atom(true)
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={`${NEW_SESSION_DRAFT_KEY}:fresh-1`} />)
 
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Hermes anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
 
     act(() => void vi.advanceTimersByTime(9_600))
     expect(readPlaceholder(view.container).text).toContain('Give Hermes a task')
@@ -364,7 +364,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
 
     act(() => $messagesEmpty.set(false))
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Hermes anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
   })
 
   it('keeps the placeholder static on an existing chat with messages', () => {
@@ -373,7 +373,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey="session-42" />)
 
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Hermes anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
   })
 
   it('keeps the placeholder static on an existing session even before history hydrates', () => {
@@ -382,7 +382,7 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
     const view = render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey="session-42" />)
 
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Hermes anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
   })
 
   it('stops rotation once a fresh chat receives messages and resumes on a new fresh chat', () => {
@@ -395,11 +395,11 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
 
     act(() => $messagesEmpty.set(false))
     act(() => void vi.advanceTimersByTime(30_000))
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Hermes anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
 
     act(() => $messagesEmpty.set(true))
     view.rerender(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey={`${NEW_SESSION_DRAFT_KEY}:fresh-2`} />)
-    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask Hermes anything' })
+    expect(readPlaceholder(view.container)).toEqual({ animated: false, text: 'Ask SANA anything' })
 
     act(() => void vi.advanceTimersByTime(9_600))
     expect(readPlaceholder(view.container).text).toContain('Give Hermes a task')

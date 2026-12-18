@@ -10,7 +10,7 @@ export const enPreviewWeb: Translations['preview']['web'] = {
   failedToLoad: 'Preview failed to load',
   tryAgain: 'Try again',
   restarting: 'Hermes is restarting...',
-  askRestart: 'Ask Hermes to restart the server',
+  askRestart: 'Ask SANA to restart the server',
   lookingRestart: taskId => `Hermes is looking for a preview server to restart (${taskId})`,
   restartingTitle: 'Restarting preview server',
   restartingMessage: 'Hermes is working in the background. Watch the preview console for progress.',

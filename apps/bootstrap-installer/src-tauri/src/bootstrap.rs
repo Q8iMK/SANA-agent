@@ -268,8 +268,8 @@ pub(crate) fn resolve_hermes_desktop_exe(install_root: &std::path::Path) -> Opti
     let release_dir = install_root.join("apps").join("desktop").join("release");
     let candidates: &[(&str, &str)] = if cfg!(target_os = "windows") {
         &[
-            ("win-unpacked", "Hermes.exe"),
-            ("win-arm64-unpacked", "Hermes.exe"),
+            ("win-unpacked", "SANA Agent.exe"),
+            ("win-arm64-unpacked", "SANA Agent.exe"),
         ]
     } else if cfg!(target_os = "macos") {
         &[
@@ -1353,7 +1353,7 @@ mod tests {
         } else if cfg!(target_os = "windows") {
             let dir = release.join("win-unpacked");
             std::fs::create_dir_all(&dir).unwrap();
-            let exe = dir.join("Hermes.exe");
+            let exe = dir.join("SANA Agent.exe");
             std::fs::write(&exe, b"stub").unwrap();
             exe
         } else {

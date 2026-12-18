@@ -299,7 +299,7 @@ def _announce_launch_link(state, host: str, actual_port: int, open_browser: bool
             print("  Run `sana dashboard` in a terminal on this computer for a one-use link that opens it.",
                   file=sys.__stdout__ or sys.stderr, flush=True)
         else:
-            print(f"  Open Hermes with this one-use link (valid for {LAUNCH_TICKET_TTL_SECONDS} seconds; "
+            print(f"  Open SANA Agent with this one-use link (valid for {LAUNCH_TICKET_TTL_SECONDS} seconds; "
                   "run `sana dashboard` again for a new one):", file=out, flush=True)
             print(f"  {launch_url(state, origin, query, checked=checked)}", file=out, flush=True)
     if open_browser:

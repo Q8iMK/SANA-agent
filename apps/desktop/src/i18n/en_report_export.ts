@@ -9,7 +9,7 @@ export const enReportExport: Translations['preview']['reportExport'] = {
   checking: 'Checking what this computer can export…',
   formats: { md: 'Markdown (.md)', docx: 'Word (.docx)', pdf: 'PDF (.pdf)' },
   reasons: {
-    documents_env_missing: 'Needs the documents environment. Ask Hermes to set it up.',
+    documents_env_missing: 'Needs the documents environment. Ask SANA to set it up.',
     python_docx_missing: 'python-docx is not installed',
     needs_word: 'Needs Word export, which is unavailable',
     libreoffice_missing: 'LibreOffice is not installed',

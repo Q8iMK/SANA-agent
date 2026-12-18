@@ -21,7 +21,7 @@ export const enBoot = {
       loadingHeadline: 'Loading the web app...',
       steps: {
         startingConnection: 'Starting connection',
-        startingHermes: 'Starting Hermes…'
+        startingHermes: 'Starting SANA…'
       }
     },
     errors: {
