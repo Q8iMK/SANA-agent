@@ -175,7 +175,7 @@ class TestGetDefaultHermesRoot:
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
 
-        assert get_default_hermes_root() == local_appdata / "hermes"
+        assert get_default_hermes_root() == local_appdata / "sana"
 
     @pytest.mark.platforms("windows")
     def test_root_for_another_environment_ignores_this_process(self, tmp_path, monkeypatch):
@@ -186,16 +186,16 @@ class TestGetDefaultHermesRoot:
         user = tmp_path / "user"
         custom = tmp_path / "data"
         cases = [
-            ({"LOCALAPPDATA": str(local)}, local / "hermes"),
-            ({"LOCALAPPDATA": str(local), "SANA_HOME": str(local / "hermes" / "profiles" / "work")},
-             local / "hermes"),
+            ({"LOCALAPPDATA": str(local)}, local / "sana"),
+            ({"LOCALAPPDATA": str(local), "SANA_HOME": str(local / "sana" / "profiles" / "work")},
+             local / "sana"),
             ({"LOCALAPPDATA": str(local), "SANA_HOME": str(custom / "profiles" / "work")}, custom),
-            ({"LOCALAPPDATA": str(local), "HERMES_DATA_DIR_SUFFIX": "-magic"}, local / "hermes-magic"),
+            ({"LOCALAPPDATA": str(local), "SANA_DATA_DIR_SUFFIX": "-magic"}, local / "sana-magic"),
             ({"localappdata": str(local), "SANA_HOME": "%LocalAppData%\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "SANA_HOME": "$LOCALAPPDATA\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "SANA_HOME": "${LOCALAPPDATA}\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "USERPROFILE": str(user), "SANA_HOME": "~\\data"}, user / "data"),
-            ({"USERPROFILE": str(user)}, user / "AppData" / "Local" / "hermes"),
+            ({"USERPROFILE": str(user)}, user / "AppData" / "Local" / "sana"),
             ({"LOCALAPPDATA": str(local), "SANA_HOME": "relative\\data"}, None),
             ({"LOCALAPPDATA": str(local), "SANA_HOME": "%UNDEFINED%\\data"}, None),
             ({"LOCALAPPDATA": str(local), "SANA_HOME": "~\\data"}, None),
@@ -231,7 +231,7 @@ class TestGetHermesHome:
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
         monkeypatch.setattr(hermes_constants, "_profile_fallback_warned", False)
 
-        assert get_hermes_home() == local_appdata / "hermes"
+        assert get_hermes_home() == local_appdata / "sana"
 
 
 class TestGetProcessHermesHome:
@@ -731,7 +731,7 @@ class TestProjectVenvDirOutOfTree:
     def test_out_of_tree_install_resolves_the_running_interpreter_venv(self, monkeypatch, tmp_path):
         checkout = tmp_path / "hermes-agent"
         checkout.mkdir()
-        venv = tmp_path / "venvs" / "hermes"
+        venv = tmp_path / "venvs" / "sana"
         self._venv_installed_from(venv, checkout)
         self._running_from(monkeypatch, checkout, venv)
 
@@ -755,7 +755,7 @@ class TestProjectVenvDirOutOfTree:
         """A temp dir / another clone never claims the running venv; an in-tree venv still wins."""
         checkout = tmp_path / "hermes-agent"
         checkout.mkdir()
-        venv = tmp_path / "venvs" / "hermes"
+        venv = tmp_path / "venvs" / "sana"
         self._venv_installed_from(venv, checkout)
         self._running_from(monkeypatch, checkout, venv)
         other = tmp_path / "not-our-checkout"
@@ -766,7 +766,7 @@ class TestProjectVenvDirOutOfTree:
         assert hermes_constants.project_venv_dir(checkout) == checkout / ".venv"
 
 
-@pytest.mark.parametrize("name", ["HERMES_MANAGED_DIR", "hermes_managed_dir", "Hermes_Home", "SANA_HOME"])
+@pytest.mark.parametrize("name", ["HERMES_MANAGED_DIR", "hermes_managed_dir", "Sana_Home", "SANA_HOME"])
 def test_is_launch_only_env_key_folds_case(name):
     """Windows env names are case-insensitive, so every guard must fold case (#135200)."""
     assert hermes_constants.is_launch_only_env_key(name)
