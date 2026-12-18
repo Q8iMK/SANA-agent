@@ -99,7 +99,7 @@ def installation_command(repo_root: Path, args=(), *, module: str = "hermes_cli.
         return [str(sealed), *prefix, *args]
     if resolve_store_python(root) is None:
         return runtime_command(root, args, module=module, python=python, home=home)
-    return [str(root / ".sana" / "bin" / "hermes"), *prefix, *args]
+    return [str(root / ".sana" / "bin" / "sana"), *prefix, *args]
 
 
 def sealed_service_launcher(repo_root: Path) -> Path | None:
@@ -114,7 +114,7 @@ def sealed_service_launcher(repo_root: Path) -> Path | None:
     if sys.platform != "darwin" or not _is_bundled_payload(root):
         return None
     commands = payload_command_dir(root)
-    launcher = commands / "hermes" if commands is not None else None
+    launcher = commands / "sana" if commands is not None else None
     return launcher if launcher is not None and launcher.is_file() else None
 
 
@@ -126,13 +126,13 @@ def publishes_service_launcher(repo_root: Path) -> bool:
 
 #: Launcher command names — keep in lockstep with scripts/install.ps1
 #: Publish-UserCommand and hermes_cli/_install_repair.py.
-WINDOWS_BIN_LAUNCHERS = ("hermes", "hermes-acp")
+WINDOWS_BIN_LAUNCHERS = ("sana", "sana-acp")
 
 #: command name -> (entry module, callable) — mirrors pyproject.toml
 #: [project.scripts].
 ENTRY_POINTS = {
-    "hermes": ("hermes_cli.main", "main"),
-    "hermes-acp": ("acp_adapter.entry", "main"),
+    "sana": ("hermes_cli.main", "main"),
+    "sana-acp": ("acp_adapter.entry", "main"),
 }
 
 
@@ -298,11 +298,11 @@ def exe_is_venv_bound(exe: Path, venv_dir: Path | None) -> bool:
     needles = set()
     for interpreter in (
         venv_dir / "Scripts" / "sana.exe",
-        venv_dir / "Scripts" / "hermes-acp.exe",
+        venv_dir / "Scripts" / "sana-acp.exe",
         venv_dir / "Scripts" / "python.exe",
         venv_dir / "bin" / "python3",
-        venv_dir / "bin" / "hermes",
-        venv_dir / "bin" / "hermes-acp",
+        venv_dir / "bin" / "sana",
+        venv_dir / "bin" / "sana-acp",
     ):
         for enc in ("utf-8", "utf-16-le"):
             try:
@@ -759,7 +759,7 @@ def _owns_launcher(target: Path, root: Path) -> bool:
     paths = {str(root / p) for p in (
         "hermes", "run_agent.py", "venv/bin/python", "venv/bin/python3",
         "venv/bin/sana",
-        ".sana/bin/sana", ".sana/bin/hermes-acp",
+        ".sana/bin/sana", ".sana/bin/sana-acp",
     )}
     # Current store launchers pass this Python bootstrap as one shell argument.
     bootstrap = f"sys.path.insert(0, {str(root)!r})"
@@ -767,8 +767,8 @@ def _owns_launcher(target: Path, root: Path) -> bool:
         return True
     # The historical updater wrote ACP as a sibling-hermes forwarder. Adopt
     # it only when that sibling demonstrably belongs to this installation.
-    if target.name == "hermes-acp":
-        sibling = target.with_name("hermes")
+    if target.name == "sana-acp":
+        sibling = target.with_name("sana")
         return (tokens == ["exec", str(sibling), "acp", "$@"]
                 and _owns_launcher(sibling, root))
     return False
@@ -787,7 +787,7 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
             continue
         before = target.lstat().st_mtime_ns if target.exists() or target.is_symlink() else None
         command = ([str(root / ".sana/bin/sana"), "--run-module", "run_agent"]
-                   if name == "hermes-agent" else [str(root / ".sana/bin" / name)])
+                   if name == "sana-agent" else [str(root / ".sana/bin" / name)])
         if _write_shell(target, command) is None:
             raise OSError(f"could not publish launcher {target}")
         published[target] = before != target.lstat().st_mtime_ns
@@ -1148,11 +1148,11 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
         # entries or reclaim a convenience that was repointed to another root.
         from hermes_constants import get_default_hermes_root
         for directory in (get_default_hermes_root() / "bin", Path("/usr/local/bin")):
-            if directory not in dirs and (not create or _owns_launcher(directory / "hermes", root)):
+            if directory not in dirs and (not create or _owns_launcher(directory / "sana", root)):
                 dirs.append(directory)
         written = []
         for directory in dirs:
-            published = _publish_conveniences(root, directory, (*WINDOWS_BIN_LAUNCHERS, "hermes-agent"), create=create)
+            published = _publish_conveniences(root, directory, (*WINDOWS_BIN_LAUNCHERS, "sana-agent"), create=create)
             written.extend(path.name for path, changed in published.items() if changed)
         return {"ok": True, "written": written}
     except OSError as exc:
@@ -1372,7 +1372,7 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
     written: list[str] = []
     try:
         link_dir.mkdir(parents=True, exist_ok=True)
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        for name in ("sana", "sana-agent", "sana-acp"):
             source = payload_bin / name
             if not source.is_file():
                 continue
