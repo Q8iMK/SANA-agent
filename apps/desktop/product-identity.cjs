@@ -9,7 +9,7 @@
 'use strict'
 
 const variants = {
-  '': { display: 'SANA', kebab: 'sana', pascal: 'SANA' },
+  '': { display: 'SANA Agent', kebab: 'sana', pascal: 'SANA' },
   light: {
     display: 'SANA Light',
     kebab: 'sana-light',

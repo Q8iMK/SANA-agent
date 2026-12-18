@@ -3,7 +3,7 @@
  * bundled migration (HACORE-860).
  *
  * `scripts/install.ps1` (New-DesktopShortcuts) wrote `Hermes.lnk` into the per-user Desktop and
- * Start Menu Programs folders, targeting `<checkout>\apps\desktop\release\win-unpacked\Hermes.exe`.
+ * Start Menu Programs folders, targeting `<checkout>\apps\desktop\release\win-unpacked\SANA Agent.exe`.
  * After the switch, those entries keep launching the old source build. This
  * module touches ONLY a shortcut that is provably ours (exact installer shape pointing into the
  * migrated source root); custom shortcuts, other checkouts and anything ambiguous are left
@@ -101,7 +101,7 @@ export function isInstallerSourceShortcut(details: ShortcutDetails, sourceRoot: 
 }
 
 function matchesInstallerShape(details: ShortcutDetails, unpacked: string, env: NodeJS.ProcessEnv): boolean {
-  const exe = win.join(unpacked, 'Hermes.exe')
+  const exe = win.join(unpacked, 'SANA Agent.exe')
   const allowedCwd = new Set(['', key(env.USERPROFILE), key(unpacked)])
   const allowedIcon = new Set(['', key(exe), key(win.join(unpacked, 'resources', 'icon.ico'))])
 
