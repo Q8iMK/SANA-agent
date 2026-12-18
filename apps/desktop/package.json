@@ -1,6 +1,6 @@
 {
   "name": "sana",
-  "productName": "Hermes",
+  "productName": "SANA Agent",
   "private": true,
   "version": "0.0.0",
   "description": "Native desktop shell for SANA Agent.",
