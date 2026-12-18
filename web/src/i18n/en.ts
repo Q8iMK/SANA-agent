@@ -113,7 +113,7 @@ export const en: Translations = {
     multiplexStandaloneBanner:
       "Your gateway serves only one profile. Not served: {profiles}. Why: {reason}. Fix: sana gateway migrate --multiplex",
     dashboardDeprecatedBanner:
-      "The Web Dashboard is deprecated: the gateway's Webapp (`hermes webapp`) and SANA Desktop replace it. See what a move would do with `sana gateway migrate --backends`.",
+      "The Web Dashboard is deprecated: the gateway's Webapp (`sana webapp`) and SANA Desktop replace it. See what a move would do with `sana gateway migrate --backends`.",
     dismiss: "Dismiss",
     sharedMetricsTitle: "Help improve SANA?",
     sharedMetricsBody:

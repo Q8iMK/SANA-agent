@@ -68,7 +68,7 @@ export function webPresetFromShared(
 
 export const defaultTheme: DashboardTheme = {
   name: "default",
-  label: "Hermes Teal",
+  label: "SANA Teal",
   description: "Classic dark teal — the canonical Hermes look",
   palette: {
     background: { hex: "#041c1c", alpha: 1 },
@@ -230,8 +230,8 @@ export const nousBlueTheme: DashboardTheme = {
  */
 export const defaultLargeTheme: DashboardTheme = {
   name: "default-large",
-  label: "Hermes Teal (Large)",
-  description: "Hermes Teal with bigger fonts and roomier spacing",
+  label: "SANA Teal (Large)",
+  description: "SANA Teal with bigger fonts and roomier spacing",
   palette: defaultTheme.palette,
   typography: {
     ...DEFAULT_TYPOGRAPHY,

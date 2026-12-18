@@ -2,9 +2,9 @@
   "name": "sana",
   "productName": "SANA Agent",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.7",
   "description": "Native desktop shell for SANA Agent.",
-  "author": "Nous Research",
+  "author": "Q8iMK",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Q8iMK/SANA-agent.git"

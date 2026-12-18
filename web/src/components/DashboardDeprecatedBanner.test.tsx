@@ -32,7 +32,7 @@ describe("DashboardDeprecatedBanner", () => {
     await render();
     const text = banner()?.textContent ?? "";
     expect(text).toContain("deprecated");
-    expect(text).toContain("the gateway's Webapp (`hermes webapp`) and SANA Desktop replace it");
+    expect(text).toContain("the gateway's Webapp (`sana webapp`) and SANA Desktop replace it");
     expect(text).toContain("`sana gateway migrate --backends`");
     expect(text).not.toContain("sana update");
   });
